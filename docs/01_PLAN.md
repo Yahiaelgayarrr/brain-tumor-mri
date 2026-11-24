@@ -57,8 +57,11 @@ A phase is **done** only when the Director gives ACCEPT.
 - [ ] Mask pixels lost by cropping: 0 (or every exception listed)
 - [ ] Before/after figure grid, including failure cases
 - [ ] Shortcut probe re-run on processed images; before/after compared in JSON
-- [ ] StratifiedGroupKFold (5 folds) grouped by duplicate cluster; automated test asserts no cluster spans folds; per-fold class % within ±2 pp of overall
-- [ ] Clean test tier 1 and tier 2 lists saved with counts per class × plane; any class losing > 30% is flagged to the Director
+- [ ] Split groups built (D-018): tier-1 ∪ split-grouping NCC threshold chosen in [0.93–0.97] from sweep + visual review ∪ tier-2 if no chaining; largest group ≤ 2% of train
+- [ ] `label_conflicts.csv` (6 images) saved and excluded from training, dev, internal-test and clean sets
+- [ ] Internal-test (≈ 1,000, one StratifiedGroupKFold fold of official train) saved as `internal_test.csv`; per-class n ≥ 150; class shares within ±2 pp of dev
+- [ ] StratifiedGroupKFold (5 folds) on the dev set with split groups; automated tests assert no group spans folds or crosses dev/internal-test; per-fold class % within ±2 pp of overall
+- [ ] Clean test tier 1 and tier 2 lists (official test) saved with counts per class × plane (sensitivity analyses, D-007 as amended)
 - [ ] Dataloaders + albumentations (image + mask together); augmentation sanity figure
 - [ ] Unit tests for leakage assertions pass
 
@@ -69,7 +72,7 @@ A phase is **done** only when the Director gives ACCEPT.
 - [ ] Epoch curves (train/val loss and metric), train–val gap table, training-size learning curve (e.g., 10/25/50/100%)
 - [ ] Temperature scaling fitted on validation only; ECE before/after; reliability diagram
 - [ ] Tumor threshold chosen on validation for the target sensitivity (D-011)
-- [ ] Final evaluation on official + clean test (tiers 1 and 2): every metric in Charter §9a, per class, per plane; confusion matrices; ROC curves; binary metrics derived from the 4-class output
+- [ ] Final evaluation on internal-test (headline) + official (paper-comparable, leakage-affected) + official clean-t1/t2: every metric in Charter §9a, per class, per plane; confusion matrices; ROC curves; binary metrics derived from the 4-class output
 - [ ] Model C (plane classifier): test accuracy + confusion matrix
 - [ ] Any result ≥ 99% has a written leakage check in the phase report
 - [ ] Every run logged in `03_EXPERIMENTS.md`
@@ -148,3 +151,4 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-23 | Director session started; dates re-based (−1 day); Steps A–D delivered (charter, plan, decisions, rubric map, CLAUDE.md, skeletons, P0 prompt, Phase 1 brief + Sub-Director prompt); literature verified |
 | 2026-11-24 | Docs packaged by Director with amendments A1–A6 applied; P0 started (afternoon) |
 | 2026-11-24 | P0 accepted (commit 3824139 + env provenance fix, tag p0); amendment A7 (project .venv); P1 starts |
+| 2026-11-24 | P1 escalation: 56.6% of official test has a train near-duplicate → D-018 internal grouped hold-out as headline test (amendment A8) |

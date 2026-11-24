@@ -23,6 +23,7 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-015 | Location description scope | accepted |
 | D-016 | Explainability evaluation | accepted |
 | D-017 | Results, reproducibility and versioning rules | accepted |
+| D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012 |
 
 ---
 
@@ -50,6 +51,8 @@ manifest's sha256 values verify the download. BDNeuro-MRI: 72% of its images dup
 image and all four classes, so one dataset answers all three questions. Its known weakness — no patient
 IDs — is exactly what our leakage audit measures.
 **Revisit if.** P1 finds > 5% train↔test near-duplicates, > 5% corrupt files, or counts that contradict the paper.
+**Revisit outcome (2026-11-24).** Trigger met in P1 (56.6% of official test images have a train near-duplicate). BRISC stays
+the primary dataset; the evaluation design is changed instead (D-018).
 
 ### D-002 Framework and library stack   (accepted)
 **Context.** Blackwell GPU (sm_120) on WSL2; 8 GB VRAM; 8 days of build time.
@@ -143,7 +146,9 @@ every image against every transformed version of every other one. Exact-hash che
 perceptual hashes flag almost everything. NCC is the method the published audits used.
 **Revisit if.** No clear elbow in the sweep, or tier-2 clusters chain into giant groups (largest > 2% of train).
 
-### D-006 Validation splits and leakage protocol   (accepted)
+### D-006 Validation splits and leakage protocol   (accepted; amended by D-018 on 2026-11-24)
+> **Amendment (D-018):** the 5 folds below are built on the **dev set** (official train minus the internal-test hold-out and
+> label-conflict images), and groups are the D-018 **split groups**. Everything else in this record still applies.
 **Context.** BRISC states same-subject images may exist within a split, so a random validation split mixes a
 patient's images across train and val → optimistic validation. Record-wise vs subject-wise: 95.40% vs 84.45%
 (Badža & Barjaktarović 2020).
@@ -163,7 +168,10 @@ patient's images across train and val → optimistic validation. Record-wise vs 
 is partly tested on what it has already seen. Grouping makes every look-alike cluster land on one side only.
 **Revisit if.** Fold balance cannot be met, or a fold loses a class.
 
-### D-007 Clean test set definition   (accepted)
+### D-007 Clean test set definition   (accepted; amended by D-018 on 2026-11-24)
+> **Amendment (D-018):** revisit trigger met in P1 (clean-t1 would remove > 30% of meningioma and pituitary). The headline
+> test is now the internal grouped hold-out (D-018). Official, clean-t1 and clean-t2 remain as reported rows: official =
+> paper-comparable (leakage-affected), clean-t1/clean-t2 = sensitivity analyses with bootstrap CIs.
 **Context.** The official test may still contain images with look-alikes in train.
 **Options.**
 - **A. Official test only** — comparable to the paper. Con: may be inflated.
@@ -238,6 +246,8 @@ deep model adds.
     (anatomically implausible).
 - Selection: higher val macro-F1; if within 0.5 pp, the smaller/faster model.
 **Consequences.** The winner gets 5-fold CV; the loser stays at fold 0 only (cut list item 4).
+Note (D-018): horizontal flip stays — it is valid for the internal test because split groups keep copies on one side; on
+the official test it makes mirrored train↔test copies effectively "seen", which is documented, not fixed.
 **Defense explanation.** We compare a light model and a classic heavy one under identical conditions, so any
 difference is due to the architecture. The baseline ladder shows how much each step of complexity really buys.
 **Revisit if.** Both backbones underfit (train macro-F1 < 95%) → consider a larger model.
@@ -278,7 +288,8 @@ difference is due to the architecture. The baseline ladder shows how much each s
   - On no-tumor images: % with any predicted component ≥ minimum area, and mean false area.
 - **Plane classifier:** accuracy, macro-F1, confusion matrix.
 - **Grad-CAM:** see D-016. **Latency:** ms/image on GPU and CPU.
-- **Every test metric:** official / clean-t1 / clean-t2 × per-plane; stratified bootstrap 95% CI (1,000 resamples).
+- **Every test metric:** internal-test (headline, D-018) / official / clean-t1 / clean-t2 × per-plane; stratified bootstrap
+  95% CI (1,000 resamples). The official row is always labelled "paper-comparable, leakage-affected".
 - Baseline-vs-final table. Red flag: any classification accuracy ≥ 99% needs a written leakage check.
 **Consequences.** More numbers → all generated from JSON into tables; nothing hand-typed.
 **Defense explanation.** Accuracy alone hides which classes fail. Macro-F1 weighs each class equally, sensitivity
@@ -387,3 +398,56 @@ would. We measure exactly that against the radiologists' masks.
 **Defense explanation.** Any number in the report can be traced to the exact code version, configuration and
 random seed that produced it, so anyone can re-run it and get the same answer.
 **Revisit if.** Never for the core rule; hosting detail revisited in P6.
+
+### D-018 Headline evaluation set: internal grouped hold-out   (2026-11-24, accepted; amends D-006, D-007, D-012)
+**Context.** The P1 duplicate audit (tier 1: NCC on 64×64, max over 8 dihedral transforms, threshold 0.98 chosen by visual
+review) found that **566 of 1,000 official test images (56.6%) have a near-duplicate in the official train set**. The result
+is flat across thresholds (0.97: 56.9%, 0.99: 56.6%). 477 of 616 train↔test pairs are horizontal-mirror copies, and 101 test
+images (10.1%) are pixel-identical to a train image (same picture stored as L vs RGB). Per class: glioma 27.2%, meningioma
+90.8%, pituitary 73.0%, no-tumor 0% (the no-tumor class comes from a different source, acting as a natural control). A clean-t1
+subset would keep only ≈ 434 images (≈ 28 meningioma, ≈ 81 pituitary). Neighbouring slices (likely same patient) appear at
+NCC ≈ 0.96–0.98. Inside train, the largest tier-1 cluster has 6 images (0.12%), so grouping is feasible. 3 cross-label pairs
+(6 images, meningioma vs pituitary) were found.
+Evidence: `reports/metrics/p1_duplicates_near.json`, `p1_duplicates_exact.json`, `p1_dup_causes.json`,
+`reports/figures/p1_dup_threshold_sweep.png`, `p1_dup_nn_hist.png`, `p1_dup_pairs_boundary.png`, `p1_dup_pairs_reference.png`.
+**Options.**
+- **A. Keep D-007** (official / clean-t1 headline / clean-t2). Pro: no plan change. Con: clean-t1 has ≈ 28 meningioma images →
+  very wide CIs; class mix shifts; per-class claims weak.
+- **B. Internal grouped hold-out** carved from official train, grouped so no copy or neighbouring slice crosses it, never used
+  for training or selection = new headline test. Official test stays isolated and is reported as paper-comparable. Pro:
+  leakage-reduced headline with adequate per-class n; one model serves all reported rows. Con: ~20% less training data;
+  shares BRISC's source biases.
+- **C. External test (BDNeuro) as mandatory headline.** Pro: strongest independence. Con: domain shift, 72% overlap to screen,
+  schedule risk.
+- **D. Pool train + test (6,000) and re-split with groups.** Pro: more data for both sides. Con: no paper-comparable number
+  without training a second model on the official split; more compute and complexity.
+**Decision.** Option B:
+1. **Split groups:** union-find over (i) tier-1 pairs (NCC ≥ 0.98, D-005), (ii) **split-grouping pairs at NCC ≥ 0.95
+   [range 0.93–0.97]**, chosen in P2 from the sweep and visual review so that neighbouring slices are grouped while the largest
+   group stays ≤ 2% of train, and (iii) tier-2 embedding neighbours (D-005) if they don't chain. Saved as `split_group` in
+   `data/processed/metadata.parquet`.
+2. **Label conflicts:** the 6 images in the 3 cross-label pairs are listed in `data/processed/label_conflicts.csv` and excluded
+   from training, dev folds, internal-test and clean sets. They stay in the official test row only (as released).
+3. **Internal-test:** `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)` on official train (minus label
+   conflicts) with split groups; the fold whose class shares are closest to the overall shares becomes **internal-test**
+   (≈ 1,000 images) → `data/processed/internal_test.csv`. The rest is the **dev set** (≈ 4,000).
+4. **Dev folds:** D-006 applied to the dev set: `StratifiedGroupKFold(5, seed 42)` with split groups → `folds.csv`; fold 0 =
+   selection fold (≈ 3,200 train / ≈ 800 val).
+5. **Isolation:** internal-test has the same isolation as the official test (CLAUDE.md L1, L5): no training, selection,
+   calibration or thresholding on it; evaluated once per final model; logged.
+6. **Reported rows for every final model** (classification, segmentation, plane, Grad-CAM): **internal-test (headline)** ·
+   official test (labelled "paper-comparable, leakage-affected: 56.6% near-duplicates") · official clean-t1 and clean-t2
+   (sensitivity analyses) · external (optional, P8). All with bootstrap 95% CIs.
+7. **Segmentation and plane classifier** use the same dev/internal-test split, matched by basename.
+8. **The leakage finding is a headline result** of the project (report, slides, defense), with a random (not boundary-selected)
+   sample grid of matched pairs as evidence.
+**Consequences.** The fold-0 model trains on ≈ 3,200 images (64% of official train); the training-size learning curve (P3)
+shows what that costs. The internal test shares BRISC's sources, so it is "leakage-reduced", not external; the shortcut-probe
+results apply to it. Headline numbers will be lower than the paper's. Charter §2, §8, §9, CLAUDE.md L1/L2/L5 and the plan's
+P2/P3 criteria are updated (amendment A8).
+**Defense explanation.** More than half of the official test images are mirrored or rescaled copies of training images, so a
+score on that test mostly measures memory. We set aside a fifth of the training images, grouped so that no copy and no
+neighbouring slice crosses over, and never touch them until the end — that is our honest exam. We still report the official
+test, clearly labelled, so our numbers can be compared with the paper's.
+**Revisit if.** Split groups chain (largest > 2% of train), any internal-test class has < 150 images, or the dev/internal-test
+class shares differ by > 2 pp.

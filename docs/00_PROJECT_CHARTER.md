@@ -4,7 +4,7 @@
 |---|---|
 | Owner | Yahia El Gayar (solo) |
 | Programme | AMIT Learning — AI & Data Science Diploma, graduation project |
-| Charter version | 1.0 (2026-11-23) |
+| Charter version | 1.1 (2026-11-24 — headline test changed to internal grouped hold-out, D-018) |
 | Status | Approved by Director |
 | Change control | Any change to scope, success criteria or deadlines requires a decision record in `docs/02_DECISIONS.md` |
 
@@ -20,8 +20,10 @@ performance survives leakage-aware evaluation.
 2. **Classification:** which type? (glioma / meningioma / pituitary)
 3. **Localization:** where? (segmentation mask, bounding box, human-readable location text)
 
-Plus one cross-cutting goal: **honest evaluation** — every headline number is reported on the official
-BRISC test set *and* on a leakage-reduced "clean" test set, with the gap explained.
+Plus one cross-cutting goal: **honest evaluation** — every headline number is reported on a leakage-reduced
+internal grouped hold-out (D-018) *and* on the official BRISC test set (paper-comparable), with the gap explained.
+P1 found that 56.6% of the official test images have a near-duplicate (mostly mirrored copies) in the official train set;
+this finding is itself a headline result.
 
 ## 3. Deliverables
 | # | Deliverable | Due |
@@ -79,12 +81,14 @@ Class counts verified from paper Table 1 (D-001).
 6. **Explainability** (D-016): Grad-CAM on Model A, scored against masks vs trivial baselines.
 
 ## 8. Evaluation protocol (summary)
-- **Validation:** StratifiedGroupKFold (5 folds) grouped by duplicate cluster (D-006). Model selection on
-  one fold; final classifier reported as 5-fold mean ± std.
-- **Test isolation:** official test is never used for any decision (threshold, temperature, epoch,
-  architecture). Each final model is evaluated on test once; every evaluation is logged.
-- **Test sets:** official BRISC test; clean test tier 1 (no near-duplicate in train); clean test tier 2
-  (no likely-same-subject neighbour, sensitivity analysis) (D-007).
+- **Headline test (D-018):** an internal hold-out of ≈ 1,000 images carved from official train with
+  StratifiedGroupKFold over split groups (duplicates + neighbouring slices), never used for training or selection.
+- **Validation:** StratifiedGroupKFold (5 folds) on the remaining dev set (≈ 4,000), grouped by split group (D-006).
+  Model selection on fold 0; final classifier recipe reported as 5-fold mean ± std.
+- **Test isolation:** internal-test and official test are never used for any decision (threshold, temperature, epoch,
+  architecture). Each final model is evaluated on each test set once; every evaluation is logged.
+- **Reported test rows:** internal-test (headline) · official BRISC test (paper-comparable, labelled leakage-affected) ·
+  official clean-t1 and clean-t2 (sensitivity analyses, D-007) · external (optional, P8). Bootstrap 95% CIs everywhere.
 - **Red flag:** any accuracy ≥ 99% triggers a written leakage investigation before it is reported.
 
 ## 9. Success criteria
@@ -93,7 +97,7 @@ Class counts verified from paper Table 1 (D-001).
 - [ ] Duplicate audit completed and reported (count, %, within- and cross-split, threshold sweep).
 - [ ] Shortcut probe reported before and after standardization.
 - [ ] No duplicate cluster spans train/val folds (automated test passes).
-- [ ] All metrics reported on official **and** clean test; per-class and per-plane breakdowns.
+- [ ] All metrics reported on the internal-test (headline), the official test (paper-comparable) and the official clean subsets; per-class and per-plane breakdowns.
 - [ ] Classification: accuracy, balanced accuracy, macro precision/recall/F1, ROC-AUC, confusion matrix, ROC curves, ECE — baseline vs final.
 - [ ] Segmentation: Dice and IoU (per image; mean and median), compared with the BRISC baseline under a stated, matching metric definition.
 - [ ] Grad-CAM evaluated quantitatively against masks, compared with trivial baselines.
@@ -104,12 +108,12 @@ Class counts verified from paper Table 1 (D-001).
 ### 9b. Performance targets (soft; if missed, the gap is analysed, not hidden)
 | Target | Value | Measured on |
 |---|---|---|
-| 4-class balanced accuracy | ≥ 92% | clean test tier 1 |
-| Tumor detection sensitivity | ≥ 97% at the validation-chosen threshold | clean test tier 1 |
-| Calibration | ECE ≤ 0.05 after temperature scaling | official test |
-| Segmentation Dice (tumor images) | ≥ 0.80 mean | official test |
-| Plane classifier accuracy | ≥ 95% | official test |
-| Grad-CAM pointing game | clearly above the centre-point baseline | test tumor images |
+| 4-class balanced accuracy | ≥ 92% | internal-test |
+| Tumor detection sensitivity | ≥ 97% at the validation-chosen threshold | internal-test |
+| Calibration | ECE ≤ 0.05 after temperature scaling | internal-test |
+| Segmentation Dice (tumor images) | ≥ 0.80 mean | internal-test |
+| Plane classifier accuracy | ≥ 95% | internal-test |
+| Grad-CAM pointing game | clearly above the centre-point baseline | internal-test tumor images |
 
 ## 10. Rubric mapping (summary; full table with evidence paths in `docs/06_RUBRIC_MAP.md`, rationale in D-003)
 | Rubric step | Image-data interpretation | Main evidence | Phase |
@@ -135,7 +139,7 @@ Class counts verified from paper Table 1 (D-001).
 | Risk | Mitigation |
 |---|---|
 | Schedule slip (already −1 day) | Fixed cut list; extras cut before rigor |
-| Hidden patient leakage | Two-tier clean test; disclose residual risk; optional patient-ID recovery |
+| Duplicate / patient leakage (confirmed in P1: 56.6% of official test) | Internal grouped hold-out as headline test (D-018); clean subsets as sensitivity; disclose residual risk; optional patient-ID recovery |
 | Source shortcut inflates scores | Standardization + shortcut probe before/after |
 | Single GPU bottleneck | Write next-phase code while models train |
 | Unverified 2026 citations | Verify each with a link before use; otherwise mark "unverified" |

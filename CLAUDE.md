@@ -64,7 +64,7 @@ Partial work before the stop is fine: commit it with `wip:` and report STATUS: B
 ```
 configs/            YAML configs (one per experiment family)
 data/raw/           downloaded data, READ-ONLY after download (git-ignored)
-data/processed/     derived data: metadata.parquet, folds.csv, clean_test_t1.csv, clean_test_t2.csv, crops/ (git-ignored)
+data/processed/     derived data: metadata.parquet, internal_test.csv, folds.csv, label_conflicts.csv, clean_test_t1.csv, clean_test_t2.csv, crops/ (git-ignored)
 src/btmri/          python package
   audit/  data/  preprocessing/  models/  train/  eval/  xai/  location/  inference/  utils/
 notebooks/          exploration only; may read JSON and plot, never the source of a reported number
@@ -96,15 +96,20 @@ docs/, docs/phases/ documentation
 
 ---------------------------------------------------------------------------------------------------
 ## 6. Leakage rules (HARD — breaking one fails the task)
-- **L1 Test isolation.** Official test images never influence training, model selection, early stopping, hyper-parameters,
-  normalization statistics, temperature, thresholds or post-processing. Audits *may read* test images to measure
-  overlap with train; nothing fitted may depend on them.
-- **L2 One split.** All training/validation uses `data/processed/folds.csv` (D-006). Never re-split ad hoc. Fold 0 = selection fold.
+- **L1 Test isolation.** Two test sets are isolated: the **official test** and the **internal-test**
+  (`data/processed/internal_test.csv`, D-018). Their images never influence training, model selection, early stopping,
+  hyper-parameters, normalization statistics, temperature, thresholds or post-processing. Audits *may read* test images to
+  measure overlap with train; nothing fitted may depend on them. Images in `label_conflicts.csv` are excluded from training,
+  dev folds, internal-test and clean sets.
+- **L2 One split.** All training/validation uses `data/processed/folds.csv` (dev set only, D-006 as amended by D-018). Never
+  re-split ad hoc. Fold 0 = selection fold.
 - **L3 Groups.** No duplicate cluster may span folds; a pytest asserts it. Segmentation and plane tasks reuse the same folds by basename.
 - **L4 Fit on train only.** Any fitted transform (scaler, PCA, imputer, SMOTE, probe model) lives in a scikit-learn
   `Pipeline` fitted on the training fold only. SMOTE/ADASYN are applied **only** inside training folds.
-- **L5 Test evaluation gate.** Test metrics come only from `btmri.eval` run with `--split test --final`. Each such run
-  appends a row to the "Test-set evaluation log" in `docs/03_EXPERIMENTS.md`. Re-evaluating the same model on test → ask first.
+- **L5 Test evaluation gate.** Test metrics come only from `btmri.eval` run with
+  `--split {internal_test,official,clean_t1,clean_t2,external} --final`. Each such run appends a row to the "Test-set
+  evaluation log" in `docs/03_EXPERIMENTS.md`. Re-evaluating the same model on a test set → ask first. The official row is
+  always labelled "paper-comparable, leakage-affected".
 - **L6 Augmentation.** Train only. Geometric transforms applied identically to image and mask (albumentations `image=..., mask=...`).
   No vertical flips. No augmentation on val/test.
 - **L7 Same splits for baselines.** Baselines and shortcut probes use the same folds and test sets as the main models.

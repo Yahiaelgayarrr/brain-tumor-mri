@@ -1,6 +1,6 @@
 # Director State — snapshot for handover
 
-Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
+Last updated: 2026-11-24 ~22:45 (Cairo). Director session 1.
 
 ## 1. Where we are
 - Director setup: Step A ✅ (charter, plan), Step B ✅ (decisions D-001–D-017, rubric map), Step C ✅ (CLAUDE.md, skeletons, literature verification), Step D ✅ (P0 prompt, Phase 1 brief, Sub-Director prompt).
@@ -40,12 +40,17 @@ Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
 - D-015 Rule-based location; side only for axial/coronal; orientation verified on sample.
 - D-016 Grad-CAM vs masks: pointing game + energy, vs centre and uniform baselines.
 - D-017 Scripts + YAML + JSON + git (private GitHub repo); run IDs P<phase>-<TASK>-<NNN>.
+- D-018 Headline test = internal grouped hold-out (≈1,000 from official train, split groups = tier-1 ∪ NCC≥0.95 [0.93–0.97] ∪ tier-2); dev ≈4,000 → 5 folds; official = paper-comparable (leakage-affected); clean-t1/t2 = sensitivity; 6 label-conflict images excluded.
 
 ## 4. Verified facts (do not re-research)
 - BRISC counts: train gl 1,147 / me 1,329 / pi 1,457 / nt 1,067; test 254 / 306 / 300 / 140. Planes train ax 1,550 / co 1,660 / sa 1,790; test 387 / 316 / 297. Seg = 4,793 tumor images only.
 - BRISC IoU is foreground-only; weighted mIoU weighted by tumor-type sample counts; U-Net 75.7, best SaberNet 80.6. EfficientNet-B0 99.20% (official test), ResNet50 98.20%.
 - BRISC: dedup before split; same-subject cases separated across splits "as much as possible"; same-subject images may remain within a split; manifest has sha256 + dimensions.
 - arXiv 2610.00421 and 2611.11793 verified (see 05_LITERATURE). BDNeuro v8 verified; 72% of it duplicates the Kaggle composite.
+- **P1 finding (2026-11-24):** 566/1,000 official test images (56.6%) have a train near-duplicate at NCC ≥ 0.98 (flat 0.97–0.99);
+  477/616 train↔test pairs are horizontal mirrors; 101 test images pixel-identical to train (L vs RGB). Per class: gl 27.2%,
+  me 90.8%, pi 73.0%, nt 0%. Within train largest tier-1 cluster = 6. 3 cross-label pairs (6 images, me vs pi). NCC 0.96–0.98 =
+  neighbouring slices. Sources: p1_duplicates_near.json, p1_duplicates_exact.json, p1_dup_causes.json.
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -58,6 +63,9 @@ Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
 - **A7** (2026-11-24, in response to P0 QUESTION): project gets its own `.venv` (Python 3.11, uv) with torch/torchvision/torchaudio
   pinned to the versions verified in `~/projects/raff/.venv` (torch 2.15.0+cu132), installed from the PyTorch cu132 index;
   pins in `requirements-torch.txt`; raff's venv is read only for version lookup, never modified. CLAUDE.md §3 and D-002 updated — applied by Builder in P0.
+- **A8** (2026-11-24, P1 escalation): D-018 added; D-001 revisit outcome; D-006, D-007, D-012 amended; D-010 flip note; charter v1.1
+  (§2, §8, §9, §12); CLAUDE.md §4 and L1/L2/L5; plan P2/P3 criteria + status log. Applied by the Director; delivered to the repo as
+  updated files (`docs_A8.zip`), committed by the user. Pending: 06_RUBRIC_MAP step-8 wording → updated by the Builder in P1.7.
 
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
@@ -73,5 +81,7 @@ Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. Phase 1 Sub-Director chat (Opus 5.5, high) → P1 short report to Director by Nov 25 12:00.
+1. Phase 1 Sub-Director chat (Opus 5.5, high) → P1 short report to Director by Nov 25 12:00. Open items announced for that report:
+   plane-label discrepancy E-1, file-property shortcut RF-1, possible non-T1CE images.
+2. Director writes PHASE_2_BRIEF (split groups, internal-test, dev folds, preprocessing, clean lists) after reviewing the P1 report.
 2. User: Kaggle token installed in `~/.kaggle/` before P1; optional `.wslconfig` memory=20GB.
