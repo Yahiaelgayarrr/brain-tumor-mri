@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-017",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T23:14:57+02:00",
-  "git_hash": "d2fac4a",
+  "timestamp": "2026-11-24T23:51:36+02:00",
+  "git_hash": "61eaa26",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -565,5 +565,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "ecfb5181ec51adf85fed785e3f25b6f459d071908602e3ec4ff73958b98b7d9f"
+  "code_hash": "2f615f1bfc3f65cbc1823c00ac158c963158c50c74f110efdaedcb6fd60ea965"
 }

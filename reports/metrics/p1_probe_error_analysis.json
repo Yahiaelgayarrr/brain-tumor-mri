@@ -1,0 +1,370 @@
+{
+  "run_id": "P1-AUD-018",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T23:54:21+02:00",
+  "git_hash": "61eaa26",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "official test (read-only analysis of saved audit)",
+  "metrics": {
+    "question": "Which official-test meningioma images do the binary header probes call 'no tumor', and what do they have in common?",
+    "train_subsampling_by_class": {
+      "gl": {
+        "grayscale (n/a)": 1038,
+        "4:2:0": 109
+      },
+      "me": {
+        "grayscale (n/a)": 549,
+        "4:2:0": 780
+      },
+      "no": {
+        "4:4:4": 52,
+        "4:2:0": 1015
+      },
+      "pi": {
+        "grayscale (n/a)": 697,
+        "4:2:0": 760
+      }
+    },
+    "test_subsampling_by_class": {
+      "gl": {
+        "grayscale (n/a)": 189,
+        "4:2:0": 65
+      },
+      "me": {
+        "grayscale (n/a)": 160,
+        "4:4:4": 115,
+        "4:2:0": 31
+      },
+      "no": {
+        "4:2:0": 140
+      },
+      "pi": {
+        "grayscale (n/a)": 233,
+        "4:2:0": 67
+      }
+    },
+    "train_images_with_444": {
+      "n": 52,
+      "classes": {
+        "no": 52
+      }
+    },
+    "test_images_with_444": {
+      "n": 115,
+      "classes": {
+        "me": 115
+      }
+    },
+    "test_meningioma": {
+      "n": 306,
+      "with_444": 115,
+      "with_444_and_leaked_t1": 97,
+      "with_444_pil_mode": {
+        "RGB": 115
+      },
+      "with_444_jpeg_qt_chroma_mean": {
+        "13.921875": 115
+      }
+    },
+    "saved_probe_errors": [
+      {
+        "config": "a-binary-lr",
+        "run_id": "P1-PRB-002",
+        "tumor_called_no_tumor": 115,
+        "no_tumor_called_tumor": 0,
+        "errors_per_source_class": {
+          "gl": 0,
+          "me": 115,
+          "pi": 0,
+          "no": 0
+        }
+      },
+      {
+        "config": "a-binary-hgb",
+        "run_id": "P1-PRB-003",
+        "tumor_called_no_tumor": 115,
+        "no_tumor_called_tumor": 0,
+        "errors_per_source_class": {
+          "gl": 0,
+          "me": 115,
+          "pi": 0,
+          "no": 0
+        }
+      },
+      {
+        "config": "b-binary-lr",
+        "run_id": "P1-PRB-006",
+        "tumor_called_no_tumor": 115,
+        "no_tumor_called_tumor": 0,
+        "errors_per_source_class": {
+          "gl": 0,
+          "me": 115,
+          "pi": 0,
+          "no": 0
+        }
+      },
+      {
+        "config": "b-binary-hgb",
+        "run_id": "P1-PRB-007",
+        "tumor_called_no_tumor": 115,
+        "no_tumor_called_tumor": 0,
+        "errors_per_source_class": {
+          "gl": 0,
+          "me": 115,
+          "pi": 0,
+          "no": 0
+        }
+      }
+    ],
+    "tumor_called_no_tumor_counts_distinct": [
+      115
+    ],
+    "all_errors_are_meningioma": true,
+    "count_match_444_vs_errors": true,
+    "no_tumor_444_share_train": {
+      "n_444": 52,
+      "n": 1067
+    },
+    "verified": {
+      "444_in_train_only_on_no_tumor": true,
+      "all_binary_header_errors_are_meningioma": true,
+      "n_444_test_meningioma_equals_n_errors": true,
+      "image_level_overlap_computed": false
+    },
+    "limit": "Per-image predictions were not saved by the E2 audit, so the image-level overlap between the errors and the 4:4:4 meningioma images is not computed; the statement is a count identity (115 errors, all meningioma; 115 meningioma with 4:4:4). A second scoring of the official test is forbidden by CLAUDE.md L5 without asking.",
+    "no_refit_no_new_test_evaluation": true
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet",
+    "reports/metrics/p1_probe_test_audit.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "2f615f1bfc3f65cbc1823c00ac158c963158c50c74f110efdaedcb6fd60ea965"
+}

@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: probes probes-test probes-docs env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -58,3 +58,21 @@ preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)
 probes-docs:
 	$(PY) -m btmri.audit.probe_docs --config configs/audit.yaml
+
+# P1.7: the same steps as `data` but without the Kaggle download (offline rebuild from data/raw).
+data-offline:
+	$(PY) -m btmri.data.index --config configs/audit.yaml
+	$(PY) -m btmri.audit.p1_dataset_summary --config configs/audit.yaml
+	$(PY) -m btmri.audit.p1_cls_seg_mapping --config configs/audit.yaml
+	$(PY) -m btmri.audit.p1_counts_figure --config configs/audit.yaml
+
+# read-only analysis of the saved E2 audit + metadata (no model fit, no test scoring)
+probe-errors:
+	$(PY) -m btmri.audit.probe_error_analysis --config configs/audit.yaml
+
+# compare every p1_*.json `metrics` section with git HEAD
+repro-check:
+	$(PY) -m btmri.audit.repro_check --config configs/audit.yaml
+
+# P1 rebuild from data/raw. Deliberately does NOT include `probes-test` (official-test audit, CLAUDE.md L5).
+p1-reproduce: data-offline audit probes probe-errors probes-docs repro-check

@@ -1,13 +1,19 @@
 # Data Audit — BRISC 2025
 
 Rubric mapping and rationale: D-003, `docs/06_RUBRIC_MAP.md`. Every finding = number + JSON path + figure path.
-Status: skeleton (filled in P1, extended in P2).
+Status: P1 complete (§0–§8 filled in P1.7); §9–§11 are filled in P2.
 
 ## 0. Summary of findings
-_TBD (P1 final task): 5–10 bullet findings, each with its number and evidence path._
+_Phase 1 final (P1.7). Eight findings in order of importance; each has its number and its evidence path (JSON under `reports/metrics/`, figure under `reports/figures/`). Detail is in §1–§8; the rebuild from `data/raw` reproduces every P1 JSON (`reports/metrics/p1_reproducibility_check.json`)._
 
-**Findings so far (the final list is completed in the P1 final task):**
-1. **Official train↔test leakage: 56.6% of the official test images (566/1,000) have a near-duplicate in the official train set (meningioma 90.8%, pituitary 73.0%, glioma 27.2%, no-tumor 0%), mostly mirrored copies → D-018 (internal grouped hold-out is the headline test)** — `reports/metrics/p1_dup_threshold_decision.json` `metrics.leakage_at_0.98`; details in §2.
+1. **Official train↔test leakage: 56.6% of the official test images (566 / 1,000) have a near-duplicate in the official train set** (NCC ≥ 0.98, all 8 flips/rotations). Per class: glioma 27.2%, meningioma 90.8%, pituitary 73.0%, no-tumor 0%. 81.6% of the leaked images are mirrored copies (462 of 566) and 16.6% are pixel-identical re-encodes (94). The share is flat from threshold 0.97 to 0.995 (56.9% → 56.5%). → **D-018: the internal grouped hold-out is the headline test; the official test is reported as "paper-comparable, leakage-affected".** — `p1_dup_threshold_decision.json` `metrics.leakage_at_0.98`, `p1_dup_pairs_random.json` `metrics.leaked_test_images_cause_of_best_train_match`; figures `p1_dup_threshold_sweep.png`, `p1_dup_pairs_random.png` (§2).
+2. **File-property shortcut — red flag.** Probes that never see anatomy separate the classes: the binary file-metadata probe reaches balanced accuracy 0.997 in grouped CV and 0.933 on the official test (chance 0.50). Four-class: up to 0.837 CV with metadata + global intensity (HGB), and 0.915 CV / 0.936 official with an 8×8 grayscale thumbnail (HGB), against chance 0.25 and the 0.80 red-flag line. Label-shuffle and Dummy rows sit at chance (0.503 and 0.495–0.500), so the pipelines are sound. The 8×8 thumbnail result mixes layout/plane with possible neighbouring-slice leakage inside the E1 folds, so it is not a pure shortcut. — `p1_probe_cv.json` `metrics.configs`, `p1_probe_test_audit.json` `metrics.runs`; figure `p1_probe_results.png` (§7).
+3. **The shortcut is fragile.** On the official test the binary header probes call 115 meningioma images "no tumor" (all of their errors are meningioma; meningioma recall 0.624). Exactly 115 official-test meningioma images carry JPEG chroma subsampling 4:4:4 (all RGB, all with the same chroma quantization mean 13.92), a setting that in train appears only on no-tumor images (52 of 52 train 4:4:4 images are no-tumor; no test no-tumor image has it). The two counts are equal and the 4:4:4 setting is a feature the probes use (JPEG settings dominate the permutation importance), so this is the explanation that fits. **Limit:** the E2 audit saved confusion counts, not per-image predictions, so the image-by-image overlap is not computed (it would need a second scoring of the official test, which L5 forbids without asking). 97 of the 115 also have a train near-duplicate. — `p1_probe_error_analysis.json` `metrics.verified`, `metrics.test_meningioma`, `metrics.train_images_with_444` (§7).
+4. **Label conflicts: 3 pairs / 6 images** — the same picture (NCC 0.9999, mirrored) under two tumor labels (meningioma vs pituitary): 2 pairs in train, 1 in test. They are excluded from training, dev folds, internal-test and clean sets (D-018). — `p1_dup_threshold_decision.json` `metrics.label_conflicts`; `data/processed/label_conflicts.csv`; figure `p1_dup_label_conflicts.png` (§2).
+5. **Suspected non-MRI / non-T1-CE content (visual impression, not measured).** One cluster, c00260 (4 images: train_01303, train_01384, test_00261, test_00314), looks like a CT scan (flat grey brain, thick white skull); recommended for exclusion, **Director decision pending**. One meningioma image looks FLAIR-like, and three no-tumor images look non-contrast T1/FLAIR-like (a possible sequence-level shortcut, RF-1). — `p1_outlier_gallery.json` `metrics.tiles[].visual_verdict`, `p1_outliers.json` `metrics.recommended_p2_actions`; figure `p1_outlier_gallery.png` (§4).
+6. **Plane labels are not fully reliable.** The release's filename plane codes differ from the paper's class × plane table (5 of 6 plane-total cells differ, largest 3.48%; escalation E-1) and 43 images sit in the 29 cross-plane duplicate pairs (the same slice labelled with two planes). Class counts are not affected. — `p1_dataset_summary.json` `metrics.counts_vs_paper`, `p1_missing_summary.json` `metrics.image_issue_categories`; figure `p1_counts_vs_paper.png` (§1, §3).
+7. **Data integrity is clean.** 0 unreadable files; 15,586 of 15,586 release-manifest files verified (0 sha256 mismatches); 0 missing, empty or size-mismatched masks; 0 folder-vs-filename label disagreements; 0 truly missing metadata cells. The raw masks have PNG edge ringing (10–18 distinct values) but 0 pixels in the ambiguous band 32–223, so binarizing at 127 is stable. — `p1_dataset_summary.json`, `p1_cls_seg_mapping.json`, `p1_type_checks.json`, `p1_missing_summary.json` (§1, §3).
+8. **Class balance.** The 4 classes are balanced (largest share 29.1% in train); tumor vs no-tumor is imbalanced (78.7% / 21.3% train, 86.0% / 14.0% test). At pixel level the tumor is small: background : foreground = 61.5 : 1 on train tumor images (about 1 : 61 foreground to background). — `p1_class_balance.json` `metrics.binary_tumor_vs_no_tumor`, `p1_pixel_balance.json` `metrics.pooled_pixel_shares`; figures `p1_class_balance_bars.png`, `p1_pixel_balance.png` (§6).
 
 ### P1.1 — dataset source, download verification, counts, mapping (run P1-AUD-001 / P1-AUD-002)
 Note on class codes: **nt (plan docs) = no (BRISC filenames)**; code, configs and tests use `no`.
@@ -842,6 +848,22 @@ _P1.6, runs P1-PRB-001 (`reports/metrics/p1_probe_cv.json`) and P1-PRB-002…013
 *Figure `reports/figures/p1_probe_importance.png`: top-10 permutation importances of the HGB probes on feature sets (a) and (b), binary and 4-class.*
 <!-- p1.6-probes:end -->
 
+**Error analysis of the binary header probes on the official test (P1.7, run P1-AUD-018; no re-fit, no new test evaluation)** — `reports/metrics/p1_probe_error_analysis.json`. Computed only from `metadata.parquet` and the saved E2 audit (CLAUDE.md L5 untouched).
+
+| Fact | Value | Path |
+|---|---|---|
+| Official-test meningioma called "no tumor" by the binary (a)/(b) probes (all four runs agree) | 115 | `metrics.tumor_called_no_tumor_counts_distinct` |
+| … errors in any other source class (glioma, pituitary, no-tumor) | 0 | `metrics.all_errors_are_meningioma` = True |
+| Official-test meningioma with JPEG chroma subsampling 4:4:4 | 115 of 306 | `metrics.test_meningioma.with_444` |
+| … of these RGB, with chroma quantization mean 13.92 | 115, 115 | `metrics.test_meningioma.with_444_pil_mode`, `.with_444_jpeg_qt_chroma_mean` |
+| … of these with a train near-duplicate (tier 1) | 97 | `metrics.test_meningioma.with_444_and_leaked_t1` |
+| Train images with 4:4:4 (all classes) | 52, all no-tumor | `metrics.train_images_with_444` |
+| Test images with 4:4:4 | 115, all meningioma | `metrics.test_images_with_444` |
+| Count identity: 4:4:4 meningioma = errors | True | `metrics.verified.n_444_test_meningioma_equals_n_errors` |
+| Image-by-image overlap computed | False | `metrics.verified.image_level_overlap_computed` |
+
+Reading: in train, 4:4:4 never occurs on a tumor image, so a header probe learns "4:4:4 ⇒ no-tumor". On the official test, 115 meningioma images carry exactly that setting, and the probe misses 115 meningioma images. The equality of the two counts, and the fact that all errors are meningioma, make the 4:4:4 setting the explanation that fits; the image-level overlap is not shown because the audit did not save per-image predictions. This also means the shortcut probe works on train mainly because the tumor and no-tumor images were exported differently, and stops working where the export differs.
+
 **Interpretation (plain words; every number is in the tables above).**
 - *The probes are real, not a pipeline artefact.* The Dummy baselines and the label-shuffle run sit at chance, so the pipelines carry no leak of their own; everything above chance comes from the features. (The Dummy `stratified` std is ≈ 0 only because the fixed seed draws the same random predictions in every fold; read it as one chance draw.) A first label-shuffle variant that scrambled only the training labels gave a single far-from-chance draw because the features separate the true labels almost perfectly (a random coefficient sign flips a fold); the repeated version of that variant averages to chance (`metrics.label_shuffle.train_only_variant`), and the whole-pool shuffle is the pass/fail row.
 - *Binary, tumor vs no-tumor.* A balanced accuracy ≥ 0.90 from the file header alone was expected and is reported, not hidden. Permutation importance shows one feature does almost all the work: the JPEG chroma quantization level (`jpeg_qt_chroma_mean`; it is missing for grayscale JPEGs), then the chroma subsampling code. That is an encoder/source fingerprint: the no-tumor images were saved with different JPEG settings than the tumor images, i.e. they come from a different source. This is a **source shortcut**, not anatomy.
@@ -854,10 +876,26 @@ _P1.6, runs P1-PRB-001 (`reports/metrics/p1_probe_cv.json`) and P1-PRB-002…013
 
 **After standardization (P2):** _TBD_ — `p2_probe_cv.json`, `p2_probe_internal_test.json` (D-018 folds and internal-test).
 
-## 8. Label sanity
-- Folder vs filename label agreement: _TBD_
-- Plane-code validity: _TBD_
-- (P8, optional) label-noise candidates via out-of-fold confidence: _TBD_
+## 8. Label sanity and recommendations for Phase 2
+### 8.1 Label sanity
+- **Folder vs filename label agreement:** 0 disagreements in 6,000 images; labels come from the folder name and the filename code only (CLAUDE.md §5) — `reports/metrics/p1_type_checks.json` `metrics.folder_vs_filename_class_mismatch.n`, `reports/metrics/p1_dataset_summary.json` `metrics.counts_vs_paper.cls_folder_vs_filename_class_disagreements`.
+- **Plane-code validity:** 0 invalid plane codes — `p1_type_checks.json` `metrics.invalid_plane_codes`. Validity is not reliability: the plane counts differ from the paper's table (E-1; §1) and 43 images lie in the 29 cross-plane duplicate pairs, i.e. the same slice carries two plane codes (`p1_missing_summary.json` `metrics.image_issue_categories`, category `plane_label_inconsistency_cross_plane_pair_ge_0.98`; `p1_duplicates_near.json` `metrics.sweep[threshold=0.98].cross_plane_pairs`). Plane labels are treated as noisy.
+- **Cross-class label conflicts:** 3 pairs / 6 images (finding 4, §2) — `data/processed/label_conflicts.csv`.
+- (P8, optional) label-noise candidates via out-of-fold confidence: not done in P1.
+
+### 8.2 Recommendations for Phase 2 (answers Brief question 7; nothing was removed in P1)
+Each item lists the evidence. Items marked **Director** need a decision before P2 applies them.
+
+| # | Recommendation | Evidence |
+|---|---|---|
+| R1 | **Split groups (D-018).** Candidate: build the groups with the union-find over all 6,000 images at NCC ≥ 0.95 (D-018 range 0.93–0.97; tier-1 links plus looser links so neighbouring slices also stay together); the final value is chosen in P2 from the sweep and visual review. Largest group at 0.95: 14 images (0.28% of train), far below the 2% revisit trigger (100 images); 0.93–0.98 all stay below it. Exact pairs always included. | `p1_duplicates_near.json` `metrics.split_grouping_inputs` (table in §2) |
+| R2 | **Label conflicts.** Exclude the 6 images of `label_conflicts.csv` from training, dev folds, internal-test and clean sets; they stay only in the official-test row (D-018). | `p1_dup_threshold_decision.json` `metrics.label_conflicts`; `data/processed/label_conflicts.csv` |
+| R3 | **CT candidate — Director.** Cluster c00260 (4 images; train_01303, train_01384, test_00261, test_00314) appears to be CT, not MRI; recommend excluding it from training/dev/internal-test/clean sets if the Director agrees. | `p1_outliers.json` `metrics.recommended_p2_actions.ct_candidate_cluster_c00260`; figure `p1_outlier_gallery.png` tile #O27 |
+| R4 | **D-004 crop fallback on narrow frames.** 24 images have `brain_frac` < 0.20 (narrow-frame no-tumor slices such as 216×369 vertex/orbit-level images). The D-004 fallback (brain < 30% of the image → keep the full image) would keep the black frame on them; check in P2 that the crop fires or that the full-image fallback is acceptable, and report mask pixels lost (must be 0). | `p1_metadata_describe.json` `metrics.brain_frac_below_0.20`; `p1_outliers.json` `metrics.recommended_p2_actions.narrow_frame_slices` |
+| R5 | **Re-run the probes after standardization**, on D-018 dev folds and internal-test, and add a thumbnail probe on the cropped images, so that layout (head shape, slice plane) can be separated from anatomy and from neighbouring-slice leakage. Fill the "After standardization" slot in §7. | `p1_probe_cv.json`; §7 interpretation |
+| R6 | **JPEG re-encoding traces stay inside the pixels.** Standardization removes the header features (file size, JPEG tables, subsampling, mode) by construction but not the compression artefacts and global intensity that the original encoder left in the pixels (D-004 consequence). Measure it in P2 with probes (b) and (c) and report it. | §7 "Implication for D-004 / P2"; `p1_probe_error_analysis.json` (JPEG settings differ by source) |
+| R7 | **Plane classifier evaluation.** Treat filename plane labels as noisy (E-1, 43 images in cross-plane pairs): report per-plane results with that caveat and exclude the cross-plane pairs from the plane-label evaluation or list them separately. | `p1_missing_summary.json` `metrics.image_issue_categories`; `p1_dataset_summary.json` `metrics.counts_vs_paper` |
+| R8 | **Possible sequence shortcut (RF-1).** Look at the no-tumor class in P2 (3 gallery tiles look non-contrast T1/FLAIR-like) and at the one FLAIR-like meningioma; visual impressions only. | `p1_outlier_gallery.json` `metrics.tiles[].visual_verdict` |
 
 ## 9. Preprocessing effects (P2)
 - Contour crop success rate, fallbacks, mask pixels lost (must be 0): _TBD_
