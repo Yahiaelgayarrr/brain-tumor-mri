@@ -1,0 +1,33 @@
+# Phase 1 audit config — every P1 script reads this file (CLAUDE.md §4).
+seed: 42
+dataset:
+  slug: briscdataset/brisc2025
+  search_term: brisc2025
+  zip_name: brisc2025.zip
+paths:
+  raw_dir: data/raw/brisc2025        # unzip target (the zip contains a nested brisc2025/ folder)
+  zip_dir: data/raw/_zips
+  processed_dir: data/processed
+  manifest_csv: data/processed/manifest.csv
+  download_info: data/processed/download_info.json   # zip sha256, Kaggle metadata, list row
+  metrics_dir: reports/metrics
+release_manifest:
+  subdir: brisc2025                  # folder inside raw_dir that holds manifest.csv/json (paths in it are relative to it)
+  csv: manifest.csv
+  json: manifest.json
+tolerance_pct: 1.0                   # STOP if any total differs from the paper by more than this (D-001)
+# Expected counts from the paper (D-001, Table 1). Codes follow the REAL filenames: no-tumor = "no" (quoted: bare no is YAML false).
+expected:
+  cls_class:
+    train: {gl: 1147, me: 1329, pi: 1457, "no": 1067}
+    test:  {gl: 254,  me: 306,  pi: 300,  "no": 140}
+  cls_plane:
+    train: {ax: 1550, co: 1660, sa: 1790}
+    test:  {ax: 387,  co: 316,  sa: 297}
+  seg_tumor_total: 4793
+  cls_total: {train: 5000, test: 1000}
+mapping:
+  list_cap: 200                      # max items written per list in the mapping JSON (counts always complete)
+  pixel_compare_workers: 8
+index:
+  workers: 8

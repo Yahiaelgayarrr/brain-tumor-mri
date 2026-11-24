@@ -18,3 +18,6 @@ pytest
 streamlit
 pillow
 kaggle
+
+# transitive dep of kaggle (P1.1-fix1)
+six==1.17.0

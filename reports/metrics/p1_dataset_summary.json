@@ -1,0 +1,766 @@
+{
+  "run_id": "P1-AUD-001",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T21:50:24+02:00",
+  "git_hash": "ce5f025",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "source": {
+      "slug": "briscdataset/brisc2025",
+      "lastUpdated": "2025-11-04 17:11:56.713000",
+      "kaggle_size_bytes": "262284213",
+      "version_note": "version number not exposed by API; identify the release by lastUpdated + zip sha256",
+      "licenses": [
+        {
+          "name": "Attribution 4.0 International (CC BY 4.0)"
+        }
+      ],
+      "zip_name": "brisc2025.zip",
+      "zip_bytes": 262284213,
+      "zip_sha256": "edc2295d0eb6be19aa4ecee74974db0efbb5e088ddcdfde5229e3e2bfb0d010b",
+      "zip_entries": 15591
+    },
+    "layout_tree": [
+      {
+        "dir": ".",
+        "depth": 0,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025",
+        "depth": 1,
+        "is_leaf": false,
+        "n_files": 5,
+        "extensions": {
+          ".sha256": 2,
+          ".json": 1,
+          ".csv": 1,
+          ".md": 1
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task",
+        "depth": 2,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025/classification_task/test",
+        "depth": 3,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025/classification_task/test/glioma",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 254,
+        "extensions": {
+          ".jpg": 254
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/test/meningioma",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 306,
+        "extensions": {
+          ".jpg": 306
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/test/no_tumor",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 140,
+        "extensions": {
+          ".jpg": 140
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/test/pituitary",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 300,
+        "extensions": {
+          ".jpg": 300
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/train",
+        "depth": 3,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025/classification_task/train/glioma",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 1147,
+        "extensions": {
+          ".jpg": 1147
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/train/meningioma",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 1329,
+        "extensions": {
+          ".jpg": 1329
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/train/no_tumor",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 1067,
+        "extensions": {
+          ".jpg": 1067
+        }
+      },
+      {
+        "dir": "brisc2025/classification_task/train/pituitary",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 1457,
+        "extensions": {
+          ".jpg": 1457
+        }
+      },
+      {
+        "dir": "brisc2025/segmentation_task",
+        "depth": 2,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025/segmentation_task/test",
+        "depth": 3,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025/segmentation_task/test/images",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 860,
+        "extensions": {
+          ".jpg": 860
+        }
+      },
+      {
+        "dir": "brisc2025/segmentation_task/test/masks",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 860,
+        "extensions": {
+          ".png": 860
+        }
+      },
+      {
+        "dir": "brisc2025/segmentation_task/train",
+        "depth": 3,
+        "is_leaf": false,
+        "n_files": 0,
+        "extensions": {}
+      },
+      {
+        "dir": "brisc2025/segmentation_task/train/images",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 3933,
+        "extensions": {
+          ".jpg": 3933
+        }
+      },
+      {
+        "dir": "brisc2025/segmentation_task/train/masks",
+        "depth": 4,
+        "is_leaf": true,
+        "n_files": 3933,
+        "extensions": {
+          ".png": 3933
+        }
+      }
+    ],
+    "files_total": 15591,
+    "files_by_task_role": {
+      "classification/image": 6000,
+      "other/other": 5,
+      "segmentation/image": 4793,
+      "segmentation/mask": 4793
+    },
+    "other_files": [
+      "brisc2025/README.md",
+      "brisc2025/manifest.csv",
+      "brisc2025/manifest.csv.sha256",
+      "brisc2025/manifest.json",
+      "brisc2025/manifest.json.sha256"
+    ],
+    "release_manifest": {
+      "found": true,
+      "csv_rows": 15586,
+      "files_on_disk_images_masks": 15586,
+      "listed_but_missing_on_disk": [],
+      "n_listed_but_missing_on_disk": 0,
+      "on_disk_but_not_listed": [],
+      "n_on_disk_but_not_listed": 0,
+      "n_verified_pairs": 15586,
+      "n_sha256_mismatch": 0,
+      "sha256_mismatch": [],
+      "n_dimension_mismatch": 0,
+      "dimension_mismatch": [],
+      "n_filesize_mismatch": 0,
+      "n_label_field_mismatch": 0,
+      "csv_file_sha256_matches_sidecar": true,
+      "json_file_sha256_matches_sidecar": true,
+      "json_rows": 15586,
+      "json_csv_sha256_agree": true
+    },
+    "counts_vs_paper": {
+      "cls_total_images": 6000,
+      "tables": {
+        "cls_split_class_plane_observed": {
+          "train/gl/ax": 394,
+          "train/gl/co": 430,
+          "train/gl/sa": 323,
+          "train/me/ax": 423,
+          "train/me/co": 426,
+          "train/me/sa": 480,
+          "train/pi/ax": 426,
+          "train/pi/co": 510,
+          "train/pi/sa": 521,
+          "train/no/ax": 352,
+          "train/no/co": 310,
+          "train/no/sa": 405,
+          "test/gl/ax": 85,
+          "test/gl/co": 81,
+          "test/gl/sa": 88,
+          "test/me/ax": 137,
+          "test/me/co": 86,
+          "test/me/sa": 83,
+          "test/pi/ax": 124,
+          "test/pi/co": 90,
+          "test/pi/sa": 86,
+          "test/no/ax": 52,
+          "test/no/co": 48,
+          "test/no/sa": 40
+        }
+      },
+      "cells": [
+        {
+          "cell": "cls:train:gl",
+          "observed": 1147,
+          "expected": 1147,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:train:me",
+          "observed": 1329,
+          "expected": 1329,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:train:pi",
+          "observed": 1457,
+          "expected": 1457,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:train:no",
+          "observed": 1067,
+          "expected": 1067,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "plane:train:ax",
+          "observed": 1595,
+          "expected": 1550,
+          "diff": 45,
+          "pct_diff": 2.903225806451613
+        },
+        {
+          "cell": "plane:train:co",
+          "observed": 1676,
+          "expected": 1660,
+          "diff": 16,
+          "pct_diff": 0.963855421686747
+        },
+        {
+          "cell": "plane:train:sa",
+          "observed": 1729,
+          "expected": 1790,
+          "diff": -61,
+          "pct_diff": -3.4078212290502794
+        },
+        {
+          "cell": "total:train",
+          "observed": 5000,
+          "expected": 5000,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:test:gl",
+          "observed": 254,
+          "expected": 254,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:test:me",
+          "observed": 306,
+          "expected": 306,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:test:pi",
+          "observed": 300,
+          "expected": 300,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "cls:test:no",
+          "observed": 140,
+          "expected": 140,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "plane:test:ax",
+          "observed": 398,
+          "expected": 387,
+          "diff": 11,
+          "pct_diff": 2.842377260981912
+        },
+        {
+          "cell": "plane:test:co",
+          "observed": 305,
+          "expected": 316,
+          "diff": -11,
+          "pct_diff": -3.481012658227848
+        },
+        {
+          "cell": "plane:test:sa",
+          "observed": 297,
+          "expected": 297,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "total:test",
+          "observed": 1000,
+          "expected": 1000,
+          "diff": 0,
+          "pct_diff": 0.0
+        },
+        {
+          "cell": "total:all",
+          "observed": 6000,
+          "expected": 6000,
+          "diff": 0,
+          "pct_diff": 0.0
+        }
+      ],
+      "max_abs_pct_diff": 3.481012658227848,
+      "n_cells_differing": 5,
+      "sums_consistent": true,
+      "cls_folder_vs_filename_class_disagreements": {
+        "n": 0,
+        "paths": []
+      },
+      "cls_folder_vs_filename_split_disagreements": {
+        "n": 0,
+        "paths": []
+      },
+      "segmentation": {
+        "n_images": 4793,
+        "n_masks": 4793,
+        "expected_total": 4793,
+        "per_split": {
+          "train": {
+            "images": 3933,
+            "masks": 3933,
+            "expected_sum_of_tumor_classes": 3933,
+            "per_class": {
+              "gl": 1147,
+              "me": 1329,
+              "pi": 1457,
+              "no": 0
+            },
+            "per_class_masks": {
+              "gl": 1147,
+              "me": 1329,
+              "pi": 1457,
+              "no": 0
+            },
+            "per_plane": {
+              "ax": 1243,
+              "co": 1366,
+              "sa": 1324
+            },
+            "per_class_plane": {
+              "gl/ax": 394,
+              "gl/co": 430,
+              "gl/sa": 323,
+              "me/ax": 423,
+              "me/co": 426,
+              "me/sa": 480,
+              "pi/ax": 426,
+              "pi/co": 510,
+              "pi/sa": 521,
+              "no/ax": 0,
+              "no/co": 0,
+              "no/sa": 0
+            }
+          },
+          "test": {
+            "images": 860,
+            "masks": 860,
+            "expected_sum_of_tumor_classes": 860,
+            "per_class": {
+              "gl": 254,
+              "me": 306,
+              "pi": 300,
+              "no": 0
+            },
+            "per_class_masks": {
+              "gl": 254,
+              "me": 306,
+              "pi": 300,
+              "no": 0
+            },
+            "per_plane": {
+              "ax": 346,
+              "co": 257,
+              "sa": 257
+            },
+            "per_class_plane": {
+              "gl/ax": 85,
+              "gl/co": 81,
+              "gl/sa": 88,
+              "me/ax": 137,
+              "me/co": 86,
+              "me/sa": 83,
+              "pi/ax": 124,
+              "pi/co": 90,
+              "pi/sa": 86,
+              "no/ax": 0,
+              "no/co": 0,
+              "no/sa": 0
+            }
+          }
+        },
+        "unmatched_images_no_mask": [],
+        "n_unmatched_images_no_mask": 0,
+        "unmatched_masks_no_image": [],
+        "n_unmatched_masks_no_image": 0,
+        "seg_images_equal_sum_of_tumor_classes_per_split": true,
+        "seg_folder_vs_filename_split_disagreements": 0
+      },
+      "seg_total_pct_diff": 0.0
+    },
+    "unreadable_files": {
+      "n": 0,
+      "paths": [],
+      "errors": []
+    },
+    "parse_failures": {
+      "n": 0,
+      "paths": []
+    },
+    "no_tumor_code_in_files": "no (project docs say nt)",
+    "image_formats": {
+      "classification/image/JPEG": 6000,
+      "segmentation/image/JPEG": 4793,
+      "segmentation/mask/PNG": 4793
+    },
+    "image_sizes": {
+      "174x230": 3,
+      "180x218": 3,
+      "187x369": 21,
+      "200x210": 2,
+      "200x223": 12,
+      "200x235": 6,
+      "200x236": 3,
+      "200x252": 6,
+      "201x207": 6,
+      "201x210": 3,
+      "201x244": 1,
+      "201x251": 15,
+      "202x202": 3,
+      "202x223": 3,
+      "202x369": 19,
+      "204x249": 6,
+      "205x251": 6,
+      "206x245": 3,
+      "206x249": 6,
+      "208x243": 6,
+      "209x225": 3,
+      "209x241": 6,
+      "210x240": 12,
+      "210x369": 12,
+      "211x239": 6,
+      "212x237": 12,
+      "212x238": 6,
+      "213x236": 6,
+      "213x237": 9,
+      "214x216": 6,
+      "214x235": 6,
+      "215x220": 3,
+      "215x234": 6,
+      "216x216": 6,
+      "216x369": 354,
+      "217x232": 6,
+      "217x248": 1,
+      "219x234": 6,
+      "221x228": 3,
+      "224x216": 6,
+      "224x219": 6,
+      "224x223": 1,
+      "225x225": 50,
+      "226x212": 3,
+      "226x214": 6,
+      "226x223": 3,
+      "228x221": 6,
+      "229x223": 3,
+      "229x280": 1,
+      "230x235": 1,
+      "230x241": 3,
+      "230x274": 1,
+      "232x216": 1,
+      "232x261": 6,
+      "233x210": 1,
+      "233x218": 2,
+      "233x228": 1,
+      "233x243": 1,
+      "234x216": 6,
+      "236x216": 1,
+      "236x220": 1,
+      "236x221": 1,
+      "236x223": 1,
+      "236x226": 1,
+      "236x232": 1,
+      "236x236": 11,
+      "236x240": 1,
+      "236x269": 2,
+      "236x280": 1,
+      "236x294": 1,
+      "237x248": 1,
+      "238x212": 6,
+      "239x224": 6,
+      "239x248": 6,
+      "250x270": 3,
+      "251x273": 1,
+      "252x303": 6,
+      "253x239": 1,
+      "254x325": 3,
+      "255x236": 1,
+      "256x256": 92,
+      "257x248": 3,
+      "257x307": 6,
+      "257x320": 3,
+      "262x244": 1,
+      "262x308": 6,
+      "264x336": 3,
+      "272x331": 3,
+      "273x326": 6,
+      "278x280": 1,
+      "278x306": 6,
+      "286x356": 6,
+      "289x354": 6,
+      "290x339": 3,
+      "290x342": 6,
+      "291x340": 6,
+      "295x394": 6,
+      "298x354": 3,
+      "300x258": 3,
+      "300x345": 6,
+      "300x359": 3,
+      "300x412": 6,
+      "304x410": 6,
+      "305x337": 6,
+      "306x306": 6,
+      "306x365": 3,
+      "312x401": 6,
+      "313x393": 6,
+      "314x195": 3,
+      "314x358": 6,
+      "315x315": 6,
+      "315x341": 6,
+      "318x354": 6,
+      "323x342": 6,
+      "329x314": 3,
+      "330x355": 6,
+      "338x345": 6,
+      "341x372": 6,
+      "341x377": 6,
+      "341x395": 12,
+      "343x367": 6,
+      "351x398": 6,
+      "352x322": 3,
+      "360x378": 3,
+      "366x395": 6,
+      "367x395": 6,
+      "369x369": 363,
+      "369x395": 3,
+      "369x398": 6,
+      "374x370": 6,
+      "374x456": 3,
+      "400x400": 3,
+      "402x396": 6,
+      "411x396": 6,
+      "416x395": 6,
+      "420x264": 3,
+      "440x278": 3,
+      "441x427": 6,
+      "442x442": 26,
+      "450x446": 3,
+      "455x500": 15,
+      "456x501": 1,
+      "469x470": 1,
+      "470x432": 3,
+      "472x546": 6,
+      "474x474": 6,
+      "480x480": 6,
+      "485x510": 6,
+      "491x624": 6,
+      "497x320": 3,
+      "500x500": 1,
+      "502x502": 3,
+      "503x369": 3,
+      "504x488": 1,
+      "507x340": 3,
+      "507x362": 3,
+      "507x605": 6,
+      "512x512": 13889,
+      "513x522": 3,
+      "528x528": 1,
+      "528x581": 6,
+      "530x526": 6,
+      "534x674": 3,
+      "540x568": 3,
+      "552x527": 3,
+      "554x554": 15,
+      "591x650": 6,
+      "630x423": 6,
+      "645x439": 6,
+      "652x600": 1,
+      "685x681": 3,
+      "717x717": 1,
+      "721x903": 3,
+      "722x690": 6,
+      "733x781": 2,
+      "825x993": 3,
+      "900x741": 3,
+      "940x900": 3,
+      "1024x1024": 1,
+      "1149x1019": 3,
+      "1275x1427": 3,
+      "1280x1280": 3,
+      "1365x1365": 3
+    },
+    "pil_modes": {
+      "image/L": 5732,
+      "image/RGB": 5061,
+      "mask/L": 4793
+    },
+    "raw_dir_made_read_only": null,
+    "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+    "gate": {
+      "tolerance_pct": 1.0,
+      "max_abs_pct_diff_cls": 3.481012658227848,
+      "seg_total_pct_diff": 0.0
+    }
+  },
+  "artifacts": [
+    "data/processed/manifest.csv",
+    "data/processed/download_info.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  }
+}
