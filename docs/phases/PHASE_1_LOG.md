@@ -131,3 +131,27 @@ Run ID: P1-AUD-010 (`p1_dup_pairs_random.json`); `p1_duplicates_near.json` (P1-A
 - Label-conflict images: 2 test images (test_00426 me, test_00826 pi) and 4 train images; they stay in the official test row only (D-018) and are excluded elsewhere.
 
 **Local choices / notes:** the pair categories of `p1_dup_causes.json` are pair-level; the per-image cause split lives in `p1_dup_pairs_random.json` (image level, best train match). Existing P1.1 JSONs are regenerated so every JSON at HEAD carries the same `code_hash` (metrics unchanged); staged before committing this time. Test set touched: no (test images only counted for overlap). No model run; no row in `03_EXPERIMENTS.md`.
+
+## 2026-11-24 — P1.4 Missing values, outliers (Z / IQR / IsolationForest + gallery), imputation demo — STATUS: DONE
+Run IDs: P1-AUD-011 (`p1_missing_summary.json`), P1-AUD-012 (`p1_imputation_demo.json`), P1-AUD-013 (`p1_outliers.json`), P1-AUD-014 (`p1_outlier_gallery.json`). Decisions used: D-003 (no invented problems; demo labelled), D-004 (crop fallback context), D-017, D-018 (label conflicts). Read-only; nothing deleted or modified; no model, test set not used for anything fitted.
+
+**Sub-Director local decisions (as given):** MCAR 10% default (also 5%, 20%; allowed 5–20%); seeds 42, 0, 1; KNN k = 5 (allowed 3–10) on standardized features; IsolationForest contamination 0.02 (allowed auto or 0.01–0.05), seed 42; Z > 3 and 1.5×IQR limits from TRAIN, applied to test.
+
+**Builder local choices**
+- Z limits use the population std (ddof=0); quartiles are numpy linear interpolation.
+- nRMSE denominator = std of the feature over all train rows (true values), not only the hidden cells.
+- Audit populations use all 5,000 train rows (label-conflict images included: this is an audit, exclusion is P2/D-018).
+- Tiny/huge masks are fixed cut-offs (< 0.1 % / > 10 % of image) because the IQR lower fence is negative.
+- "Flagged by method" for Z/IQR = flagged on at least one of the 10 features (tumor-only features count for tumor images only).
+- Gallery: 36 tiles (spec said ~30; section (e) has 2 per class × 4 classes). An image can appear in two sections.
+- Files verified by opening all 6,000 images and 4,793 masks with PIL; orphan masks checked by stem in `segmentation_task/*`.
+- `plane_label_inconsistency` counts 43 images (the 29 cross-plane pairs at ≥ 0.98 involve 43 distinct images).
+
+**Results (numbers and paths in `04_DATA_AUDIT.md` §3–§4)**
+- 0 true missing metadata cells; 22,350 structural NA cells (jpeg chroma on grayscale JPEGs, mask_* on no-tumor, test_has_train_match on train).
+- Image categories reconcile with earlier JSONs: 0 corrupt, 0 empty masks, 0 size mismatch, 0 folder/filename disagreement, 6 label-conflict images, 24 brain_frac < 0.20, 238 multi-component masks, 4,793 non-binary raw masks (0 ambiguous pixels).
+- Imputation demo (10% MCAR): overall nRMSE mean ≈ 0.995, median ≈ 1.014, KNN ≈ 0.475 (JSON for exact values and the 5%/20% rows).
+- IsolationForest flags 2.0% of train (by construction) and 6.3% of test; flags concentrate in meningioma and no-tumor (test meningioma 18%). Z/IQR flag far more no-tumor images (non-square, small). Outliers are not class-neutral, so count-based removal would distort class balance.
+- The P1.3b review clusters: c00260 members are flagged on int_mean/int_std; c00264 members are mostly not flagged.
+
+**Problems / fixes:** none blocking. A scratch printout showed p = 1 for two chi-square rows because a p-value underflowed to 0.0 and my print used `p or 1`; the JSON stores 0.0 (shown as "<1e-300" in the doc). Gallery visual verdicts are left null for the Sub-Director. No row in `03_EXPERIMENTS.md` (no training or evaluation run); no test-set evaluation log entry. `06_RUBRIC_MAP.md`: Step 3 (% missing, Impute, Compare), Step 4 (Z, IQR, IF, Boxplots/scatter, mask area), Visualizations #6, #7, #9 → Done; Delete / Remove-cap / Retain stay Planned (P2).

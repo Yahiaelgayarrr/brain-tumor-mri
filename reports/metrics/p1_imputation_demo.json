@@ -1,0 +1,935 @@
+{
+  "run_id": "P1-AUD-012",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T23:04:58+02:00",
+  "git_hash": "3c1ada9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "train",
+  "metrics": {
+    "label": "DEMONSTRATION on simulated MCAR — the real metadata has 0 true missing values",
+    "n_train_rows": 5000,
+    "features": [
+      "width",
+      "height",
+      "aspect",
+      "file_bytes",
+      "int_mean",
+      "int_std",
+      "int_p1",
+      "int_p99",
+      "near_black_frac",
+      "brain_frac"
+    ],
+    "rates": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "seeds": [
+      42,
+      0,
+      1
+    ],
+    "knn_k": 5,
+    "scoring": "RMSE on masked cells only; nRMSE = RMSE / std of the true values of that feature over all train rows",
+    "feature_std_train": {
+      "width": 93.84621662592478,
+      "height": 69.3719699290715,
+      "aspect": 0.10798007845276826,
+      "file_bytes": 10390.794923233283,
+      "int_mean": 13.259826651171563,
+      "int_std": 8.807205443334766,
+      "int_p1": 1.9383289194561382,
+      "int_p99": 27.503660662413946,
+      "near_black_frac": 0.1503410912445075,
+      "brain_frac": 0.12872624502437985
+    },
+    "real_true_missing_in_features": 0,
+    "results_by_rate": {
+      "5%": {
+        "mean": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 96.78066660622017,
+              "rmse_std": 8.253124701676242,
+              "nrmse_mean": 1.031268708380565,
+              "nrmse_std": 0.08794307323622397
+            },
+            "height": {
+              "rmse_mean": 67.74478547457973,
+              "rmse_std": 5.647447494800267,
+              "nrmse_mean": 0.9765440644664484,
+              "nrmse_std": 0.08140820421525335
+            },
+            "aspect": {
+              "rmse_mean": 0.10619010486933216,
+              "rmse_std": 0.009929306329589181,
+              "nrmse_mean": 0.9834231127715002,
+              "nrmse_std": 0.0919549834734782
+            },
+            "file_bytes": {
+              "rmse_mean": 8532.939365217775,
+              "rmse_std": 951.4481348627818,
+              "nrmse_mean": 0.8212017875685875,
+              "nrmse_std": 0.09156644336569406
+            },
+            "int_mean": {
+              "rmse_mean": 13.802752106026583,
+              "rmse_std": 0.7880501571018576,
+              "nrmse_mean": 1.04094513971697,
+              "nrmse_std": 0.05943140719959788
+            },
+            "int_std": {
+              "rmse_mean": 8.161871255049535,
+              "rmse_std": 0.40289218593826676,
+              "nrmse_mean": 0.9267265658287086,
+              "nrmse_std": 0.04574574631311375
+            },
+            "int_p1": {
+              "rmse_mean": 2.4514040044276615,
+              "rmse_std": 0.8394383730784302,
+              "nrmse_mean": 1.2646997007687857,
+              "nrmse_std": 0.43307323367695627
+            },
+            "int_p99": {
+              "rmse_mean": 27.26025332515751,
+              "rmse_std": 2.747336569085915,
+              "nrmse_mean": 0.9911500021672,
+              "nrmse_std": 0.09988985112953996
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.15382488410617412,
+              "rmse_std": 0.003913779737327581,
+              "nrmse_mean": 1.0231725926214061,
+              "nrmse_std": 0.026032668147674933
+            },
+            "brain_frac": {
+              "rmse_mean": 0.12750474887510976,
+              "rmse_std": 0.0032160500345488692,
+              "nrmse_mean": 0.9905109004846779,
+              "nrmse_std": 0.024983638992497375
+            }
+          },
+          "overall_nrmse_mean": 1.0049642574774849,
+          "overall_nrmse_std": 0.06428777954302631,
+          "achieved_rate_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ]
+        },
+        "median": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 102.98235483269893,
+              "rmse_std": 8.685487974022696,
+              "nrmse_mean": 1.097352227242055,
+              "nrmse_std": 0.09255021977756905
+            },
+            "height": {
+              "rmse_mean": 73.21523451050372,
+              "rmse_std": 6.713166631023438,
+              "nrmse_mean": 1.055400828106247,
+              "nrmse_std": 0.0967705924725394
+            },
+            "aspect": {
+              "rmse_mean": 0.10985256780642465,
+              "rmse_std": 0.010462264868634798,
+              "nrmse_mean": 1.017341063096888,
+              "nrmse_std": 0.09689069519625428
+            },
+            "file_bytes": {
+              "rmse_mean": 8616.406301997735,
+              "rmse_std": 1015.626892812195,
+              "nrmse_mean": 0.8292345644058372,
+              "nrmse_std": 0.0977429446270088
+            },
+            "int_mean": {
+              "rmse_mean": 13.838910128513774,
+              "rmse_std": 0.8566837354265538,
+              "nrmse_mean": 1.0436720247237206,
+              "nrmse_std": 0.06460746116547929
+            },
+            "int_std": {
+              "rmse_mean": 8.211292827084854,
+              "rmse_std": 0.365508703655809,
+              "nrmse_mean": 0.9323380588673681,
+              "nrmse_std": 0.04150109884542591
+            },
+            "int_p1": {
+              "rmse_mean": 2.4897145102234366,
+              "rmse_std": 0.848042340072196,
+              "nrmse_mean": 1.2844644091272228,
+              "nrmse_std": 0.43751209176105266
+            },
+            "int_p99": {
+              "rmse_mean": 27.272396833574106,
+              "rmse_std": 2.7597465362699074,
+              "nrmse_mean": 0.9915915255180602,
+              "nrmse_std": 0.10034106260048986
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.15390291906255515,
+              "rmse_std": 0.004221636339711399,
+              "nrmse_mean": 1.023691645368297,
+              "nrmse_std": 0.0280803890989825
+            },
+            "brain_frac": {
+              "rmse_mean": 0.12751161330647465,
+              "rmse_std": 0.0031827061280591024,
+              "nrmse_mean": 0.9905642262953046,
+              "nrmse_std": 0.02472460940235084
+            }
+          },
+          "overall_nrmse_mean": 1.0265650572751002,
+          "overall_nrmse_std": 0.06734248290501642,
+          "achieved_rate_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ]
+        },
+        "knn5": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 24.408757188426218,
+              "rmse_std": 9.73413054038561,
+              "nrmse_mean": 0.26009314030975395,
+              "nrmse_std": 0.10372427243589682
+            },
+            "height": {
+              "rmse_mean": 20.59701994966426,
+              "rmse_std": 5.733590568430189,
+              "nrmse_mean": 0.2969069491715952,
+              "nrmse_std": 0.08264996041329699
+            },
+            "aspect": {
+              "rmse_mean": 0.026840381580436185,
+              "rmse_std": 0.011536249717980993,
+              "nrmse_mean": 0.24856790220037195,
+              "nrmse_std": 0.10683683400940557
+            },
+            "file_bytes": {
+              "rmse_mean": 4997.661638183078,
+              "rmse_std": 1571.5631108387172,
+              "nrmse_mean": 0.48097009661970747,
+              "nrmse_std": 0.15124570568944473
+            },
+            "int_mean": {
+              "rmse_mean": 3.7685050052131888,
+              "rmse_std": 0.47817635388242513,
+              "nrmse_mean": 0.28420469621148664,
+              "nrmse_std": 0.03606203659081592
+            },
+            "int_std": {
+              "rmse_mean": 2.4682961178715264,
+              "rmse_std": 0.08841500692378777,
+              "nrmse_mean": 0.2802587192671333,
+              "nrmse_std": 0.01003893998983523
+            },
+            "int_p1": {
+              "rmse_mean": 1.2655670048420935,
+              "rmse_std": 0.5992605114952942,
+              "nrmse_mean": 0.6529165365789361,
+              "nrmse_std": 0.3091634786439839
+            },
+            "int_p99": {
+              "rmse_mean": 13.190277910818255,
+              "rmse_std": 1.4613638073369828,
+              "nrmse_mean": 0.4795826298440293,
+              "nrmse_std": 0.05313342922871567
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.0346380291191837,
+              "rmse_std": 0.0024762330453395737,
+              "nrmse_mean": 0.23039628642079013,
+              "nrmse_std": 0.016470766740094678
+            },
+            "brain_frac": {
+              "rmse_mean": 0.036129610477925324,
+              "rmse_std": 0.005591710332344292,
+              "nrmse_mean": 0.28067011875536824,
+              "nrmse_std": 0.04343877451940946
+            }
+          },
+          "overall_nrmse_mean": 0.3494567075379172,
+          "overall_nrmse_std": 0.03700005497261568,
+          "achieved_rate_per_seed": [
+            0.05,
+            0.05,
+            0.05
+          ]
+        }
+      },
+      "10%": {
+        "mean": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 91.56336396087192,
+              "rmse_std": 5.326729194445514,
+              "nrmse_mean": 0.9756745370551014,
+              "nrmse_std": 0.056760191150572396
+            },
+            "height": {
+              "rmse_mean": 63.75420082692636,
+              "rmse_std": 3.6025384852431825,
+              "nrmse_mean": 0.9190196111211927,
+              "nrmse_std": 0.05193075083389662
+            },
+            "aspect": {
+              "rmse_mean": 0.10887053533786849,
+              "rmse_std": 0.005877733025464822,
+              "nrmse_mean": 1.0082464922961665,
+              "nrmse_std": 0.054433494674999826
+            },
+            "file_bytes": {
+              "rmse_mean": 9795.648327811365,
+              "rmse_std": 794.977957408116,
+              "nrmse_mean": 0.9427236703429492,
+              "nrmse_std": 0.07650790563006746
+            },
+            "int_mean": {
+              "rmse_mean": 13.70579286696882,
+              "rmse_std": 0.27591122958054237,
+              "nrmse_mean": 1.0336328843151092,
+              "nrmse_std": 0.020808057061301326
+            },
+            "int_std": {
+              "rmse_mean": 8.364276268870414,
+              "rmse_std": 0.15639420159458883,
+              "nrmse_mean": 0.9497083181136013,
+              "nrmse_std": 0.017757528491963003
+            },
+            "int_p1": {
+              "rmse_mean": 2.112754072837245,
+              "rmse_std": 0.5263252250390887,
+              "nrmse_mean": 1.0899873863668337,
+              "nrmse_std": 0.2715355581583989
+            },
+            "int_p99": {
+              "rmse_mean": 27.75529396388512,
+              "rmse_std": 1.5026489396832854,
+              "nrmse_mean": 1.0091490839913921,
+              "nrmse_std": 0.05463450695262476
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.1527405871723052,
+              "rmse_std": 0.0042337725680105034,
+              "nrmse_mean": 1.0159603466220375,
+              "nrmse_std": 0.028161113724556472
+            },
+            "brain_frac": {
+              "rmse_mean": 0.1289687831247839,
+              "rmse_std": 0.0015082914232282826,
+              "nrmse_mean": 1.00188413870348,
+              "nrmse_std": 0.011717046690382513
+            }
+          },
+          "overall_nrmse_mean": 0.9945986468927863,
+          "overall_nrmse_std": 0.03382640600431958,
+          "achieved_rate_per_seed": [
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "median": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 97.15361917389993,
+              "rmse_std": 5.199212849741599,
+              "nrmse_mean": 1.0352427904596153,
+              "nrmse_std": 0.05540141133729334
+            },
+            "height": {
+              "rmse_mean": 68.56656771025287,
+              "rmse_std": 4.1669249882766835,
+              "nrmse_mean": 0.9883900915651941,
+              "nrmse_std": 0.060066407117126776
+            },
+            "aspect": {
+              "rmse_mean": 0.11272121907912114,
+              "rmse_std": 0.006332675227730784,
+              "nrmse_mean": 1.043907549376589,
+              "nrmse_std": 0.05864669963636644
+            },
+            "file_bytes": {
+              "rmse_mean": 9878.127598103425,
+              "rmse_std": 799.2369674598232,
+              "nrmse_mean": 0.9506613951177537,
+              "nrmse_std": 0.07691778861622711
+            },
+            "int_mean": {
+              "rmse_mean": 13.739456835697565,
+              "rmse_std": 0.3039691640807707,
+              "nrmse_mean": 1.036171678344198,
+              "nrmse_std": 0.02292406771802802
+            },
+            "int_std": {
+              "rmse_mean": 8.39363319878329,
+              "rmse_std": 0.16053642956475653,
+              "nrmse_mean": 0.9530416035810242,
+              "nrmse_std": 0.0182278511155033
+            },
+            "int_p1": {
+              "rmse_mean": 2.1448205634631576,
+              "rmse_std": 0.5317668377208297,
+              "nrmse_mean": 1.1065307554019044,
+              "nrmse_std": 0.27434293136896204
+            },
+            "int_p99": {
+              "rmse_mean": 27.7607892331105,
+              "rmse_std": 1.503494885527147,
+              "nrmse_mean": 1.0093488853666648,
+              "nrmse_std": 0.05466526452538008
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.15256954145241308,
+              "rmse_std": 0.004638957972986588,
+              "nrmse_mean": 1.0148226289263882,
+              "nrmse_std": 0.030856221240552345
+            },
+            "brain_frac": {
+              "rmse_mean": 0.12895735829701194,
+              "rmse_std": 0.0015089182191921158,
+              "nrmse_mean": 1.0017953858017712,
+              "nrmse_std": 0.011721915906941398
+            }
+          },
+          "overall_nrmse_mean": 1.0139912763941101,
+          "overall_nrmse_std": 0.035785571951062134,
+          "achieved_rate_per_seed": [
+            0.1,
+            0.1,
+            0.1
+          ]
+        },
+        "knn5": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 32.89186529371883,
+              "rmse_std": 7.30933558492542,
+              "nrmse_mean": 0.3504868547320055,
+              "nrmse_std": 0.07788631068699083
+            },
+            "height": {
+              "rmse_mean": 25.23346428352121,
+              "rmse_std": 3.131497671205708,
+              "nrmse_mean": 0.3637414983215966,
+              "nrmse_std": 0.045140676766242456
+            },
+            "aspect": {
+              "rmse_mean": 0.03554411152547902,
+              "rmse_std": 0.00803535166508026,
+              "nrmse_mean": 0.32917286257600215,
+              "nrmse_std": 0.0744151308298504
+            },
+            "file_bytes": {
+              "rmse_mean": 7146.6591968364155,
+              "rmse_std": 1344.001276910498,
+              "nrmse_mean": 0.687787532102751,
+              "nrmse_std": 0.12934537606024543
+            },
+            "int_mean": {
+              "rmse_mean": 5.811892444799084,
+              "rmse_std": 0.12033585237088981,
+              "nrmse_mean": 0.4383083276798025,
+              "nrmse_std": 0.009075220629694859
+            },
+            "int_std": {
+              "rmse_mean": 4.339691314641015,
+              "rmse_std": 0.16816004733622464,
+              "nrmse_mean": 0.4927432819141586,
+              "nrmse_std": 0.019093462553832787
+            },
+            "int_p1": {
+              "rmse_mean": 1.2188299388961943,
+              "rmse_std": 0.45656983203514734,
+              "nrmse_mean": 0.6288044958015572,
+              "nrmse_std": 0.23554817113457352
+            },
+            "int_p99": {
+              "rmse_mean": 16.979649325717567,
+              "rmse_std": 1.0401834224626483,
+              "nrmse_mean": 0.6173596138393926,
+              "nrmse_std": 0.03781981734104747
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.05981751949342195,
+              "rmse_std": 0.0048427871373576395,
+              "nrmse_mean": 0.3978787103263579,
+              "nrmse_std": 0.03221199937601599
+            },
+            "brain_frac": {
+              "rmse_mean": 0.05666091858060659,
+              "rmse_std": 0.0026628181622803996,
+              "nrmse_mean": 0.44016601719311715,
+              "nrmse_std": 0.02068589945877845
+            }
+          },
+          "overall_nrmse_mean": 0.47464491944867415,
+          "overall_nrmse_std": 0.021061589185110054,
+          "achieved_rate_per_seed": [
+            0.1,
+            0.1,
+            0.1
+          ]
+        }
+      },
+      "20%": {
+        "mean": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 93.70153500003003,
+              "rmse_std": 4.654021689643152,
+              "nrmse_mean": 0.9984583115750798,
+              "nrmse_std": 0.049592001222535056
+            },
+            "height": {
+              "rmse_mean": 65.98043909364257,
+              "rmse_std": 4.200950210829457,
+              "nrmse_mean": 0.9511109337258757,
+              "nrmse_std": 0.060556882197877145
+            },
+            "aspect": {
+              "rmse_mean": 0.11153221592707348,
+              "rmse_std": 0.0028100962085386236,
+              "nrmse_mean": 1.0328962297972304,
+              "nrmse_std": 0.026024209732055277
+            },
+            "file_bytes": {
+              "rmse_mean": 9135.36462536276,
+              "rmse_std": 663.5708710480494,
+              "nrmse_mean": 0.8791786088412307,
+              "nrmse_std": 0.0638614154114753
+            },
+            "int_mean": {
+              "rmse_mean": 13.631824046529724,
+              "rmse_std": 0.27541328303324125,
+              "nrmse_mean": 1.0280544689719073,
+              "nrmse_std": 0.02077050404040595
+            },
+            "int_std": {
+              "rmse_mean": 8.284416468277987,
+              "rmse_std": 0.2085803942602363,
+              "nrmse_mean": 0.9406407652892413,
+              "nrmse_std": 0.023682925940837284
+            },
+            "int_p1": {
+              "rmse_mean": 2.0148197736497604,
+              "rmse_std": 0.17989390922281281,
+              "nrmse_mean": 1.0394622674334777,
+              "nrmse_std": 0.0928087629592237
+            },
+            "int_p99": {
+              "rmse_mean": 27.562971904826394,
+              "rmse_std": 0.7357922202595039,
+              "nrmse_mean": 1.0021564853908158,
+              "nrmse_std": 0.0267525195751497
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.1530958410763146,
+              "rmse_std": 0.00231230263701436,
+              "nrmse_mean": 1.0183233326897099,
+              "nrmse_std": 0.015380376834259767
+            },
+            "brain_frac": {
+              "rmse_mean": 0.1296101256801981,
+              "rmse_std": 0.002888216063897328,
+              "nrmse_mean": 1.006866359347706,
+              "nrmse_std": 0.02243688583746322
+            }
+          },
+          "overall_nrmse_mean": 0.9897147763062274,
+          "overall_nrmse_std": 0.01273261274465267,
+          "achieved_rate_per_seed": [
+            0.2,
+            0.2,
+            0.2
+          ]
+        },
+        "median": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 99.5402588818395,
+              "rmse_std": 5.137939153689181,
+              "nrmse_mean": 1.0606741801708577,
+              "nrmse_std": 0.054748495340725706
+            },
+            "height": {
+              "rmse_mean": 71.05155786407964,
+              "rmse_std": 4.417630281852929,
+              "nrmse_mean": 1.024211334011783,
+              "nrmse_std": 0.06368033495905735
+            },
+            "aspect": {
+              "rmse_mean": 0.11585373161094992,
+              "rmse_std": 0.003047489226671974,
+              "nrmse_mean": 1.0729176462084686,
+              "nrmse_std": 0.0282226987638741
+            },
+            "file_bytes": {
+              "rmse_mean": 9198.820022908134,
+              "rmse_std": 666.1762557107108,
+              "nrmse_mean": 0.8852854946006148,
+              "nrmse_std": 0.06411215509808352
+            },
+            "int_mean": {
+              "rmse_mean": 13.672976026314688,
+              "rmse_std": 0.29305686552472177,
+              "nrmse_mean": 1.0311579770996948,
+              "nrmse_std": 0.02210110835037418
+            },
+            "int_std": {
+              "rmse_mean": 8.326192840375523,
+              "rmse_std": 0.23648061364645012,
+              "nrmse_mean": 0.9453841963771529,
+              "nrmse_std": 0.02685081155060563
+            },
+            "int_p1": {
+              "rmse_mean": 2.0408877736779867,
+              "rmse_std": 0.18056477252861378,
+              "nrmse_mean": 1.052910965312649,
+              "nrmse_std": 0.0931548669145777
+            },
+            "int_p99": {
+              "rmse_mean": 27.554295220607475,
+              "rmse_std": 0.7510088049066833,
+              "nrmse_mean": 1.00184101159533,
+              "nrmse_std": 0.027305776279191736
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.15347084980107864,
+              "rmse_std": 0.0027271178008768065,
+              "nrmse_mean": 1.0208177187664618,
+              "nrmse_std": 0.0181395370906385
+            },
+            "brain_frac": {
+              "rmse_mean": 0.1296198341849831,
+              "rmse_std": 0.0028908278503043438,
+              "nrmse_mean": 1.0069417791254145,
+              "nrmse_std": 0.02245717530062992
+            }
+          },
+          "overall_nrmse_mean": 1.0102142303268427,
+          "overall_nrmse_std": 0.013718448080316137,
+          "achieved_rate_per_seed": [
+            0.2,
+            0.2,
+            0.2
+          ]
+        },
+        "knn5": {
+          "per_feature": {
+            "width": {
+              "rmse_mean": 52.87283256737435,
+              "rmse_std": 0.1281631318606977,
+              "nrmse_mean": 0.5633986586601335,
+              "nrmse_std": 0.0013656718029621004
+            },
+            "height": {
+              "rmse_mean": 41.6911409465986,
+              "rmse_std": 2.6529361997083667,
+              "nrmse_mean": 0.6009796318199582,
+              "nrmse_std": 0.03824219209027552
+            },
+            "aspect": {
+              "rmse_mean": 0.05516277892808086,
+              "rmse_std": 0.003091265312393108,
+              "nrmse_mean": 0.5108607042937989,
+              "nrmse_std": 0.028628107672150477
+            },
+            "file_bytes": {
+              "rmse_mean": 8236.267819509148,
+              "rmse_std": 776.5588448073173,
+              "nrmse_mean": 0.7926504064759546,
+              "nrmse_std": 0.07473526814305341
+            },
+            "int_mean": {
+              "rmse_mean": 10.939745241052776,
+              "rmse_std": 0.17828111030557614,
+              "nrmse_mean": 0.8250292804609328,
+              "nrmse_std": 0.013445206713152939
+            },
+            "int_std": {
+              "rmse_mean": 7.646328124544611,
+              "rmse_std": 0.32587313143752544,
+              "nrmse_mean": 0.868190048902663,
+              "nrmse_std": 0.0370007414422408
+            },
+            "int_p1": {
+              "rmse_mean": 1.5224408710929025,
+              "rmse_std": 0.2288607819456337,
+              "nrmse_mean": 0.7854398991890775,
+              "nrmse_std": 0.118071179585892
+            },
+            "int_p99": {
+              "rmse_mean": 25.855461061013923,
+              "rmse_std": 1.6993717104294548,
+              "nrmse_mean": 0.9400734461630256,
+              "nrmse_std": 0.061787110133735355
+            },
+            "near_black_frac": {
+              "rmse_mean": 0.13832084266280928,
+              "rmse_std": 0.013272449488793176,
+              "nrmse_mean": 0.920046818323614,
+              "nrmse_std": 0.08828224791323022
+            },
+            "brain_frac": {
+              "rmse_mean": 0.12494471751144613,
+              "rmse_std": 0.0013629980147298816,
+              "nrmse_mean": 0.9706234924182127,
+              "nrmse_std": 0.010588345946638473
+            }
+          },
+          "overall_nrmse_mean": 0.777729238670737,
+          "overall_nrmse_std": 0.004742806274729237,
+          "achieved_rate_per_seed": [
+            0.2,
+            0.2,
+            0.2
+          ]
+        }
+      }
+    },
+    "best_method_by_overall_nrmse": {
+      "5%": "knn5",
+      "10%": "knn5",
+      "20%": "knn5"
+    },
+    "interpretation_note": "Only a demonstration of the technique; no real value is imputed anywhere in the pipeline."
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet",
+    "reports/figures/p1_imputation_demo.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "e926c7dce18c03068ce030159db0b16c00652d6e497cd86e414c647c494bff9f"
+}

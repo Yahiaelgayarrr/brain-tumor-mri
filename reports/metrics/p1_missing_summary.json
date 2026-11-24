@@ -1,0 +1,1104 @@
+{
+  "run_id": "P1-AUD-011",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T23:04:43+02:00",
+  "git_hash": "3c1ada9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "note": "Structural NA is not missing data; TRUE missing = NA that is not structural. 0 = checked and clean.",
+    "n_rows": 6000,
+    "n_columns": 53,
+    "metadata_columns": [
+      {
+        "column": "rel_path",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "basename",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "split",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "folder_label",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "class_code",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "plane_code",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "index",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "sha256",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "seg_image_rel_path",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_rel_path",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "ext",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "pil_format",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "format_matches_ext",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "width",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "height",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "aspect",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "pil_mode",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "n_channels",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "rgb_identical",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "rgb_max_channel_diff",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "file_bytes",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "jpeg_n_qtables",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "jpeg_qt_luma_mean",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "jpeg_qt_chroma_mean",
+        "n_na": 2866,
+        "pct_na": 47.766666666666666,
+        "n_structural": 2866,
+        "n_true_missing": 0,
+        "structural_reason": "grayscale (mode L) JPEG has no chroma quantisation table"
+      },
+      {
+        "column": "jpeg_qt_hash",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "jpeg_subsampling",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "int_mean",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "int_std",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "int_min",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "int_max",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "int_p1",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "int_p99",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "near_black_frac",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "brain_frac",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "otsu_threshold",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "has_mask",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "mask_area_px",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_area_pct",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_n_components",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_n_unique_raw",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_is_binary_raw",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_nonbinary_px_frac",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_ambiguous_px",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_size_matches_image",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_centroid_x_norm",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_centroid_y_norm",
+        "n_na": 1207,
+        "pct_na": 20.116666666666667,
+        "n_structural": 1207,
+        "n_true_missing": 0,
+        "structural_reason": "no-tumor image: no mask exists (D-013 generates empty masks later)"
+      },
+      {
+        "column": "mask_empty",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "dup_cluster_t1",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "dup_cluster_t1_size",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "dup_cluster_t1_has_train",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "dup_cluster_t1_has_test",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "dup_cluster_t1_spans_splits",
+        "n_na": 0,
+        "pct_na": 0.0,
+        "n_structural": 0,
+        "n_true_missing": 0,
+        "structural_reason": null
+      },
+      {
+        "column": "test_has_train_match_t1",
+        "n_na": 5000,
+        "pct_na": 83.33333333333334,
+        "n_structural": 5000,
+        "n_true_missing": 0,
+        "structural_reason": "question applies to test images only (NA on train rows)"
+      }
+    ],
+    "total_true_missing_cells": 0,
+    "total_structural_na_cells": 22350,
+    "image_issue_categories": [
+      {
+        "category": "unreadable_or_corrupt_image",
+        "n": 0,
+        "population": 6000,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found; if any: exclude and list (D-003)"
+      },
+      {
+        "category": "tumor_image_without_mask",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found; if any: exclude from segmentation only"
+      },
+      {
+        "category": "mask_without_image",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found"
+      },
+      {
+        "category": "empty_mask_on_tumor_image",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found; D-013 generates empty masks for no-tumor images in data/processed/ only"
+      },
+      {
+        "category": "raw_mask_non_binary_ringing",
+        "n": 4793,
+        "population": 4793,
+        "pct_of_population": 100.0,
+        "per_split_class": {
+          "train": {
+            "gl": 1147,
+            "me": 1329,
+            "pi": 1457,
+            "no": 0
+          },
+          "test": {
+            "gl": 254,
+            "me": 306,
+            "pi": 300,
+            "no": 0
+          }
+        },
+        "examples": [
+          "brisc2025_test_00001_gl_ax_t1.jpg",
+          "brisc2025_test_00002_gl_ax_t1.jpg",
+          "brisc2025_test_00003_gl_ax_t1.jpg",
+          "brisc2025_test_00004_gl_ax_t1.jpg",
+          "brisc2025_test_00005_gl_ax_t1.jpg",
+          "brisc2025_test_00006_gl_ax_t1.jpg",
+          "brisc2025_test_00007_gl_ax_t1.jpg",
+          "brisc2025_test_00008_gl_ax_t1.jpg",
+          "brisc2025_test_00009_gl_ax_t1.jpg",
+          "brisc2025_test_00010_gl_ax_t1.jpg"
+        ],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 100.0,
+          "rule_would_allow_deletion": false,
+          "note": "rule does NOT allow deletion"
+        },
+        "recommended_p2_action": "resolved by binarizing at 127 (CLAUDE.md §5); 0 ambiguous pixels in the 32-223 band"
+      },
+      {
+        "category": "mask_ambiguous_pixels",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found"
+      },
+      {
+        "category": "mask_image_size_mismatch",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found"
+      },
+      {
+        "category": "folder_vs_filename_label_disagreement",
+        "n": 0,
+        "population": 6000,
+        "pct_of_population": 0.0,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "examples": [],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.0,
+          "rule_would_allow_deletion": false,
+          "note": "nothing to delete"
+        },
+        "recommended_p2_action": "none found; if any: list, never silently fix (CLAUDE.md §5)"
+      },
+      {
+        "category": "label_conflict_same_picture_two_labels",
+        "n": 6,
+        "population": 6000,
+        "pct_of_population": 0.1,
+        "per_split_class": {
+          "train": {
+            "gl": 0,
+            "me": 2,
+            "pi": 2,
+            "no": 0
+          },
+          "test": {
+            "gl": 0,
+            "me": 1,
+            "pi": 1,
+            "no": 0
+          }
+        },
+        "examples": [
+          "brisc2025_test_00426_me_co_t1.jpg",
+          "brisc2025_test_00826_pi_co_t1.jpg",
+          "brisc2025_train_01447_me_ax_t1.jpg",
+          "brisc2025_train_01544_me_ax_t1.jpg",
+          "brisc2025_train_03551_pi_ax_t1.jpg",
+          "brisc2025_train_03595_pi_ax_t1.jpg"
+        ],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.1,
+          "rule_would_allow_deletion": true,
+          "note": "rule allows deletion"
+        },
+        "recommended_p2_action": "exclude from training, dev folds, internal-test and clean sets (D-018); stay in the official test row only"
+      },
+      {
+        "category": "plane_label_inconsistency_cross_plane_pair_ge_0.98",
+        "n": 43,
+        "population": 6000,
+        "pct_of_population": 0.7166666666666667,
+        "per_split_class": {
+          "train": {
+            "gl": 1,
+            "me": 30,
+            "pi": 3,
+            "no": 0
+          },
+          "test": {
+            "gl": 2,
+            "me": 5,
+            "pi": 2,
+            "no": 0
+          }
+        },
+        "examples": [
+          "brisc2025_test_00030_gl_ax_t1.jpg",
+          "brisc2025_test_00092_gl_co_t1.jpg",
+          "brisc2025_test_00330_me_ax_t1.jpg",
+          "brisc2025_test_00361_me_ax_t1.jpg",
+          "brisc2025_test_00380_me_ax_t1.jpg",
+          "brisc2025_test_00381_me_ax_t1.jpg",
+          "brisc2025_test_00429_me_co_t1.jpg",
+          "brisc2025_test_00825_pi_co_t1.jpg",
+          "brisc2025_test_00937_pi_sa_t1.jpg",
+          "brisc2025_train_00788_gl_co_t1.jpg"
+        ],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.7166666666666667,
+          "rule_would_allow_deletion": true,
+          "note": "rule allows deletion"
+        },
+        "recommended_p2_action": "none in P2 (no relabelling); flag for the D-014 plane evaluation"
+      },
+      {
+        "category": "brain_frac_below_0.20",
+        "n": 24,
+        "population": 6000,
+        "pct_of_population": 0.4,
+        "per_split_class": {
+          "train": {
+            "gl": 2,
+            "me": 2,
+            "pi": 0,
+            "no": 15
+          },
+          "test": {
+            "gl": 0,
+            "me": 0,
+            "pi": 0,
+            "no": 5
+          }
+        },
+        "examples": [
+          "brisc2025_test_00562_no_ax_t1.jpg",
+          "brisc2025_test_00589_no_ax_t1.jpg",
+          "brisc2025_test_00656_no_co_t1.jpg",
+          "brisc2025_test_00659_no_co_t1.jpg",
+          "brisc2025_test_00660_no_co_t1.jpg",
+          "brisc2025_train_00611_gl_co_t1.jpg",
+          "brisc2025_train_00754_gl_co_t1.jpg",
+          "brisc2025_train_01498_me_ax_t1.jpg",
+          "brisc2025_train_02348_me_sa_t1.jpg",
+          "brisc2025_train_02484_no_ax_t1.jpg"
+        ],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 0.4,
+          "rule_would_allow_deletion": true,
+          "note": "rule allows deletion"
+        },
+        "recommended_p2_action": "D-004 crop-fallback candidates: check the fallback fires and the crop is sane in P2"
+      },
+      {
+        "category": "mask_multi_component",
+        "n": 238,
+        "population": 4793,
+        "pct_of_population": 4.965574796578343,
+        "per_split_class": {
+          "train": {
+            "gl": 94,
+            "me": 43,
+            "pi": 56,
+            "no": 0
+          },
+          "test": {
+            "gl": 31,
+            "me": 5,
+            "pi": 9,
+            "no": 0
+          }
+        },
+        "examples": [
+          "brisc2025_test_00003_gl_ax_t1.jpg",
+          "brisc2025_test_00004_gl_ax_t1.jpg",
+          "brisc2025_test_00010_gl_ax_t1.jpg",
+          "brisc2025_test_00016_gl_ax_t1.jpg",
+          "brisc2025_test_00023_gl_ax_t1.jpg",
+          "brisc2025_test_00031_gl_ax_t1.jpg",
+          "brisc2025_test_00034_gl_ax_t1.jpg",
+          "brisc2025_test_00035_gl_ax_t1.jpg",
+          "brisc2025_test_00037_gl_ax_t1.jpg",
+          "brisc2025_test_00061_gl_ax_t1.jpg"
+        ],
+        "rubric_delete_if_lt_5pct": {
+          "pct": 4.965574796578343,
+          "rule_would_allow_deletion": true,
+          "note": "rule allows deletion"
+        },
+        "recommended_p2_action": "informational: relevant for the D-015 location description (largest component vs union)"
+      }
+    ],
+    "file_verification": {
+      "images_checked": 6000,
+      "masks_checked": 4793,
+      "unreadable_images": [],
+      "unreadable_masks": [],
+      "orphan_masks": []
+    },
+    "structural_na_by_split_class": [
+      {
+        "label": "jpeg_qt_chroma_mean (grayscale JPEG)",
+        "train/gl": 1038,
+        "train/me": 549,
+        "train/pi": 697,
+        "train/no": 0,
+        "test/gl": 189,
+        "test/me": 160,
+        "test/pi": 233,
+        "test/no": 0
+      },
+      {
+        "label": "mask_* columns (no-tumor image)",
+        "train/gl": 0,
+        "train/me": 0,
+        "train/pi": 0,
+        "train/no": 1067,
+        "test/gl": 0,
+        "test/me": 0,
+        "test/pi": 0,
+        "test/no": 140
+      },
+      {
+        "label": "test_has_train_match_t1 (train row)",
+        "train/gl": 1147,
+        "train/me": 1329,
+        "train/pi": 1457,
+        "train/no": 1067,
+        "test/gl": 0,
+        "test/me": 0,
+        "test/pi": 0,
+        "test/no": 0
+      }
+    ],
+    "rubric_delete_rule": "delete affected rows if category < 5.0% of its population; recommended action follows our decisions instead; nothing deleted in P1",
+    "recommended_p2_actions": {
+      "label_conflict_same_picture_two_labels": "exclude per D-018 (6 images; official-test row only)",
+      "unreadable_or_corrupt_image": "none found",
+      "raw_mask_non_binary_ringing": "binarize at 127 in the P2 loader (already the rule); no file change",
+      "brain_frac_below_0.20": "D-004 crop fallback check on the 24 images (P2 preprocessing sanity figure)",
+      "plane_label_inconsistency_cross_plane_pair_ge_0.98": "no relabelling in P2; flag for D-014 plane evaluation",
+      "mask_multi_component": "informational for D-015",
+      "delete_if_lt_5pct": "no category needs deletion in P1; the only deletion P2 will do is the D-018 label-conflict exclusion"
+    }
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet",
+    "data/processed/label_conflicts.csv",
+    "reports/figures/p1_missing_heatmap.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "e926c7dce18c03068ce030159db0b16c00652d6e497cd86e414c647c494bff9f"
+}

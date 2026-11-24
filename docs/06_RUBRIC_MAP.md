@@ -23,21 +23,21 @@ not a pipeline action.
 ## Step 3 — Missing values
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
-| % missing per column | Metadata table missingness; image issues: unreadable/corrupt, tumor image without mask, mask without image, empty mask, non-binary mask values, size-mismatched mask, label conflict | `p1_missing_summary.json`; `p1_missing_heatmap.png` | P1 | Planned |
+| % missing per column | Metadata table missingness; image issues: unreadable/corrupt, tumor image without mask, mask without image, empty mask, non-binary mask values, size-mismatched mask, label conflict | `p1_missing_summary.json`; `p1_missing_heatmap.png` | P1 | Done (P1.4) |
 | Delete if < 5% | Drop affected images if < 5% per category; list each | `p2_missing_actions.json` | P2 | Planned |
-| Impute (mean/median/mode, KNN) | Demo: 10% MCAR on numeric metadata → mean vs median vs KNN, RMSE compared | `p1_imputation_demo.json`, `p1_imputation_demo.png` | P1 | Planned |
-| Compare techniques | Demo table above; for real mask issues (if any): repair (nearest resize) vs drop | 04_DATA_AUDIT §3 | P1 | Planned |
+| Impute (mean/median/mode, KNN) | Demo: 10% MCAR on numeric metadata → mean vs median vs KNN, RMSE compared | `p1_imputation_demo.json`, `p1_imputation_demo.png` | P1 | Done (P1.4) |
+| Compare techniques | Demo table above; for real mask issues (if any): repair (nearest resize) vs drop | 04_DATA_AUDIT §3 | P1 | Done (P1.4) |
 
 ## Step 4 — Outliers
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
-| Z-score (> 3) | On metadata features (size, aspect, brightness, contrast, brain fraction, mask area %) | `p1_outliers.json` (per feature, per method) | P1 | Planned |
-| IQR (1.5×IQR) | Same features | `p1_outliers.json` | P1 | Planned |
-| Isolation Forest | Multivariate on same features | `p1_outliers.json`; `p1_outlier_scatter_iforest.png` | P1 | Planned |
-| Boxplots / scatter | Per feature by class | `p1_outlier_boxplots.png`; `p1_outlier_gallery.png` (flagged images viewed) | P1 | Planned |
+| Z-score (> 3) | On metadata features (size, aspect, brightness, contrast, brain fraction, mask area %) | `p1_outliers.json` (per feature, per method) | P1 | Done (P1.4) |
+| IQR (1.5×IQR) | Same features | `p1_outliers.json` | P1 | Done (P1.4) |
+| Isolation Forest | Multivariate on same features | `p1_outliers.json`; `p1_outlier_scatter_iforest.png` | P1 | Done (P1.4) |
+| Boxplots / scatter | Per feature by class | `p1_outlier_boxplots.png`; `p1_outlier_gallery.png` (flagged images viewed) | P1 | Done (P1.4) |
 | Remove / cap / transform | Transform via standardization (D-004); remove only corrupt/non-brain images | `p2_outliers_after.json`; `p2_outliers_before_after.png` | P2 | Planned |
 | Retain < 5% outliers | Flagged share after preprocessing < 5% (or justified) | `p2_outliers_after.json` | P2 | Planned |
-| (Image-specific) extreme mask areas | Tiny/huge masks per class | `p1_mask_area_hist.png` | P1 | Planned |
+| (Image-specific) extreme mask areas | Tiny/huge masks per class | `p1_mask_area_hist.png` | P1 | Done (P1.4) |
 
 ## Step 5 — Visualizations (≥ 7 required; 10 planned)
 | # | Type | Evidence | Phase | Status |
@@ -47,10 +47,10 @@ not a pipeline action.
 | 3 | Correlation heatmap | `p1_corr_heatmap.png` | P1 | Planned |
 | 4 | Multivariate pairplot | `p1_pairplot_by_class.png` | P1 | Planned |
 | 5 | Class balance bars (class × split, class × plane) | `p1_class_balance_bars.png` | P1 | Planned |
-| 6 | Missing heatmap | `p1_missing_heatmap.png` | P1 | Planned |
-| 7 | Outlier boxplots | `p1_outlier_boxplots.png` | P1 | Planned |
+| 6 | Missing heatmap | `p1_missing_heatmap.png` | P1 | Done (P1.4) |
+| 7 | Outlier boxplots | `p1_outlier_boxplots.png` | P1 | Done (P1.4) |
 | 8 | Duplicate flags (pair grid) | `p1_dup_pairs_boundary.png` | P1 | Planned |
-| 9 | Mask area distribution | `p1_mask_area_hist.png` | P1 | Planned |
+| 9 | Mask area distribution | `p1_mask_area_hist.png` | P1 | Done (P1.4) |
 | 10 | Tumor centroid heatmap per class | `p1_mask_centroid_heatmap.png` | P1 | Planned |
 
 ## Step 6 — Imbalance

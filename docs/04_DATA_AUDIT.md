@@ -413,27 +413,156 @@ In each pair one copy is stored as greyscale (L) and the other as RGB; the two l
 - Actions taken (P2): _TBD_ — `p2_dedup_actions.json`
 
 ## 3. Missing values (rubric step 3)
-| Category | Count | % | Action | Evidence |
+
+_P1.4, runs P1-AUD-011 (missing), P1-AUD-012 (imputation demo). Nothing deleted or modified; every action is a recommendation for P2._
+
+**Metadata cells.** 6000 rows × 53 columns: true missing cells = **0**; structural NA cells (do not apply) = 22,350 (`reports/metrics/p1_missing_summary.json` → `metrics.total_true_missing_cells`, `metrics.metadata_columns`).
+
+| Column with NA | NA n | NA % | structural n | true missing n | why structural |
+|---|---|---|---|---|---|
+| `seg_image_rel_path` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_rel_path` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `jpeg_qt_chroma_mean` | 2,866 | 47.8 | 2,866 | 0 | grayscale (mode L) JPEG has no chroma quantisation table |
+| `mask_area_px` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_area_pct` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_n_components` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_n_unique_raw` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_is_binary_raw` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_nonbinary_px_frac` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_ambiguous_px` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_size_matches_image` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_centroid_x_norm` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `mask_centroid_y_norm` | 1,207 | 20.1 | 1,207 | 0 | no-tumor image: no mask exists (D-013 generates empty masks later) |
+| `test_has_train_match_t1` | 5,000 | 83.3 | 5,000 | 0 | question applies to test images only (NA on train rows) |
+
+Source: `reports/metrics/p1_missing_summary.json` → `metrics.metadata_columns`. All other columns have 0 NA.
+
+**Image-issue categories** (population = all 6,000 images, or the 4,793 tumor images for mask checks; "rubric <5%" = would the rubric's delete-if-<5% rule allow deletion; the recommended action follows our decisions):
+
+| Category | n | % of population | rubric <5% rule | Recommended P2 action |
 |---|---|---|---|---|
-| Unreadable / corrupt file | _TBD_ | | | `p1_missing_summary.json` |
-| Tumor image without mask | _TBD_ | | | |
-| Mask without image | _TBD_ | | | |
-| Empty mask | _TBD_ | | | |
-| Non-binary mask values | _TBD_ | | | |
-| Image/mask size mismatch | _TBD_ | | | |
-| Label conflict (folder vs filename) | _TBD_ | | | |
-| Missing metadata fields | _TBD_ | | | `p1_missing_heatmap.png` |
-- Imputation demonstration (simulated MCAR on metadata; mean vs median vs KNN): _TBD_ — `p1_imputation_demo.json`, `p1_imputation_demo.png`
+| unreadable_or_corrupt_image | 0 | 0.00 (of 6,000) | nothing to delete | none found; if any: exclude and list (D-003) |
+| tumor_image_without_mask | 0 | 0.00 (of 4,793) | nothing to delete | none found; if any: exclude from segmentation only |
+| mask_without_image | 0 | 0.00 (of 4,793) | nothing to delete | none found |
+| empty_mask_on_tumor_image | 0 | 0.00 (of 4,793) | nothing to delete | none found; D-013 generates empty masks for no-tumor images in data/processed/ only |
+| raw_mask_non_binary_ringing | 4,793 | 100.00 (of 4,793) | rule does NOT allow deletion | resolved by binarizing at 127 (CLAUDE.md §5); 0 ambiguous pixels in the 32-223 band |
+| mask_ambiguous_pixels | 0 | 0.00 (of 4,793) | nothing to delete | none found |
+| mask_image_size_mismatch | 0 | 0.00 (of 4,793) | nothing to delete | none found |
+| folder_vs_filename_label_disagreement | 0 | 0.00 (of 6,000) | nothing to delete | none found; if any: list, never silently fix (CLAUDE.md §5) |
+| label_conflict_same_picture_two_labels | 6 | 0.10 (of 6,000) | rule allows deletion | exclude from training, dev folds, internal-test and clean sets (D-018); stay in the official test row only |
+| plane_label_inconsistency_cross_plane_pair_ge_0.98 | 43 | 0.72 (of 6,000) | rule allows deletion | none in P2 (no relabelling); flag for the D-014 plane evaluation |
+| brain_frac_below_0.20 | 24 | 0.40 (of 6,000) | rule allows deletion | D-004 crop-fallback candidates: check the fallback fires and the crop is sane in P2 |
+| mask_multi_component | 238 | 4.97 (of 4,793) | rule allows deletion | informational: relevant for the D-015 location description (largest component vs union) |
+
+Source: `reports/metrics/p1_missing_summary.json` → `metrics.image_issue_categories` (per split × class counts and ≤10 examples per category are in the same JSON). Files verified by opening every image and mask with PIL: 6,000 images, 4,793 masks, 0 unreadable, 0 orphan masks. The non-binary-mask row is the known JPEG-like ringing in the PNG masks: resolved by binarizing at 127 (0 ambiguous pixels in the 32–223 band). `plane_label_inconsistency` counts the images (not pairs) involved in the 29 cross-plane pairs at NCC ≥ 0.98 (`p1_dup_threshold_decision.json`).
+
+![missing heatmap](../reports/figures/p1_missing_heatmap.png)
+
+*Figure `reports/figures/p1_missing_heatmap.png`: category × split/class counts, every cell annotated; 0 = checked and clean; blue rows = structural NA, orange rows = image issues (log colour scale).*
+
+### Imputation DEMONSTRATION on simulated MCAR — the real metadata has 0 true missing values
+
+Train rows only (n=5,000), 10 numeric features, MCAR rates 5/10/20%, seeds [42, 0, 1], scikit-learn Pipeline(StandardScaler → imputer), KNN k=5; scored on the hidden cells only; nRMSE = RMSE / feature std. Overall nRMSE (mean ± std over seeds; mean of the 10 features):
+
+| MCAR rate | mean | median | KNN (k=5) | best |
+|---|---|---|---|---|
+| 5% | 1.005 ± 0.064 | 1.027 ± 0.067 | 0.349 ± 0.037 | knn5 |
+| 10% | 0.995 ± 0.034 | 1.014 ± 0.036 | 0.475 ± 0.021 | knn5 |
+| 20% | 0.990 ± 0.013 | 1.010 ± 0.014 | 0.778 ± 0.005 | knn5 |
+
+Source: `reports/metrics/p1_imputation_demo.json` → `metrics.results_by_rate` (per-feature RMSE and nRMSE are in the same JSON).
+
+![imputation demo](../reports/figures/p1_imputation_demo.png)
+
+*Figure `reports/figures/p1_imputation_demo.png`: DEMONSTRATION on simulated MCAR. Left: nRMSE per feature at 10% (error bars = seed std). Right: overall nRMSE vs rate.*
+
+Reading: mean and median give nRMSE ≈ 1 by construction (a constant guess is as wrong as the feature's spread); KNN uses the other columns and is clearly better, and degrades as more cells are hidden because fewer complete neighbours remain. This is a demonstration of the technique only; no value is imputed anywhere in the pipeline.
 
 ## 4. Outliers (rubric step 4)
-| Feature | Z>3 (n, %) | IQR (n, %) | Isolation Forest (n, %) |
-|---|---|---|---|
-| width / height / aspect | _TBD_ | | |
-| mean / std intensity | _TBD_ | | |
-| brain-area fraction | _TBD_ | | |
-| mask area % (tumor images) | _TBD_ | | |
-Evidence: `p1_outliers.json`, `p1_outlier_boxplots.png`, `p1_outlier_scatter_iforest.png`, `p1_outlier_gallery.png`, `p1_mask_area_hist.png`.
+
+_P1.4, runs P1-AUD-013 (`p1_outliers.json`) and P1-AUD-014 (`p1_outlier_gallery.json`). Z/IQR limits and the IsolationForest are fitted on TRAIN only and applied to test (L1/L4). Nothing removed or capped._
+
+| Feature | population | Z>3 limits (train) | Z train n (%) | Z test n (%) | IQR limits (train) | IQR train n (%) | IQR test n (%) |
+|---|---|---|---|---|---|---|---|
+| width | all images | [194, 757] | 29 (0.6%) | 2 (0.2%) | [512, 512] | 880 (17.6%) | 239 (23.9%) |
+| height | all images | [278, 694] | 134 (2.7%) | 59 (5.9%) | [512, 512] | 880 (17.6%) | 239 (23.9%) |
+| aspect | all images | [0.647, 1.29] | 336 (6.7%) | 81 (8.1%) | [1, 1] | 483 (9.7%) | 176 (17.6%) |
+| file_bytes | all images | [-7.65e+03, 5.47e+04] | 20 (0.4%) | 4 (0.4%) | [1.08e+03, 4.48e+04] | 56 (1.1%) | 10 (1.0%) |
+| int_mean | all images | [4.44, 84] | 76 (1.5%) | 39 (3.9%) | [9.78, 77.1] | 114 (2.3%) | 49 (4.9%) |
+| int_std | all images | [18.1, 70.9] | 105 (2.1%) | 38 (3.8%) | [25.7, 61.8] | 249 (5.0%) | 76 (7.6%) |
+| near_black_frac | all images | [-0.022, 0.88] | 0 (0.0%) | 0 (0.0%) | [-0.000255, 0.863] | 0 (0.0%) | 0 (0.0%) |
+| brain_frac | all images | [0.135, 0.907] | 18 (0.4%) | 15 (1.5%) | [0.149, 0.892] | 21 (0.4%) | 16 (1.6%) |
+| mask_area_pct | tumor images only | [-2.52, 5.81] | 73 (1.9%) | 36 (4.2%) | [-1.34, 4.17] | 228 (5.8%) | 95 (11.0%) |
+| mask_n_components | tumor images only | [0.276, 1.84] | 193 (4.9%) | 45 (5.2%) | [1, 1] | 193 (4.9%) | 45 (5.2%) |
+
+Note: Z on log(file_bytes): train 26 (0.5%), test 6 (0.6%). `mask_n_components` has IQR = 0, so IQR flags every multi-component mask. Per-class breakdowns: `p1_outliers.json` → `metrics.per_feature.<feature>.{zscore,iqr}.<split>.per_class`.
+
+**IsolationForest** (StandardScaler → IsolationForest, contamination 0.02, random_state 42, 8 features, fit on train): flagged train 100/5000 (2.00%), test 63/1000 (6.30%). Per class (train / test %): gl 0.0 / 0.0; me 4.7 / 18.0; pi 0.3 / 0.0; no 3.2 / 5.7. Top-20 train and top-10 test lists: `metrics.isolation_forest.top20_train / top10_test`.
+
+**Union of methods** (any-feature Z, any-feature IQR, IsolationForest), % of split:
+
+| Rule | train n (%) | test n (%) |
+|---|---|---|
+| zscore_any_feature | 806 (16.1%) | 232 (23.2%) |
+| iqr_any_feature | 1371 (27.4%) | 329 (32.9%) |
+| isolation_forest | 100 (2.0%) | 63 (6.3%) |
+| flagged_by_ge1_method | 1371 (27.4%) | 329 (32.9%) |
+| flagged_by_ge2_methods | 814 (16.3%) | 238 (23.8%) |
+
+Source: `p1_outliers.json` → `metrics.overall_flags`.
+
+**Class concentration** (flagged % by class; chi-square p of flag vs class, descriptive):
+
+| Rule | split | gl | me | pi | no | p | concentrates (p<0.001 and top/overall ≥ 1.5) |
+|---|---|---|---|---|---|---|---|
+| zscore_any_feature | train | 11.1 | 10.2 | 6.2 | 42.4 | 2.6e-152 | True (top: no) |
+| zscore_any_feature | test | 15.7 | 30.7 | 4.3 | 60.7 | 1.5e-40 | True (top: no) |
+| iqr_any_feature | train | 15.3 | 17.4 | 7.7 | 79.9 | <1e-300 | True (top: no) |
+| iqr_any_feature | test | 21.3 | 42.5 | 5.7 | 91.4 | 9.2e-75 | True (top: no) |
+| isolation_forest | train | 0.0 | 4.7 | 0.3 | 3.2 | 7.9e-22 | True (top: me) |
+| isolation_forest | test | 0.0 | 18.0 | 0.0 | 5.7 | 3.0e-23 | True (top: me) |
+| flagged_by_ge1_method | train | 15.3 | 17.4 | 7.7 | 79.9 | <1e-300 | True (top: no) |
+| flagged_by_ge1_method | test | 21.3 | 42.5 | 5.7 | 91.4 | 9.2e-75 | True (top: no) |
+| flagged_by_ge2_methods | train | 11.1 | 10.8 | 6.2 | 42.5 | 1.2e-150 | True (top: no) |
+| flagged_by_ge2_methods | test | 15.7 | 32.7 | 4.3 | 60.7 | 5.4e-41 | True (top: no) |
+
+Source: `p1_outliers.json` → `metrics.class_concentration`. Outliers are NOT spread evenly over classes: no-tumor images are flagged most by Z/IQR (they include many small, non-square images, the same file-property differences as the RF-1 shortcut, `p1_type_checks.json` → `shortcut_check`), and IsolationForest flags meningioma and no-tumor almost exclusively. Any outlier removal would therefore change class balance and is not recommended by count alone.
+
+**P1.3b review clusters** (members with train z-scores, IQR flags, IF score): `p1_outliers.json` → `metrics.p1_3b_review_list`. Cluster c00260 members are flagged on int_mean/int_std (high brightness/contrast, RGB), c00264 members mostly not.
+
+**Mask-area extremes** (tumor images; tiny < 0.1 %, huge > 10 % of the image; Z/IQR limits from train):
+
+| split | class | n | min % | median % | max % | tiny | huge | Z flagged | IQR flagged |
+|---|---|---|---|---|---|---|---|---|---|
+| train | gl | 1147 | 0.053 | 1.56 | 8.89 | 2 | 0 | 35 | 75 |
+| train | me | 1329 | 0.009 | 1.67 | 17.35 | 1 | 4 | 37 | 136 |
+| train | pi | 1457 | 0.058 | 0.90 | 6.49 | 2 | 0 | 1 | 17 |
+| test | gl | 254 | 0.095 | 1.28 | 9.77 | 3 | 0 | 9 | 24 |
+| test | me | 306 | 0.208 | 2.07 | 15.45 | 0 | 6 | 27 | 69 |
+| test | pi | 300 | 0.082 | 0.70 | 4.88 | 1 | 0 | 0 | 2 |
+
+Source: `p1_outliers.json` → `metrics.mask_area_extremes` (Z upper limit 5.81 %, IQR upper 4.17 %).
+
+![p1_outlier_boxplots](../reports/figures/p1_outlier_boxplots.png)
+
+*Figure `reports/figures/p1_outlier_boxplots.png`: one panel per feature, boxes by class (train), log-y for file_bytes, dashed = train IQR limits.*
+
+![p1_outlier_scatter_iforest](../reports/figures/p1_outlier_scatter_iforest.png)
+
+*Figure `reports/figures/p1_outlier_scatter_iforest.png`: 2-D PCA (fitted on train) of the 8 standardized features; colour = IF flag, marker = class.*
+
+![p1_mask_area_hist](../reports/figures/p1_mask_area_hist.png)
+
+*Figure `reports/figures/p1_mask_area_hist.png`: mask area per tumor class, train vs test, linear and log x, with train Z/IQR limits and the tiny cut-off.*
+
+![p1_outlier_gallery](../reports/figures/p1_outlier_gallery.png)
+
+*Figure `reports/figures/p1_outlier_gallery.png`: 36 numbered tiles #O1–#O36 in sections (a)–(e); **visual verdict pending** (Sub-Director fills `visual_verdict` in `p1_outlier_gallery.json`).*
+
+Recommended P2 actions (no deletion): `p1_outliers.json` → `metrics.recommended_p2_actions` — size/mode/JPEG outliers are handled by D-004 standardization and re-measured in P2; content outliers listed for review after the gallery verdict; extreme mask areas kept.
+
 After preprocessing (P2): _TBD_ — `p2_outliers_after.json`, `p2_outliers_before_after.png`.
+
 
 ## 5. Visualizations (rubric step 5)
 Index of the ≥ 7 figures (see 06_RUBRIC_MAP step 5), each with a one-line takeaway: _TBD_.

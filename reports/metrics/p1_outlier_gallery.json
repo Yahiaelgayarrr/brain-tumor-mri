@@ -1,0 +1,793 @@
+{
+  "run_id": "P1-AUD-014",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T23:05:09+02:00",
+  "git_hash": "3c1ada9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "n_tiles": 36,
+    "sections": {
+      "a": "IF top-12 train + top-6 test",
+      "b": "4 most extreme bright/high-contrast (z of int_mean/int_std)",
+      "c": "4 lowest brain_frac",
+      "d": "one member each of clusters c00260 and c00264",
+      "e": "2 typical train images per class"
+    },
+    "visual_verdict_instructions": "Sub-Director fills `visual_verdict` per tile",
+    "tiles": [
+      {
+        "id": "O1",
+        "section": "a",
+        "basename": "brisc2025_train_01396_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 825,
+        "height": 993,
+        "mode": "RGB",
+        "reason": "IF top-1 train",
+        "score": 0.7507785611424033,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01396_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O2",
+        "section": "a",
+        "basename": "brisc2025_train_01287_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 201,
+        "height": 251,
+        "mode": "RGB",
+        "reason": "IF top-2 train",
+        "score": 0.7286011461158931,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01287_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O3",
+        "section": "a",
+        "basename": "brisc2025_train_03991_pi_co_t1.jpg",
+        "split": "train",
+        "class": "pi",
+        "plane": "co",
+        "width": 1365,
+        "height": 1365,
+        "mode": "RGB",
+        "reason": "IF top-3 train",
+        "score": 0.7233981255998553,
+        "rel_path": "brisc2025/classification_task/train/pituitary/brisc2025_train_03991_pi_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O4",
+        "section": "a",
+        "basename": "brisc2025_train_01296_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 200,
+        "height": 235,
+        "mode": "RGB",
+        "reason": "IF top-4 train",
+        "score": 0.719853897675289,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01296_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O5",
+        "section": "a",
+        "basename": "brisc2025_train_01282_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 273,
+        "height": 326,
+        "mode": "RGB",
+        "reason": "IF top-5 train",
+        "score": 0.716010201794016,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01282_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O6",
+        "section": "a",
+        "basename": "brisc2025_train_01387_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 298,
+        "height": 354,
+        "mode": "RGB",
+        "reason": "IF top-6 train",
+        "score": 0.7147001894204449,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01387_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O7",
+        "section": "a",
+        "basename": "brisc2025_train_02016_me_sa_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "sa",
+        "width": 226,
+        "height": 214,
+        "mode": "RGB",
+        "reason": "IF top-7 train",
+        "score": 0.7109724404319203,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_02016_me_sa_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O8",
+        "section": "a",
+        "basename": "brisc2025_train_01670_me_co_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "co",
+        "width": 238,
+        "height": 212,
+        "mode": "RGB",
+        "reason": "IF top-8 train",
+        "score": 0.7108865920257083,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01670_me_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O9",
+        "section": "a",
+        "basename": "brisc2025_train_01395_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 226,
+        "height": 223,
+        "mode": "RGB",
+        "reason": "IF top-9 train",
+        "score": 0.7091982914252286,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01395_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O10",
+        "section": "a",
+        "basename": "brisc2025_train_01657_me_co_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "co",
+        "width": 201,
+        "height": 207,
+        "mode": "RGB",
+        "reason": "IF top-10 train",
+        "score": 0.7090364491984126,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01657_me_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O11",
+        "section": "a",
+        "basename": "brisc2025_train_02841_no_co_t1.jpg",
+        "split": "train",
+        "class": "no",
+        "plane": "co",
+        "width": 201,
+        "height": 244,
+        "mode": "RGB",
+        "reason": "IF top-11 train",
+        "score": 0.7079798413603469,
+        "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_02841_no_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O12",
+        "section": "a",
+        "basename": "brisc2025_train_01249_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 472,
+        "height": 546,
+        "mode": "RGB",
+        "reason": "IF top-12 train",
+        "score": 0.7071188026500149,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01249_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O13",
+        "section": "a",
+        "basename": "brisc2025_test_00307_me_ax_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "ax",
+        "width": 200,
+        "height": 235,
+        "mode": "RGB",
+        "reason": "IF top-1 test",
+        "score": 0.7246797101981848,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00307_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O14",
+        "section": "a",
+        "basename": "brisc2025_test_00296_me_ax_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "ax",
+        "width": 200,
+        "height": 236,
+        "mode": "RGB",
+        "reason": "IF top-2 test",
+        "score": 0.7224969583529718,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00296_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O15",
+        "section": "a",
+        "basename": "brisc2025_test_00298_me_ax_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "ax",
+        "width": 201,
+        "height": 251,
+        "mode": "RGB",
+        "reason": "IF top-3 test",
+        "score": 0.7222207467008641,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00298_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O16",
+        "section": "a",
+        "basename": "brisc2025_test_00290_me_ax_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "ax",
+        "width": 273,
+        "height": 326,
+        "mode": "RGB",
+        "reason": "IF top-4 test",
+        "score": 0.7145583476375,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00290_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O17",
+        "section": "a",
+        "basename": "brisc2025_test_00399_me_co_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "co",
+        "width": 201,
+        "height": 207,
+        "mode": "RGB",
+        "reason": "IF top-5 test",
+        "score": 0.7123309858346343,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00399_me_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O18",
+        "section": "a",
+        "basename": "brisc2025_test_00264_me_ax_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "ax",
+        "width": 472,
+        "height": 546,
+        "mode": "RGB",
+        "reason": "IF top-6 test",
+        "score": 0.712329632561802,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00264_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O19",
+        "section": "b",
+        "basename": "brisc2025_test_00414_me_co_t1.jpg",
+        "split": "test",
+        "class": "me",
+        "plane": "co",
+        "width": 315,
+        "height": 315,
+        "mode": "RGB",
+        "reason": "bright/high-contrast: z(int_mean)=7.1, z(int_std)=3.4",
+        "score": 7.054848208481115,
+        "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00414_me_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O20",
+        "section": "b",
+        "basename": "brisc2025_train_01666_me_co_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "co",
+        "width": 315,
+        "height": 315,
+        "mode": "RGB",
+        "reason": "bright/high-contrast: z(int_mean)=7.1, z(int_std)=3.4",
+        "score": 7.054848208481115,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01666_me_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O21",
+        "section": "b",
+        "basename": "brisc2025_train_01387_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 298,
+        "height": 354,
+        "mode": "RGB",
+        "reason": "bright/high-contrast: z(int_mean)=5.7, z(int_std)=1.7",
+        "score": 5.727323608079987,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01387_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O22",
+        "section": "b",
+        "basename": "brisc2025_train_01249_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 472,
+        "height": 546,
+        "mode": "RGB",
+        "reason": "bright/high-contrast: z(int_mean)=5.6, z(int_std)=1.9",
+        "score": 5.575938919252688,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01249_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O23",
+        "section": "c",
+        "basename": "brisc2025_train_03135_no_co_t1.jpg",
+        "split": "train",
+        "class": "no",
+        "plane": "co",
+        "width": 216,
+        "height": 369,
+        "mode": "RGB",
+        "reason": "lowest brain_frac=0.107",
+        "score": 0.10749774164408311,
+        "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_03135_no_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O24",
+        "section": "c",
+        "basename": "brisc2025_train_02544_no_ax_t1.jpg",
+        "split": "train",
+        "class": "no",
+        "plane": "ax",
+        "width": 216,
+        "height": 369,
+        "mode": "RGB",
+        "reason": "lowest brain_frac=0.108",
+        "score": 0.10766084512696979,
+        "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_02544_no_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O25",
+        "section": "c",
+        "basename": "brisc2025_test_00589_no_ax_t1.jpg",
+        "split": "test",
+        "class": "no",
+        "plane": "ax",
+        "width": 216,
+        "height": 369,
+        "mode": "RGB",
+        "reason": "lowest brain_frac=0.120",
+        "score": 0.11952976011241594,
+        "rel_path": "brisc2025/classification_task/test/no_tumor/brisc2025_test_00589_no_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O26",
+        "section": "c",
+        "basename": "brisc2025_test_00659_no_co_t1.jpg",
+        "split": "test",
+        "class": "no",
+        "plane": "co",
+        "width": 216,
+        "height": 369,
+        "mode": "RGB",
+        "reason": "lowest brain_frac=0.130",
+        "score": 0.13029458998293686,
+        "rel_path": "brisc2025/classification_task/test/no_tumor/brisc2025_test_00659_no_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O27",
+        "section": "d",
+        "basename": "brisc2025_train_01303_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 214,
+        "height": 216,
+        "mode": "RGB",
+        "reason": "P1.3b review cluster c00260",
+        "score": 0.6708767026871069,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01303_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O28",
+        "section": "d",
+        "basename": "brisc2025_train_01250_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 441,
+        "height": 427,
+        "mode": "RGB",
+        "reason": "P1.3b review cluster c00264",
+        "score": 0.5524734695652042,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01250_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O29",
+        "section": "e",
+        "basename": "brisc2025_train_00202_gl_ax_t1.jpg",
+        "split": "train",
+        "class": "gl",
+        "plane": "ax",
+        "width": 512,
+        "height": 512,
+        "mode": "L",
+        "reason": "typical (no method flags it)",
+        "score": 0.3983889597013792,
+        "rel_path": "brisc2025/classification_task/train/glioma/brisc2025_train_00202_gl_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O30",
+        "section": "e",
+        "basename": "brisc2025_train_00975_gl_sa_t1.jpg",
+        "split": "train",
+        "class": "gl",
+        "plane": "sa",
+        "width": 512,
+        "height": 512,
+        "mode": "L",
+        "reason": "typical (no method flags it)",
+        "score": 0.35311100501509957,
+        "rel_path": "brisc2025/classification_task/train/glioma/brisc2025_train_00975_gl_sa_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O31",
+        "section": "e",
+        "basename": "brisc2025_train_01197_me_ax_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "ax",
+        "width": 512,
+        "height": 512,
+        "mode": "RGB",
+        "reason": "typical (no method flags it)",
+        "score": 0.41186067968322865,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01197_me_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O32",
+        "section": "e",
+        "basename": "brisc2025_train_01874_me_co_t1.jpg",
+        "split": "train",
+        "class": "me",
+        "plane": "co",
+        "width": 512,
+        "height": 512,
+        "mode": "L",
+        "reason": "typical (no method flags it)",
+        "score": 0.35495286507408175,
+        "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01874_me_co_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O33",
+        "section": "e",
+        "basename": "brisc2025_train_03848_pi_ax_t1.jpg",
+        "split": "train",
+        "class": "pi",
+        "plane": "ax",
+        "width": 512,
+        "height": 512,
+        "mode": "L",
+        "reason": "typical (no method flags it)",
+        "score": 0.3551874935530227,
+        "rel_path": "brisc2025/classification_task/train/pituitary/brisc2025_train_03848_pi_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O34",
+        "section": "e",
+        "basename": "brisc2025_train_03823_pi_ax_t1.jpg",
+        "split": "train",
+        "class": "pi",
+        "plane": "ax",
+        "width": 512,
+        "height": 512,
+        "mode": "L",
+        "reason": "typical (no method flags it)",
+        "score": 0.3601701357534256,
+        "rel_path": "brisc2025/classification_task/train/pituitary/brisc2025_train_03823_pi_ax_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O35",
+        "section": "e",
+        "basename": "brisc2025_train_03523_no_sa_t1.jpg",
+        "split": "train",
+        "class": "no",
+        "plane": "sa",
+        "width": 512,
+        "height": 512,
+        "mode": "RGB",
+        "reason": "typical (no method flags it)",
+        "score": 0.4571405608457255,
+        "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_03523_no_sa_t1.jpg",
+        "visual_verdict": null
+      },
+      {
+        "id": "O36",
+        "section": "e",
+        "basename": "brisc2025_train_03539_no_sa_t1.jpg",
+        "split": "train",
+        "class": "no",
+        "plane": "sa",
+        "width": 512,
+        "height": 512,
+        "mode": "RGB",
+        "reason": "typical (no method flags it)",
+        "score": 0.38116071387953315,
+        "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_03539_no_sa_t1.jpg",
+        "visual_verdict": null
+      }
+    ]
+  },
+  "artifacts": [
+    "reports/figures/p1_outlier_gallery.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "e926c7dce18c03068ce030159db0b16c00652d6e497cd86e414c647c494bff9f"
+}
