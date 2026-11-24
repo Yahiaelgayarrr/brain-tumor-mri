@@ -29,9 +29,11 @@ audit: metadata
 	$(PY) -m btmri.audit.sample_figures --config configs/audit.yaml
 	$(PY) -m btmri.audit.duplicates --config configs/audit.yaml
 	$(PY) -m btmri.audit.assign_clusters --config configs/audit.yaml
+	$(PY) -m btmri.audit.label_conflicts --config configs/audit.yaml
 	$(PY) -m btmri.audit.dup_figures --config configs/audit.yaml
 	$(PY) -m btmri.audit.dup_causes --config configs/audit.yaml
 	$(PY) -m btmri.audit.threshold_decision --config configs/audit.yaml
+	$(PY) -m btmri.audit.dup_random_grid --config configs/audit.yaml
 
 preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"

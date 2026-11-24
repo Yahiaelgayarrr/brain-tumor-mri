@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-004",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T22:42:41+02:00",
-  "git_hash": "5f73d96",
+  "timestamp": "2026-11-24T22:49:43+02:00",
+  "git_hash": "a212635",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -207,6 +207,15 @@
           }
         ]
       },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
       "odd_cluster_probes": [
         "brisc2025_train_01303_me_ax_t1.jpg",
         "brisc2025_test_00261_me_ax_t1.jpg",
@@ -1325,5 +1334,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "267b11ef241db238af9f370ba8d07fa104209264ddaa47fe5690e5bc984044d2"
+  "code_hash": "ace816c46838edae5a1963dc2107e34a28b96b859edceb854ce40420118efb99"
 }

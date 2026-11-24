@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import time
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
@@ -132,10 +133,76 @@ def sweep_row(meta: pd.DataFrame, pairs: pd.DataFrame, nn: pd.DataFrame, t: floa
             "clusters": cluster_stats(meta, ids)}
 
 
+def group_stats(ids: list[str], is_train: np.ndarray) -> dict:
+    """Group statistics for one graph: largest group, % of train in non-singleton groups, group counts."""
+    ser = pd.Series(ids)
+    sizes = ser.value_counts()
+    ns = set(sizes.index[sizes > 1])
+    in_ns = ser.isin(ns).to_numpy()
+    n_train = int(is_train.sum())
+    big_id = sizes.index[0]
+    members = (ser == big_id).to_numpy()
+    return {"largest_group_size": int(sizes.iloc[0]), "largest_group_pct_of_train": 100.0 * int(sizes.iloc[0]) / n_train,
+            "largest_group_train_members": int((members & is_train).sum()), "largest_group_test_members": int((members & ~is_train).sum()),
+            "train_in_non_singleton_groups": pct(int((in_ns & is_train).sum()), n_train),
+            "n_non_singleton_groups": len(ns), "n_groups_gt_10_images": int((sizes > 10).sum())}
+
+
+def split_grouping_inputs(meta: pd.DataFrame, pairs: pd.DataFrame, thresholds: list[float], max_pct: float) -> dict:
+    """D-018 item 1 inputs: union-find at several NCC thresholds, always including exact pairs, over (a) all 6,000 images and
+    (b) official-train images only (train-train edges). Flags thresholds whose largest group exceeds ``max_pct`` of train."""
+    N = len(meta)
+    is_train = (meta["split"] == "train").to_numpy()
+    exact = pairs[pairs["sha_equal"] | pairs["pixel_equal"]]
+    ex_all = list(zip(exact["idx_a"], exact["idx_b"]))
+    ex_tr = list(zip(exact.loc[exact["pair_type"] == "train-train", "idx_a"], exact.loc[exact["pair_type"] == "train-train", "idx_b"]))
+    out = {"rule": "union-find over pairs with NCC >= threshold plus exact (sha256 / pixel-identical) pairs; (a) all images, (b) train-train edges only",
+           "n_train": int(is_train.sum()), "max_largest_group_pct_of_train": max_pct, "thresholds": []}
+    for t in thresholds:
+        sub = pairs[pairs["ncc"] >= t]
+        tr = sub[sub["pair_type"] == "train-train"]
+        a = group_stats(cluster_ids(N, list(zip(sub["idx_a"], sub["idx_b"])) + ex_all), is_train)
+        b = group_stats(cluster_ids(N, list(zip(tr["idx_a"], tr["idx_b"])) + ex_tr), is_train)
+        # (b) is computed over all N nodes but only train-train edges exist, so test nodes stay singletons: restrict the stats to train nodes
+        ids_b = cluster_ids(N, list(zip(tr["idx_a"], tr["idx_b"])) + ex_tr)
+        ser = pd.Series(ids_b)[is_train]
+        sz = ser.value_counts()
+        b = {"largest_group_size": int(sz.iloc[0]), "largest_group_pct_of_train": 100.0 * int(sz.iloc[0]) / int(is_train.sum()),
+             "train_in_non_singleton_groups": pct(int(ser.isin(set(sz.index[sz > 1])).sum()), int(is_train.sum())),
+             "n_non_singleton_groups": int((sz > 1).sum()), "n_groups_gt_10_images": int((sz > 10).sum())}
+        out["thresholds"].append({"threshold": t, "all_images": a, "train_only": b,
+                                  "exceeds_max_pct_all_images": a["largest_group_pct_of_train"] > max_pct,
+                                  "exceeds_max_pct_train_only": b["largest_group_pct_of_train"] > max_pct})
+    out["any_threshold_exceeds_max"] = any(r["exceeds_max_pct_all_images"] or r["exceeds_max_pct_train_only"] for r in out["thresholds"])
+    return out
+
+
+def add_split_grouping_only(cfg: dict) -> None:
+    """Add ``split_grouping_inputs`` to the existing near-duplicate JSON without touching any other key (no GPU re-run)."""
+    d = cfg["duplicates"]
+    path = repo_path(cfg["paths"]["metrics_dir"]) / "p1_duplicates_near.json"
+    old = json.loads(path.read_text())["metrics"]
+    meta = pd.read_parquet(repo_path(cfg["metadata"]["parquet"]))
+    pairs = pd.read_parquet(repo_path(cfg["paths"]["processed_dir"]) / "dup_pairs_t1.parquet")
+    new = {**old, "split_grouping_inputs": split_grouping_inputs(meta, pairs, d["split_grouping_thresholds"], d["split_group_max_pct_train"])}
+    write_metrics_json(path, run_id="P1-AUD-006", phase=1, task="AUD", cfg=cfg, metrics=new,
+                       artifacts=["data/processed/dup_pairs_t1.parquet", "data/processed/dup_nn_t1.parquet",
+                                  "data/processed/dup_clusters_t1_candidates.parquet", "data/processed/dup_gray64_t1.npy"])
+    after = json.loads(path.read_text())["metrics"]
+    same = all(json.dumps(after[k], sort_keys=True) == json.dumps(old[k], sort_keys=True) for k in old)
+    print(f"existing keys byte-identical after adding split_grouping_inputs: {same} ({len(old)} keys)")
+    assert same
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/audit.yaml")
-    cfg = load_config(ap.parse_args().config)
+    ap.add_argument("--add-split-grouping-only", action="store_true", help="only add split_grouping_inputs to the existing JSON")
+    args = ap.parse_args()
+    cfg = load_config(args.config)
+    if args.add_split_grouping_only:
+        add_split_grouping_only(cfg)
+        return
     d = cfg["duplicates"]
     meta = pd.read_parquet(repo_path(cfg["metadata"]["parquet"]))
     N = len(meta)
@@ -235,6 +302,7 @@ def main() -> None:
                              "train_vs_other_train": q(nn.loc[sp == "train", "nn_ncc_train"]), "test_vs_train": q(nn.loc[sp == "test", "nn_ncc_train"])},
         "exact_pairs_in_ncc_table": {"n_exact_pairs": int((pairs["sha_equal"] | pairs["pixel_equal"]).sum()),
                                      "min_ncc_among_exact_pairs": float(pairs.loc[pairs["sha_equal"] | pairs["pixel_equal"], "ncc"].min()) if (pairs["sha_equal"] | pairs["pixel_equal"]).any() else None},
+        "split_grouping_inputs": split_grouping_inputs(meta, pairs, d["split_grouping_thresholds"], d["split_group_max_pct_train"]),
         "candidate_thresholds": d["candidates"], "candidate_cluster_columns": {str(t): f"cluster_{name(t)}" for t in d["candidates"]},
     }
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p1_duplicates_near.json", run_id="P1-AUD-006", phase=1, task="AUD", cfg=cfg,

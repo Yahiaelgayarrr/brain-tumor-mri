@@ -16,7 +16,7 @@ not a pipeline action.
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
 | Detect on all columns/keys | Exact: sha256/MD5. Near: NCC 64×64 with 8 dihedral transforms (D-005); tier-2 CNN-embedding neighbours | `p1_duplicates_exact.json`, `p1_duplicates_near.json`, `p2_duplicates_tier2.json` | P1, P2 | Done (P1.3 2ec981f, P1.3b) |
-| Report count & % | Within-train, within-test, train↔test; per class and plane; threshold sweep 0.90–0.995 | `p1_dup_threshold_sweep.png`; 04_DATA_AUDIT §2 table | P1 | Done (P1.3 2ec981f, P1.3b) |
+| Report count & % | Within-train, within-test, train↔test; per class and plane; threshold sweep 0.90–0.995 | `p1_dup_threshold_sweep.png`, `p1_dup_pairs_random.png`; 04_DATA_AUDIT §2 table | P1 | Done (P1.3 2ec981f, P1.3b, P1.3c) |
 | Drop (keep first/last) | Within-split duplicates: keep first by index; train↔test: test images kept but excluded from clean test (D-007) | `p2_dedup_actions.json` | P2 | Planned |
 | Investigate causes | Flip/rotation vs identical; classes/planes involved; source overlap; classification vs segmentation copies mapped (not counted) | `p1_dup_pairs_boundary.png`, `p1_dup_causes.json` | P1 | Done (P1.3 2ec981f, P1.3b) |
 

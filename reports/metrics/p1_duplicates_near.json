@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-006",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T22:42:56+02:00",
-  "git_hash": "5f73d96",
+  "timestamp": "2026-11-24T22:49:58+02:00",
+  "git_hash": "a212635",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -207,6 +207,15 @@
           }
         ]
       },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
       "odd_cluster_probes": [
         "brisc2025_train_01303_me_ax_t1.jpg",
         "brisc2025_test_00261_me_ax_t1.jpg",
@@ -238,7 +247,7 @@
       ],
       "keep_min": 0.9,
       "device": "cuda",
-      "gpu_seconds": 1.055053949356079,
+      "gpu_seconds": 1.2309393882751465,
       "note": "non-square images are squashed to 64x64; score = max over D4 of x_a . T(x_b); self-pairs excluded"
     },
     "n_images": 6000,
@@ -916,6 +925,188 @@
       "n_exact_pairs": 159,
       "min_ncc_among_exact_pairs": 0.9999963045120239
     },
+    "split_grouping_inputs": {
+      "rule": "union-find over pairs with NCC >= threshold plus exact (sha256 / pixel-identical) pairs; (a) all images, (b) train-train edges only",
+      "n_train": 5000,
+      "max_largest_group_pct_of_train": 2.0,
+      "thresholds": [
+        {
+          "threshold": 0.93,
+          "all_images": {
+            "largest_group_size": 22,
+            "largest_group_pct_of_train": 0.44,
+            "largest_group_train_members": 19,
+            "largest_group_test_members": 3,
+            "train_in_non_singleton_groups": {
+              "n": 3146,
+              "denominator": 5000,
+              "pct": 62.92
+            },
+            "n_non_singleton_groups": 1382,
+            "n_groups_gt_10_images": 26
+          },
+          "train_only": {
+            "largest_group_size": 19,
+            "largest_group_pct_of_train": 0.38,
+            "train_in_non_singleton_groups": {
+              "n": 2787,
+              "denominator": 5000,
+              "pct": 55.74
+            },
+            "n_non_singleton_groups": 1027,
+            "n_groups_gt_10_images": 5
+          },
+          "exceeds_max_pct_all_images": false,
+          "exceeds_max_pct_train_only": false
+        },
+        {
+          "threshold": 0.94,
+          "all_images": {
+            "largest_group_size": 17,
+            "largest_group_pct_of_train": 0.34,
+            "largest_group_train_members": 13,
+            "largest_group_test_members": 4,
+            "train_in_non_singleton_groups": {
+              "n": 3075,
+              "denominator": 5000,
+              "pct": 61.5
+            },
+            "n_non_singleton_groups": 1537,
+            "n_groups_gt_10_images": 13
+          },
+          "train_only": {
+            "largest_group_size": 13,
+            "largest_group_pct_of_train": 0.26,
+            "train_in_non_singleton_groups": {
+              "n": 2649,
+              "denominator": 5000,
+              "pct": 52.98
+            },
+            "n_non_singleton_groups": 1103,
+            "n_groups_gt_10_images": 2
+          },
+          "exceeds_max_pct_all_images": false,
+          "exceeds_max_pct_train_only": false
+        },
+        {
+          "threshold": 0.95,
+          "all_images": {
+            "largest_group_size": 14,
+            "largest_group_pct_of_train": 0.28,
+            "largest_group_train_members": 12,
+            "largest_group_test_members": 2,
+            "train_in_non_singleton_groups": {
+              "n": 3001,
+              "denominator": 5000,
+              "pct": 60.02
+            },
+            "n_non_singleton_groups": 1638,
+            "n_groups_gt_10_images": 1
+          },
+          "train_only": {
+            "largest_group_size": 8,
+            "largest_group_pct_of_train": 0.16,
+            "train_in_non_singleton_groups": {
+              "n": 2530,
+              "denominator": 5000,
+              "pct": 50.6
+            },
+            "n_non_singleton_groups": 1150,
+            "n_groups_gt_10_images": 0
+          },
+          "exceeds_max_pct_all_images": false,
+          "exceeds_max_pct_train_only": false
+        },
+        {
+          "threshold": 0.96,
+          "all_images": {
+            "largest_group_size": 12,
+            "largest_group_pct_of_train": 0.24,
+            "largest_group_train_members": 10,
+            "largest_group_test_members": 2,
+            "train_in_non_singleton_groups": {
+              "n": 2940,
+              "denominator": 5000,
+              "pct": 58.8
+            },
+            "n_non_singleton_groups": 1718,
+            "n_groups_gt_10_images": 1
+          },
+          "train_only": {
+            "largest_group_size": 6,
+            "largest_group_pct_of_train": 0.12,
+            "train_in_non_singleton_groups": {
+              "n": 2431,
+              "denominator": 5000,
+              "pct": 48.62
+            },
+            "n_non_singleton_groups": 1176,
+            "n_groups_gt_10_images": 0
+          },
+          "exceeds_max_pct_all_images": false,
+          "exceeds_max_pct_train_only": false
+        },
+        {
+          "threshold": 0.97,
+          "all_images": {
+            "largest_group_size": 6,
+            "largest_group_pct_of_train": 0.12,
+            "largest_group_train_members": 3,
+            "largest_group_test_members": 3,
+            "train_in_non_singleton_groups": {
+              "n": 2899,
+              "denominator": 5000,
+              "pct": 57.98
+            },
+            "n_non_singleton_groups": 1735,
+            "n_groups_gt_10_images": 0
+          },
+          "train_only": {
+            "largest_group_size": 5,
+            "largest_group_pct_of_train": 0.1,
+            "train_in_non_singleton_groups": {
+              "n": 2376,
+              "denominator": 5000,
+              "pct": 47.52
+            },
+            "n_non_singleton_groups": 1172,
+            "n_groups_gt_10_images": 0
+          },
+          "exceeds_max_pct_all_images": false,
+          "exceeds_max_pct_train_only": false
+        },
+        {
+          "threshold": 0.98,
+          "all_images": {
+            "largest_group_size": 6,
+            "largest_group_pct_of_train": 0.12,
+            "largest_group_train_members": 3,
+            "largest_group_test_members": 3,
+            "train_in_non_singleton_groups": {
+              "n": 2882,
+              "denominator": 5000,
+              "pct": 57.64
+            },
+            "n_non_singleton_groups": 1732,
+            "n_groups_gt_10_images": 0
+          },
+          "train_only": {
+            "largest_group_size": 3,
+            "largest_group_pct_of_train": 0.06,
+            "train_in_non_singleton_groups": {
+              "n": 2357,
+              "denominator": 5000,
+              "pct": 47.14
+            },
+            "n_non_singleton_groups": 1168,
+            "n_groups_gt_10_images": 0
+          },
+          "exceeds_max_pct_all_images": false,
+          "exceeds_max_pct_train_only": false
+        }
+      ],
+      "any_threshold_exceeds_max": false
+    },
     "candidate_thresholds": [
       0.97,
       0.98,
@@ -941,5 +1132,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "267b11ef241db238af9f370ba8d07fa104209264ddaa47fe5690e5bc984044d2"
+  "code_hash": "ace816c46838edae5a1963dc2107e34a28b96b859edceb854ce40420118efb99"
 }

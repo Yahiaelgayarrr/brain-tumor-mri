@@ -6,6 +6,9 @@ Status: skeleton (filled in P1, extended in P2).
 ## 0. Summary of findings
 _TBD (P1 final task): 5–10 bullet findings, each with its number and evidence path._
 
+**Findings so far (the final list is completed in the P1 final task):**
+1. **Official train↔test leakage: 56.6% of the official test images (566/1,000) have a near-duplicate in the official train set (meningioma 90.8%, pituitary 73.0%, glioma 27.2%, no-tumor 0%), mostly mirrored copies → D-018 (internal grouped hold-out is the headline test)** — `reports/metrics/p1_dup_threshold_decision.json` `metrics.leakage_at_0.98`; details in §2.
+
 ### P1.1 — dataset source, download verification, counts, mapping (run P1-AUD-001 / P1-AUD-002)
 Note on class codes: **nt (plan docs) = no (BRISC filenames)**; code, configs and tests use `no`.
 
@@ -174,6 +177,65 @@ Train medians per class — `reports/metrics/p1_metadata_describe.json` `metrics
 - `reports/figures/p1_sample_masks_overlay.png` — 2 random train images per tumor class × plane with the mask contour (vermillion) and centroid (blue ×); tile = mask area as % of image. Masks follow the visible lesion; some glioma masks have several parts.
 
 ## 2. Duplicates (rubric step 2)
+**Key finding: official train↔test leakage** (tier-1 duplicates, NCC ≥ 0.98 with all 8 dihedral transforms, threshold locked in P1.3b)
+- **566 of 1,000 official test images (56.6%) have a near-duplicate in the official train set** — `reports/metrics/p1_dup_threshold_decision.json` `metrics.leakage_at_0.98`. A clean-t1 subset would keep 434 images (preview; final lists are P2). The result is flat across thresholds (table below). → **D-018: the internal grouped hold-out is the headline test; the official test is reported as "paper-comparable, leakage-affected".**
+
+| Class | test images | with a train match at 0.98 | clean-t1 preview: kept |
+|---|---|---|---|
+| glioma | 254 | 69 / 254 = 27.2% | 185 |
+| meningioma | 306 | 278 / 306 = 90.8% | 28 |
+| pituitary | 300 | 219 / 300 = 73.0% | 81 |
+| no tumor | 140 | 0 / 140 = 0.0% | 140 |
+| **all test** | 1000 | 566 / 1000 = 56.6% | 434 |
+
+- **No-tumor: 0 of 140**, a natural control: consistent with the no-tumor images coming from a different source than the tumor classes (D-018; §1 shows different sizes, storage mode and JPEG tables), they were never copied between train and test. The source itself is not proven by this audit. Meningioma (90.8%) and pituitary (73.0%) are the most affected, glioma the least (27.2%).
+- **Cause of the leak** (for each leaked test image, the cause of its best train match; `reports/metrics/p1_dup_pairs_random.json` `metrics.leaked_test_images_cause_of_best_train_match`; the split into pair categories is in `p1_dup_causes.json`):
+
+| Cause | leaked test images | gl | me | pi | no |
+|---|---|---|---|---|---|
+| exact byte copy (same file) | 7 (1.2%) | 0 | 2 | 5 | 0 |
+| pixel-identical, different bytes (re-encode) | 94 (16.6%) | 0 | 94 | 0 | 0 |
+| mirrored copy (flipH) | 462 (81.6%) | 69 | 179 | 214 | 0 |
+| same pixels, other size/mode/JPEG table | 0 (0.0%) | 0 | 0 | 0 | 0 |
+| near-identical, identity transform (rescaled / re-cropped) | 3 (0.5%) | 0 | 3 | 0 | 0 |
+
+  Most leaked test images (462 of 566) are **horizontally mirrored copies** of a train image; 101 are pixel-identical to a train image (the same picture stored with different file bytes; measured: for these train↔test pairs size, colour mode (RGB/RGB) and JPEG tables are identical, so only file-level bytes differ — D-018's context text says "L vs RGB", which this measurement does not show; flagged to the Director). All 94 pixel-identical-but-not-byte-identical leaked images are meningioma. The wider NCC audit (visual verdicts in the block below) found no rotated copies at ≥ 0.97.
+- **Sensitivity to the threshold** — `reports/metrics/p1_dup_threshold_decision.json` `metrics.sensitivity`:
+
+| NCC ≥ | test images with a train match |
+|---|---|
+| 0.97 | 569 / 1000 = 56.9% |
+| 0.98 | 566 / 1000 = 56.6% |
+| 0.99 | 566 / 1000 = 56.6% |
+
+- **Evidence figures:** `reports/figures/p1_dup_pairs_random.png` (random, unselected sample of 24 of the 566 leaked test images, seed 42: test image | train image as stored | difference after alignment; class mix of the sample {'gl': 3, 'me': 10, 'pi': 11, 'no': 0} vs population {'gl': 69, 'me': 278, 'pi': 219, 'no': 0} — `reports/metrics/p1_dup_pairs_random.json` `metrics.class_distribution`), `p1_dup_pairs_boundary.png` and `p1_dup_pairs_reference.png` (sheets used to choose the threshold), `p1_dup_threshold_sweep.png`, `p1_dup_nn_hist.png`.
+
+**Label conflicts (D-018 item 2)** — the same picture under two tumor labels; `data/processed/label_conflicts.csv` (6 rows = both members of 3 pairs at NCC ≥ 0.98, built by `btmri.audit.label_conflicts`; path and basenames also in `reports/metrics/p1_dup_threshold_decision.json` `metrics.label_conflicts`; figure `reports/figures/p1_dup_label_conflicts.png`). D-018 excludes these images from training, dev folds, internal-test and clean sets; nothing is removed in P1. `transform` = transform that maps the partner onto this image.
+
+| basename | split | folder label | class | plane | partner | partner class | NCC | transform | mode |
+|---|---|---|---|---|---|---|---|---|---|
+| `brisc2025_test_00426_me_co_t1.jpg` | test | meningioma | me | co | `brisc2025_test_00826_pi_co_t1.jpg` | pi | 0.9999 | flipH | L |
+| `brisc2025_test_00826_pi_co_t1.jpg` | test | pituitary | pi | co | `brisc2025_test_00426_me_co_t1.jpg` | me | 0.9999 | flipH | RGB |
+| `brisc2025_train_01447_me_ax_t1.jpg` | train | meningioma | me | ax | `brisc2025_train_03595_pi_ax_t1.jpg` | pi | 0.9999 | flipH | L |
+| `brisc2025_train_01544_me_ax_t1.jpg` | train | meningioma | me | ax | `brisc2025_train_03551_pi_ax_t1.jpg` | pi | 0.9999 | flipH | L |
+| `brisc2025_train_03551_pi_ax_t1.jpg` | train | pituitary | pi | ax | `brisc2025_train_01544_me_ax_t1.jpg` | me | 0.9999 | flipH | RGB |
+| `brisc2025_train_03595_pi_ax_t1.jpg` | train | pituitary | pi | ax | `brisc2025_train_01447_me_ax_t1.jpg` | me | 0.9999 | flipH | RGB |
+
+**Split-grouping inputs (D-018 item 1)** — union-find at looser thresholds, exact pairs always included, on the graph over all 6,000 images and on official-train images only (train-train edges). D-018 revisit trigger: largest group > 2% of train (100 images). `reports/metrics/p1_duplicates_near.json` `metrics.split_grouping_inputs`. Any threshold above the trigger: **none** (largest group over all thresholds 22 images, 0.44% of train).
+
+| NCC ≥ | all images: largest group (% of train) | train in non-singleton groups | non-singleton groups | groups > 10 images | train only: largest group (% of train) | train in non-singleton groups | non-singleton groups | groups > 10 images | > 2% of train? |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.93 | 22 (0.44%) | 3146 (62.9%) | 1382 | 26 | 19 (0.38%) | 2787 (55.7%) | 1027 | 5 | no |
+| 0.94 | 17 (0.34%) | 3075 (61.5%) | 1537 | 13 | 13 (0.26%) | 2649 (53.0%) | 1103 | 2 | no |
+| 0.95 | 14 (0.28%) | 3001 (60.0%) | 1638 | 1 | 8 (0.16%) | 2530 (50.6%) | 1150 | 0 | no |
+| 0.96 | 12 (0.24%) | 2940 (58.8%) | 1718 | 1 | 6 (0.12%) | 2431 (48.6%) | 1176 | 0 | no |
+| 0.97 | 6 (0.12%) | 2899 (58.0%) | 1735 | 0 | 5 (0.10%) | 2376 (47.5%) | 1172 | 0 | no |
+| 0.98 | 6 (0.12%) | 2882 (57.6%) | 1732 | 0 | 3 (0.06%) | 2357 (47.1%) | 1168 | 0 | no |
+
+At 0.98 the all-image numbers equal the P1.3 / P1.3b numbers (largest group 6; 2,882 train images in non-singleton clusters). The train-only graph is smaller (2,357 train images, largest group 3) because it drops all edges that go through test images: a train image whose only partner is a test image is a singleton there. The 2,357 equals the number of train images with another train image at ≥ 0.98 (`p1_duplicates_near.json` sweep). For the split groups of P2 the all-image graph is the relevant one, so that no copy crosses the internal-test boundary.
+
+---
+
 - **Threshold status: LOCKED at 0.98 in P1.3b (Sub-Director; see the P1.3b block below).** In P1.3 it was provisional; the numbers in this section were computed for all candidate thresholds, candidate clusters at 0.97 / 0.98 / 0.985 / 0.99 are saved in `data/processed/dup_clusters_t1_candidates.parquet`. Method: 64×64 grayscale (INTER_AREA, non-square images squashed), mean-centred, L2-normalised, maximum NCC over the 8 dihedral transforms, float32 on GPU with TF32 off, self-pairs excluded, 6,000 classification images only (the segmentation copies are a mapping, D-005); zero-norm images: 0; max-over-D4 symmetry check max |S[i,j]−S[j,i]| = 1.2e-07 on 1000 pairs (limit 1e-05); GPU time 0.9 s — `reports/metrics/p1_duplicates_near.json` `metrics.method`, `metrics.symmetry_check`.
 
 - **RED FLAG / escalation (D-001 "revisit if > 5% train↔test near-duplicates").** At the provisional 0.98, **566 of 1,000 test images (56.6%) have a train match**, against a 5% limit — `reports/metrics/p1_duplicates_near.json` `metrics.sweep[threshold=0.98].test_with_train_match`. The count is almost the same at every threshold from 0.97 to 0.995 (56.9% → 56.5%), so the verdict does not depend on the threshold. I verified a random sample of 30 train↔test pairs independently at 256×256 with cubic interpolation and float64: minimum NCC 0.9965, median 0.9997 (one-off check, see `PHASE_1_LOG.md`; not a saved metric).

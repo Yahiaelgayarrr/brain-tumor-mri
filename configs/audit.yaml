@@ -86,5 +86,7 @@ duplicates:
       - {labels: "#17-#24", verdict: "same image (rescaled/re-cropped copy)"}
       - {labels: "R1-R4", verdict: "same image (mirrored copy)"}
       - {labels: "R5-R8", verdict: "different images"}
+  split_grouping_thresholds: [0.93, 0.94, 0.95, 0.96, 0.97, 0.98]   # D-018 item 1 inputs (final choice in P2, range 0.93-0.97)
+  split_group_max_pct_train: 2.0     # D-018 revisit trigger: largest group must stay <= 2% of train
   odd_cluster_probes: ["brisc2025_train_01303_me_ax_t1.jpg", "brisc2025_test_00261_me_ax_t1.jpg",
                        "brisc2025_train_01250_me_ax_t1.jpg", "brisc2025_train_01294_me_ax_t1.jpg"]

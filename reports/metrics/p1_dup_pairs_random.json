@@ -1,0 +1,664 @@
+{
+  "run_id": "P1-AUD-010",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T22:50:24+02:00",
+  "git_hash": "a212635",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "sampling": "24 test images drawn uniformly without replacement (numpy default_rng(42)) from the 566 test images whose nearest TRAIN image has NCC >= 0.98; no stratification",
+    "n_population": 566,
+    "n_sample": 24,
+    "pairs": [
+      {
+        "number": 1,
+        "basename_test": "brisc2025_test_00103_gl_co_t1.jpg",
+        "basename_train": "brisc2025_train_00464_gl_co_t1.jpg",
+        "ncc": 0.9999219179153442,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "gl",
+        "class_train": "gl",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "RGB",
+        "mode_train": "L"
+      },
+      {
+        "number": 2,
+        "basename_test": "brisc2025_test_00104_gl_co_t1.jpg",
+        "basename_train": "brisc2025_train_00468_gl_co_t1.jpg",
+        "ncc": 0.9998939633369446,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "gl",
+        "class_train": "gl",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "RGB",
+        "mode_train": "L"
+      },
+      {
+        "number": 3,
+        "basename_test": "brisc2025_test_00108_gl_co_t1.jpg",
+        "basename_train": "brisc2025_train_00496_gl_co_t1.jpg",
+        "ncc": 0.999904990196228,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "gl",
+        "class_train": "gl",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "RGB",
+        "mode_train": "L"
+      },
+      {
+        "number": 4,
+        "basename_test": "brisc2025_test_00258_me_ax_t1.jpg",
+        "basename_train": "brisc2025_train_01379_me_ax_t1.jpg",
+        "ncc": 1.0000027418136597,
+        "transform": "id",
+        "cause": "pixel_identical_reencode",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "RGB",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 5,
+        "basename_test": "brisc2025_test_00294_me_ax_t1.jpg",
+        "basename_train": "brisc2025_train_01258_me_ax_t1.jpg",
+        "ncc": 0.9999992847442627,
+        "transform": "id",
+        "cause": "pixel_identical_reencode",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "RGB",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 6,
+        "basename_test": "brisc2025_test_00304_me_ax_t1.jpg",
+        "basename_train": "brisc2025_train_01293_me_ax_t1.jpg",
+        "ncc": 1.0000004768371582,
+        "transform": "id",
+        "cause": "pixel_identical_reencode",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "RGB",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 7,
+        "basename_test": "brisc2025_test_00419_me_co_t1.jpg",
+        "basename_train": "brisc2025_train_01670_me_co_t1.jpg",
+        "ncc": 1.0000003576278687,
+        "transform": "id",
+        "cause": "pixel_identical_reencode",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "RGB",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 8,
+        "basename_test": "brisc2025_test_00447_me_co_t1.jpg",
+        "basename_train": "brisc2025_train_01817_me_co_t1.jpg",
+        "ncc": 0.9999454021453857,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 9,
+        "basename_test": "brisc2025_test_00450_me_co_t1.jpg",
+        "basename_train": "brisc2025_train_01688_me_co_t1.jpg",
+        "ncc": 0.9999369978904724,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 10,
+        "basename_test": "brisc2025_test_00464_me_co_t1.jpg",
+        "basename_train": "brisc2025_train_01752_me_co_t1.jpg",
+        "ncc": 0.9999308586120605,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 11,
+        "basename_test": "brisc2025_test_00492_me_sa_t1.jpg",
+        "basename_train": "brisc2025_train_02015_me_sa_t1.jpg",
+        "ncc": 1.0000007152557373,
+        "transform": "id",
+        "cause": "pixel_identical_reencode",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "sa",
+        "plane_train": "sa",
+        "mode_test": "RGB",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 12,
+        "basename_test": "brisc2025_test_00497_me_sa_t1.jpg",
+        "basename_train": "brisc2025_train_02028_me_sa_t1.jpg",
+        "ncc": 0.9999408721923828,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "sa",
+        "plane_train": "sa",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 13,
+        "basename_test": "brisc2025_test_00502_me_sa_t1.jpg",
+        "basename_train": "brisc2025_train_02080_me_sa_t1.jpg",
+        "ncc": 0.999943196773529,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "me",
+        "class_train": "me",
+        "plane_test": "sa",
+        "plane_train": "sa",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 14,
+        "basename_test": "brisc2025_test_00712_pi_ax_t1.jpg",
+        "basename_train": "brisc2025_train_03864_pi_ax_t1.jpg",
+        "ncc": 0.9999340176582336,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "RGB",
+        "mode_train": "L"
+      },
+      {
+        "number": 15,
+        "basename_test": "brisc2025_test_00756_pi_ax_t1.jpg",
+        "basename_train": "brisc2025_train_03713_pi_ax_t1.jpg",
+        "ncc": 0.9999277591705322,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 16,
+        "basename_test": "brisc2025_test_00779_pi_ax_t1.jpg",
+        "basename_train": "brisc2025_train_03603_pi_ax_t1.jpg",
+        "ncc": 0.9999243021011353,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 17,
+        "basename_test": "brisc2025_test_00791_pi_ax_t1.jpg",
+        "basename_train": "brisc2025_train_03634_pi_ax_t1.jpg",
+        "ncc": 0.9998940229415894,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 18,
+        "basename_test": "brisc2025_test_00821_pi_ax_t1.jpg",
+        "basename_train": "brisc2025_train_03700_pi_ax_t1.jpg",
+        "ncc": 0.9999394416809082,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 19,
+        "basename_test": "brisc2025_test_00823_pi_ax_t1.jpg",
+        "basename_train": "brisc2025_train_03706_pi_ax_t1.jpg",
+        "ncc": 0.9999123811721802,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "ax",
+        "plane_train": "ax",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 20,
+        "basename_test": "brisc2025_test_00842_pi_co_t1.jpg",
+        "basename_train": "brisc2025_train_04154_pi_co_t1.jpg",
+        "ncc": 0.9998873472213745,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 21,
+        "basename_test": "brisc2025_test_00883_pi_co_t1.jpg",
+        "basename_train": "brisc2025_train_04100_pi_co_t1.jpg",
+        "ncc": 0.9999096393585205,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 22,
+        "basename_test": "brisc2025_test_00884_pi_co_t1.jpg",
+        "basename_train": "brisc2025_train_04029_pi_co_t1.jpg",
+        "ncc": 0.9999058246612549,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "co",
+        "plane_train": "co",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 23,
+        "basename_test": "brisc2025_test_00954_pi_sa_t1.jpg",
+        "basename_train": "brisc2025_train_04609_pi_sa_t1.jpg",
+        "ncc": 0.9999445676803589,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "sa",
+        "plane_train": "sa",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      },
+      {
+        "number": 24,
+        "basename_test": "brisc2025_test_00970_pi_sa_t1.jpg",
+        "basename_train": "brisc2025_train_04669_pi_sa_t1.jpg",
+        "ncc": 0.9999072551727295,
+        "transform": "flipH",
+        "cause": "mirrored_or_rotated_copy",
+        "class_test": "pi",
+        "class_train": "pi",
+        "plane_test": "sa",
+        "plane_train": "sa",
+        "mode_test": "L",
+        "mode_train": "RGB"
+      }
+    ],
+    "class_distribution": {
+      "population_566": {
+        "gl": 69,
+        "me": 278,
+        "pi": 219,
+        "no": 0
+      },
+      "sample_24": {
+        "gl": 3,
+        "me": 10,
+        "pi": 11,
+        "no": 0
+      },
+      "population_pct": {
+        "gl": 12.190812720848056,
+        "me": 49.11660777385159,
+        "pi": 38.69257950530035,
+        "no": 0.0
+      },
+      "sample_pct": {
+        "gl": 12.5,
+        "me": 41.666666666666664,
+        "pi": 45.833333333333336,
+        "no": 0.0
+      }
+    },
+    "transform_distribution": {
+      "population_566": {
+        "flipH": 462,
+        "id": 104
+      },
+      "sample_24": {
+        "flipH": 19,
+        "id": 5
+      }
+    },
+    "leaked_test_images_cause_of_best_train_match": {
+      "note": "image level: the cause of each leaked test image's best train match (same categories as p1_dup_causes.json, applied per image)",
+      "all_566": {
+        "exact_byte_copy": 7,
+        "pixel_identical_reencode": 94,
+        "mirrored_or_rotated_copy": 462,
+        "same_pixels_different_file_properties": 0,
+        "near_identical_identity_transform": 3
+      },
+      "per_class": {
+        "gl": {
+          "exact_byte_copy": 0,
+          "pixel_identical_reencode": 0,
+          "mirrored_or_rotated_copy": 69,
+          "same_pixels_different_file_properties": 0,
+          "near_identical_identity_transform": 0
+        },
+        "me": {
+          "exact_byte_copy": 2,
+          "pixel_identical_reencode": 94,
+          "mirrored_or_rotated_copy": 179,
+          "same_pixels_different_file_properties": 0,
+          "near_identical_identity_transform": 3
+        },
+        "pi": {
+          "exact_byte_copy": 5,
+          "pixel_identical_reencode": 0,
+          "mirrored_or_rotated_copy": 214,
+          "same_pixels_different_file_properties": 0,
+          "near_identical_identity_transform": 0
+        },
+        "no": {
+          "exact_byte_copy": 0,
+          "pixel_identical_reencode": 0,
+          "mirrored_or_rotated_copy": 0,
+          "same_pixels_different_file_properties": 0,
+          "near_identical_identity_transform": 0
+        }
+      }
+    },
+    "caption_check": {
+      "n_pairs_checked": 24,
+      "n_mismatches": 0,
+      "mismatches": []
+    }
+  },
+  "artifacts": [
+    "reports/figures/p1_dup_pairs_random.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "ace816c46838edae5a1963dc2107e34a28b96b859edceb854ce40420118efb99"
+}

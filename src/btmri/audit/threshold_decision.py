@@ -124,6 +124,7 @@ def main() -> None:
                   "size_a": f"{mi.at[r.basename_a, 'width']}x{mi.at[r.basename_a, 'height']}", "size_b": f"{mi.at[r.basename_b, 'width']}x{mi.at[r.basename_b, 'height']}",
                   "sha_equal": bool(r.sha_equal), "pixel_equal": bool(r.pixel_equal)} for r in cc.itertuples()]
     conflict_images = sorted({c["basename_a"] for c in conflicts} | {c["basename_b"] for c in conflicts})
+    assert conflict_images == sorted(pd.read_csv(pdir / "label_conflicts.csv")["basename"]), "label_conflicts.csv must list exactly the conflict images"
     xp = hi[hi["cross_plane"]].sort_values("ncc", ascending=False)
     key = lambda a, b: "-".join(sorted((a, b)))  # noqa: E731
     xp_list = [{"basename_a": r.basename_a, "basename_b": r.basename_b, "plane_a": r.plane_a, "plane_b": r.plane_b, "class_a": r.class_a, "class_b": r.class_b,
@@ -156,7 +157,8 @@ def main() -> None:
         "clean_t1_preview": {"label": "preview - final clean lists are P2", "rule": "test image kept iff its tier-1 cluster contains no train image",
                              "total_kept": overall["clean_t1_preview_kept"], "per_class": {c: v["clean_t1_preview_kept"] for c, v in per_class.items()},
                              "per_plane": {p: v["clean_t1_preview_kept"] for p, v in per_plane.items()}, "per_class_plane": cp},
-        "label_conflicts": {"n_pairs": len(conflicts), "pairs": conflicts, "images": conflict_images, "n_images": len(conflict_images),
+        "label_conflicts": {"path": "data/processed/label_conflicts.csv", "basenames": sorted(pd.read_csv(pdir / "label_conflicts.csv")["basename"]),
+                            "n_rows_in_csv": int(len(pd.read_csv(pdir / "label_conflicts.csv"))), "n_pairs": len(conflicts), "pairs": conflicts, "images": conflict_images, "n_images": len(conflict_images),
                             "note": "images to be listed in label_conflicts.csv in P2 (D-018); nothing removed here"},
         "cross_plane_pairs": {"n": len(xp_list), "counts_per_plane_combination": xp_counts,
                               "counts_per_pair_type": {k: int(v) for k, v in xp["pair_type"].value_counts().items()}, "pairs": xp_list},
