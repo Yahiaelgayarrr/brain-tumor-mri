@@ -1,0 +1,149 @@
+# Project Plan
+
+Last updated: 2026-11-24 16:50 (Cairo) · Plan version 1.1
+Main-work deadline: **2026-12-01** · Final deadline: **2026-12-15**
+Schedule note: the original plan started 2026-11-22; Director setup ran 2026-11-23 evening; P0 starts 2026-11-24 afternoon.
+All dates below are re-based. The lost time is absorbed by the cut list, never by rigor.
+
+## 1. Timeline
+| Phase | Name | Dates | Sub-Director (model / effort) | Builder default effort | Status | Git tag |
+|---|---|---|---|---|---|---|
+| Setup | Director Steps A–D (charter, plan, decisions, CLAUDE.md, briefs) | Nov 23 | — | — | Done | — |
+| P0 | Repo scaffolding, docs, environment check | Nov 24 (PM, ≤ 2 h) | None: Director gives the Claude Code prompt directly | medium | In progress | `p0` |
+| P1 | Data acquisition + audit (8 rules, duplicates, shortcut probe) | Nov 24 (evening) – Nov 25 (midday) | Opus 5.5 / high | high for duplicate & probe code, medium otherwise | Not started | `p1` |
+| P2 | Preprocessing, grouped splits, clean test, data loaders | Nov 25 (PM) – Nov 26 (AM) | Opus 5.5 / medium | high for split/leakage code, medium otherwise | Not started | `p2` |
+| P3 | Classification (Model A) + plane classifier (Model C), calibration, threshold | Nov 26 – Nov 27 | Opus 5.5 / high | high for training loop & metrics | Not started | `p3` |
+| P4 | Segmentation (Model B) | Nov 28 – Nov 29 (AM) | Opus 5.5 / high | high for training loop & metrics | Not started | `p4` |
+| P5 | Location logic + Grad-CAM evaluation | Nov 29 | Opus 5.5 / medium | medium; high for Grad-CAM metrics | Not started | `p5` |
+| P6 | Inference pipeline, Streamlit app, tests | Nov 30 | Sonnet 5.5 / high | medium | Not started | `p6` |
+| P7 | Fresh-clone re-run + consolidated evaluation + README | Nov 30 (night launch) – Dec 1 | Opus 5.5 / high | medium; high for debugging | Not started | `v1.0` |
+| P8 | Extras, report, slides, video, defense | Dec 2 – Dec 15 | see §3 | low–medium | Not started | `v1.1`, `final` |
+
+**Why these model choices:** high effort where a silent error would corrupt every later number
+(P1 leakage audit, P3/P4 training and metrics, P7 final evaluation). Medium where the methods are already
+fixed by decisions (P2, P5). Sonnet where the work is UI and wiring with low scientific risk (P6).
+
+**Parallelism rule:** while a model trains on the GPU, the Builder writes and unit-tests the next phase's
+code (P3 training ↔ P4 code; P4 training ↔ P5 code). Only one GPU job runs at a time.
+
+## 2. Phases and acceptance criteria
+Each phase ends with `docs/phases/PHASE_N_REPORT.md`, DEFENSE.md entries (concepts + 8–12 Q&As),
+GLOSSARY terms, updated `03_EXPERIMENTS.md` / `06_RUBRIC_MAP.md`, a commit per task and a phase tag.
+A phase is **done** only when the Director gives ACCEPT.
+
+### P0 — Scaffolding (Nov 24 PM)
+- [ ] Repo layout created: `configs/ data/raw data/processed src/ notebooks/ models/ reports/figures reports/metrics reports/env app/ logs/ docs/ docs/phases/ tests/`
+- [ ] `git init`; `.gitignore` excludes `data/`, `models/*.pt`, `logs/`, caches, `kaggle.json`
+- [ ] All Director docs installed (charter, plan, decisions, rubric map, CLAUDE.md, skeletons, Phase 1 brief and Sub-Director prompt)
+- [ ] Environment check script → `reports/metrics/env_check.json`: torch + CUDA versions, GPU name, compute capability (expect sm_120), AMP matmul test passes, RAM visible to WSL, free disk, library versions
+- [ ] Dependency lock (`requirements.txt` without torch pins that could trigger a reinstall + `pip freeze` snapshot)
+- [ ] Private GitHub repo `brain-tumor-mri` created and pushed (if `gh` is authenticated)
+- [ ] Commit (+ tag `p0` after Director review)
+- **Prerequisite for P1 (done by Yahia, not the Builder):** Kaggle API token installed in `~/.kaggle/` with `chmod 600`.
+
+### P1 — Data acquisition + audit (Nov 24 evening – Nov 25 midday)
+- [ ] BRISC downloaded to `data/raw/` (WSL filesystem); MD5 manifest saved
+- [ ] Counts verified against the paper (6,000 / 5,000 / 1,000; 4,793 segmentation pairs) or discrepancy documented
+- [ ] Mapping between `classification_task` and `segmentation_task` images established (same files? same pixels?)
+- [ ] Metadata table (one row per image) saved in `data/processed/` with all features from Charter §10, step 1
+- [ ] Rubric steps 1–6 each have ≥ 1 figure + JSON; ≥ 7 visualizations total
+- [ ] Folder label = filename label for 100% of files, or every conflict listed
+- [ ] Duplicate audit: MD5 exact + NCC near-duplicates (64×64, flips + 90° rotations); within-train, within-test, train↔test; counts and %; threshold sweep 0.90–0.995 figure; visual grid of ≥ 20 pairs around the chosen threshold; cluster IDs saved
+- [ ] Shortcut probe on raw images: metadata-only model (size, aspect, colour mode, file size, JPEG quality) and 8×8-thumbnail model, grouped CV, balanced accuracy for 4-class and binary
+- [ ] `docs/04_DATA_AUDIT.md` filled; `06_RUBRIC_MAP.md` steps 1–6 point to real files
+
+### P2 — Preprocessing + splits + clean test (Nov 25 PM – Nov 26 AM)
+- [ ] Standardization pipeline (D-004) applied to images and masks with the same crop box; crop boxes saved per image
+- [ ] Mask pixels lost by cropping: 0 (or every exception listed)
+- [ ] Before/after figure grid, including failure cases
+- [ ] Shortcut probe re-run on processed images; before/after compared in JSON
+- [ ] StratifiedGroupKFold (5 folds) grouped by duplicate cluster; automated test asserts no cluster spans folds; per-fold class % within ±2 pp of overall
+- [ ] Clean test tier 1 and tier 2 lists saved with counts per class × plane; any class losing > 30% is flagged to the Director
+- [ ] Dataloaders + albumentations (image + mask together); augmentation sanity figure
+- [ ] Unit tests for leakage assertions pass
+
+### P3 — Classification + plane classifier (Nov 26 – Nov 27)
+- [ ] Baselines: shortcut probe (processed images), logistic regression on downsampled pixels, small CNN
+- [ ] EfficientNet-B0 vs ResNet50 on the selection fold; imbalance strategies compared (none / class weights / weighted sampler) within D-008 ranges
+- [ ] Final model = fold-0 model (D-011); grouped 5-fold CV reports the recipe's mean ± std; bootstrap 95% CIs on test metrics (D-012)
+- [ ] Epoch curves (train/val loss and metric), train–val gap table, training-size learning curve (e.g., 10/25/50/100%)
+- [ ] Temperature scaling fitted on validation only; ECE before/after; reliability diagram
+- [ ] Tumor threshold chosen on validation for the target sensitivity (D-011)
+- [ ] Final evaluation on official + clean test (tiers 1 and 2): every metric in Charter §9a, per class, per plane; confusion matrices; ROC curves; binary metrics derived from the 4-class output
+- [ ] Model C (plane classifier): test accuracy + confusion matrix
+- [ ] Any result ≥ 99% has a written leakage check in the phase report
+- [ ] Every run logged in `03_EXPERIMENTS.md`
+
+### P4 — Segmentation (Nov 28 – Nov 29 AM)
+- [ ] U-Net (ResNet34 encoder, ImageNet weights), Dice + BCE, AMP; split consistent with P2 groups
+- [ ] Comparison: tumor-only training vs adding no-tumor images with empty masks (D-013)
+- [ ] Per-image Dice and IoU (mean, median, per class, per plane) on official + clean test
+- [ ] BRISC-comparable metric computed under their stated definition, side by side with ours, or non-comparability explained
+- [ ] False-positive rate on no-tumor images (% with any predicted tumor pixels; mean false area)
+- [ ] Best / median / worst qualitative figure; epoch curves and train–val gap
+
+### P5 — Location + Grad-CAM evaluation (Nov 29)
+- [ ] Location module with unit tests on synthetic masks with known answers: 100% pass
+- [ ] Radiological convention test (image left = patient right); sagittal returns "side: not applicable"
+- [ ] Location text produced for all test tumor images; spot-check figure
+- [ ] Grad-CAM on Model A (test tumor images): pointing-game hit rate + energy inside mask, per class, vs centre-point and uniform baselines
+- [ ] Figures: Grad-CAM vs mask overlays, including failure cases
+
+### P6 — Pipeline + app + tests (Nov 30)
+- [ ] One inference function (image → result dict) shared by the app and the tests; crop box maps outputs back to the original image
+- [ ] Streamlit app shows every Charter §3 output + disclaimer; handles wrong format / unreadable upload gracefully
+- [ ] End-to-end test on ≥ 10 test images; output schema test; latency per image on GPU and CPU → JSON
+- [ ] Model hosting decided (Git LFS vs release assets), decision record written
+
+### P7 — Reproduction + consolidation (Nov 30 night → Dec 1)
+- [ ] Fresh clone + one command (e.g., `make reproduce`) rebuilds data prep, training and evaluation
+- [ ] Headline numbers within tolerance of P3–P5 (accuracy ±0.5 pp, Dice ±0.01) or deviation explained
+- [ ] Consolidated results table generated from JSON (no hand-typed numbers)
+- [ ] README: overview, setup, reproduce, results, limitations, disclaimer
+- [ ] All docs consistent; tag `v1.0`
+
+### P8 — Extras + communication (Dec 2 – Dec 15)
+| Dates | Work | Sub-Director |
+|---|---|---|
+| Dec 2–4 | Extras by priority: error analysis (glioma vs meningioma, label-noise candidates) → BDNeuro external test → figshare patient-ID recovery → ablations. BDNeuro-MRI: 72% of its images duplicate the Kaggle composite (arXiv 2611.11793) — screening against all BRISC images is mandatory before use; expect only ~30% to remain. Check whether the patient mapping released with arXiv 2610.00421 can be reused for BRISC patient-ID recovery. | Opus 5.5 / medium (high for the external test) |
+| Dec 5–8 | Technical report (every number from JSON) | Opus 5.5 / medium |
+| Dec 9–10 | Slides | Sonnet 5.5 / high |
+| Dec 11 | Demo video (script + recording) | Sonnet 5.5 / high |
+| Dec 12–14 | Defense prep: DEFENSE.md review, 2 timed rehearsals, examiner Q&A drill | Opus 5.5 / medium |
+| Dec 15 | Buffer + submission | — |
+
+## 3. Cut list (apply in this order if a phase slips)
+1. BDNeuro external test
+2. Figshare patient-ID recovery
+3. Segmentation input-size ablation / any extra ablation
+4. ResNet50 run reduced to the selection fold only (no CV for the losing backbone)
+5. Clean test tier 2 (keep tier 1)
+6. Training-size learning curve reduced to 3 points
+
+**Never cut:** duplicate/leakage audit, grouped splits, clean test tier 1, the full metric set, test isolation,
+documentation, reproducibility, the disclaimer.
+
+## 4. Risk register
+| ID | Risk | Likelihood | Impact | Mitigation | Owner |
+|---|---|---|---|---|---|
+| R1 | Schedule slip | High | High | Cut list; parallel coding during training; daily status check | Director |
+| R2 | Same-patient leakage not caught by deduplication | High | High | Two-tier clean test; disclosure; optional patient-ID recovery | P1/P2 |
+| R3 | Source shortcut | Medium | High | Standardization + before/after probe | P1/P2 |
+| R4 | Crop removes tumor pixels | Medium | High | Mask-pixel-loss check = 0 | P2 |
+| R5 | U-Net draws a tumor on healthy brains | Medium | Medium | Empty-mask training option; false-positive metric | P4 |
+| R6 | Metric mismatch with BRISC paper | Medium | Medium | Replicate their definition or state non-comparability | P4 |
+| R7 | WSL memory limit / dataloader crashes | Medium | Medium | Check `.wslconfig` in P0; tune `num_workers` | P0 |
+| R8 | Nondeterminism breaks P7 reproduction | Medium | Low | Seeds, deterministic flags where possible, stated tolerance | P7 |
+| R9 | Unverified citations in the report | Medium | Medium | Link-verify each; mark unverified; exclude from report | Director |
+| R10 | Model files near GitHub 100 MB limit | Medium | Low | Git LFS or release assets | P6 |
+
+## 5. Working rhythm
+- **Per phase:** Director brief → Sub-Director chat → Builder prompts one at a time → verify each SUMMARY → Phase Report → Director ACCEPT / REQUEST FIXES → docs updated → next brief.
+- **After each phase:** upload `CLAUDE.md`, `01_PLAN.md`, `02_DECISIONS.md`, `DIRECTOR_STATE.md` to the claude.ai Project.
+- **Daily:** each Director response starts with status vs these dates.
+
+## 6. Status log
+| Date | Event |
+|---|---|
+| 2026-11-23 | Director session started; dates re-based (−1 day); Steps A–D delivered (charter, plan, decisions, rubric map, CLAUDE.md, skeletons, P0 prompt, Phase 1 brief + Sub-Director prompt); literature verified |
+| 2026-11-24 | Docs packaged by Director with amendments A1–A6 applied; P0 started (afternoon) |

@@ -1,0 +1,77 @@
+# Director State — snapshot for handover
+
+Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
+
+## 1. Where we are
+- Director setup: Step A ✅ (charter, plan), Step B ✅ (decisions D-001–D-017, rubric map), Step C ✅ (CLAUDE.md, skeletons, literature verification), Step D ✅ (P0 prompt, Phase 1 brief, Sub-Director prompt).
+- All docs packaged by the Director with amendments A1–A6 already applied; P0 started 2026-11-24 afternoon.
+- Repo location: `~/projects/brain-tumor-mri` inside WSL (not the Windows folder `C:\Users\yahia\projects`). Private GitHub repo `brain-tumor-mri` created in P0 via `gh`.
+- Schedule re-based: P0 Nov 24 PM; P1 Nov 24 evening – Nov 25 midday. Main deadline Dec 1, final Dec 15 (unchanged).
+- No phase accepted yet.
+
+## 2. Phase status
+| Phase | Dates | Status |
+|---|---|---|
+| P0 | Nov 24 PM | In progress |
+| P1 | Nov 24 evening – Nov 25 midday | Not started |
+| P2 | Nov 25 – 26 | Not started |
+| P3 | Nov 26 – 27 | Not started |
+| P4 | Nov 28 – 29 | Not started |
+| P5 | Nov 29 | Not started |
+| P6 | Nov 30 | Not started |
+| P7 | Nov 30 – Dec 1 | Not started |
+| P8 | Dec 2 – 15 | Not started |
+
+## 3. Key decisions (one line each; full records in 02_DECISIONS.md)
+- D-001 BRISC only for training; BDNeuro optional external; figshare only for optional patient-ID recovery.
+- D-002 PyTorch + timm + smp + albumentations + pytorch-grad-cam; never reinstall torch.
+- D-003 Rubric mapped via per-image metadata table; demonstrations labelled; never invent problems.
+- D-004 Contour crop → grayscale → pad-square → 256²; PNG; crop box stored; 0 mask pixels lost.
+- D-005 sha256 + NCC ≥ 0.98 (8 dihedral) tier 1; CNN-embedding cosine tier 2; union-find clusters.
+- D-006 StratifiedGroupKFold(5, seed 42); fold 0 = selection; test isolation; shared folds across tasks.
+- D-007 Report official / clean-t1 (headline) / clean-t2.
+- D-008 4-class balanced, binary 79/21 imbalanced; compare none / class-weighted CE / weighted sampler; SMOTE only on tabular probe.
+- D-009 Single 4-class classifier; cascade only as ablation.
+- D-010 EfficientNet-B0 vs ResNet50, identical recipe; baseline ladder.
+- D-011 Final model = fold-0 model; temperature + threshold (sensitivity ≥ 0.98) on fold-0 val.
+- D-012 Full metric panel; bootstrap CIs; BRISC-comparable weighted mIoU both variants; red flag ≥ 99%.
+- D-013 U-Net-R34, Dice+BCE, 256²; compare tumor-only vs + empty masks; FP rate on no-tumor.
+- D-014 Plane classifier + user override in app.
+- D-015 Rule-based location; side only for axial/coronal; orientation verified on sample.
+- D-016 Grad-CAM vs masks: pointing game + energy, vs centre and uniform baselines.
+- D-017 Scripts + YAML + JSON + git (private GitHub repo); run IDs P<phase>-<TASK>-<NNN>.
+
+## 4. Verified facts (do not re-research)
+- BRISC counts: train gl 1,147 / me 1,329 / pi 1,457 / nt 1,067; test 254 / 306 / 300 / 140. Planes train ax 1,550 / co 1,660 / sa 1,790; test 387 / 316 / 297. Seg = 4,793 tumor images only.
+- BRISC IoU is foreground-only; weighted mIoU weighted by tumor-type sample counts; U-Net 75.7, best SaberNet 80.6. EfficientNet-B0 99.20% (official test), ResNet50 98.20%.
+- BRISC: dedup before split; same-subject cases separated across splits "as much as possible"; same-subject images may remain within a split; manifest has sha256 + dimensions.
+- arXiv 2610.00421 and 2611.11793 verified (see 05_LITERATURE). BDNeuro v8 verified; 72% of it duplicates the Kaggle composite.
+- Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
+
+## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
+- **A1** `01_PLAN.md` P3: "Final model = fold-0 model (D-011); grouped 5-fold CV reports the recipe's mean ± std; bootstrap 95% CIs on test metrics (D-012)" — applied.
+- **A2** `00_PROJECT_CHARTER.md` §6: "Class counts verified from paper Table 1 (D-001)" — applied.
+- **A3** `02_DECISIONS.md` D-007 Consequences: "Published evidence goes both ways…" — applied.
+- **A4** `02_DECISIONS.md` D-001 Consequences and `01_PLAN.md` P8 row: "72% of its images duplicate the Kaggle composite…" — applied.
+- **A5** `01_PLAN.md` P8 row: "Check whether the patient mapping released with arXiv 2610.00421 can be reused…" — applied.
+- **A6** this file updated to Step D ✅ — applied.
+- **A7** (2026-11-24, in response to P0 QUESTION): project gets its own `.venv` (Python 3.11, uv) with torch/torchvision/torchaudio
+  pinned to the versions verified in `~/projects/raff/.venv` (torch 2.15.0+cu132), installed from the PyTorch cu132 index;
+  pins in `requirements-torch.txt`; raff's venv is read only for version lookup, never modified. CLAUDE.md §3 and D-002 updated — applied by Builder in P0.
+
+## 6. Open questions / watch list
+- BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
+- Size of the tier-2 clusters (chaining risk) — P2.
+- Model hosting (Git LFS vs release) — decide P6. Repo visibility (private → public?) — decide P7.
+- Final model size vs GitHub's 100 MB limit.
+- Kaggle token format: if Kaggle issues a token string instead of `kaggle.json`, P1 task 1 handles it (user installs; Builder never reads it).
+
+## 7. Conventions
+- Figures `reports/figures/<phase>_<topic>.png`; metrics `reports/metrics/<run_id>.json` or named phase JSONs from 06_RUBRIC_MAP.
+- Package `src/btmri`; folds `data/processed/folds.csv`; clean tests `data/processed/clean_test_t1.csv`, `clean_test_t2.csv`; metadata `data/processed/metadata.parquet`.
+- Test-set evaluations logged in 03_EXPERIMENTS "Test-set evaluation log".
+- Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
+
+## 8. Next actions
+1. P0 by Builder (Nov 24 PM) → Director reviews P0 SUMMARY → tag p0 → Phase 1 Sub-Director chat.
+2. User: Kaggle token installed in `~/.kaggle/` before P1; optional `.wslconfig` memory=20GB.

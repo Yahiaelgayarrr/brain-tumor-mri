@@ -1,0 +1,5 @@
+# Pinned to the versions verified on this GPU (amendment A7). torchaudio is not used/installed.
+# Index: https://download.pytorch.org/whl/cu132
+# Install: uv pip install --python .venv/bin/python -r requirements-torch.txt --index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0
+torchvision==0.29.2

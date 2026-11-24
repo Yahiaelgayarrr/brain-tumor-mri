@@ -1,0 +1,389 @@
+# Decision Records
+
+Template: Context · Options (≥ 2, pros/cons) · Evidence · Decision · Consequences · Defense explanation · Revisit if.
+Allowed ranges marked **[range]** may be chosen by the Sub-Director without escalation; choices outside them
+need a new or superseding record. All records dated 2026-11-23 unless noted.
+
+| ID | Title | Status |
+|---|---|---|
+| D-001 | Primary dataset: BRISC 2025 | accepted |
+| D-002 | Framework and library stack | accepted |
+| D-003 | Mapping the tabular rubric to image data | accepted |
+| D-004 | Image standardization and input size | accepted |
+| D-005 | Duplicate and near-duplicate detection | accepted |
+| D-006 | Validation splits and leakage protocol | accepted |
+| D-007 | Clean test set definition | accepted |
+| D-008 | Class imbalance strategy for images | accepted |
+| D-009 | Single 4-class classifier vs cascade | accepted |
+| D-010 | Backbones, baselines and training recipe | accepted |
+| D-011 | Final model, calibration and tumor threshold | accepted |
+| D-012 | Metrics and reporting | accepted |
+| D-013 | Segmentation design | accepted |
+| D-014 | Plane classifier | accepted |
+| D-015 | Location description scope | accepted |
+| D-016 | Explainability evaluation | accepted |
+| D-017 | Results, reproducibility and versioning rules | accepted |
+
+---
+
+### D-001 Primary dataset: BRISC 2025   (2026-11-23, accepted)
+**Context.** We need one dataset that supports detection, 4-class typing and pixel segmentation, with a
+licence that allows a public repo.
+**Options.**
+- **A. BRISC 2025** — 6,000 T1-CE slices, 4 classes, 3 planes, 4,793 radiologist-reviewed masks, CC BY 4.0,
+  deduplicated before the split, manifest with sha256 and dimensions. Con: no patient IDs; derived from
+  Nickparvar (inherits source shortcut).
+- **B. Nickparvar v2 (7,200)** — larger. Con: no masks; 28.8% of test images have near-twins in train.
+- **C. Figshare (Cheng, 3,064)** — patient IDs and masks. Con: no no-tumor class; 233 patients only.
+- **D. Combine several** — more data. Con: overlaps (figshare and SARTAJ are inside Nickparvar/BRISC) create
+  leakage; different label conventions.
+**Evidence.** BRISC paper (arXiv 2506.14318 v5): Table 1 counts — train glioma 1,147, meningioma 1,329,
+pituitary 1,457, no-tumor 1,067 (5,000); test 254 / 306 / 300 / 140 (1,000). Segmentation task = 4,793
+tumor images with masks (= 6,000 − 1,207 no-tumor). Authors: exact and near-duplicates removed before the
+split; likely same-subject cases manually separated across splits, but same-subject images may remain
+within a split; subject independence not guaranteed.
+**Decision.** BRISC is the only training and primary evaluation dataset. Figshare is used only (optionally)
+to recover patient IDs for a BRISC subset. BDNeuro-MRI is the optional external test (P8).
+**Consequences.** Residual same-patient leakage must be measured (D-005, D-007), not assumed away. The
+manifest's sha256 values verify the download. BDNeuro-MRI: 72% of its images duplicate the Kaggle composite (arXiv 2611.11793) — screening against all BRISC images is mandatory before use; expect only ~30% to remain.
+**Defense explanation.** BRISC is the only open dataset in this family with expert masks for every tumor
+image and all four classes, so one dataset answers all three questions. Its known weakness — no patient
+IDs — is exactly what our leakage audit measures.
+**Revisit if.** P1 finds > 5% train↔test near-duplicates, > 5% corrupt files, or counts that contradict the paper.
+
+### D-002 Framework and library stack   (accepted)
+**Context.** Blackwell GPU (sm_120) on WSL2; 8 GB VRAM; 8 days of build time.
+**Options.**
+- **A. PyTorch + timm + segmentation-models-pytorch + albumentations + pytorch-grad-cam** — verified working on
+  this GPU; pretrained EfficientNet/ResNet and U-Net encoders in a few lines; mature Grad-CAM library.
+- **B. TensorFlow/Keras** — familiar from courses. Con: no native-Windows GPU after 2.10; Blackwell issues.
+- **C. MONAI** — medical-specific. Con: oriented to 3D, adds learning overhead we do not need for 2D slices.
+**Evidence.** Environment check (P0, `reports/metrics/env_check.json`); hardware constraints in the charter §11.
+**Decision.** Option A. Mixed precision (AMP). Never reinstall torch. Data in the WSL filesystem.
+**Consequences.** Dependency versions are frozen in P0; any library lacking sm_120 support gets pinned, not replaced.
+(2026-11-24, amendment A7) Dedicated project venv `.venv` (Python 3.11, uv) with torch/torchvision/torchaudio pinned to the
+versions already verified working on this GPU in another local project (torch 2.15.0+cu132); other projects' environments are
+never used or modified. Pins live in `requirements-torch.txt` (with the PyTorch index URL) so a fresh clone can rebuild the
+environment in P7.
+**Defense explanation.** PyTorch is the de-facto standard in medical-imaging research and is the stack that
+actually runs on this GPU. timm and smp give well-tested pretrained models, so our effort goes into
+evaluation rather than re-implementing architectures.
+**Revisit if.** A required library fails on sm_120 and no pinned version works.
+
+### D-003 Mapping the tabular rubric to image data   (accepted)
+**Context.** The course rubric (8 steps) was written for tabular data; examiners will check every step.
+**Options.**
+- **A. Apply literally to pixels** — e.g., Z-score per pixel, SMOTE on images. Con: meaningless or harmful.
+- **B. Map each step to its image equivalent**, using a per-image metadata table (one row per image) so that
+  tabular techniques apply where they are valid.
+- **C. Mark steps "not applicable"** — honest but loses marks and evidence.
+**Evidence.** The rubric itself asks for a documented mapping. Image "missing values" are unreadable files and
+missing/empty/misaligned masks; image "outliers" are unusual size, aspect, brightness, contrast, brain-area
+fraction or mask area.
+**Decision.** Option B, with three rules:
+1. **Never invent a problem.** If a check finds 0%, report 0% with the evidence figure.
+2. **Demonstrate where a technique is not needed, and label it as a demonstration.** Imputation (mean / median
+   / KNN) is compared on metadata with simulated 10% MCAR missingness [range 5–20%]. SMOTE/ADASYN are
+   applied to the tabular shortcut-probe features, where they are valid.
+3. **The images themselves use image-appropriate methods** (D-004, D-008).
+Full mapping with evidence paths: `docs/06_RUBRIC_MAP.md`.
+**Consequences.** Every rubric line gets a figure or JSON; demonstrations are visibly separated from pipeline actions.
+**Defense explanation.** Each rubric step asks a question — are values missing, unusual, duplicated,
+imbalanced? We ask the same question about images. Turning every image into a row of measurements lets the
+classic tabular tools work honestly.
+**Revisit if.** The instructor requires a literal application of any step.
+
+### D-004 Image standardization and input size   (accepted)
+**Context.** Source shortcuts: header-only features give 0.959 balanced accuracy for tumor vs no-tumor on the
+Nickparvar corpus (arXiv 2610.00421). Black margins vary. 8 GB VRAM.
+**Options (preprocessing).**
+- **A. Resize only** — simple. Con: keeps margin and aspect shortcuts.
+- **B. Brain-contour crop + grayscale + pad-to-square + resize + lossless format** — removes most size and
+  margin shortcuts. Cost: background removal costs 0.4–1.3 pp in the audits, i.e., models mostly use the brain anyway.
+- **C. Skull stripping (e.g., HD-BET)** — cleanest. Con: designed for 3D volumes; heavy; error-prone on 2D slices.
+**Options (input size).** 224 / 256 / 384 / 512.
+**Evidence.** Leakage audits in charter §1 and `05_LITERATURE.md`; VRAM guidance (B0/R50 at 256, batch ~32; U-Net R34 at 256, batch 8–16).
+**Decision.**
+- Pipeline: grayscale → threshold [range: Otsu or fixed 10–45 on 0–255] → morphological open/close → largest
+  contour → extreme points → crop with margin [range 0–10 px] → pad to square with zeros → resize.
+- Classification and plane input: **256×256** [range 224–256]. Segmentation: **256×256**; 384 is an optional ablation (cut list).
+- Single channel replicated to 3 channels; ImageNet mean/std normalization.
+- Saved as PNG (lossless, uniform format). Masks: same crop box, nearest-neighbour resize, binarized at 127.
+- Crop box stored per image, so app outputs map back to the original upload.
+- Failure fallback: if the contour covers < 30% of the image [range 20–40%], use the full image and flag it.
+**Consequences.** The original JPEG compression traces remain inside the pixels (acknowledged; the shortcut
+probe re-run in P2 measures what remains). The crop must lose 0 mask pixels (P2 acceptance criterion).
+**Defense explanation.** If no-tumor images come from a different source with different sizes, a model can
+"cheat" by reading the size. Cropping to the brain and resizing everything identically removes that clue, and
+the shortcut probe proves it by dropping towards chance.
+**Revisit if.** Mask pixels are lost, or the processed-image shortcut probe stays > 15 pp above chance.
+
+### D-005 Duplicate and near-duplicate detection   (accepted)
+**Context.** Duplicates across train/test inflate scores; BRISC deduplicated, but flips/rotations and
+same-patient neighbours may remain.
+**Options.**
+- **A. MD5 / sha256 only** — exact copies only.
+- **B. Perceptual hashes (dHash / pHash)** — fast. Con: basic 64-bit dHash flagged 93% of a clean control set (rejected).
+- **C. Normalized cross-correlation (NCC)** on 64×64 grayscale, mean-centred, L2-normalized, max over the 8
+  dihedral transforms (4 rotations × flip) — the method used in the 2025–2026 audits.
+- **D. Pretrained-CNN embeddings + cosine similarity** — catches "similar but not identical" (e.g., adjacent
+  slices of one patient). Con: needs threshold care; can over-merge.
+**Evidence.** arXiv 2610.00421 (NCC ≥ 0.98; dHash false positives); GPU makes 6,000² × 8 comparisons trivial.
+**Decision.**
+- **Tier 1 (duplicates):** sha256 exact + NCC ≥ **0.98** [range 0.97–0.99, chosen from the sweep 0.90–0.995
+  plus visual review of ≥ 20 pairs around the cut]. Computed on raw images in P1 and again on cropped images in
+  P2; clusters = union of both (union-find).
+- **Tier 2 (likely same subject):** cosine similarity of ImageNet-pretrained CNN global features on cropped
+  images; threshold chosen from the similarity distribution and visual review [range 0.85–0.97]; reported with a sweep.
+- **Exclusions:** the classification-task and segmentation-task copies of the same image are a known mapping,
+  not duplicates — matched by basename/hash and excluded from duplicate counts.
+**Consequences.** Every image gets `dup_cluster_t1` and `dup_cluster_t2` IDs used by D-006 and D-007.
+**Defense explanation.** Two images can be the "same" even if one is mirrored or rotated, so we compare
+every image against every transformed version of every other one. Exact-hash checks would miss those; cheap
+perceptual hashes flag almost everything. NCC is the method the published audits used.
+**Revisit if.** No clear elbow in the sweep, or tier-2 clusters chain into giant groups (largest > 2% of train).
+
+### D-006 Validation splits and leakage protocol   (accepted)
+**Context.** BRISC states same-subject images may exist within a split, so a random validation split mixes a
+patient's images across train and val → optimistic validation. Record-wise vs subject-wise: 95.40% vs 84.45%
+(Badža & Barjaktarović 2020).
+**Options.**
+- **A. Random stratified holdout** — simple. Con: leaks within-train duplicates/neighbours.
+- **B. StratifiedKFold** — variance estimate. Con: same leak.
+- **C. StratifiedGroupKFold grouped by duplicate cluster** — keeps each cluster in one fold.
+**Decision.**
+- `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)` on BRISC train, stratified by class.
+- Groups = tier-2 clusters if the largest has ≤ 2% of train images, else tier-1 clusters [Sub-Director decides with evidence].
+- **Fold 0 = selection fold** (model choice, hyper-parameters, temperature, threshold). The same folds are used
+  for classification, segmentation (tumor subset, matched by basename) and the plane classifier.
+- **Test isolation:** official test files never enter training, selection, calibration or threshold choice;
+  each final model is evaluated on test once; every test evaluation is logged in `03_EXPERIMENTS.md`.
+**Consequences.** An automated test asserts no cluster spans folds; per-fold class shares within ±2 pp of overall.
+**Defense explanation.** If near-identical images of the same patient sit on both sides of a split, the model
+is partly tested on what it has already seen. Grouping makes every look-alike cluster land on one side only.
+**Revisit if.** Fold balance cannot be met, or a fold loses a class.
+
+### D-007 Clean test set definition   (accepted)
+**Context.** The official test may still contain images with look-alikes in train.
+**Options.**
+- **A. Official test only** — comparable to the paper. Con: may be inflated.
+- **B. Tier-1 clean:** drop test images whose tier-1 cluster contains any train image.
+- **C. Tier-2 clean:** drop test images with any tier-2 neighbour in train.
+- **D. External dataset only** — strongest independence. Con: domain shift mixes with leakage; optional extra.
+**Decision.** Report all three: **official**, **clean-t1** (headline "clean" number), **clean-t2** (sensitivity
+analysis). External BDNeuro test is optional (P8).
+**Consequences.** Clean subsets are smaller (no-tumor test is only 140 images), so bootstrap 95% CIs are
+mandatory (D-012). Removing look-alikes may also remove "typical" easy images, so part of any drop may be
+selection, not leakage — stated explicitly in the report. Published evidence goes both ways: removing leaked test images left balanced accuracy essentially unchanged (arXiv 2610.00421, Δ = −0.009), while a duplicate- and patient-free subset lost about 4 pp (arXiv 2611.11793). Either outcome is a reportable finding.
+**Defense explanation.** The clean test asks: how well does the model do on images that have no near-copy in
+its training data? The gap between official and clean scores estimates how much of the score came from memory.
+**Revisit if.** Clean-t1 removes > 30% of any class (escalate: report but rethink the threshold).
+
+### D-008 Class imbalance strategy for images   (accepted)
+**Context.** Verified counts: 4-class train shares 22.9 / 26.6 / 29.1 / 21.3% (gl/me/pi/nt) → balanced by the
+rubric's 70/30 rule. Binary tumor vs no-tumor: 78.7/21.3 (train), 86/14 (test) → imbalanced. Pixel level: tumor
+is a small fraction of each image.
+**Options.**
+- **A. SMOTE / ADASYN on pixels** — Con: interpolating two MRIs creates anatomically impossible "ghost" images.
+- **B. Random undersampling** — Con: discards ~2,900 tumor images.
+- **C. Class-weighted cross-entropy** (inverse frequency) — cheap, no data change.
+- **D. WeightedRandomSampler** (oversample minority) — balanced batches; repeats images.
+- **E. Augmentation-based oversampling** — new views of real images.
+**Decision.**
+- P3 compares **none vs class-weighted CE vs WeightedRandomSampler** on fold 0, same augmentation for all; chosen
+  by val macro-F1, then tumor sensitivity.
+- The binary operating point is handled by the threshold (D-011). Pixel imbalance is handled by Dice + BCE (D-013).
+- SMOTE/ADASYN shown only on tabular shortcut-probe features (valid use).
+- Before/after plot: class counts actually seen per epoch.
+**Consequences.** If all three tie within 0.5 pp macro-F1, choose "none" (simplest).
+**Defense explanation.** SMOTE invents samples by mixing two neighbours — fine for numbers in a table, but
+mixing two brain scans gives a picture of no real brain. For images we rebalance through the loss or the
+sampling, which only changes how often real images are seen.
+**Revisit if.** Tumor sensitivity on val stays below target after thresholding.
+
+### D-009 Single 4-class classifier vs cascade   (accepted)
+**Context.** Questions 1 and 2 could be one model or two.
+**Options.**
+- **A. Single 4-class softmax** — one model to train, calibrate, explain; tumor probability = 1 − P(no tumor);
+  matches the BRISC baselines (comparable numbers).
+- **B. Cascade: binary tumor/no-tumor → 3-class type** — dedicated binary model. Con: two models to train,
+  calibrate and explain; errors compound; doubles Grad-CAM work.
+- **C. Multi-task (shared backbone, type head + plane head)** — elegant. Con: more complex loss balancing; no clear gain.
+**Evidence.** The hardest confusion is glioma vs meningioma — a cascade does not address it. The binary
+operating point can be tuned on the 4-class output (D-011).
+**Decision.** Option A. Cascade only as an optional ablation if val tumor sensitivity misses the target after thresholding.
+**Consequences.** Binary metrics are derived by merging the three tumor classes.
+**Defense explanation.** One model already learns "no tumor" as one of its four answers, and its probability
+for "no tumor" gives the detection decision. A cascade would double the work without fixing our actual
+weakness (glioma vs meningioma).
+**Revisit if.** Val tumor sensitivity < 97% at the chosen threshold.
+
+### D-010 Backbones, baselines and training recipe   (accepted)
+**Context.** Need a strong, explainable classifier that fits in 8 GB and a baseline ladder that shows what the
+deep model adds.
+**Options.**
+- **EfficientNet-B0** (5.3 M params) — best BRISC baseline (99.20% official test); light and fast.
+- **ResNet50** (25.6 M) — widely cited in this literature; simple Grad-CAM layer.
+- **ConvNeXt-T / ViT-S** — modern. Con: transformer maps hug borders (bad for D-016); data-hungry; more tuning.
+- **DenseNet121** — unstable across runs in the BRISC paper.
+**Decision.**
+- Compare **EfficientNet-B0 vs ResNet50** (timm, ImageNet weights) on fold 0 with an identical recipe.
+- Baseline ladder: majority class → metadata shortcut probe → logistic regression on 32×32 pixels → small CNN
+  (3–4 conv blocks) → backbones.
+- Recipe:
+  - AdamW, lr [range 1e-4–3e-4], cosine schedule with 1-epoch warm-up.
+  - Weight decay (L2) [range 1e-4–1e-2]; dropout before head [range 0.2–0.4]; label smoothing [range 0–0.1].
+  - Batch 32, AMP, ≤ 30 epochs, early stopping on val macro-F1 (patience 5).
+  - Augmentation: horizontal flip, rotation ±15°, scale 0.9–1.1, brightness/contrast ±0.2. No vertical flip
+    (anatomically implausible).
+- Selection: higher val macro-F1; if within 0.5 pp, the smaller/faster model.
+**Consequences.** The winner gets 5-fold CV; the loser stays at fold 0 only (cut list item 4).
+**Defense explanation.** We compare a light model and a classic heavy one under identical conditions, so any
+difference is due to the architecture. The baseline ladder shows how much each step of complexity really buys.
+**Revisit if.** Both backbones underfit (train macro-F1 < 95%) → consider a larger model.
+
+### D-011 Final model, calibration and tumor threshold   (accepted)
+**Context.** The test must stay untouched, yet we need a calibrated model and a sensitivity-oriented threshold.
+**Options (final model).**
+- **A. Fold-0 model** (trained on ~80% of train), calibrated and thresholded on fold-0 val — clean separation.
+- **B. Retrain on 100% of train** — slightly more data. Con: no held-out data left for temperature/threshold.
+- **C. 5-fold ensemble** — usually a bit better. Con: 5× inference time; Grad-CAM over an ensemble is awkward.
+**Options (calibration).** None / temperature scaling / isotonic regression.
+**Options (threshold).** Argmax / Youden's J / sensitivity-target on val.
+**Decision.**
+- Final model = **A**. Temperature scaling (one scalar T) fitted on fold-0 val.
+- Tumor threshold t on P(tumor) = 1 − P(no tumor), chosen on fold-0 val as the highest t with sensitivity ≥ 0.98
+  [range 0.97–0.99], to maximize specificity.
+- Decision rule: tumor if P(tumor) ≥ t, then type = argmax over glioma/meningioma/pituitary; else no tumor.
+- Report metrics under both the decision rule and plain argmax, clearly labelled. ECE with 15 bins + reliability diagram.
+**Consequences.** Ensemble (C) is an optional P8 ablation.
+**Defense explanation.**
+- *Temperature scaling* softens or sharpens the model's probabilities so that "90% confident" really means right
+  about 90% of the time; it never changes which class wins.
+- *The threshold* is a dial: we turn it towards catching every tumor, because a missed tumor is worse than a false alarm.
+**Revisit if.** The threshold makes specificity on val < 85%.
+
+### D-012 Metrics and reporting   (accepted)
+**Context.** Rubric Step 8 plus segmentation, calibration and leakage-aware reporting.
+**Options.** Accuracy only (paper-style) vs a full panel with CIs and breakdowns.
+**Decision.**
+- **Classification (4-class):** accuracy, balanced accuracy, macro precision/recall/F1, per-class P/R/F1, macro
+  OvR ROC-AUC, confusion matrix (counts + row-normalized), per-class ROC curves, ECE.
+- **Binary (derived):** sensitivity, specificity, PPV, NPV, F1, ROC-AUC, PR-AUC.
+- **Primary metrics:** macro-F1 (4-class) and tumor sensitivity.
+- **Segmentation (tumor images):** per-image Dice and IoU (foreground only, sigmoid threshold 0.5; empty
+  prediction on a tumor image = 0); mean, median, IQR; per class and per plane.
+  - BRISC-comparable weighted mIoU = per-class mean IoU weighted by test class counts, computed per-image AND
+    pooled-pixel; the matching variant is stated.
+  - On no-tumor images: % with any predicted component ≥ minimum area, and mean false area.
+- **Plane classifier:** accuracy, macro-F1, confusion matrix.
+- **Grad-CAM:** see D-016. **Latency:** ms/image on GPU and CPU.
+- **Every test metric:** official / clean-t1 / clean-t2 × per-plane; stratified bootstrap 95% CI (1,000 resamples).
+- Baseline-vs-final table. Red flag: any classification accuracy ≥ 99% needs a written leakage check.
+**Consequences.** More numbers → all generated from JSON into tables; nothing hand-typed.
+**Defense explanation.** Accuracy alone hides which classes fail. Macro-F1 weighs each class equally, sensitivity
+tells how many tumors we miss, and confidence intervals tell how much a number could move with a different
+sample of 140 no-tumor images.
+**Revisit if.** The instructor mandates a specific metric set.
+
+### D-013 Segmentation design   (accepted)
+**Context.** BRISC masks exist only for tumor images (4,793). If Model A gives a false positive, a tumor-only
+U-Net will still draw a tumor.
+**Options.**
+- **Architecture:** U-Net (BRISC 75.7 weighted mIoU), DeepLabV3+ (76.3), U-Net++ (75.3), SaberNet (80.6,
+  transformer, complex). Differences among standard models are small.
+- **Loss:** BCE (dominated by background) / Dice / **Dice + BCE** / focal + Dice / Tversky.
+- **Training set:** tumor-only vs tumor + no-tumor images with empty masks.
+**Decision.**
+- **U-Net, ResNet34 encoder (ImageNet), smp**, 3-ch input, 1 logit output, 256×256, AMP, batch [range 8–16],
+  AdamW lr [range 1e-4–5e-4], ≤ 60 epochs, early stopping on val Dice.
+- Loss = Dice + BCE (BCE weight [range 0.3–0.7]).
+- Albumentations with identical geometric transforms on image + mask.
+- **Compare training sets:** (a) tumor-only, (b) tumor + no-tumor with generated empty masks. Choose on val Dice
+  (tumor images) AND val false-positive rate on no-tumor images.
+- Post-processing: drop components < min area [range 0–50 px at 256²], tuned on val. Same folds as D-006.
+**Consequences.** Generated empty masks are documented as our addition, not BRISC labels.
+**Defense explanation.** Dice loss directly rewards overlap with the tumor, so the model cannot score well by
+predicting "all background"; BCE keeps training stable. Showing the network healthy brains with empty masks
+teaches it that "nothing" is a valid answer.
+**Revisit if.** Val mean Dice < 0.75.
+
+### D-014 Plane classifier   (accepted)
+**Context.** Uploaded images have no filename, but location text depends on the plane.
+**Options.**
+- **A. Separate small classifier** from filename labels — independent, easy to evaluate.
+- **B. Extra head on Model A** — one network. Con: couples two tasks; changes Model A's training.
+- **C. Heuristics** (aspect, symmetry) — fragile.
+- **D. Ask the user** in the app — reliable when the user knows. Con: not automatic.
+**Decision.** A + D: EfficientNet-B0 [or ResNet18] at 224–256 on the same folds; the app shows the predicted
+plane with a user override dropdown.
+**Consequences.** High accuracy is expected (planes look very different); the ≥ 99% red flag applies to tumor
+classification, but plane results still get per-class checks.
+**Defense explanation.** Left/right only makes sense if we know how the slice was cut, so a tiny model reads the
+plane. Because a wrong plane gives wrong location text, the user can correct it.
+**Revisit if.** Plane test accuracy < 95%.
+
+### D-015 Location description scope   (accepted)
+**Context.** "Where is the tumor?" must be answered honestly from a 2D slice without 3D atlas registration.
+**Options.**
+- **A. Bounding box + centroid only** — exact but not human-readable.
+- **B. Rule-based descriptors relative to the brain contour** — readable, testable, transparent.
+- **C. Lobe-level anatomy** via atlas registration — needs 3D volumes; out of scope.
+- **D. Learned region classifier** — no labels exist.
+**Decision.** Option B. Outputs:
+- Bounding box, centroid, number of components, tumor area as % of brain area.
+- **Side (axial, coronal only):** image left = patient right (radiological convention); "midline" if the centroid
+  lies within ±10% [range 5–15%] of brain width from the brain's vertical midline. Sagittal (~36% of images):
+  "side: not applicable".
+- **Central vs peripheral:** centroid distance from brain centroid / brain equivalent radius < 0.4 [range 0.3–0.5] → central.
+- **Vertical position:** axial → anterior/posterior (top = anterior); coronal → superior/inferior (top = superior);
+  sagittal → superior/inferior only. Anterior/posterior for sagittal is reported only if P5 verifies a
+  consistent orientation on a sample; otherwise image-relative wording.
+- P5 verifies the orientation assumptions by visual review of ≥ 30 test images per plane, documented.
+**Consequences.** Unit tests on synthetic masks with known answers. Limitations stated in the app and report.
+**Defense explanation.** Without a 3D atlas we cannot name lobes, so we describe position relative to the brain
+in the slice — left or right, central or near the edge, top or bottom — using the radiology convention that the
+image's left is the patient's right.
+**Revisit if.** P5 finds inconsistent orientation within a plane.
+
+### D-016 Explainability evaluation   (accepted)
+**Context.** Grad-CAM heatmaps look convincing but published audits show pointing-game hit rates ≤ 25.5%
+against expert masks (arXiv 2611.11793).
+**Options.**
+- **A. Qualitative heatmaps only** — common. Con: proves nothing.
+- **B. Quantitative scoring against masks with trivial baselines.**
+- **C. Several CAM methods (Grad-CAM++, Score-CAM)** — richer. Con: time.
+**Decision.**
+- Option B with Grad-CAM (pytorch-grad-cam) on the final conv block, target = predicted class, on test tumor images.
+- Correct and misclassified images are reported separately.
+- **Metrics:**
+  - Pointing game: CAM maximum inside the mask — strict, and with 15-px tolerance [range 0–20 px].
+  - Energy inside the mask: share of positive CAM mass.
+- **Mandatory baselines:**
+  - Centre-of-brain point and centred Gaussian map.
+  - Uniform map over the brain: energy = mask area / brain area.
+- **Optional:** randomized-weights sanity check; Grad-CAM++ comparison.
+**Consequences.** The app shows Grad-CAM labelled as "model attention, not a diagnosis".
+**Defense explanation.** A heatmap is only evidence if it lands on the tumor more often than a dumb guess
+would. We measure exactly that against the radiologists' masks.
+**Revisit if.** Grad-CAM does not beat the baselines → report it honestly; it becomes a finding, not a failure.
+
+### D-017 Results, reproducibility and versioning rules   (accepted)
+**Context.** Every number must be traceable; a fresh clone must reproduce results (P7).
+**Options.**
+- **A. Notebooks with printed outputs** — quick. Con: hidden state; numbers not traceable.
+- **B. CLI scripts + YAML configs + metrics JSON + git** — simple, traceable.
+- **C. Experiment trackers (MLflow / W&B)** — nice dashboards. Con: setup overhead; accounts; not needed solo.
+**Decision.** Option B.
+- `src/` scripts with `configs/*.yaml`.
+- Every run writes `reports/metrics/<run_id>.json` with config, seed, git hash, timestamp, data-manifest hash and metrics.
+- Figures: `reports/figures/<phase>_<topic>.png` with title, axis labels, legend.
+- Runs listed in `docs/03_EXPERIMENTS.md`. Seed 42 default (extra seeds 0, 1 if variance runs are made).
+- Deterministic cuDNN flags where cheap. `Makefile` with a `reproduce` target.
+- Model weights in `models/` (not tracked by git); hosting decided in P6 (Git LFS vs release assets).
+- Code hosted in a private GitHub repo (`brain-tumor-mri`), pushed after each task; visibility decided in P7.
+- Notebooks may only read JSON and draw — never be the source of a number.
+**Consequences.** Slight overhead per run; huge gain for the report and defense.
+**Defense explanation.** Any number in the report can be traced to the exact code version, configuration and
+random seed that produced it, so anyone can re-run it and get the same answer.
+**Revisit if.** Never for the core rule; hosting detail revisited in P6.

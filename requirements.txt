@@ -1,0 +1,20 @@
+# torch / torchvision are pinned separately in requirements-torch.txt (amendment A7); do not add them here.
+timm
+segmentation-models-pytorch
+albumentations
+grad-cam
+opencv-python-headless
+scikit-learn
+imbalanced-learn
+numpy
+pandas
+pyarrow
+matplotlib
+seaborn
+scipy
+pyyaml
+tqdm
+pytest
+streamlit
+pillow
+kaggle

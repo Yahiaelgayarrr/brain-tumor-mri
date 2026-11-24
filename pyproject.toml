@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "btmri"
+version = "0.1.0"
+description = "Brain Tumor MRI - detection, type classification and localization (BRISC 2025)"
+requires-python = ">=3.11"
+# Dependencies are managed via requirements-torch.txt and requirements.txt (amendment A7).
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

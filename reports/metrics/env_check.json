@@ -1,0 +1,135 @@
+{
+  "run_id": "P0-ENV-001",
+  "phase": 0,
+  "task": "ENV",
+  "timestamp": "2026-11-24T18:08:31+02:00",
+  "git_hash": null,
+  "git_dirty": true,
+  "config": {
+    "amp_dtype": "torch.bfloat16"
+  },
+  "seed": 42,
+  "data_manifest_hash": null,
+  "split": null,
+  "metrics": {
+    "system": {
+      "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "kernel": "6.18.58.1-microsoft-standard-WSL2",
+      "python": "3.11.18",
+      "torch": "2.15.0+cu132",
+      "cuda": "13.2",
+      "cudnn": 92600,
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "compute_capability": "12.0",
+      "vram_total_gib": 7.93,
+      "bf16_supported": true,
+      "cpu_count": 20,
+      "ram_total_gib": 23.5,
+      "ram_available_gib": 19.0,
+      "disk_free_gib": 890.7,
+      "library_versions": {
+        "torch": "2.15.0+cu132",
+        "torchvision": "0.29.2+cu132",
+        "timm": "1.0.31",
+        "segmentation-models-pytorch": "0.6.0",
+        "albumentations": "2.0.8",
+        "grad-cam": "1.5.7",
+        "opencv-python-headless": "5.1.0.95",
+        "scikit-learn": "1.9.1",
+        "imbalanced-learn": "0.14.2",
+        "numpy": "2.4.6",
+        "pandas": "3.1.1",
+        "pyarrow": "26.0.1",
+        "matplotlib": "3.11.2",
+        "seaborn": "0.13.2",
+        "scipy": "1.17.1",
+        "pyyaml": "6.0.4",
+        "tqdm": "4.70.1",
+        "pytest": "9.2.0",
+        "streamlit": "1.67.0",
+        "pillow": "13.0.0",
+        "kaggle": "2.2.5"
+      }
+    },
+    "checks": {
+      "a_cuda_matmul_4096": {
+        "pass": true,
+        "message": "ok",
+        "fp32_ms": 17.681016599999566,
+        "autocast_ms": 60.908289100007096,
+        "autocast_dtype": "torch.bfloat16"
+      },
+      "b_efficientnet_b0_fwd_bwd": {
+        "pass": true,
+        "message": "ok",
+        "batch": 32,
+        "output_shape": [
+          32,
+          4
+        ],
+        "peak_vram_mib": 1869.8,
+        "step_s": 3.799
+      },
+      "c_resnet50_fwd_bwd": {
+        "pass": true,
+        "message": "ok",
+        "batch": 32,
+        "output_shape": [
+          32,
+          4
+        ],
+        "peak_vram_mib": 2041.2,
+        "step_s": 0.407
+      },
+      "d_smp_unet_resnet34_fwd_bwd": {
+        "pass": true,
+        "message": "ok",
+        "batch": 8,
+        "output_shape": [
+          8,
+          1,
+          256,
+          256
+        ],
+        "peak_vram_mib": 592.8,
+        "step_s": 0.188
+      },
+      "e_albumentations_image_mask": {
+        "pass": true,
+        "message": "ok",
+        "image_mask_iou": 1.0
+      },
+      "f_gradcam_resnet50": {
+        "pass": true,
+        "message": "ok",
+        "output_shape": [
+          1,
+          256,
+          256
+        ]
+      },
+      "g_kaggle_json_mode_600": {
+        "pass": true,
+        "message": "ok",
+        "mode": "0o600"
+      },
+      "h_git_identity_and_gh_auth": {
+        "pass": true,
+        "message": "ok",
+        "git_user_name_set": true,
+        "git_user_email_set": true,
+        "gh_authenticated": true
+      }
+    },
+    "all_passed": true
+  },
+  "artifacts": [
+    "reports/metrics/env_check.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  }
+}
