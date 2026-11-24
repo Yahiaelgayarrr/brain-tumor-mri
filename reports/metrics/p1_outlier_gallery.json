@@ -236,7 +236,7 @@
       "d": "one member each of clusters c00260 and c00264",
       "e": "2 typical train images per class"
     },
-    "visual_verdict_instructions": "Sub-Director fills `visual_verdict` per tile",
+    "visual_verdict_instructions": "filled by the Sub-Director in P1.6 (see visual_verdict_by)",
     "tiles": [
       {
         "id": "O1",
@@ -251,7 +251,7 @@
         "reason": "IF top-1 train",
         "score": 0.7507785611424033,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01396_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered); O1 has burned-in text annotations"
       },
       {
         "id": "O2",
@@ -266,7 +266,7 @@
         "reason": "IF top-2 train",
         "score": 0.7286011461158931,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01287_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O3",
@@ -281,7 +281,7 @@
         "reason": "IF top-3 train",
         "score": 0.7233981255998553,
         "rel_path": "brisc2025/classification_task/train/pituitary/brisc2025_train_03991_pi_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O4",
@@ -296,7 +296,7 @@
         "reason": "IF top-4 train",
         "score": 0.719853897675289,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01296_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O5",
@@ -311,7 +311,7 @@
         "reason": "IF top-5 train",
         "score": 0.716010201794016,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01282_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O6",
@@ -326,7 +326,7 @@
         "reason": "IF top-6 train",
         "score": 0.7147001894204449,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01387_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O7",
@@ -341,7 +341,7 @@
         "reason": "IF top-7 train",
         "score": 0.7109724404319203,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_02016_me_sa_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O8",
@@ -356,7 +356,7 @@
         "reason": "IF top-8 train",
         "score": 0.7108865920257083,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01670_me_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O9",
@@ -371,7 +371,7 @@
         "reason": "IF top-9 train",
         "score": 0.7091982914252286,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01395_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "FLAIR-like appearance - possibly not T1-CE; flag only"
       },
       {
         "id": "O10",
@@ -386,7 +386,7 @@
         "reason": "IF top-10 train",
         "score": 0.7090364491984126,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01657_me_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O11",
@@ -401,7 +401,7 @@
         "reason": "IF top-11 train",
         "score": 0.7079798413603469,
         "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_02841_no_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "no-tumor: appears non-contrast T1 / FLAIR-like - possible sequence-level shortcut (RF-1); visual impression, not confirmed"
       },
       {
         "id": "O12",
@@ -416,7 +416,7 @@
         "reason": "IF top-12 train",
         "score": 0.7071188026500149,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01249_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O13",
@@ -431,7 +431,7 @@
         "reason": "IF top-1 test",
         "score": 0.7246797101981848,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00307_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O14",
@@ -446,7 +446,7 @@
         "reason": "IF top-2 test",
         "score": 0.7224969583529718,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00296_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O15",
@@ -461,7 +461,7 @@
         "reason": "IF top-3 test",
         "score": 0.7222207467008641,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00298_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O16",
@@ -476,7 +476,7 @@
         "reason": "IF top-4 test",
         "score": 0.7145583476375,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00290_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O17",
@@ -491,7 +491,7 @@
         "reason": "IF top-5 test",
         "score": 0.7123309858346343,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00399_me_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O18",
@@ -506,7 +506,7 @@
         "reason": "IF top-6 test",
         "score": 0.712329632561802,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00264_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O19",
@@ -521,7 +521,7 @@
         "reason": "bright/high-contrast: z(int_mean)=7.1, z(int_std)=3.4",
         "score": 7.054848208481115,
         "rel_path": "brisc2025/classification_task/test/meningioma/brisc2025_test_00414_me_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization; another train<->test copy"
       },
       {
         "id": "O20",
@@ -536,7 +536,7 @@
         "reason": "bright/high-contrast: z(int_mean)=7.1, z(int_std)=3.4",
         "score": 7.054848208481115,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01666_me_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization; another train<->test copy"
       },
       {
         "id": "O21",
@@ -551,7 +551,7 @@
         "reason": "bright/high-contrast: z(int_mean)=5.7, z(int_std)=1.7",
         "score": 5.727323608079987,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01387_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O22",
@@ -566,7 +566,7 @@
         "reason": "bright/high-contrast: z(int_mean)=5.6, z(int_std)=1.9",
         "score": 5.575938919252688,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01249_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered)"
       },
       {
         "id": "O23",
@@ -581,7 +581,7 @@
         "reason": "lowest brain_frac=0.107",
         "score": 0.10749774164408311,
         "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_03135_no_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check; labelled coronal but appears axial (plane-label doubt, cf. E-1)"
       },
       {
         "id": "O24",
@@ -596,7 +596,7 @@
         "reason": "lowest brain_frac=0.108",
         "score": 0.10766084512696979,
         "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_02544_no_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check"
       },
       {
         "id": "O25",
@@ -611,7 +611,7 @@
         "reason": "lowest brain_frac=0.120",
         "score": 0.11952976011241594,
         "rel_path": "brisc2025/classification_task/test/no_tumor/brisc2025_test_00589_no_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check"
       },
       {
         "id": "O26",
@@ -626,7 +626,7 @@
         "reason": "lowest brain_frac=0.130",
         "score": 0.13029458998293686,
         "rel_path": "brisc2025/classification_task/test/no_tumor/brisc2025_test_00659_no_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check; labelled coronal but appears axial (plane-label doubt, cf. E-1)"
       },
       {
         "id": "O27",
@@ -641,7 +641,7 @@
         "reason": "P1.3b review cluster c00260",
         "score": 0.6708767026871069,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01303_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "appears to be a CT scan, not MRI (flat grey brain, thick uniformly white skull, homogeneous lesion) - content outside dataset definition; recommend exclusion - Director decision (phase-end escalation)"
       },
       {
         "id": "O28",
@@ -656,7 +656,7 @@
         "reason": "P1.3b review cluster c00264",
         "score": 0.5524734695652042,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01250_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization"
       },
       {
         "id": "O29",
@@ -671,7 +671,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.3983889597013792,
         "rel_path": "brisc2025/classification_task/train/glioma/brisc2025_train_00202_gl_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "typical"
       },
       {
         "id": "O30",
@@ -686,7 +686,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.35311100501509957,
         "rel_path": "brisc2025/classification_task/train/glioma/brisc2025_train_00975_gl_sa_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "typical"
       },
       {
         "id": "O31",
@@ -701,7 +701,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.41186067968322865,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01197_me_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "typical"
       },
       {
         "id": "O32",
@@ -716,7 +716,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.35495286507408175,
         "rel_path": "brisc2025/classification_task/train/meningioma/brisc2025_train_01874_me_co_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "typical"
       },
       {
         "id": "O33",
@@ -731,7 +731,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.3551874935530227,
         "rel_path": "brisc2025/classification_task/train/pituitary/brisc2025_train_03848_pi_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "typical"
       },
       {
         "id": "O34",
@@ -746,7 +746,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.3601701357534256,
         "rel_path": "brisc2025/classification_task/train/pituitary/brisc2025_train_03823_pi_ax_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "typical"
       },
       {
         "id": "O35",
@@ -761,7 +761,7 @@
         "reason": "typical (no method flags it)",
         "score": 0.4571405608457255,
         "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_03523_no_sa_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "no-tumor: appears non-contrast T1 / FLAIR-like - possible sequence-level shortcut (RF-1); visual impression, not confirmed"
       },
       {
         "id": "O36",
@@ -776,9 +776,10 @@
         "reason": "typical (no method flags it)",
         "score": 0.38116071387953315,
         "rel_path": "brisc2025/classification_task/train/no_tumor/brisc2025_train_03539_no_sa_t1.jpg",
-        "visual_verdict": null
+        "visual_verdict": "no-tumor: appears non-contrast T1 / FLAIR-like - possible sequence-level shortcut (RF-1); visual impression, not confirmed"
       }
-    ]
+    ],
+    "visual_verdict_by": "Sub-Director (visual review of reports/figures/p1_outlier_gallery.png), recorded in P1.6"
   },
   "artifacts": [
     "reports/figures/p1_outlier_gallery.png"

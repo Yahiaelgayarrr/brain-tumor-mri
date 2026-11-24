@@ -557,7 +557,50 @@ Source: `p1_outliers.json` → `metrics.mask_area_extremes` (Z upper limit 5.81 
 
 ![p1_outlier_gallery](../reports/figures/p1_outlier_gallery.png)
 
-*Figure `reports/figures/p1_outlier_gallery.png`: 36 numbered tiles #O1–#O36 in sections (a)–(e); **visual verdict pending** (Sub-Director fills `visual_verdict` in `p1_outlier_gallery.json`).*
+<!-- p1.6-gallery:start -->
+*Figure `reports/figures/p1_outlier_gallery.png`: 36 numbered tiles #O1–#O36 in sections (a)–(e) (IF top-12 train + top-6 test; (b) 4 most extreme bright/high-contrast (z of int_mean/int_std); (c) 4 lowest brain_frac; (d) one member each of clusters c00260 and c00264; (e) 2 typical train images per class).*
+
+**Visual verdicts** (Sub-Director, looking at the gallery; recorded in P1.6; source: `reports/metrics/p1_outlier_gallery.json` → `metrics.tiles[].visual_verdict`; these are visual impressions, not confirmed by any metadata). Nothing is removed in P1; the CT candidate is escalated to the Director at phase end.
+
+| tile | image | class / plane | size | why shown | visual verdict (Sub-Director) |
+|---|---|---|---|---|---|
+| #O1 | `brisc2025_train_01396_me_ax_t1.jpg` | me / ax | 825×993 | IF top-1 train | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered); O1 has burned-in text annotations |
+| #O2 | `brisc2025_train_01287_me_ax_t1.jpg` | me / ax | 201×251 | IF top-2 train | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O3 | `brisc2025_train_03991_pi_co_t1.jpg` | pi / co | 1365×1365 | IF top-3 train | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O4 | `brisc2025_train_01296_me_ax_t1.jpg` | me / ax | 200×235 | IF top-4 train | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O5 | `brisc2025_train_01282_me_ax_t1.jpg` | me / ax | 273×326 | IF top-5 train | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O6 | `brisc2025_train_01387_me_ax_t1.jpg` | me / ax | 298×354 | IF top-6 train | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O7 | `brisc2025_train_02016_me_sa_t1.jpg` | me / sa | 226×214 | IF top-7 train | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O8 | `brisc2025_train_01670_me_co_t1.jpg` | me / co | 238×212 | IF top-8 train | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O9 | `brisc2025_train_01395_me_ax_t1.jpg` | me / ax | 226×223 | IF top-9 train | FLAIR-like appearance - possibly not T1-CE; flag only |
+| #O10 | `brisc2025_train_01657_me_co_t1.jpg` | me / co | 201×207 | IF top-10 train | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O11 | `brisc2025_train_02841_no_co_t1.jpg` | no / co | 201×244 | IF top-11 train | no-tumor: appears non-contrast T1 / FLAIR-like - possible sequence-level shortcut (RF-1); visual impression, not confirmed |
+| #O12 | `brisc2025_train_01249_me_ax_t1.jpg` | me / ax | 472×546 | IF top-12 train | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O13 | `brisc2025_test_00307_me_ax_t1.jpg` | me / ax | 200×235 | IF top-1 test | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O14 | `brisc2025_test_00296_me_ax_t1.jpg` | me / ax | 200×236 | IF top-2 test | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O15 | `brisc2025_test_00298_me_ax_t1.jpg` | me / ax | 201×251 | IF top-3 test | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O16 | `brisc2025_test_00290_me_ax_t1.jpg` | me / ax | 273×326 | IF top-4 test | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O17 | `brisc2025_test_00399_me_co_t1.jpg` | me / co | 201×207 | IF top-5 test | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O18 | `brisc2025_test_00264_me_ax_t1.jpg` | me / ax | 472×546 | IF top-6 test | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O19 | `brisc2025_test_00414_me_co_t1.jpg` | me / co | 315×315 | bright/high-contrast: z(int_mean)=7.1, z(int_std)=3.4 | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization; another train<->test copy |
+| #O20 | `brisc2025_train_01666_me_co_t1.jpg` | me / co | 315×315 | bright/high-contrast: z(int_mean)=7.1, z(int_std)=3.4 | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization; another train<->test copy |
+| #O21 | `brisc2025_train_01387_me_ax_t1.jpg` | me / ax | 298×354 | bright/high-contrast: z(int_mean)=5.7, z(int_std)=1.7 | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O22 | `brisc2025_train_01249_me_ax_t1.jpg` | me / ax | 472×546 | bright/high-contrast: z(int_mean)=5.6, z(int_std)=1.9 | genuine MRI; the same meningioma slice at 4 resolutions (rescaled copies across train/test; already clustered) |
+| #O23 | `brisc2025_train_03135_no_co_t1.jpg` | no / co | 216×369 | lowest brain_frac=0.107 | genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check; labelled coronal but appears axial (plane-label doubt, cf. E-1) |
+| #O24 | `brisc2025_train_02544_no_ax_t1.jpg` | no / ax | 216×369 | lowest brain_frac=0.108 | genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check |
+| #O25 | `brisc2025_test_00589_no_ax_t1.jpg` | no / ax | 216×369 | lowest brain_frac=0.120 | genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check |
+| #O26 | `brisc2025_test_00659_no_co_t1.jpg` | no / co | 216×369 | lowest brain_frac=0.130 | genuine MRI; narrow-frame vertex/orbit-level slice (brain_frac 0.11-0.13); D-004 crop fallback (<30% -> full image) would keep the black frame - P2 must check; labelled coronal but appears axial (plane-label doubt, cf. E-1) |
+| #O27 | `brisc2025_train_01303_me_ax_t1.jpg` | me / ax | 214×216 | P1.3b review cluster c00260 | appears to be a CT scan, not MRI (flat grey brain, thick uniformly white skull, homogeneous lesion) - content outside dataset definition; recommend exclusion - Director decision (phase-end escalation) |
+| #O28 | `brisc2025_train_01250_me_ax_t1.jpg` | me / ax | 441×427 | P1.3b review cluster c00264 | genuine MRI; low-res / high-contrast / saturated; handled by D-004 standardization |
+| #O29 | `brisc2025_train_00202_gl_ax_t1.jpg` | gl / ax | 512×512 | typical (no method flags it) | typical |
+| #O30 | `brisc2025_train_00975_gl_sa_t1.jpg` | gl / sa | 512×512 | typical (no method flags it) | typical |
+| #O31 | `brisc2025_train_01197_me_ax_t1.jpg` | me / ax | 512×512 | typical (no method flags it) | typical |
+| #O32 | `brisc2025_train_01874_me_co_t1.jpg` | me / co | 512×512 | typical (no method flags it) | typical |
+| #O33 | `brisc2025_train_03848_pi_ax_t1.jpg` | pi / ax | 512×512 | typical (no method flags it) | typical |
+| #O34 | `brisc2025_train_03823_pi_ax_t1.jpg` | pi / ax | 512×512 | typical (no method flags it) | typical |
+| #O35 | `brisc2025_train_03523_no_sa_t1.jpg` | no / sa | 512×512 | typical (no method flags it) | no-tumor: appears non-contrast T1 / FLAIR-like - possible sequence-level shortcut (RF-1); visual impression, not confirmed |
+| #O36 | `brisc2025_train_03539_no_sa_t1.jpg` | no / sa | 512×512 | typical (no method flags it) | no-tumor: appears non-contrast T1 / FLAIR-like - possible sequence-level shortcut (RF-1); visual impression, not confirmed |
+<!-- p1.6-gallery:end -->
 
 **Degenerate IQR (P1.5 follow-up).** On TRAIN, Q1 = Q3 for width (Q1 = Q3 = 512), height (Q1 = Q3 = 512), aspect (Q1 = Q3 = 1), mask_n_components (Q1 = Q3 = 1): IQR = 0, so every value ≠ Q1 is flagged and the IQR rule is not informative for these features (it only says "not the usual 512×512 / square / single-component"). Recomputed without them (IQR-any, and ≥ 2 of Z-any / IQR-any / IsolationForest), % of split (n flagged), per class %:
 
@@ -572,7 +615,7 @@ Source: `p1_outliers.json` → `metrics.degenerate_iqr_features`, `metrics.overa
 
 **Why does IsolationForest flag more test meningioma?** `metrics.iforest_test_me_check`: IsolationForest flags 0 of the 512x512 test and 0 of the 512x512 train meningioma images; every flagged meningioma is a non-512x512 image, and non-512x512 images are 38.6% of test meningioma but 9.6% of train meningioma (flag rate among them is similar in both splits), so the higher test flag rate follows from the size mix, not from having a train look-alike. Counts (flagged / n): test non-512 with train match 48/98, without 7/20; train non-512 62/128.
 
-Recommended P2 actions (no deletion): `p1_outliers.json` → `metrics.recommended_p2_actions` — size/mode/JPEG outliers are handled by D-004 standardization and re-measured in P2; content outliers listed for review after the gallery verdict; extreme mask areas kept.
+Recommended P2 actions (no deletion): `p1_outliers.json` → `metrics.recommended_p2_actions` — size/mode/JPEG outliers are handled by D-004 standardization and re-measured in P2; content outliers reviewed visually (verdict table above, P1.6): the CT candidate (#O27, cluster c00260) is recommended for exclusion pending the Director's decision, #O9/#O11/#O35/#O36 are flagged only, #O23–#O26 need the D-004 crop-fallback check in P2; extreme mask areas kept.
 
 After preprocessing (P2): _TBD_ — `p2_outliers_after.json`, `p2_outliers_before_after.png`.
 
@@ -678,15 +721,138 @@ Source: `p1_class_balance.json`, `p1_pixel_balance.json`; figures `p1_class_bala
 - Images, 4-class: balanced by the 70/30 rule → D-008 compares none vs class-weighted CE vs WeightedRandomSampler in P3 (no SMOTE/ADASYN on pixels).
 - Binary tumor/no-tumor: imbalanced → handled by the operating threshold, D-011.
 - Pixels: foreground is a small share of all pixels → Dice + BCE, D-013.
-- SMOTE/ADASYN on probe features (tabular, inside training folds): _TBD (P1.6)_ — `p1_probe_smote.json`, `p1_probe_smote_before_after.png`
+<!-- p1.6-smote:start -->
+- **SMOTE / ADASYN / class_weight / none — DEMONSTRATION on the binary file-metadata probe** (run P1-PRB-014; valid use: rows of a table of probe features, inside the training folds only, never on images — D-008). The same E1 grouped folds as the probes; imputation + scaling + encoding come first, then the sampler, inside an imblearn Pipeline (the sampler runs in `fit` only; the validation rows are unchanged, asserted for every fold). Fold-0 training class counts, no-tumor / tumor: before 853 / 3144; after SMOTE 3144 / 3144; after ADASYN 3145 / 3144. CV mean ± std over 5 folds (source: `reports/metrics/p1_probe_smote.json` → `metrics.results`):
+
+| model | method | balanced accuracy | sensitivity (tumor) | specificity (no-tumor) |
+|---|---|---|---|---|
+| LogisticRegression | none | 0.9974 ± 0.0012 | 0.9985 ± 0.0015 | 0.9963 ± 0.0019 |
+| LogisticRegression | class_weight="balanced" | 0.9969 ± 0.0015 | 0.9985 ± 0.0015 | 0.9953 ± 0.0030 |
+| LogisticRegression | SMOTE (k=5) | 0.9969 ± 0.0015 | 0.9985 ± 0.0015 | 0.9953 ± 0.0030 |
+| LogisticRegression | ADASYN (n=5) | 0.9882 ± 0.0014 | 0.9784 ± 0.0034 | 0.9981 ± 0.0023 |
+| HistGradientBoosting | none | 0.9976 ± 0.0010 | 0.9990 ± 0.0010 | 0.9963 ± 0.0019 |
+| HistGradientBoosting | class_weight="balanced" | 0.9975 ± 0.0010 | 0.9987 ± 0.0008 | 0.9963 ± 0.0019 |
+| HistGradientBoosting | SMOTE (k=5) | 0.9976 ± 0.0010 | 0.9990 ± 0.0010 | 0.9963 ± 0.0019 |
+| HistGradientBoosting | ADASYN (n=5) | 0.9974 ± 0.0016 | 0.9985 ± 0.0020 | 0.9963 ± 0.0019 |
+
+![p1_probe_smote_before_after](../reports/figures/p1_probe_smote_before_after.png)
+
+*Figure `reports/figures/p1_probe_smote_before_after.png`: left, class counts in the fold-0 training data before and after SMOTE and ADASYN; right, balanced accuracy by method and model (zoomed axis).*
+<!-- p1.6-smote:end -->
+
+*Reading (no numbers here; see the table).* The binary metadata probe is already near-saturated, so resampling cannot help it: the four methods are within a fraction of a point of each other, except that ADASYN with logistic regression is about one point lower (it trades sensitivity for specificity). This is a labelled demonstration of the technique on a valid target (a table of features, training folds only); it is not a decision for the image models, which keep D-008 (class weights / sampler / augmentation, never SMOTE on pixels).
+
 
 ## 7. Shortcut probe (source confound)
-| Probe | Task | Balanced accuracy (raw images) | After standardization (P2) | Chance |
+<!-- p1.6-probes:start -->
+_P1.6, runs P1-PRB-001 (`reports/metrics/p1_probe_cv.json`) and P1-PRB-002…013 (`reports/metrics/p1_probe_test_audit.json`). Generated by `btmri.audit.probe_docs` from the JSON; do not edit by hand._
+
+**Design.** 3 feature sets × 2 tasks × 2 models = 12 probes, each a scikit-learn Pipeline (imputer/scaler/encoder/model fitted on training rows only), `class_weight="balanced"`, metric = balanced accuracy. Grouped 5-fold CV inside official train (exception E1: `StratifiedGroupKFold(5, shuffle=True, random_state=42)`, groups = `dup_cluster_t1`, stratified on the 4-class label, 4996 images after excluding the 4 train label-conflict images). One fit-on-train / score-on-official-test audit per probe (exception E2; 1000 test images, the 2 test label-conflict images kept as released), labelled "paper-comparable, leakage-affected". Feature sets: (a) file metadata (width, height, aspect, log10 file bytes, is_L, channels, JPEG table count, JPEG quantization luma/chroma means, JPEG chroma subsampling); (b) (a) + global intensity summaries; (c) 8×8 grayscale thumbnail. `jpeg_qt_hash` is excluded (an encoder identifier).
+
+**Balanced accuracy, 3 feature sets × 2 tasks × 2 models** (CV mean ± std over 5 folds | official test; source: `reports/metrics/p1_probe_cv.json` → `metrics.configs.<probe>.mean/std.balanced_accuracy`, `reports/metrics/p1_probe_test_audit.json` → `metrics.runs[].metrics.balanced_accuracy`):
+
+| Probe | binary: CV mean ± std | binary: official test | 4-class: CV mean ± std | 4-class: official test |
 |---|---|---|---|---|
-| File metadata (size, aspect, mode, file size, JPEG quality) | binary | _TBD_ | _TBD_ | 0.50 |
-| File metadata | 4-class | _TBD_ | _TBD_ | 0.25 |
-| 8×8 thumbnail | 4-class | _TBD_ | _TBD_ | 0.25 |
-Published reference: header-only probe 0.959 binary / 0.652 4-class on the Nickparvar corpus (arXiv 2610.00421).
+| (a) file metadata · LogisticRegression | 0.997 ± 0.001 | 0.933 | 0.770 ± 0.010 | 0.624 |
+| (a) file metadata · HistGradientBoosting | 0.997 ± 0.001 | 0.933 | 0.769 ± 0.011 | 0.618 |
+| (b) metadata + intensity · LogisticRegression | 0.996 ± 0.003 | 0.933 | 0.808 ± 0.012 | 0.682 |
+| (b) metadata + intensity · HistGradientBoosting | 0.997 ± 0.001 | 0.933 | 0.837 ± 0.015 | 0.740 |
+| (c) 8x8 thumbnail · LogisticRegression | 0.869 ± 0.013 | 0.903 | 0.761 ± 0.016 | 0.747 |
+| (c) 8x8 thumbnail · HistGradientBoosting | 0.961 ± 0.004 | 0.985 | 0.915 ± 0.011 | 0.936 |
+| Dummy `most_frequent` (random_state 42) | 0.500 ± 0.000 | — | 0.250 ± 0.000 | — |
+| Dummy `stratified` (random_state 42) | 0.495 ± 0.000 | — | 0.231 ± 0.000 | — |
+| analytic chance | 0.50 | 0.50 | 0.25 | 0.25 |
+| label-shuffle sanity, (a) · LR, binary (5 shuffles of the whole pool) | 0.503 ± 0.011 | — | — | — |
+| published header-only probe, OTHER corpus (Nickparvar; arXiv 2610.00421) | 0.959 | — | 0.652 | — |
+
+**Full metric panel** (D-012: balanced accuracy, accuracy, macro-F1, ROC-AUC; binary ROC-AUC uses the tumor score, 4-class is macro one-vs-rest):
+
+| Probe | task | CV bal-acc | CV acc | CV macro-F1 | CV ROC-AUC | test bal-acc | test acc | test macro-F1 | test ROC-AUC | run (test) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| (a) file metadata · LogisticRegression | binary | 0.997 ± 0.001 | 0.998 ± 0.001 | 0.997 ± 0.002 | 0.999 ± 0.001 | 0.933 | 0.885 | 0.819 | 0.980 | P1-PRB-002 |
+| (a) file metadata · HistGradientBoosting | binary | 0.997 ± 0.001 | 0.998 ± 0.001 | 0.997 ± 0.001 | 1.000 ± 0.000 | 0.933 | 0.885 | 0.819 | 0.998 | P1-PRB-003 |
+| (a) file metadata · LogisticRegression | 4-class | 0.770 ± 0.010 | 0.758 ± 0.012 | 0.760 ± 0.010 | 0.919 ± 0.005 | 0.624 | 0.560 | 0.545 | 0.809 | P1-PRB-004 |
+| (a) file metadata · HistGradientBoosting | 4-class | 0.769 ± 0.011 | 0.758 ± 0.012 | 0.763 ± 0.010 | 0.917 ± 0.006 | 0.618 | 0.554 | 0.551 | 0.815 | P1-PRB-005 |
+| (b) metadata + intensity · LogisticRegression | binary | 0.996 ± 0.003 | 0.995 ± 0.003 | 0.993 ± 0.005 | 0.999 ± 0.001 | 0.933 | 0.885 | 0.819 | 0.990 | P1-PRB-006 |
+| (b) metadata + intensity · HistGradientBoosting | binary | 0.997 ± 0.001 | 0.998 ± 0.001 | 0.997 ± 0.002 | 1.000 ± 0.000 | 0.933 | 0.885 | 0.819 | 0.998 | P1-PRB-007 |
+| (b) metadata + intensity · LogisticRegression | 4-class | 0.808 ± 0.012 | 0.800 ± 0.013 | 0.806 ± 0.013 | 0.946 ± 0.007 | 0.682 | 0.631 | 0.630 | 0.856 | P1-PRB-008 |
+| (b) metadata + intensity · HistGradientBoosting | 4-class | 0.837 ± 0.015 | 0.833 ± 0.015 | 0.837 ± 0.014 | 0.960 ± 0.004 | 0.740 | 0.699 | 0.693 | 0.891 | P1-PRB-009 |
+| (c) 8x8 thumbnail · LogisticRegression | binary | 0.869 ± 0.013 | 0.897 ± 0.007 | 0.853 ± 0.011 | 0.922 ± 0.011 | 0.903 | 0.885 | 0.811 | 0.947 | P1-PRB-010 |
+| (c) 8x8 thumbnail · HistGradientBoosting | binary | 0.961 ± 0.004 | 0.975 ± 0.004 | 0.962 ± 0.006 | 0.996 ± 0.001 | 0.985 | 0.990 | 0.979 | 0.999 | P1-PRB-011 |
+| (c) 8x8 thumbnail · LogisticRegression | 4-class | 0.761 ± 0.016 | 0.764 ± 0.015 | 0.759 ± 0.017 | 0.908 ± 0.009 | 0.747 | 0.722 | 0.715 | 0.893 | P1-PRB-012 |
+| (c) 8x8 thumbnail · HistGradientBoosting | 4-class | 0.915 ± 0.011 | 0.916 ± 0.010 | 0.915 ± 0.011 | 0.988 ± 0.002 | 0.936 | 0.932 | 0.935 | 0.992 | P1-PRB-013 |
+
+**Official test split by leakage status** (balanced accuracy of the SAME single prediction set; leaked = the test image has a train image at NCC ≥ 0.98, `test_has_train_match_t1`; clean-t1 preview = its tier-1 cluster has no train image; no-tumor images are never leaked, so on the leaked subset only the tumor classes are present and balanced accuracy averages over those; source: `reports/metrics/p1_probe_test_audit.json` → `metrics.runs[].leaked / non_leaked / clean_t1_preview`):
+
+| Probe | task | all test | leaked (n) | non-leaked (n) | clean-t1 preview (n) |
+|---|---|---|---|---|---|
+| (a) file metadata · LogisticRegression | binary | 0.933 (1000) | 0.829 (566) | 0.969 (434) | 0.969 (434) |
+| (a) file metadata · HistGradientBoosting | binary | 0.933 (1000) | 0.829 (566) | 0.969 (434) | 0.969 (434) |
+| (a) file metadata · LogisticRegression | 4-class | 0.624 (1000) | 0.382 (566) | 0.641 (434) | 0.641 (434) |
+| (a) file metadata · HistGradientBoosting | 4-class | 0.618 (1000) | 0.386 (566) | 0.607 (434) | 0.607 (434) |
+| (b) metadata + intensity · LogisticRegression | binary | 0.933 (1000) | 0.829 (566) | 0.969 (434) | 0.969 (434) |
+| (b) metadata + intensity · HistGradientBoosting | binary | 0.933 (1000) | 0.829 (566) | 0.969 (434) | 0.969 (434) |
+| (b) metadata + intensity · LogisticRegression | 4-class | 0.682 (1000) | 0.536 (566) | 0.653 (434) | 0.653 (434) |
+| (b) metadata + intensity · HistGradientBoosting | 4-class | 0.740 (1000) | 0.669 (566) | 0.674 (434) | 0.674 (434) |
+| (c) 8x8 thumbnail · LogisticRegression | binary | 0.903 (1000) | 0.850 (566) | 0.930 (434) | 0.930 (434) |
+| (c) 8x8 thumbnail · HistGradientBoosting | binary | 0.985 (1000) | 1.000 (566) | 0.977 (434) | 0.977 (434) |
+| (c) 8x8 thumbnail · LogisticRegression | 4-class | 0.747 (1000) | 0.701 (566) | 0.725 (434) | 0.725 (434) |
+| (c) 8x8 thumbnail · HistGradientBoosting | 4-class | 0.936 (1000) | 0.950 (566) | 0.842 (434) | 0.842 (434) |
+
+**Recall per source class on the official test** (fraction of each folder class predicted correctly for the task; source: `reports/metrics/p1_probe_test_audit.json` → `metrics.runs[].per_source_class_recall`):
+
+| Probe | task | gl | me | pi | no-tumor |
+|---|---|---|---|---|---|
+| (a) file metadata · LogisticRegression | binary | 1.000 | 0.624 | 1.000 | 1.000 |
+| (a) file metadata · HistGradientBoosting | binary | 1.000 | 0.624 | 1.000 | 1.000 |
+| (a) file metadata · LogisticRegression | 4-class | 0.638 | 0.101 | 0.757 | 1.000 |
+| (a) file metadata · HistGradientBoosting | 4-class | 0.614 | 0.154 | 0.703 | 1.000 |
+| (b) metadata + intensity · LogisticRegression | binary | 1.000 | 0.624 | 1.000 | 1.000 |
+| (b) metadata + intensity · HistGradientBoosting | binary | 1.000 | 0.624 | 1.000 | 1.000 |
+| (b) metadata + intensity · LogisticRegression | 4-class | 0.646 | 0.324 | 0.760 | 1.000 |
+| (b) metadata + intensity · HistGradientBoosting | 4-class | 0.689 | 0.418 | 0.853 | 1.000 |
+| (c) 8x8 thumbnail · LogisticRegression | binary | 0.980 | 0.722 | 0.950 | 0.929 |
+| (c) 8x8 thumbnail · HistGradientBoosting | binary | 1.000 | 0.977 | 1.000 | 0.979 |
+| (c) 8x8 thumbnail · LogisticRegression | 4-class | 0.768 | 0.438 | 0.897 | 0.886 |
+| (c) 8x8 thumbnail · HistGradientBoosting | 4-class | 0.882 | 0.899 | 0.987 | 0.979 |
+| _test images per class_ | | 254 | 306 | 300 | 140 |
+
+**Permutation importance** (HistGradientBoosting; drop in balanced accuracy when one feature is shuffled; validation folds only, 5 repeats, mean over folds; source: `reports/metrics/p1_probe_cv.json` → `metrics.permutation_importance`):
+
+| Probe (HGB) | task | top-10 features by drop in balanced accuracy when shuffled (mean over validation folds) |
+|---|---|---|
+| (a) file metadata | binary | `jpeg_qt_chroma_mean` (0.486), `jpeg_subsampling` (0.026), `aspect` (0.001), `log10_file_bytes` (0.000), `width` (0.000), `jpeg_qt_luma_mean` (0.000), `n_channels` (0.000), `is_L` (0.000), `jpeg_n_qtables` (0.000), `height` (-0.000) |
+| (a) file metadata | 4-class | `jpeg_qt_chroma_mean` (0.213), `log10_file_bytes` (0.213), `is_L` (0.074), `jpeg_subsampling` (0.058), `width` (0.030), `aspect` (0.018), `height` (0.017), `jpeg_qt_luma_mean` (0.004), `n_channels` (0.001), `jpeg_n_qtables` (0.000) |
+| (b) metadata + intensity | binary | `jpeg_qt_chroma_mean` (0.467), `jpeg_subsampling` (0.029), `aspect` (0.000), `log10_file_bytes` (0.000), `int_std` (0.000), `otsu_threshold` (0.000), `brain_frac` (0.000), `int_max` (0.000), `width` (0.000), `jpeg_n_qtables` (0.000) |
+| (b) metadata + intensity | 4-class | `log10_file_bytes` (0.159), `jpeg_qt_chroma_mean` (0.153), `is_L` (0.068), `int_mean` (0.065), `near_black_frac` (0.059), `otsu_threshold` (0.051), `int_p99` (0.049), `int_std` (0.033), `jpeg_subsampling` (0.023), `brain_frac` (0.018) |
+
+**Key readings (computed from the JSON):**
+- binary: CV balanced accuracy 0.869–0.997 over the 6 probes; official test 0.903–0.985; chance 0.50.
+- 4-class: CV balanced accuracy 0.761–0.915 over the 6 probes; official test 0.618–0.936; chance 0.25.
+- Largest CV-minus-test gap: a-4class-hgb (0.769 CV vs 0.618 test).
+- Label-shuffle sanity (binary, (a) · LR): 0.503 ± 0.011 over 5 shuffles (expected range 0.45–0.55).
+- RED FLAGS (4-class balanced accuracy ≥ 0.80): CV b-4class-lr: 4-class balanced accuracy 0.808 >= 0.80; CV b-4class-hgb: 4-class balanced accuracy 0.837 >= 0.80; CV c-4class-hgb: 4-class balanced accuracy 0.915 >= 0.80; official test c-4class-hgb: 4-class balanced accuracy 0.936 >= 0.80
+
+![p1_probe_results](../reports/figures/p1_probe_results.png)
+
+*Figure `reports/figures/p1_probe_results.png`: balanced accuracy of the 12 probes, grouped-CV mean (error bar = std over folds) next to the official-test audit, per task, with chance and the published other-corpus references.*
+
+![p1_probe_importance](../reports/figures/p1_probe_importance.png)
+
+*Figure `reports/figures/p1_probe_importance.png`: top-10 permutation importances of the HGB probes on feature sets (a) and (b), binary and 4-class.*
+<!-- p1.6-probes:end -->
+
+**Interpretation (plain words; every number is in the tables above).**
+- *The probes are real, not a pipeline artefact.* The Dummy baselines and the label-shuffle run sit at chance, so the pipelines carry no leak of their own; everything above chance comes from the features. (The Dummy `stratified` std is ≈ 0 only because the fixed seed draws the same random predictions in every fold; read it as one chance draw.) A first label-shuffle variant that scrambled only the training labels gave a single far-from-chance draw because the features separate the true labels almost perfectly (a random coefficient sign flips a fold); the repeated version of that variant averages to chance (`metrics.label_shuffle.train_only_variant`), and the whole-pool shuffle is the pass/fail row.
+- *Binary, tumor vs no-tumor.* A balanced accuracy ≥ 0.90 from the file header alone was expected and is reported, not hidden. Permutation importance shows one feature does almost all the work: the JPEG chroma quantization level (`jpeg_qt_chroma_mean`; it is missing for grayscale JPEGs), then the chroma subsampling code. That is an encoder/source fingerprint: the no-tumor images were saved with different JPEG settings than the tumor images, i.e. they come from a different source. This is a **source shortcut**, not anatomy.
+- *The official test is lower than CV for the header probes.* The recall table shows why: the header probe calls a share of test meningioma "no tumor" (meningioma is the weak class), so the shortcut is a strong tendency, not a rule, and CV on train is optimistic about how well it transfers. We did not investigate those images further in P1 (open for P2).
+- *4-class.* Headers alone are far above chance in CV and clearly above chance on test; headers plus global intensity are higher; the 8×8 thumbnail with boosted trees is highest. **RED FLAG (4-class balanced accuracy ≥ 0.80):** it fires for probe (b) in CV and for the thumbnail HGB probe in CV and on the official test; the exact list is under "Key readings". A model that has to type tumors can therefore do much of the job without looking at tumor anatomy. The thumbnail probe is a mix, not a pure shortcut: an 8×8 blur still carries coarse head layout and slice plane, which differ by class, and in E1 the groups are tier-1 clusters only, so neighbouring slices of the same patient (similarity 0.95–0.98) can sit on both sides of a fold. That contribution has not been measured here; P2 re-runs the probes on D-018 folds (split groups at ≥ 0.95) and on internal-test to quantify it.
+- *Leaked vs non-leaked test images.* The non-leaked subset is exactly the clean-t1 preview (the two columns are the same 434 images). The leaked subset contains no no-tumor images, so balanced accuracy there averages over fewer classes and is **not comparable** with the other columns; read the per-class recall table instead. For the thumbnail HGB probe the leaked images score higher than the non-leaked ones, which fits memorising copies; the header probes score lower on the leaked images, which mostly reflects that this subset is tumor-only (and that the header probe misses part of the meningioma class).
+- *Versus the published probe (other corpus).* Our header-only CV numbers are higher on both tasks; our official-test numbers are a little lower on both. The reference is a different corpus and is context only, not a target.
+- **Implication for D-004 / P2.** Standardization (decode, resize/pad to 256², one channel, a fixed intensity normalization) removes the header features by construction, so the file-metadata probes (a) should fall toward chance after it. It cannot remove source information that lives in the pixels (global brightness, contrast, layout). P2 must therefore re-run all three probe sets on the standardized images, on D-018 dev folds and internal-test, and fill the "After standardization" column; if probes (b)/(c) stay high, the classifier can still shortcut on the pixels and the report must say so. The 4-class red flag is escalated to the Director in the SUMMARY (not a stop condition).
+
+
+**After standardization (P2):** _TBD_ — `p2_probe_cv.json`, `p2_probe_internal_test.json` (D-018 folds and internal-test).
 
 ## 8. Label sanity
 - Folder vs filename label agreement: _TBD_

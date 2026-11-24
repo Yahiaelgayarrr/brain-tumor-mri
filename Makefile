@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: probes probes-test probes-docs env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -40,6 +40,21 @@ audit: metadata
 	$(PY) -m btmri.audit.outliers --config configs/audit.yaml --add-followups-only
 	$(PY) -m btmri.audit.balance --config configs/audit.yaml
 	$(PY) -m btmri.audit.visualize --config configs/audit.yaml
+	$(PY) -m btmri.audit.gallery_verdicts
+
+# P1.6 shortcut probes. The official-test audit (E2) is a separate, flagged target: it refuses to overwrite an existing
+# audit file (CLAUDE.md L5); on a fresh clone the file does not exist, so `make probes-test` just runs.
+probes:
+	$(PY) -m btmri.audit.probes --config configs/audit.yaml --stage cv
+	$(PY) -m btmri.audit.probe_smote --config configs/audit.yaml
+
+probes-test:
+	$(PY) -m btmri.audit.probes --config configs/audit.yaml --stage test --official-test-audit
+	$(PY) -m btmri.audit.probe_figures --config configs/audit.yaml
 
 preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"
+
+# P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)
+probes-docs:
+	$(PY) -m btmri.audit.probe_docs --config configs/audit.yaml

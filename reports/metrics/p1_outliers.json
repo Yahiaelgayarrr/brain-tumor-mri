@@ -2883,9 +2883,12 @@
       "size_mode_jpeg_outliers": "handled by D-004 standardization (resize/pad to 256², 1-channel); re-measured after preprocessing in P2 (p2_outliers_after.json)",
       "label_conflicts": "exclude per D-018",
       "brain_frac_below_0.20": "check the D-004 crop fallback on these images",
-      "content_outliers": "pending the Sub-Director visual verdict on p1_outlier_gallery.png; listed for P2 review, none removed",
+      "content_outliers": "gallery verdicts recorded (P1.6, visual): O27 / cluster c00260 (train_01303, train_01384, test_00261, test_00314) appears to be a CT scan -> recommend exclusion, Director decision at phase end; O9 FLAIR-like (flag only); O11, O35, O36 no-tumor images look non-contrast T1/FLAIR-like (possible sequence shortcut, RF-1, unconfirmed); O23-O26 narrow-frame slices, O23/O26 plane-label doubt, D-004 crop fallback must be checked in P2; all other flagged images are genuine MRI (rescaled train<->test copies already clustered, or low-res/saturated, handled by D-004). None removed in P1.",
       "extreme_mask_areas": "keep (genuine tumor sizes); inspect tiny masks in P2 for the D-012 small-object caveat",
-      "delete_or_cap": "nothing deleted or capped in P1"
+      "delete_or_cap": "nothing deleted or capped in P1",
+      "ct_candidate_cluster_c00260": "recommend exclusion from training/dev/internal-test/clean sets if the Director agrees; not applied in P1 (nothing is removed in P1)",
+      "narrow_frame_slices": "P2 must test the D-004 crop fallback (<30% brain -> full image) on O23-O26 (it keeps the black frame)",
+      "possible_sequence_shortcut": "O11, O35, O36 (no-tumor, T1/FLAIR-like): P2 to check sequence-level look of no-tumor class (RF-1)"
     },
     "degenerate_iqr_features": {
       "width": {

@@ -1,0 +1,1109 @@
+{
+  "run_id": "P1-PRB-014",
+  "phase": 1,
+  "task": "PRB",
+  "timestamp": "2026-11-24T23:38:55+02:00",
+  "git_hash": "6786b75",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "official train (grouped 5-fold CV, E1)",
+  "metrics": {
+    "label": "SMOTE / ADASYN demo — valid use: tabular probe features, training folds only — never on images (D-008)",
+    "task": "binary (tumor vs no-tumor)",
+    "feature_set": "a (file metadata)",
+    "folds": "same E1 grouped folds as p1_probe_cv.json",
+    "methods": {
+      "none": "none",
+      "class_weight": "class_weight=\"balanced\"",
+      "smote": "SMOTE (k=5)",
+      "adasyn": "ADASYN (n=5)"
+    },
+    "smote_k_neighbors": 5,
+    "adasyn_n_neighbors": 5,
+    "random_state": 42,
+    "fold0_train_counts": {
+      "before": {
+        "no_tumor": 853,
+        "tumor": 3144
+      },
+      "smote": {
+        "no_tumor": 3144,
+        "tumor": 3144
+      },
+      "adasyn": {
+        "no_tumor": 3145,
+        "tumor": 3144
+      }
+    },
+    "results": {
+      "lr-none": {
+        "model": "lr",
+        "method": "none",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976635514018692,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9999523781177452,
+            "sensitivity": 1.0,
+            "specificity": 0.9953271028037384
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9997312116976669,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9957441852130595,
+            "accuracy": 0.995995995995996,
+            "macro_f1": 0.9940532174534198,
+            "roc_auc": 0.9978556666547205,
+            "sensitivity": 0.9961832061068703,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9993638676844784,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9995759117896522,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9981688901571901,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9973630946459716,
+          "accuracy": 0.9979985985985985,
+          "macro_f1": 0.997025823189235,
+          "roc_auc": 0.999056811683395,
+          "sensitivity": 0.9984732824427482,
+          "specificity": 0.9962529068491948
+        },
+        "std": {
+          "balanced_accuracy": 0.0012443832474368852,
+          "accuracy": 0.0012657029057751166,
+          "macro_f1": 0.001877145689564201,
+          "roc_auc": 0.0008668879459893734,
+          "sensitivity": 0.001483702772225248,
+          "specificity": 0.0018735722643183443
+        }
+      },
+      "lr-class_weight": {
+        "model": "lr",
+        "method": "class_weight",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9953271028037383,
+            "accuracy": 0.997997997997998,
+            "macro_f1": 0.9970164498441028,
+            "roc_auc": 0.9999345199118995,
+            "sensitivity": 1.0,
+            "specificity": 0.9906542056074766
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9999163769726075,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9957441852130595,
+            "accuracy": 0.995995995995996,
+            "macro_f1": 0.9940532174534198,
+            "roc_auc": 0.998034858856276,
+            "sensitivity": 0.9961832061068703,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9993638676844784,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9995818848630375,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9986028869705834,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9968958049263452,
+          "accuracy": 0.9977983983983985,
+          "macro_f1": 0.9967269589192691,
+          "roc_auc": 0.9992141055148809,
+          "sensitivity": 0.9984732824427482,
+          "specificity": 0.9953183274099425
+        },
+        "std": {
+          "balanced_accuracy": 0.0014632592690047804,
+          "accuracy": 0.001166946273590747,
+          "macro_f1": 0.0017301328112535748,
+          "roc_auc": 0.0007631060926796007,
+          "sensitivity": 0.001483702772225248,
+          "specificity": 0.0029554192247524757
+        }
+      },
+      "lr-smote": {
+        "model": "lr",
+        "method": "smote",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9953271028037383,
+            "accuracy": 0.997997997997998,
+            "macro_f1": 0.9970164498441028,
+            "roc_auc": 0.999958330853027,
+            "sensitivity": 1.0,
+            "specificity": 0.9906542056074766
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9999104038992223,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9957441852130595,
+            "accuracy": 0.995995995995996,
+            "macro_f1": 0.9940532174534198,
+            "roc_auc": 0.9979631819756537,
+            "sensitivity": 0.9961832061068703,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9993638676844784,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9995818848630375,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9987336805307842,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9968958049263452,
+          "accuracy": 0.9977983983983985,
+          "macro_f1": 0.9967269589192691,
+          "roc_auc": 0.9992294964243449,
+          "sensitivity": 0.9984732824427482,
+          "specificity": 0.9953183274099425
+        },
+        "std": {
+          "balanced_accuracy": 0.0014632592690047804,
+          "accuracy": 0.001166946273590747,
+          "macro_f1": 0.0017301328112535748,
+          "roc_auc": 0.0007705060556247322,
+          "sensitivity": 0.001483702772225248,
+          "specificity": 0.0029554192247524757
+        }
+      },
+      "lr-adasyn": {
+        "model": "lr",
+        "method": "adasyn",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.986198583249003,
+            "accuracy": 0.980980980980981,
+            "macro_f1": 0.9725344928626725,
+            "roc_auc": 0.9997321269123163,
+            "sensitivity": 0.9770700636942675,
+            "specificity": 0.9953271028037384
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9885496183206106,
+            "accuracy": 0.9819819819819819,
+            "macro_f1": 0.9739382239382239,
+            "roc_auc": 0.9999761077064592,
+            "sensitivity": 0.9770992366412213,
+            "specificity": 1.0
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9900189943733648,
+            "accuracy": 0.986986986986987,
+            "macro_f1": 0.9809618606860298,
+            "roc_auc": 0.9984171355529274,
+            "sensitivity": 0.9847328244274809,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9872773536895674,
+            "accuracy": 0.97997997997998,
+            "macro_f1": 0.9711351763672507,
+            "roc_auc": 0.9996296694501189,
+            "sensitivity": 0.9745547073791349,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.9891857506361323,
+            "accuracy": 0.983,
+            "macro_f1": 0.9754326384623722,
+            "roc_auc": 0.9989477063565672,
+            "sensitivity": 0.9783715012722646,
+            "specificity": 1.0
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9882460600537357,
+          "accuracy": 0.9825859859859859,
+          "macro_f1": 0.9748004784633097,
+          "roc_auc": 0.9993405491956778,
+          "sensitivity": 0.9783656666828737,
+          "specificity": 0.9981264534245975
+        },
+        "std": {
+          "balanced_accuracy": 0.001360074659689715,
+          "accuracy": 0.002419601067155281,
+          "macro_f1": 0.0033963177184287777,
+          "roc_auc": 0.0005740864921212695,
+          "sensitivity": 0.0034160379024941517,
+          "specificity": 0.0022946270470414385
+        }
+      },
+      "hgb-none": {
+        "model": "hgb",
+        "method": "none",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976635514018692,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9999345199118995,
+            "sensitivity": 1.0,
+            "specificity": 0.9953271028037384
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9999910403899224,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9970164498441028,
+            "accuracy": 0.997997997997998,
+            "macro_f1": 0.9970164498441028,
+            "roc_auc": 0.9998805385322964,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9993638676844784,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 1.0,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9999821645145182,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9976175475721801,
+          "accuracy": 0.998398998998999,
+          "macro_f1": 0.9976184696673716,
+          "roc_auc": 0.9999576526697271,
+          "sensitivity": 0.9989821882951653,
+          "specificity": 0.9962529068491948
+        },
+        "std": {
+          "balanced_accuracy": 0.0009917672852961304,
+          "accuracy": 0.0007997499611758739,
+          "macro_f1": 0.0011854057075960293,
+          "roc_auc": 4.470029407627782e-05,
+          "sensitivity": 0.0009520756709348329,
+          "specificity": 0.0018735722643183443
+        }
+      },
+      "hgb-class_weight": {
+        "model": "hgb",
+        "method": "class_weight",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9970266087267099,
+            "accuracy": 0.997997997997998,
+            "macro_f1": 0.9970266087267099,
+            "roc_auc": 0.9999464253824633,
+            "sensitivity": 0.9987261146496815,
+            "specificity": 0.9953271028037384
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9999910403899223,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9970164498441028,
+            "accuracy": 0.997997997997998,
+            "macro_f1": 0.9970164498441028,
+            "roc_auc": 0.9998805385322963,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9993638676844784,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 1.0,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9999821645145182,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9974901590371482,
+          "accuracy": 0.9981987987987988,
+          "macro_f1": 0.9973216371739271,
+          "roc_auc": 0.99996003376384,
+          "sensitivity": 0.9987274112251019,
+          "specificity": 0.9962529068491948
+        },
+        "std": {
+          "balanced_accuracy": 0.001018230319070311,
+          "accuracy": 0.0007481177987465412,
+          "macro_f1": 0.0011081049743560032,
+          "roc_auc": 4.371077876510895e-05,
+          "sensitivity": 0.0008046510652689104,
+          "specificity": 0.0018735722643183443
+        }
+      },
+      "hgb-smote": {
+        "model": "hgb",
+        "method": "smote",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976635514018692,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9999464253824633,
+            "sensitivity": 1.0,
+            "specificity": 0.9953271028037384
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9999850673165371,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9970164498441028,
+            "accuracy": 0.997997997997998,
+            "macro_f1": 0.9970164498441028,
+            "roc_auc": 0.9998237943351372,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9993638676844784,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9999940269266148,
+            "sensitivity": 0.9987277353689568,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9999702741908635,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9976175475721801,
+          "accuracy": 0.998398998998999,
+          "macro_f1": 0.9976184696673716,
+          "roc_auc": 0.9999439176303232,
+          "sensitivity": 0.9989821882951653,
+          "specificity": 0.9962529068491948
+        },
+        "std": {
+          "balanced_accuracy": 0.0009917672852961304,
+          "accuracy": 0.0007997499611758739,
+          "macro_f1": 0.0011854057075960293,
+          "roc_auc": 6.218488787637117e-05,
+          "sensitivity": 0.0009520756709348329,
+          "specificity": 0.0018735722643183443
+        }
+      },
+      "hgb-adasyn": {
+        "model": "hgb",
+        "method": "adasyn",
+        "per_fold": [
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976635514018692,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.9985107711939322,
+            "roc_auc": 0.9998333234121078,
+            "sensitivity": 1.0,
+            "specificity": 0.9953271028037384
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9976525821596245,
+            "accuracy": 0.998998998998999,
+            "macro_f1": 0.998505665457537,
+            "roc_auc": 0.9998626193121408,
+            "sensitivity": 1.0,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 0.9951080528975379,
+            "accuracy": 0.994994994994995,
+            "macro_f1": 0.992579122598243,
+            "roc_auc": 0.9952663393422452,
+            "sensitivity": 0.9949109414758269,
+            "specificity": 0.9953051643192489
+          },
+          {
+            "n": 999,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 1000,
+            "balanced_accuracy": 0.996391286770826,
+            "accuracy": 0.997,
+            "macro_f1": 0.9955486906473539,
+            "roc_auc": 0.9999702741908635,
+            "sensitivity": 0.9974554707379135,
+            "specificity": 0.9953271028037384
+          }
+        ],
+        "validation_folds_unchanged": [
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 785
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 999,
+            "val_counts": {
+              "no_tumor": 213,
+              "tumor": 786
+            }
+          },
+          {
+            "n_val": 1000,
+            "val_counts": {
+              "no_tumor": 214,
+              "tumor": 786
+            }
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9973630946459716,
+          "accuracy": 0.9979985985985985,
+          "macro_f1": 0.9970288499794131,
+          "roc_auc": 0.9989865112514714,
+          "sensitivity": 0.9984732824427482,
+          "specificity": 0.9962529068491948
+        },
+        "std": {
+          "balanced_accuracy": 0.001622157265014896,
+          "accuracy": 0.0017903096525728602,
+          "macro_f1": 0.0026531397363244464,
+          "roc_auc": 0.0018611439583161216,
+          "sensitivity": 0.0020356234096692238,
+          "specificity": 0.0018735722643183443
+        }
+      }
+    },
+    "validation_untouched_assertion": "passed for every fold, model and method (transform/predict row counts == validation size; validation_folds_unchanged lists sizes and class counts)",
+    "caveats": [
+      "SMOTE/ADASYN interpolate the one-hot jpeg_subsampling columns (fractional values); SMOTE-NC not used",
+      "HGB in this demo receives the imputed+standardized matrix so the four methods differ only in resampling (its main-probe NaN-native numbers can differ slightly)",
+      "binary balanced accuracy is ~0.997 for every method: the probe is near-saturated, so the demo shows the mechanics, not a performance gain"
+    ]
+  },
+  "artifacts": [
+    "reports/figures/p1_probe_smote_before_after.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "8d2c55044e9754449496de8b63585f3fa9e81b55e9b06ed220492fec77387d80"
+}
