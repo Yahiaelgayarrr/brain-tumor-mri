@@ -52,10 +52,10 @@ def _z(a: np.ndarray) -> np.ndarray:
     return (a - a.mean()) / (a.std() + 1e-6)
 
 
-def pair_sheet(rows: list[dict], small: np.ndarray, meta: pd.DataFrame, raw, title: str, out, per_row: int = 2) -> None:
+def pair_sheet(rows: list[dict], small: np.ndarray, meta: pd.DataFrame, raw, title: str, out, per_row: int = 2, width: float = 18.0) -> None:
     """Draw numbered pairs, ``per_row`` per figure row (4 tiles each: A, T(B), |difference|, B original)."""
     nrows = int(np.ceil(len(rows) / per_row))
-    fig = plt.figure(figsize=(18, 2.95 * nrows + 0.6), dpi=150)
+    fig = plt.figure(figsize=(width, 2.95 * nrows + 0.6), dpi=150)
     outer = fig.add_gridspec(nrows, per_row, hspace=0.30, wspace=0.07, top=1 - 0.5 / (2.95 * nrows + 0.6), bottom=0.01, left=0.01, right=0.99)
     for k, r in enumerate(rows):
         inner = outer[k // per_row, k % per_row].subgridspec(2, 4, height_ratios=[0.95, 2], wspace=0.04, hspace=0.05)
@@ -129,6 +129,34 @@ def nn_figure(nn: pd.DataFrame, out) -> None:
     plt.close(fig)
 
 
+def apply_verdicts(rows: list[dict], vcfg: dict) -> dict:
+    """Fill ``verdict`` from the config rules (label ranges like '#1-#16' or 'R5-R8'); returns a summary by verdict."""
+    def expand(spec: str) -> list[str]:
+        a, b = spec.split("-")
+        pre = a[0] if a[0] in "#R" else ""
+        return [f"{pre}{k}" for k in range(int(a.lstrip("#R")), int(b.lstrip("#R")) + 1)]
+    rule = {lab: r["verdict"] for r in vcfg["rules"] for lab in expand(r["labels"])}
+    summary: dict = {}
+    for r in rows:
+        r["verdict"] = rule.get(r["label"])
+        r["reviewer"], r["review_date"] = vcfg["reviewer"], vcfg["date"]
+        summary.setdefault(r["verdict"], []).append(r["label"])
+    return summary
+
+
+def caption_check(rows: list[dict], meta: pd.DataFrame) -> dict:
+    """Every caption field (basename, split, class, plane) must equal metadata.parquet for the pair's two images."""
+    bad = []
+    for r in rows:
+        for side, idx in (("a", r["idx_a"]), ("b", r["idx_b"])):
+            m = meta.iloc[idx]
+            got = (r[f"basename_{side}"], r[f"split_{side}"], r[f"class_{side}"], r[f"plane_{side}"])
+            want = (m["basename"], m["split"], m["class_code"], m["plane_code"])
+            if got != want:
+                bad.append({"label": r["label"], "side": side, "caption": got, "metadata": want})
+    return {"n_pairs_checked": len(rows), "n_mismatches": len(bad), "mismatches": bad}
+
+
 def rows_from(df: pd.DataFrame, prefix: str, start: int, band: str) -> list[dict]:
     out = []
     for k, r in enumerate(df.to_dict("records"), start):
@@ -165,9 +193,14 @@ def main() -> None:
 
     keep = ["label", "band", "idx_a", "idx_b", "basename_a", "basename_b", "ncc", "transform", "pair_type", "cross_class", "cross_plane",
             "class_a", "class_b", "plane_a", "plane_b", "split_a", "split_b", "sha_equal", "pixel_equal", "same_size", "same_mode", "same_qt_hash"]
-    pack = lambda rows: [{**{c: r[c] for c in keep}, "verdict": None} for r in rows]  # noqa: E731
+    vs = apply_verdicts(brows + rrows, d["verdicts"])
+    cc = caption_check(brows + rrows, meta)
+    assert cc["n_mismatches"] == 0, cc
+    pack = lambda rows: [{**{c: r[c] for c in keep}, "verdict": r["verdict"], "reviewer": r["reviewer"], "review_date": r["review_date"]} for r in rows]  # noqa: E731
     metrics = {"boundary": pack(brows), "reference": pack(rrows), "selection": "seed 42; cross-class pairs first, then train-test pairs, up to half of each band, rest random",
-               "verdict_note": "verdict fields are filled by the Sub-Director (P1.3b), not by the Builder"}
+               "verdict_note": "verdicts recorded from the Sub-Director's visual review of the two sheets (rules in configs/audit.yaml); the Builder did not judge",
+               "verdict_summary": {v: {"n": len(labs), "labels": labs} for v, labs in vs.items()},
+               "caption_consistency_check": cc}
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p1_dup_boundary_pairs.json", run_id="P1-AUD-008", phase=1, task="AUD", cfg=cfg, metrics=metrics,
                        artifacts=[f"reports/figures/{n}.png" for n in ("p1_dup_threshold_sweep", "p1_dup_nn_hist", "p1_dup_pairs_boundary", "p1_dup_pairs_reference")])
     print("figures and boundary pair list written:", len(brows), "boundary,", len(rrows), "reference")

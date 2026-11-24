@@ -86,3 +86,31 @@ Run IDs: P1-AUD-005 (`p1_duplicates_exact.json`), P1-AUD-006 (`p1_duplicates_nea
 **Implications to be decided by the Director/Sub-Director (not by me):** D-001's revisit trigger (> 5% train↔test near-duplicates) is met by a wide margin; D-007 (clean test set) will exclude a large part of the official test set if mirrored twins count; flips must be part of the leakage groups (D-005 already includes them in the NCC); the 3 me↔pi label conflicts need a P2 decision.
 
 **Problems / fixes:** none blocking. No test-set metric was produced (no model), so no entry in the test-set evaluation log; no row in `03_EXPERIMENTS.md`. Rubric Step 2 statuses stay Planned (Done in P1.3b).
+
+## 2026-11-24 — P1.3b Lock NCC threshold 0.98, assign dup_cluster_t1, verdicts, clean-t1 preview — STATUS: DONE
+Run ID: P1-AUD-009 (`p1_dup_threshold_decision.json`). Decisions used: D-005, D-006, D-007, D-017 and the amended D-018 (A8; read before starting: headline test becomes the internal grouped hold-out; split groups and the internal test are P2). Read-only audit of test images (L1-allowed); nothing fitted, nothing removed.
+
+**Sub-Director local decision (verbatim):** "Tier-1 NCC threshold = 0.98 (allowed 0.97–0.99). Reason: visual review of p1_dup_pairs_boundary.png — all 16 pairs in 0.96–0.98 (#1–#16) are different images (neighbouring slices, several with consecutive file indices → likely same patient, tier-2 matter); all 8 pairs in 0.98–0.99 (#17–#24) are the same image rescaled/re-cropped (B sizes 214×216 … 552×527); reference R1–R4 same, R5–R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965–0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99)."
+
+**Escalation E-2 (recorded, no action by the Builder):** 566/1,000 official test images (56.6%) have a train near-duplicate at 0.98 (limit 5%). Escalated by the Sub-Director to the Director on 2026-11-24 ~22:40. The Director's response is A8 / D-018 (committed as 5f73d96).
+
+**What was done**
+- Verdicts #1–#24 / R1–R8 were written into `p1_dup_boundary_pairs.json` (reviewer "Sub-Director (visual)", 2026-11-24, plus `verdict_summary`). The rules live in `configs/audit.yaml` (`duplicates.verdicts`), so a rebuild of the figures does not erase them.
+- `btmri.audit.assign_clusters`: six columns added to `metadata.parquet` (6,000 × 53). Run in `make audit` right after `duplicates`, which comes after `metadata`; a rebuild of `metadata` re-adds them. Self-checks: the 47 P1.2 columns are unchanged (column hashes before/after); 2,882 train images in non-singleton clusters (= P1.3); 549 clusters span train and test; 5 new tests in `tests/test_clusters_assigned.py` (every row has a cluster; exact pairs and every pair ≥ 0.98 share a cluster; sizes and flags recompute; assign is idempotent). 72 tests pass.
+- `btmri.audit.threshold_decision`: threshold decision, sensitivity rows, leakage by class and plane (nn rule and cluster rule), clean-t1 preview, train↔test transform breakdown per class, label conflicts, cross-plane pairs, outlier-review list; figure `p1_dup_label_conflicts.png`.
+
+**Local choices**
+- Run id: the task said P1-AUD-008 for the decision JSON, but P1-AUD-008 is already used by `p1_dup_boundary_pairs.json` (commit 2ec981f), and run ids must be unique. The decision JSON is therefore **P1-AUD-009**.
+- `test_has_train_match_t1` is NA (not False) for train rows: the question does not apply to them; dtype `boolean`.
+- `p1_metadata_describe.json` no longer stores the parquet file hash (it changes when the dup columns are added) but `metadata_content_hash_p1_2_columns`; describe and type checks cover the 47 P1.2 columns only.
+
+**Results (numbers: `04_DATA_AUDIT.md` §2, `p1_dup_threshold_decision.json`)**
+- Nn rule and cluster rule coincide: 566 test images (0 chain-only cases). Per class: glioma 69/254 (27.2%), meningioma 278/306 (90.8%), pituitary 219/300 (73.0%), no-tumor 0/140. Per plane: ax 59.0%, co 56.7%, sa 53.2%.
+- Clean-t1 preview (not final): 434 of 1,000 test images kept: gl 185, me 28, pi 81, no 140 (matches the D-018 text). Train↔test pair transforms: 477 flipH, 139 id, 0 other.
+- Label conflicts at ≥ 0.98: 3 pairs, 6 images (me↔pi, one copy stored L and the other RGB), as expected; none crosses train↔test.
+- Cross-plane pairs at ≥ 0.98: 29 (ax-co 15, ax-sa 8, co-sa 6).
+- Odd clusters for P1.4: `train_01303 / test_00261 / test_00314 / train_01384` (cluster c00260, RGB, int_mean ≈ 87.8, int_std ≈ 76.8, near_black ≈ 0.14) and `train_01250 / train_01294 / test_00265 / test_00305` (cluster c00264, RGB, int_mean ≈ 63). Listed only, no conclusions.
+
+**R4 caption check (step 6):** the caption of R4 says `pi/ax` for both images, and the pairs table and `metadata.parquet` agree; a new automatic check confirms all 32 shown pairs (0 mismatches, saved in `p1_dup_boundary_pairs.json` `caption_consistency_check`). The committed reference figure (2ec981f) is correct. The "pi/sa" reading came from my first render, where the "A" tile title overprinted the caption line (this layout bug was fixed before the P1.3 commit and never committed). The figure was regenerated anyway with the current code.
+
+**Problems / fixes:** the first idempotence test failed because `to_numpy()` turned the nullable boolean into an object array (NA ≠ NA); fixed by keeping the `boolean` array. Test set touched: no (test images only counted for overlap). No model run; no row in `03_EXPERIMENTS.md`. `06_RUBRIC_MAP.md`: Step 2 rows Detect / Report count & % / Investigate causes → Done; Drop stays Planned (P2).

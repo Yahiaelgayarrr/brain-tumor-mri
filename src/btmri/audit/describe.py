@@ -11,11 +11,22 @@ import argparse
 
 import pandas as pd
 
-from btmri.utils.metrics_io import load_config, repo_path, sha256_file, write_metrics_json
+from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 RUN_ID = "P1-AUD-003"
 CATEGORICAL = ["split", "class_code", "plane_code", "pil_mode", "pil_format", "n_channels", "ext",
                "jpeg_subsampling", "jpeg_n_qtables"]
+
+
+def content_hash(df: pd.DataFrame) -> str:
+    """sha256 over per-column value hashes of the P1.2 columns (``dup_*`` columns added later by assign_clusters are
+    excluded), so the hash stays valid after the cluster columns are appended to the parquet."""
+    import hashlib
+    cols = [c for c in df.columns if not c.startswith("dup_") and c != "test_has_train_match_t1"]
+    h = hashlib.sha256()
+    for c in cols:
+        h.update(c.encode()); h.update(pd.util.hash_pandas_object(df[c], index=False).values.tobytes())
+    return h.hexdigest()
 
 
 def describe_dict(sub: pd.DataFrame, cols: list[str]) -> dict:
@@ -30,10 +41,11 @@ def main() -> None:
     cfg = load_config(ap.parse_args().config)
     pq = repo_path(cfg["metadata"]["parquet"])
     df = pd.read_parquet(pq)
+    df = df[[c for c in df.columns if not c.startswith('dup_') and c != 'test_has_train_match_t1']]  # describe the P1.2 table only
     num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_bool_dtype(df[c])]
     metrics = {
         "shape": {"rows": len(df), "columns": df.shape[1]},
-        "metadata_parquet_sha256": sha256_file(pq),
+        "metadata_content_hash_p1_2_columns": content_hash(df),
         "dtypes": {c: str(t) for c, t in df.dtypes.items()},
         "nan_count_per_column": {c: int(df[c].isna().sum()) for c in df.columns},
         "numeric_columns": num,

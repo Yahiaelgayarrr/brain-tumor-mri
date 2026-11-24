@@ -174,7 +174,7 @@ Train medians per class — `reports/metrics/p1_metadata_describe.json` `metrics
 - `reports/figures/p1_sample_masks_overlay.png` — 2 random train images per tumor class × plane with the mask contour (vermillion) and centroid (blue ×); tile = mask area as % of image. Masks follow the visible lesion; some glioma masks have several parts.
 
 ## 2. Duplicates (rubric step 2)
-- **Threshold status: provisional 0.98 (D-005 default) — pending Sub-Director visual review (P1.3b).** Nothing below depends on the final choice except the cluster ids; candidate clusters at 0.97 / 0.98 / 0.985 / 0.99 are saved in `data/processed/dup_clusters_t1_candidates.parquet`. Method: 64×64 grayscale (INTER_AREA, non-square images squashed), mean-centred, L2-normalised, maximum NCC over the 8 dihedral transforms, float32 on GPU with TF32 off, self-pairs excluded, 6,000 classification images only (the segmentation copies are a mapping, D-005); zero-norm images: 0; max-over-D4 symmetry check max |S[i,j]−S[j,i]| = 1.2e-07 on 1000 pairs (limit 1e-05); GPU time 0.9 s — `reports/metrics/p1_duplicates_near.json` `metrics.method`, `metrics.symmetry_check`.
+- **Threshold status: LOCKED at 0.98 in P1.3b (Sub-Director; see the P1.3b block below).** In P1.3 it was provisional; the numbers in this section were computed for all candidate thresholds, candidate clusters at 0.97 / 0.98 / 0.985 / 0.99 are saved in `data/processed/dup_clusters_t1_candidates.parquet`. Method: 64×64 grayscale (INTER_AREA, non-square images squashed), mean-centred, L2-normalised, maximum NCC over the 8 dihedral transforms, float32 on GPU with TF32 off, self-pairs excluded, 6,000 classification images only (the segmentation copies are a mapping, D-005); zero-norm images: 0; max-over-D4 symmetry check max |S[i,j]−S[j,i]| = 1.2e-07 on 1000 pairs (limit 1e-05); GPU time 0.9 s — `reports/metrics/p1_duplicates_near.json` `metrics.method`, `metrics.symmetry_check`.
 
 - **RED FLAG / escalation (D-001 "revisit if > 5% train↔test near-duplicates").** At the provisional 0.98, **566 of 1,000 test images (56.6%) have a train match**, against a 5% limit — `reports/metrics/p1_duplicates_near.json` `metrics.sweep[threshold=0.98].test_with_train_match`. The count is almost the same at every threshold from 0.97 to 0.995 (56.9% → 56.5%), so the verdict does not depend on the threshold. I verified a random sample of 30 train↔test pairs independently at 256×256 with cubic interpolation and float64: minimum NCC 0.9965, median 0.9997 (one-off check, see `PHASE_1_LOG.md`; not a saved metric).
 
@@ -197,7 +197,7 @@ Train medians per class — `reports/metrics/p1_metadata_describe.json` `metrics
 | 0.95 | 1622 | 75 | 841 | 7 | 33 | 612/1000 = 61.2% | 50.6% | 60.0% | 66.8% | 557 | 14 (0.28%) |
 | 0.96 | 1325 | 63 | 680 | 3 | 29 | 582/1000 = 58.2% | 48.6% | 58.8% | 65.4% | 555 | 12 (0.24%) |
 | 0.97 | 1230 | 59 | 626 | 3 | 29 | 569/1000 = 56.9% | 47.5% | 58.0% | 64.9% | 551 | 6 (0.12%) |
-| 0.98 (provisional) | 1210 | 58 | 616 | 3 | 29 | 566/1000 = 56.6% | 47.1% | 57.6% | 64.4% | 549 | 6 (0.12%) |
+| 0.98 (locked) | 1210 | 58 | 616 | 3 | 29 | 566/1000 = 56.6% | 47.1% | 57.6% | 64.4% | 549 | 6 (0.12%) |
 | 0.985 | 1202 | 58 | 615 | 3 | 29 | 566/1000 = 56.6% | 46.9% | 57.4% | 64.4% | 549 | 6 (0.12%) |
 | 0.99 | 1200 | 56 | 611 | 3 | 29 | 566/1000 = 56.6% | 46.8% | 57.4% | 64.4% | 551 | 6 (0.12%) |
 | 0.995 | 1199 | 52 | 608 | 3 | 29 | 565/1000 = 56.5% | 46.8% | 57.4% | 63.9% | 552 | 6 (0.12%) |
@@ -231,13 +231,122 @@ Train medians per class — `reports/metrics/p1_metadata_describe.json` `metrics
 | same pixels, different size/mode/JPEG table | 35 (10/8/17) | 35 (10/8/17) | 35 (10/8/17) | 35 (10/8/17) |
 | near-identical, identity transform (adjacent slice / re-crop?) | 52 (26/8/18) | 30 (11/7/12) | 22 (4/7/11) | 14 (2/5/7) |
 
-- **Visual review material for the threshold decision** (not a verdict; the Sub-Director records verdicts per pair in `reports/metrics/p1_dup_boundary_pairs.json`, field `verdict`): band [0.96,0.97): 8 pairs (5 train-test, 0 cross-class); band [0.97,0.98): 8 pairs (4 train-test, 0 cross-class); band [0.98,0.99): 8 pairs (4 train-test, 0 cross-class). Builder's description only: in [0.96, 0.98) the pairs show the same anatomy with visible slice-to-slice differences (adjacent slices of one patient, difference maps with structure); in [0.98, 0.99) pairs #17–#22 are the same slice re-exported at other sizes (difference maps nearly black), #23–#24 are less clear.
+- **Visual review material for the threshold decision** (verdicts are in the P1.3b block below; originally listed in `reports/metrics/p1_dup_boundary_pairs.json`, field `verdict`): band [0.96,0.97): 8 pairs (5 train-test, 0 cross-class); band [0.97,0.98): 8 pairs (4 train-test, 0 cross-class); band [0.98,0.99): 8 pairs (4 train-test, 0 cross-class). Builder's description only: in [0.96, 0.98) the pairs show the same anatomy with visible slice-to-slice differences (adjacent slices of one patient, difference maps with structure); in [0.98, 0.99) pairs #17–#22 are the same slice re-exported at other sizes (difference maps nearly black), #23–#24 are less clear.
 - **Figures** (all in `reports/figures/`):
   - `p1_dup_threshold_sweep.png` — left: pair counts vs threshold (log y) for the three pair types; right: % of test images with a train match and % of images in non-singleton clusters; dashed lines at 0.97 / 0.98 / 0.99.
   - `p1_dup_nn_hist.png` — each image's nearest-neighbour NCC (train, test, test→train), full range and 0.90–1.00 zoom, log y.
   - `p1_dup_pairs_boundary.png` — 24 numbered pairs (#1–#24) in bands [0.96, 0.97), [0.97, 0.98), [0.98, 0.99): A | T(B) | z-scored difference | B original, caption with NCC, transform, split/class/plane.
   - `p1_dup_pairs_reference.png` — R1–R4 (NCC ≥ 0.995, "certainly same") and R5–R8 (NCC 0.93–0.95, "certainly different").
-- Not done in P1.3 (by design): final threshold and `dup_cluster_t1` column in `metadata.parquet` (P1.3b); drop actions (P2).
+- Done in P1.3b: final threshold and the `dup_cluster_t1` columns in `metadata.parquet` (block below). Not done (P2): drop actions.
+
+#### P1.3b — locked threshold, verdicts, leakage breakdown, clean-t1 preview (run P1-AUD-009 `0.98`)
+- **Threshold locked: tier-1 NCC = 0.98** (allowed 0.97–0.99). Decision text, verbatim (Sub-Director, 2026-11-24): "Tier-1 NCC threshold = 0.98 (allowed 0.97–0.99). Reason: visual review of p1_dup_pairs_boundary.png — all 16 pairs in 0.96–0.98 (#1–#16) are different images (neighbouring slices, several with consecutive file indices → likely same patient, tier-2 matter); all 8 pairs in 0.98–0.99 (#17–#24) are the same image rescaled/re-cropped (B sizes 214×216 … 552×527); reference R1–R4 same, R5–R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965–0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99)." — `reports/metrics/p1_dup_threshold_decision.json` `metrics.decision`, `metrics.reason`.
+- **Escalation E-2** (recorded, no action taken by the Builder): 566/1,000 official test images (56.6%) have a train near-duplicate at 0.98; limit 5%. Escalated by the Sub-Director to the Director on 2026-11-24 ~22:40. The Director's response is amendment A8 / D-018 (internal grouped hold-out as headline test). — `reports/metrics/p1_dup_threshold_decision.json` `metrics.escalation_E2`.
+- **Cluster columns** `dup_cluster_t1`, `dup_cluster_t1_size`, `dup_cluster_t1_has_train`, `dup_cluster_t1_has_test`, `dup_cluster_t1_spans_splits`, `test_has_train_match_t1` were added to `data/processed/metadata.parquet` by `btmri.audit.assign_clusters` (runs after `metadata` in `make audit`; the 47 P1.2 columns are unchanged, checked by column hashes). `test_has_train_match_t1` is NA for train rows. P2 will union these clusters with cropped-image clusters and the wider split groups (D-005, D-018).
+
+**Sensitivity of the verdict to the threshold** — `reports/metrics/p1_dup_threshold_decision.json` `metrics.sensitivity` (copied from `p1_duplicates_near.json`):
+
+| NCC ≥ | pairs train-train / test-test / train↔test | test with a train match | train in non-singleton cluster | cross-class pairs | largest cluster (size, % of train) |
+|---|---|---|---|---|---|
+| 0.97 | 1230 / 59 / 626 | 569/1000 = 56.9% | 58.0% | 3 | 6 (0.12%) |
+| 0.98 | 1210 / 58 / 616 | 566/1000 = 56.6% | 57.6% | 3 | 6 (0.12%) |
+| 0.99 | 1200 / 56 / 611 | 566/1000 = 56.6% | 57.4% | 3 | 6 (0.12%) |
+
+**Visual verdicts** (reviewer: Sub-Director (visual), 2026-11-24; sheets `p1_dup_pairs_boundary.png` #1–#24 and `p1_dup_pairs_reference.png` R1–R8) — `reports/metrics/p1_dup_boundary_pairs.json` (`verdict`, `verdict_summary`). Caption check: all 32 shown pairs match `metadata.parquet` (mismatches 0).
+
+| Pair | Band | NCC | T(B) | Type | Verdict |
+|---|---|---|---|---|---|
+| #1 | [0.96,0.97) | 0.9678 | id | train-train | different images (neighbouring slice; likely same patient) |
+| #2 | [0.96,0.97) | 0.9640 | id | train-train | different images (neighbouring slice; likely same patient) |
+| #3 | [0.96,0.97) | 0.9638 | flipH | train-test | different images (neighbouring slice; likely same patient) |
+| #4 | [0.96,0.97) | 0.9634 | flipH | train-test | different images (neighbouring slice; likely same patient) |
+| #5 | [0.96,0.97) | 0.9618 | id | train-test | different images (neighbouring slice; likely same patient) |
+| #6 | [0.96,0.97) | 0.9617 | id | train-train | different images (neighbouring slice; likely same patient) |
+| #7 | [0.96,0.97) | 0.9612 | id | train-test | different images (neighbouring slice; likely same patient) |
+| #8 | [0.96,0.97) | 0.9612 | flipH | train-test | different images (neighbouring slice; likely same patient) |
+| #9 | [0.97,0.98) | 0.9796 | id | train-test | different images (neighbouring slice; likely same patient) |
+| #10 | [0.97,0.98) | 0.9792 | id | train-train | different images (neighbouring slice; likely same patient) |
+| #11 | [0.97,0.98) | 0.9747 | id | train-test | different images (neighbouring slice; likely same patient) |
+| #12 | [0.97,0.98) | 0.9743 | flipH | train-test | different images (neighbouring slice; likely same patient) |
+| #13 | [0.97,0.98) | 0.9734 | flipH | train-test | different images (neighbouring slice; likely same patient) |
+| #14 | [0.97,0.98) | 0.9731 | id | train-train | different images (neighbouring slice; likely same patient) |
+| #15 | [0.97,0.98) | 0.9720 | id | train-train | different images (neighbouring slice; likely same patient) |
+| #16 | [0.97,0.98) | 0.9703 | flipH | train-train | different images (neighbouring slice; likely same patient) |
+| #17 | [0.98,0.99) | 0.9878 | id | train-test | same image (rescaled/re-cropped copy) |
+| #18 | [0.98,0.99) | 0.9878 | id | train-train | same image (rescaled/re-cropped copy) |
+| #19 | [0.98,0.99) | 0.9878 | id | test-test | same image (rescaled/re-cropped copy) |
+| #20 | [0.98,0.99) | 0.9872 | id | train-test | same image (rescaled/re-cropped copy) |
+| #21 | [0.98,0.99) | 0.9872 | id | train-train | same image (rescaled/re-cropped copy) |
+| #22 | [0.98,0.99) | 0.9872 | id | train-test | same image (rescaled/re-cropped copy) |
+| #23 | [0.98,0.99) | 0.9836 | id | train-test | same image (rescaled/re-cropped copy) |
+| #24 | [0.98,0.99) | 0.9832 | id | train-train | same image (rescaled/re-cropped copy) |
+| R1 | [0.995,1.0] | 0.9999 | flipH | train-test | same image (mirrored copy) |
+| R2 | [0.995,1.0] | 0.9999 | flipH | train-train | same image (mirrored copy) |
+| R3 | [0.995,1.0] | 0.9999 | flipH | train-train | same image (mirrored copy) |
+| R4 | [0.995,1.0] | 0.9999 | flipH | test-test | same image (mirrored copy) |
+| R5 | [0.93,0.95] | 0.9373 | id | train-test | different images |
+| R6 | [0.93,0.95] | 0.9353 | id | train-train | different images |
+| R7 | [0.93,0.95] | 0.9316 | id | train-test | different images |
+| R8 | [0.93,0.95] | 0.9312 | id | train-test | different images |
+
+**Leakage at 0.98 by class and plane** (test images; both rules give the same count) — `reports/metrics/p1_dup_threshold_decision.json` `metrics.leakage_at_0.98`:
+
+| Class | test images | direct train match (nn rule) | tier-1 cluster contains a train image (D-007 rule) | clean-t1 PREVIEW: kept | removed |
+|---|---|---|---|---|---|
+| glioma | 254 | 69 (27.2%) | 69 (27.2%) | 185 (72.8%) | 69 |
+| meningioma | 306 | 278 (90.8%) | 278 (90.8%) | 28 (9.2%) | 278 |
+| pituitary | 300 | 219 (73.0%) | 219 (73.0%) | 81 (27.0%) | 219 |
+| no tumor | 140 | 0 (0.0%) | 0 (0.0%) | 140 (100.0%) | 0 |
+| **all test** | 1000 | 566 (56.6%) | 566 (56.6%) | 434 (43.4%) | 566 |
+
+| Plane | test images | direct train match (nn rule) | tier-1 cluster contains a train image (D-007 rule) | clean-t1 PREVIEW: kept | removed |
+|---|---|---|---|---|---|
+| axial | 398 | 235 (59.0%) | 235 (59.0%) | 163 (41.0%) | 235 |
+| coronal | 305 | 173 (56.7%) | 173 (56.7%) | 132 (43.3%) | 173 |
+| sagittal | 297 | 158 (53.2%) | 158 (53.2%) | 139 (46.8%) | 158 |
+| **all test** | 1000 | 566 (56.6%) | 566 (56.6%) | 434 (43.4%) | 566 |
+
+The nearest-neighbour rule and the cluster rule coincide: 0 test images are in a train-containing cluster without a direct train match (no chain-only cases) — `metrics.leakage_at_0.98.chain_explanation`. The no-tumor class has no train match at all (0 of 140): it comes from a different source and acts as a natural control.
+
+**Clean-t1 PREVIEW** (label: preview — final clean lists are P2; rule: a test image is kept iff its tier-1 cluster contains no train image; nothing is removed) — `reports/metrics/p1_dup_threshold_decision.json` `metrics.clean_t1_preview`: 434 of 1,000 test images would be kept. Kept / total per class × plane:
+
+| Class | ax | co | sa |
+|---|---|---|---|
+| glioma | 51 / 85 | 53 / 81 | 81 / 88 |
+| meningioma | 14 / 137 | 11 / 86 | 3 / 83 |
+| pituitary | 46 / 124 | 20 / 90 | 15 / 86 |
+| no tumor | 52 / 52 | 48 / 48 | 40 / 40 |
+
+Transforms of the train↔test pairs at 0.98, per class (pairs, not images) — `metrics.leakage_at_0.98.train_test_pair_transforms_per_class`:
+
+| Class | flipH | id | other |
+|---|---|---|---|
+| glioma | 69 | 0 | 0 |
+| meningioma | 183 | 132 | 0 |
+| pituitary | 225 | 7 | 0 |
+| no tumor | 0 | 0 | 0 |
+| all | 477 | 139 | 0 |
+
+**Label conflicts at ≥ 0.98** (3 pairs, 6 images; the same picture under two labels; none crosses train↔test; nothing removed here; the 6 images go to `label_conflicts.csv` in P2 per D-018) — `reports/metrics/p1_dup_threshold_decision.json` `metrics.label_conflicts`; figure `reports/figures/p1_dup_label_conflicts.png` (A | T(B) | z-scored difference | B original, one row per pair):
+
+| # | Pair | NCC | T(B) | Type | modes (A / B) | sizes (A / B) |
+|---|---|---|---|---|---|---|
+| LC1 | `brisc2025_test_00426_me_co_t1.jpg` (me) ↔ `brisc2025_test_00826_pi_co_t1.jpg` (pi) | 0.9999 | flipH | test-test | L / RGB | 512x512 / 512x512 |
+| LC2 | `brisc2025_train_01447_me_ax_t1.jpg` (me) ↔ `brisc2025_train_03595_pi_ax_t1.jpg` (pi) | 0.9999 | flipH | train-train | L / RGB | 512x512 / 512x512 |
+| LC3 | `brisc2025_train_01544_me_ax_t1.jpg` (me) ↔ `brisc2025_train_03551_pi_ax_t1.jpg` (pi) | 0.9999 | flipH | train-train | L / RGB | 512x512 / 512x512 |
+
+In each pair one copy is stored as greyscale (L) and the other as RGB; the two labels are different tumor classes (me vs pi).
+
+**Cross-plane pairs at ≥ 0.98:** 29 pairs — per plane combination {'ax-co': 15, 'ax-sa': 8, 'co-sa': 6}, per type {'train-train': 18, 'train-test': 8, 'test-test': 3} — `reports/metrics/p1_dup_threshold_decision.json` `metrics.cross_plane_pairs` (full list there). The same slice carries two different plane codes in the file names, so the filename plane code is not always reliable.
+
+**Caption check for reference pair R4:** the figure caption comes from the pairs table, which is built from `metadata.parquet`; all 32 captions were verified against the metadata (0 mismatches); R4 is `pi/ax` for both images. The committed figure is correct; the "pi/sa" reading came from an earlier render in which the "A" tile title overprinted the caption line (fixed before the P1.3 commit).
+
+**For the P1.4 outlier review** (list only, no conclusions) — `reports/metrics/p1_dup_threshold_decision.json` `metrics.flag_for_outlier_review`:
+  - cluster `c00260` (size 4): `test_00261_me_ax` RGB 530×526 int_mean 87.8 int_std 76.7 near_black 0.140 brain_frac 0.714; `test_00314_me_ax` RGB 214×216 int_mean 87.8 int_std 76.8 near_black 0.140 brain_frac 0.673; `train_01303_me_ax` RGB 214×216 int_mean 87.8 int_std 76.8 near_black 0.140 brain_frac 0.673; `train_01384_me_ax` RGB 530×526 int_mean 87.8 int_std 76.7 near_black 0.140 brain_frac 0.714
+  - cluster `c00264` (size 4): `test_00265_me_ax` RGB 441×427 int_mean 63.0 int_std 50.8 near_black 0.041 brain_frac 0.612; `test_00305_me_ax` RGB 224×219 int_mean 62.9 int_std 50.3 near_black 0.050 brain_frac 0.609; `train_01250_me_ax` RGB 441×427 int_mean 63.0 int_std 50.8 near_black 0.041 brain_frac 0.612; `train_01294_me_ax` RGB 224×219 int_mean 62.9 int_std 50.3 near_black 0.050 brain_frac 0.609
+
+*Figure captions:* `p1_dup_label_conflicts.png` — the three label-conflict pairs, each as A | T(B) | z-scored difference (fixed 0–2 SD scale; near-black = identical content) | B at original resolution, caption with both labels.
+
 - Cropped-image re-run and tier-2 neighbours (P2): _TBD_ — `p2_duplicates_tier2.json`
 - Actions taken (P2): _TBD_ — `p2_dedup_actions.json`
 
