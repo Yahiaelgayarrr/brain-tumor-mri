@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: env-check test audit preprocess splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: env-check test data audit preprocess splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -15,6 +15,7 @@ data:
 	$(PY) -m btmri.data.index --config configs/audit.yaml
 	$(PY) -m btmri.audit.p1_dataset_summary --config configs/audit.yaml
 	$(PY) -m btmri.audit.p1_cls_seg_mapping --config configs/audit.yaml
+	$(PY) -m btmri.audit.p1_counts_figure --config configs/audit.yaml
 	chmod -R a-w data/raw/brisc2025
 
 audit preprocess splits train-cls train-plane train-seg eval xai app reproduce:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -79,6 +80,44 @@ def verify_release_manifest(cfg: dict, df: pd.DataFrame) -> dict:
     return res
 
 
+def assert_expected_consistent(exp: dict) -> None:
+    """Fail loudly if the paper's class x plane table does not sum to its own class and plane totals."""
+    for s in SPLITS:
+        for c in CLASS_CODES:
+            got = sum(exp["class_plane"][s][c].values())
+            assert got == exp["cls_class"][s][c], f"class_plane {s}/{c} sums to {got} != {exp['cls_class'][s][c]}"
+        for p in PLANE_CODES:
+            got = sum(exp["class_plane"][s][c][p] for c in CLASS_CODES)
+            assert got == exp["cls_plane"][s][p], f"class_plane {s}/{p} sums to {got} != {exp['cls_plane'][s][p]}"
+
+
+def class_plane_comparison(cls: pd.DataFrame, exp: dict) -> dict:
+    """Observed vs paper for every split x class x plane cell, with per-split summaries and net plane shift per class."""
+    assert_expected_consistent(exp)
+    cells, summary, shift = [], {}, {}
+    for s in SPLITS:
+        sub = cls[cls["split"] == s]
+        diffs, pcts = [], []
+        for c in CLASS_CODES:
+            parts = []
+            for p in PLANE_CODES:
+                o = int(((sub["class_code"] == c) & (sub["plane_code"] == p)).sum())
+                e = exp["class_plane"][s][c][p]
+                d = o - e
+                pct = 100.0 * d / e
+                cells.append({"split": s, "class": c, "plane": p, "observed": o, "expected": e, "diff": d, "pct_diff": pct})
+                diffs.append(d)
+                pcts.append(abs(pct))
+                if d:
+                    parts.append(f"{d:+d} {p}")
+            shift[f"{c} {s}"] = ", ".join(parts) if parts else "none"
+        summary[s] = {"n_cells": len(diffs), "n_cells_differing": sum(d != 0 for d in diffs),
+                      "sum_abs_diff": sum(abs(d) for d in diffs), "max_abs_pct_diff": max(pcts),
+                      "net_diff": sum(diffs)}
+    return {"cells": cells, "per_split": summary, "net_plane_shift_per_class": shift,
+            "source": "arXiv 2506.14318v5 class x plane table"}
+
+
 def count_tables(df: pd.DataFrame, cfg: dict) -> dict:
     """Classification counts split x class x plane vs the paper (marginals), and segmentation counts."""
     exp = cfg["expected"]
@@ -102,6 +141,15 @@ def count_tables(df: pd.DataFrame, cfg: dict) -> dict:
     out["cells"] = cells
     out["max_abs_pct_diff"] = max(abs(c["pct_diff"]) for c in cells if c["pct_diff"] is not None)
     out["n_cells_differing"] = sum(c["diff"] != 0 for c in cells)
+
+    out["class_plane"] = class_plane_comparison(cls, exp)
+    cp_ok = all(sum(c["observed"] for c in out["class_plane"]["cells"] if c["split"] == s) == int((cls["split"] == s).sum())
+                for s in SPLITS)
+    out["class_plane_observed_sums_to_split_totals"] = cp_ok
+    out["gate"] = {
+        "class_counts": "match" if all(c["diff"] == 0 for c in cells if c["cell"].startswith(("cls:", "total:"))) else "DIFFER",
+        "plane_counts": "match" if all(c["diff"] == 0 for c in cells if c["cell"].startswith("plane:")) else "differ (listed)",
+        "max_abs_pct_diff": out["max_abs_pct_diff"], "escalation": "E-1 (Director, phase end)"}
 
     # full observed cross-tab (the paper gives only the marginals)
     ct = {}
@@ -185,7 +233,7 @@ def main() -> None:
                           media.groupby(["task", "role", "pil_format"]).size().items()},
         "image_sizes": {f"{int(k[0])}x{int(k[1])}": int(v) for k, v in media.groupby(["width", "height"]).size().items()},
         "pil_modes": {f"{k[0]}/{k[1]}": int(v) for k, v in media.groupby(["role", "pil_mode"]).size().items()},
-        "raw_dir_made_read_only": None,  # filled by `make data` step (chmod) -> see PHASE_1_LOG
+        "raw_dir_read_only_at_run_time": not os.access(raw, os.W_OK),  # False on the first run, True after `make data` chmod
         "data_manifest_hash": manifest_hash(cfg),
         "gate": {"tolerance_pct": cfg["tolerance_pct"], "max_abs_pct_diff_cls": counts["max_abs_pct_diff"],
                  "seg_total_pct_diff": counts["seg_total_pct_diff"]},
@@ -195,8 +243,10 @@ def main() -> None:
                        artifacts=[str(cfg["paths"]["manifest_csv"]), str(cfg["paths"]["download_info"])])
     print("wrote", out)
     tol = cfg["tolerance_pct"]
-    if counts["max_abs_pct_diff"] > tol or abs(counts["seg_total_pct_diff"]) > tol or len(fails) or len(unreadable):
-        print("GATE: count difference > tolerance, parse failures or unreadable files -> STOP and ask", file=sys.stderr)
+    non_plane = [abs(c["pct_diff"]) for c in counts["cells"] if not c["cell"].startswith("plane:") and c["pct_diff"] is not None]
+    if (max(non_plane) > tol or abs(counts["seg_total_pct_diff"]) > tol or len(fails) or len(unreadable)
+            or counts["gate"]["class_counts"] != "match"):
+        print("GATE: class/total/seg count difference > tolerance, parse failures or unreadable files -> STOP and ask", file=sys.stderr)
         sys.exit(2)
 
 

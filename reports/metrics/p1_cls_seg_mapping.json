@@ -1,0 +1,179 @@
+{
+  "run_id": "P1-AUD-002",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T21:54:49+02:00",
+  "git_hash": "ce7cd16",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "n_cls_images": 6000,
+    "n_seg_images": 4793,
+    "n_seg_masks": 4793,
+    "cls_stems_unique": true,
+    "matched_by": {
+      "stem": 4793,
+      "sha256_fallback": 0
+    },
+    "n_byte_identical": 4793,
+    "n_not_byte_identical_but_pixel_identical": 0,
+    "n_pixel_different": 0,
+    "pixel_different_stats": {
+      "max_of_max_abs_diff": null,
+      "mean_of_mean_abs_diff": null,
+      "n_shape_mismatch": 0
+    },
+    "n_seg_images_without_cls_counterpart": 0,
+    "seg_images_without_cls": [],
+    "mapping_total_check": {
+      "sum": 4793,
+      "n_seg_images": 4793,
+      "ok": true
+    },
+    "pixel_identical_pairs": [],
+    "pixel_different_pairs": [],
+    "n_tumor_cls_images": 4793,
+    "n_tumor_cls_without_seg": 0,
+    "tumor_cls_without_seg": [],
+    "n_no_tumor_cls_images": 1207,
+    "no_tumor_seg_images": 0,
+    "no_tumor_masks": 0,
+    "no_tumor_cls_images_whose_stem_has_seg_or_mask": 0,
+    "split_agreement": {
+      "n_pairs_checked": 4793,
+      "n_filename_split_mismatch": 0,
+      "n_folder_split_mismatch": 0,
+      "mismatches": [],
+      "note": "cross-task split mismatch would be a leakage flag; expected 0"
+    },
+    "class_agreement": {
+      "n_mismatch": 0,
+      "mismatches": []
+    },
+    "plane_agreement": {
+      "n_mismatch": 0,
+      "mismatches": []
+    },
+    "list_cap": 200,
+    "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+  },
+  "artifacts": [
+    "data/processed/manifest.csv"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  }
+}

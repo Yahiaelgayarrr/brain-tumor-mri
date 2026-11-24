@@ -42,3 +42,24 @@ def test_folder_to_code_map():
     assert set(FOLDER_TO_CODE) == set(CLASS_CODES.values())
     with pytest.raises(KeyError):
         folder_to_code("tumor")
+
+
+def test_expected_class_plane_sums_to_paper_totals():
+    """The paper's class x plane table in configs/audit.yaml must sum to its class and plane totals."""
+    from btmri.audit.p1_dataset_summary import assert_expected_consistent
+    from btmri.utils.metrics_io import load_config
+    exp = load_config("configs/audit.yaml")["expected"]
+    assert_expected_consistent(exp)
+    for s in ("train", "test"):
+        assert sum(exp["cls_total"][s] for _ in [0]) == sum(sum(v.values()) for v in exp["class_plane"][s].values())
+
+
+def test_expected_class_plane_inconsistency_fails_loudly():
+    import copy
+    from btmri.audit.p1_dataset_summary import assert_expected_consistent
+    from btmri.utils.metrics_io import load_config
+    exp = copy.deepcopy(load_config("configs/audit.yaml")["expected"])
+    exp["class_plane"]["train"]["gl"]["ax"] += 1
+    import pytest
+    with pytest.raises(AssertionError):
+        assert_expected_consistent(exp)

@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-001",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T21:50:24+02:00",
-  "git_hash": "ce5f025",
+  "timestamp": "2026-11-24T21:54:43+02:00",
+  "git_hash": "ce7cd16",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -51,6 +51,52 @@
           "ax": 387,
           "co": 316,
           "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
         }
       },
       "seg_tumor_total": 4793,
@@ -444,6 +490,260 @@
       ],
       "max_abs_pct_diff": 3.481012658227848,
       "n_cells_differing": 5,
+      "class_plane": {
+        "cells": [
+          {
+            "split": "train",
+            "class": "gl",
+            "plane": "ax",
+            "observed": 394,
+            "expected": 347,
+            "diff": 47,
+            "pct_diff": 13.544668587896254
+          },
+          {
+            "split": "train",
+            "class": "gl",
+            "plane": "co",
+            "observed": 430,
+            "expected": 428,
+            "diff": 2,
+            "pct_diff": 0.4672897196261682
+          },
+          {
+            "split": "train",
+            "class": "gl",
+            "plane": "sa",
+            "observed": 323,
+            "expected": 372,
+            "diff": -49,
+            "pct_diff": -13.172043010752688
+          },
+          {
+            "split": "train",
+            "class": "me",
+            "plane": "ax",
+            "observed": 423,
+            "expected": 423,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "train",
+            "class": "me",
+            "plane": "co",
+            "observed": 426,
+            "expected": 426,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "train",
+            "class": "me",
+            "plane": "sa",
+            "observed": 480,
+            "expected": 480,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "train",
+            "class": "pi",
+            "plane": "ax",
+            "observed": 426,
+            "expected": 428,
+            "diff": -2,
+            "pct_diff": -0.4672897196261682
+          },
+          {
+            "split": "train",
+            "class": "pi",
+            "plane": "co",
+            "observed": 510,
+            "expected": 496,
+            "diff": 14,
+            "pct_diff": 2.8225806451612905
+          },
+          {
+            "split": "train",
+            "class": "pi",
+            "plane": "sa",
+            "observed": 521,
+            "expected": 533,
+            "diff": -12,
+            "pct_diff": -2.25140712945591
+          },
+          {
+            "split": "train",
+            "class": "no",
+            "plane": "ax",
+            "observed": 352,
+            "expected": 352,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "train",
+            "class": "no",
+            "plane": "co",
+            "observed": 310,
+            "expected": 310,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "train",
+            "class": "no",
+            "plane": "sa",
+            "observed": 405,
+            "expected": 405,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "gl",
+            "plane": "ax",
+            "observed": 85,
+            "expected": 85,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "gl",
+            "plane": "co",
+            "observed": 81,
+            "expected": 81,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "gl",
+            "plane": "sa",
+            "observed": 88,
+            "expected": 88,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "me",
+            "plane": "ax",
+            "observed": 137,
+            "expected": 134,
+            "diff": 3,
+            "pct_diff": 2.2388059701492535
+          },
+          {
+            "split": "test",
+            "class": "me",
+            "plane": "co",
+            "observed": 86,
+            "expected": 89,
+            "diff": -3,
+            "pct_diff": -3.3707865168539324
+          },
+          {
+            "split": "test",
+            "class": "me",
+            "plane": "sa",
+            "observed": 83,
+            "expected": 83,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "pi",
+            "plane": "ax",
+            "observed": 124,
+            "expected": 116,
+            "diff": 8,
+            "pct_diff": 6.896551724137931
+          },
+          {
+            "split": "test",
+            "class": "pi",
+            "plane": "co",
+            "observed": 90,
+            "expected": 98,
+            "diff": -8,
+            "pct_diff": -8.16326530612245
+          },
+          {
+            "split": "test",
+            "class": "pi",
+            "plane": "sa",
+            "observed": 86,
+            "expected": 86,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "no",
+            "plane": "ax",
+            "observed": 52,
+            "expected": 52,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "no",
+            "plane": "co",
+            "observed": 48,
+            "expected": 48,
+            "diff": 0,
+            "pct_diff": 0.0
+          },
+          {
+            "split": "test",
+            "class": "no",
+            "plane": "sa",
+            "observed": 40,
+            "expected": 40,
+            "diff": 0,
+            "pct_diff": 0.0
+          }
+        ],
+        "per_split": {
+          "train": {
+            "n_cells": 12,
+            "n_cells_differing": 6,
+            "sum_abs_diff": 126,
+            "max_abs_pct_diff": 13.544668587896254,
+            "net_diff": 0
+          },
+          "test": {
+            "n_cells": 12,
+            "n_cells_differing": 4,
+            "sum_abs_diff": 22,
+            "max_abs_pct_diff": 8.16326530612245,
+            "net_diff": 0
+          }
+        },
+        "net_plane_shift_per_class": {
+          "gl train": "+47 ax, +2 co, -49 sa",
+          "me train": "none",
+          "pi train": "-2 ax, +14 co, -12 sa",
+          "no train": "none",
+          "gl test": "none",
+          "me test": "+3 ax, -3 co",
+          "pi test": "+8 ax, -8 co",
+          "no test": "none"
+        },
+        "source": "arXiv 2506.14318v5 class x plane table"
+      },
+      "class_plane_observed_sums_to_split_totals": true,
+      "gate": {
+        "class_counts": "match",
+        "plane_counts": "differ (listed)",
+        "max_abs_pct_diff": 3.481012658227848,
+        "escalation": "E-1 (Director, phase end)"
+      },
       "sums_consistent": true,
       "cls_folder_vs_filename_class_disagreements": {
         "n": 0,
@@ -745,7 +1045,7 @@
       "image/RGB": 5061,
       "mask/L": 4793
     },
-    "raw_dir_made_read_only": null,
+    "raw_dir_read_only_at_run_time": true,
     "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
     "gate": {
       "tolerance_pct": 1.0,

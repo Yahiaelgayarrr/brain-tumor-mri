@@ -5,25 +5,33 @@
 - Local choice: installed `six==1.17.0` — missing transitive dep of kaggle; dry-run showed no torch-family change and no upgrades/downgrades; approved by Sub-Director. Added to `requirements.txt` with a comment.
 - Verified: `import kaggle` ok; `kaggle --version` 2.2.5; torch `2.15.0+cu132 True`; `uv pip check` clean. Snapshot: `reports/env/pip_freeze_p1.txt`.
 
-## 2026-11-24 — P1.1 Download, verify, manifest, cls<->seg mapping — STATUS: BLOCKED at step 8 (count gate)
-**Done:** steps 1–8 and 11–12 (partial: `make data` lists the mapping script that is not written yet). Steps 9 (mapping) and 10 (chmod) NOT done: stopped by CLAUDE.md §2 after the count gate fired.
+## 2026-11-24 — P1.1 Download, verify, manifest, cls<->seg mapping — STATUS: DONE (after fix2)
+Task IDs: P1.1, P1.1-fix1, P1.1-fix2. Run IDs: P1-AUD-001 (`p1_dataset_summary.json`), P1-AUD-002 (`p1_cls_seg_mapping.json`). Decisions used: D-001, D-005, D-017.
 
-**Sub-Director local decision (recorded as told):** duplicate audit = P1.3, missing/outliers = P1.4 (swapped vs. the suggested order, so label conflicts from duplicates feed the missing-value summary).
+**Sub-Director local decision (as told):** duplicate audit = P1.3, missing/outliers = P1.4 (swapped vs. the suggested order, so label conflicts from duplicates feed the missing-value summary).
 
 **What was done**
-- `configs/audit.yaml`; `src/btmri/data/{labels,download,index}.py`, `src/btmri/audit/p1_dataset_summary.py`, `src/btmri/utils/metrics_io.py`; `show.py` rewritten to the dotted-key flattener (old version printed only run-record fields).
-- Download via Kaggle CLI (token file only tested with `test -f`, never opened). Zip `brisc2025.zip`, 262,284,213 bytes, sha256 in `reports/metrics/p1_dataset_summary.json` (`metrics.source.zip_sha256`). Kaggle API exposes **no version number**; recorded lastUpdated 2025-11-04 17:11:56 + zip sha256.
-- Layout: zip holds a nested `brisc2025/` folder with `classification_task/<split>/<class>/`, `segmentation_task/<split>/{images,masks}/`, README, manifest.csv/json (+ .sha256).
-- **Release manifest exists** in the Kaggle download: 15,586 rows; all 15,586 image/mask files verified (0 sha256, 0 dimension, 0 size, 0 label-field mismatches; none missing either side); sidecar .sha256 files match; json and csv agree.
-- Own manifest `data/processed/manifest.csv` (15,591 rows incl. 5 "other" files: README + 4 manifest files). `data_manifest_hash` = see JSON (`metrics.data_manifest_hash`). 0 unreadable, 0 parse failures.
+- `configs/audit.yaml`; `src/btmri/data/{labels,download,index}.py`; `src/btmri/audit/{p1_dataset_summary,p1_cls_seg_mapping,p1_counts_figure}.py`; `src/btmri/utils/{metrics_io,show}.py` (show.py rewritten to the dotted-key flattener; the P0 version printed only run-record fields; `metrics_io` wraps the P0 `run_meta` record builder and fills `data_manifest_hash`).
+- Download through the Kaggle CLI; token file only tested with `test -f`, never opened. The API exposes no version number: recorded lastUpdated + zip sha256 (values: `p1_dataset_summary.json` `metrics.source`).
+- **A release manifest exists in the Kaggle download** (`manifest.csv`/`.json` + .sha256): all image/mask files verified, 0 mismatches of any kind (numbers in `metrics.release_manifest`).
+- Own manifest `data/processed/manifest.csv` (sorted, deterministic; hash identical across re-runs). 0 unreadable, 0 parse failures.
+- Mapping: all segmentation images are byte-identical to their classification copy; 0 split/class/plane mismatches; 0 no-tumor masks (`p1_cls_seg_mapping.json`).
+- `make data` runs steps 3–10 + figure; re-run proves idempotency (download and extraction skipped, same manifest hash). Raw data is read-only (`chmod -R a-w data/raw/brisc2025`); `git check-ignore` lists `data/raw/brisc2025` and `data/processed/manifest.csv`.
+- Figure `reports/figures/p1_counts_vs_paper.png`. Tests: 44 pass (labels, show, expected class×plane table sums + a failing-inconsistency case).
 
-**Discoveries that differ from the task text**
-- No-tumor code in real filenames is `no`, not `nt` (`brisc2025_test_00561_no_ax_t1.jpg`). Parser, tests and config use `no`. (In `configs/audit.yaml` the key is quoted because bare `no` is YAML boolean false.)
-- Classification folders are `<split>/<class>/` (no top-level class folders as the README tree suggests).
+**Local choices / decisions**
+- Installed `six==1.17.0` — missing transitive dep of kaggle (kaggle 2.2.5 imports it but does not declare it, so `uv pip check` was clean); dry-run showed no torch-family change and no upgrades; approved by Sub-Director. `import kaggle` ok; torch `2.15.0+cu132 True` after; snapshot `reports/env/pip_freeze_p1.txt`.
+- No-tumor class code stays `no` as in the filenames (CLAUDE.md §5). Docs say `nt`; one-line note added to `04_DATA_AUDIT.md`: "nt (plan docs) = no (BRISC filenames)". In `configs/audit.yaml` the key is quoted (`"no"`) because bare `no` is YAML boolean false (first run crashed with KeyError for this reason).
+- Expected counts in `configs/audit.yaml` stay = paper values (keeps the discrepancy visible); class×plane table (arXiv 2506.14318v5) added under `expected.class_plane`, asserted to sum to the paper class/plane totals.
+- Count gate: class/split/segmentation totals beyond 1% still STOP; plane-count differences are now REPORT only (Sub-Director).
+- Rubric map "Load data" status left Planned, with "manifest + counts: P1.1, data_manifest_hash 2f7c2bfb" appended (a commit hash cannot be written into the commit that contains it; the manifest hash identifies the evidence).
 
-**Count verification — GATE TRIPPED**
-- Per-class and per-split totals match the paper exactly (train 5,000 / test 1,000; classes as D-001; seg 4,793 = 3,933 + 860 = sum of tumor classes; images = masks; 0 unmatched).
-- **Plane marginals differ** from the Brief's expected values: train ax 1,595 vs 1,550 (+2.90%), co 1,676 vs 1,660 (+0.96%), sa 1,729 vs 1,790 (−3.41%); test ax 398 vs 387 (+2.84%), co 305 vs 316 (−3.48%), sa 297 = 297. Max |diff| 3.48% > 1% tolerance. Both observed and expected plane sets sum to the split totals. See `p1_dataset_summary.json` `metrics.counts_vs_paper.cells`.
-- Stopped and asked (QUESTION). Not touched: raw data permissions, mapping, docs 04/06.
+**Finding E-1 (escalation to Director at phase end): plane counts differ between the paper and the release.**
+Class counts and split totals match the paper exactly; the plane totals derived from the filename plane codes differ from the paper's class×plane table (train 6 of 12 cells, test 4 of 12; all in gl and pi, plus me in test; no-tumor cells identical). The paper's own class and plane totals are internally consistent, and the release manifest agrees with the files, so the difference lies between the paper and the release's plane codes. Details and per-cell numbers: `04_DATA_AUDIT.md` §0 and `p1_dataset_summary.json` `metrics.counts_vs_paper.class_plane`; figure above. Impact: plane-based work (P4 plane classifier) uses the filename codes; consider reporting this when comparing against paper numbers.
 
-**Files:** see commit. Run ID P1-AUD-001. No model run; no test-set evaluation.
+**Problems / fixes**
+- Gate stopped the first attempt (QUESTION asked); resolved by Sub-Director answer (B+C).
+- Makefile: my first edit removed `data` from `.PHONY`, so `make data` said "up to date" because a `data/` directory exists; fixed.
+- A `touch` permission test created an empty stray file in `data/raw/brisc2025/` (while still writable); removed at once, before the final `make data` + chmod. Data files untouched (manifest hash unchanged).
+
+**Test set touched:** no. No model run (no row in `03_EXPERIMENTS.md`).

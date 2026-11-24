@@ -15,7 +15,7 @@ release_manifest:
   subdir: brisc2025                  # folder inside raw_dir that holds manifest.csv/json (paths in it are relative to it)
   csv: manifest.csv
   json: manifest.json
-tolerance_pct: 1.0                   # STOP if any total differs from the paper by more than this (D-001)
+tolerance_pct: 1.0                   # class/split/seg totals beyond this STOP; plane-count differences are REPORTED only (E-1)
 # Expected counts from the paper (D-001, Table 1). Codes follow the REAL filenames: no-tumor = "no" (quoted: bare no is YAML false).
 expected:
   cls_class:
@@ -24,6 +24,19 @@ expected:
   cls_plane:
     train: {ax: 1550, co: 1660, sa: 1790}
     test:  {ax: 387,  co: 316,  sa: 297}
+  # Paper class x plane table (arXiv 2506.14318v5), order ax/co/sa. Kept = paper values so the discrepancy with the
+  # release's filename plane codes stays visible (escalation E-1). Must sum to cls_class / cls_plane (asserted in code + test).
+  class_plane:
+    train:
+      gl: {ax: 347, co: 428, sa: 372}
+      me: {ax: 423, co: 426, sa: 480}
+      pi: {ax: 428, co: 496, sa: 533}
+      "no": {ax: 352, co: 310, sa: 405}
+    test:
+      gl: {ax: 85,  co: 81, sa: 88}
+      me: {ax: 134, co: 89, sa: 83}
+      pi: {ax: 116, co: 98, sa: 86}
+      "no": {ax: 52, co: 48, sa: 40}
   seg_tumor_total: 4793
   cls_total: {train: 5000, test: 1000}
 mapping:
