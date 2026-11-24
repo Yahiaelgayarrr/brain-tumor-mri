@@ -1,0 +1,609 @@
+{
+  "run_id": "P1-AUD-015",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T23:16:16+02:00",
+  "git_hash": "d2fac4a",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "rule": "imbalanced iff the majority share is > 70% (rubric 70/30)",
+    "released_counts_note": "all 6,000 released classification images are counted, including the 6 label-conflict images (D-018 excludes them from training/dev/internal-test only in P2)",
+    "four_class": {
+      "train": {
+        "levels": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "counts": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "n": 5000,
+        "share_pct": {
+          "gl": 22.939999999999998,
+          "me": 26.58,
+          "pi": 29.14,
+          "no": 21.34
+        },
+        "majority_level": "pi",
+        "max_share_pct": 29.14,
+        "imbalance_ratio_max_over_min": 1.365510777881912,
+        "verdict": "balanced"
+      },
+      "test": {
+        "levels": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "counts": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        },
+        "n": 1000,
+        "share_pct": {
+          "gl": 25.4,
+          "me": 30.599999999999998,
+          "pi": 30.0,
+          "no": 14.000000000000002
+        },
+        "majority_level": "me",
+        "max_share_pct": 30.599999999999998,
+        "imbalance_ratio_max_over_min": 2.1857142857142855,
+        "verdict": "balanced"
+      },
+      "all": {
+        "levels": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "counts": {
+          "gl": 1401,
+          "me": 1635,
+          "pi": 1757,
+          "no": 1207
+        },
+        "n": 6000,
+        "share_pct": {
+          "gl": 23.35,
+          "me": 27.250000000000004,
+          "pi": 29.283333333333335,
+          "no": 20.116666666666667
+        },
+        "majority_level": "pi",
+        "max_share_pct": 29.283333333333335,
+        "imbalance_ratio_max_over_min": 1.455675227837614,
+        "verdict": "balanced"
+      }
+    },
+    "binary_tumor_vs_no_tumor": {
+      "train": {
+        "levels": [
+          "tumor",
+          "no_tumor"
+        ],
+        "counts": {
+          "tumor": 3933,
+          "no_tumor": 1067
+        },
+        "n": 5000,
+        "share_pct": {
+          "tumor": 78.66,
+          "no_tumor": 21.34
+        },
+        "majority_level": "tumor",
+        "max_share_pct": 78.66,
+        "imbalance_ratio_max_over_min": 3.6860356138706654,
+        "verdict": "imbalanced"
+      },
+      "test": {
+        "levels": [
+          "tumor",
+          "no_tumor"
+        ],
+        "counts": {
+          "tumor": 860,
+          "no_tumor": 140
+        },
+        "n": 1000,
+        "share_pct": {
+          "tumor": 86.0,
+          "no_tumor": 14.000000000000002
+        },
+        "majority_level": "tumor",
+        "max_share_pct": 86.0,
+        "imbalance_ratio_max_over_min": 6.142857142857143,
+        "verdict": "imbalanced"
+      },
+      "all": {
+        "levels": [
+          "tumor",
+          "no_tumor"
+        ],
+        "counts": {
+          "tumor": 4793,
+          "no_tumor": 1207
+        },
+        "n": 6000,
+        "share_pct": {
+          "tumor": 79.88333333333333,
+          "no_tumor": 20.116666666666667
+        },
+        "majority_level": "tumor",
+        "max_share_pct": 79.88333333333333,
+        "imbalance_ratio_max_over_min": 3.9710024855012427,
+        "verdict": "imbalanced"
+      }
+    },
+    "plane": {
+      "train": {
+        "levels": [
+          "ax",
+          "co",
+          "sa"
+        ],
+        "counts": {
+          "ax": 1595,
+          "co": 1676,
+          "sa": 1729
+        },
+        "n": 5000,
+        "share_pct": {
+          "ax": 31.900000000000002,
+          "co": 33.52,
+          "sa": 34.58
+        },
+        "majority_level": "sa",
+        "max_share_pct": 34.58,
+        "imbalance_ratio_max_over_min": 1.0840125391849529,
+        "verdict": "balanced"
+      },
+      "test": {
+        "levels": [
+          "ax",
+          "co",
+          "sa"
+        ],
+        "counts": {
+          "ax": 398,
+          "co": 305,
+          "sa": 297
+        },
+        "n": 1000,
+        "share_pct": {
+          "ax": 39.800000000000004,
+          "co": 30.5,
+          "sa": 29.7
+        },
+        "majority_level": "ax",
+        "max_share_pct": 39.800000000000004,
+        "imbalance_ratio_max_over_min": 1.34006734006734,
+        "verdict": "balanced"
+      },
+      "all": {
+        "levels": [
+          "ax",
+          "co",
+          "sa"
+        ],
+        "counts": {
+          "ax": 1993,
+          "co": 1981,
+          "sa": 2026
+        },
+        "n": 6000,
+        "share_pct": {
+          "ax": 33.21666666666667,
+          "co": 33.016666666666666,
+          "sa": 33.766666666666666
+        },
+        "majority_level": "sa",
+        "max_share_pct": 33.766666666666666,
+        "imbalance_ratio_max_over_min": 1.022715800100959,
+        "verdict": "balanced"
+      }
+    },
+    "class_x_plane": {
+      "train": {
+        "counts": {
+          "gl": {
+            "ax": 394,
+            "co": 430,
+            "sa": 323
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 426,
+            "co": 510,
+            "sa": 521
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "plane_share_pct_within_class": {
+          "gl": {
+            "ax": 34.350479511769834,
+            "co": 37.48910200523104,
+            "sa": 28.160418482999127
+          },
+          "me": {
+            "ax": 31.82844243792325,
+            "co": 32.05417607223476,
+            "sa": 36.11738148984199
+          },
+          "pi": {
+            "ax": 29.238160603980784,
+            "co": 35.00343170899108,
+            "sa": 35.75840768702814
+          },
+          "no": {
+            "ax": 32.98969072164948,
+            "co": 29.053420805998126,
+            "sa": 37.95688847235239
+          }
+        },
+        "verdict_plane_within_class": {
+          "gl": "balanced",
+          "me": "balanced",
+          "pi": "balanced",
+          "no": "balanced"
+        },
+        "class_share_pct_within_plane": {
+          "ax": {
+            "gl": 24.70219435736677,
+            "me": 26.520376175548588,
+            "pi": 26.70846394984326,
+            "no": 22.06896551724138
+          },
+          "co": {
+            "gl": 25.656324582338904,
+            "me": 25.41766109785203,
+            "pi": 30.429594272076372,
+            "no": 18.4964200477327
+          },
+          "sa": {
+            "gl": 18.681318681318682,
+            "me": 27.761711972238288,
+            "pi": 30.133024869866976,
+            "no": 23.423944476576054
+          }
+        },
+        "verdict_class_within_plane": {
+          "ax": "balanced",
+          "co": "balanced",
+          "sa": "balanced"
+        },
+        "max_cell_share_pct": 10.42
+      },
+      "test": {
+        "counts": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 137,
+            "co": 86,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 124,
+            "co": 90,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        },
+        "plane_share_pct_within_class": {
+          "gl": {
+            "ax": 33.46456692913386,
+            "co": 31.88976377952756,
+            "sa": 34.645669291338585
+          },
+          "me": {
+            "ax": 44.77124183006536,
+            "co": 28.104575163398692,
+            "sa": 27.124183006535947
+          },
+          "pi": {
+            "ax": 41.333333333333336,
+            "co": 30.0,
+            "sa": 28.666666666666668
+          },
+          "no": {
+            "ax": 37.142857142857146,
+            "co": 34.285714285714285,
+            "sa": 28.571428571428573
+          }
+        },
+        "verdict_plane_within_class": {
+          "gl": "balanced",
+          "me": "balanced",
+          "pi": "balanced",
+          "no": "balanced"
+        },
+        "class_share_pct_within_plane": {
+          "ax": {
+            "gl": 21.35678391959799,
+            "me": 34.42211055276382,
+            "pi": 31.155778894472363,
+            "no": 13.06532663316583
+          },
+          "co": {
+            "gl": 26.557377049180328,
+            "me": 28.19672131147541,
+            "pi": 29.508196721311474,
+            "no": 15.737704918032787
+          },
+          "sa": {
+            "gl": 29.62962962962963,
+            "me": 27.946127946127945,
+            "pi": 28.956228956228955,
+            "no": 13.468013468013469
+          }
+        },
+        "verdict_class_within_plane": {
+          "ax": "balanced",
+          "co": "balanced",
+          "sa": "balanced"
+        },
+        "max_cell_share_pct": 13.7
+      }
+    },
+    "plane_codes_note": "plane counts come from the filename plane codes of the release; they differ from the paper's Table (escalation E-1, reported not fixed)",
+    "d018_note": "final dev/internal-test shares are measured in P2 (D-018 revisit if they differ > 2 pp)"
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet",
+    "reports/figures/p1_class_balance_bars.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "f379edf1f37d6bcc9e6d093be2580662252cd856f2c1232ce27005fc11229596"
+}

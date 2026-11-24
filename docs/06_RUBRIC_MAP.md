@@ -42,21 +42,21 @@ not a pipeline action.
 ## Step 5 — Visualizations (≥ 7 required; 10 planned)
 | # | Type | Evidence | Phase | Status |
 |---|---|---|---|---|
-| 1 | Univariate hist/KDE | `p1_hist_kde_features.png` | P1 | Planned |
-| 2 | Bivariate scatter | `p1_scatter_size_brightness.png` | P1 | Planned |
-| 3 | Correlation heatmap | `p1_corr_heatmap.png` | P1 | Planned |
-| 4 | Multivariate pairplot | `p1_pairplot_by_class.png` | P1 | Planned |
-| 5 | Class balance bars (class × split, class × plane) | `p1_class_balance_bars.png` | P1 | Planned |
+| 1 | Univariate hist/KDE | `p1_hist_kde_features.png` | P1 | Done (P1.5) |
+| 2 | Bivariate scatter | `p1_scatter_size_brightness.png` | P1 | Done (P1.5) |
+| 3 | Correlation heatmap | `p1_corr_heatmap.png` | P1 | Done (P1.5) |
+| 4 | Multivariate pairplot | `p1_pairplot_by_class.png` | P1 | Done (P1.5) |
+| 5 | Class balance bars (class × split, class × plane) | `p1_class_balance_bars.png` | P1 | Done (P1.5) |
 | 6 | Missing heatmap | `p1_missing_heatmap.png` | P1 | Done (P1.4) |
 | 7 | Outlier boxplots | `p1_outlier_boxplots.png` | P1 | Done (P1.4) |
 | 8 | Duplicate flags (pair grid) | `p1_dup_pairs_boundary.png` | P1 | Planned |
 | 9 | Mask area distribution | `p1_mask_area_hist.png` | P1 | Done (P1.4) |
-| 10 | Tumor centroid heatmap per class | `p1_mask_centroid_heatmap.png` | P1 | Planned |
+| 10 | Tumor centroid heatmap per class | `p1_mask_centroid_heatmap.png` | P1 | Done (P1.5) |
 
 ## Step 6 — Imbalance
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
-| Check class % (70/30 rule) | 4-class: 22.9/26.6/29.1/21.3% train → balanced. Binary: 78.7/21.3 train, 86/14 test → imbalanced. Pixel level: tumor fraction per image | `p1_class_balance.json`; `p1_pixel_balance.json`, `p1_pixel_balance.png` | P1 | Planned |
+| Check class % (70/30 rule) | 4-class: 22.9/26.6/29.1/21.3% train → balanced. Binary: 78.7/21.3 train, 86/14 test → imbalanced. Pixel level: tumor fraction per image | `p1_class_balance.json`; `p1_pixel_balance.json`, `p1_pixel_balance.png` | P1 | Done (P1.5) |
 | Handle (SMOTE/undersampling/ADASYN/class weights) | Images: none vs class-weighted CE vs WeightedRandomSampler (D-008); threshold (D-011); Dice+BCE for pixels (D-013). SMOTE/ADASYN on shortcut-probe tabular features (valid use) | `p3_imbalance_comparison.json`; `p1_probe_smote.json` | P1, P3, P4 | Planned |
 | Visualize before/after | Samples seen per class per epoch; probe class counts before/after SMOTE | `p3_imbalance_before_after.png`; `p1_probe_smote_before_after.png` | P1, P3 | Planned |
 

@@ -37,6 +37,9 @@ audit: metadata
 	$(PY) -m btmri.audit.missing --config configs/audit.yaml
 	$(PY) -m btmri.audit.imputation_demo --config configs/audit.yaml
 	$(PY) -m btmri.audit.outliers --config configs/audit.yaml
+	$(PY) -m btmri.audit.outliers --config configs/audit.yaml --add-followups-only
+	$(PY) -m btmri.audit.balance --config configs/audit.yaml
+	$(PY) -m btmri.audit.visualize --config configs/audit.yaml
 
 preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"

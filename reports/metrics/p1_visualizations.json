@@ -1,0 +1,569 @@
+{
+  "run_id": "P1-AUD-017",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T23:14:57+02:00",
+  "git_hash": "d2fac4a",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "colour_map": {
+      "gl": "#0072B2",
+      "me": "#E69F00",
+      "pi": "#009E73",
+      "no": "#CC79A7"
+    },
+    "correlation": {
+      "method": "spearman",
+      "population": "train",
+      "features": [
+        "width",
+        "height",
+        "aspect",
+        "file_bytes",
+        "int_mean",
+        "int_std",
+        "int_p1",
+        "int_p99",
+        "near_black_frac",
+        "brain_frac",
+        "jpeg_qt_luma_mean",
+        "n_channels",
+        "is_no_tumor",
+        "is_grayscale_stored"
+      ],
+      "matrix": {
+        "width": {
+          "width": 1.0,
+          "height": 0.984393,
+          "aspect": 0.634077,
+          "file_bytes": 0.52813,
+          "int_mean": -0.211854,
+          "int_std": -0.34665,
+          "int_p1": -0.101728,
+          "int_p99": 0.00466,
+          "near_black_frac": 0.054524,
+          "brain_frac": -0.026774,
+          "jpeg_qt_luma_mean": -0.170691,
+          "n_channels": -0.38596,
+          "is_no_tumor": -0.665678,
+          "is_grayscale_stored": 0.38596
+        },
+        "height": {
+          "width": 0.984393,
+          "height": 1.0,
+          "aspect": 0.550457,
+          "file_bytes": 0.51878,
+          "int_mean": -0.215394,
+          "int_std": -0.344433,
+          "int_p1": -0.107019,
+          "int_p99": -0.001358,
+          "near_black_frac": 0.061999,
+          "brain_frac": -0.032935,
+          "jpeg_qt_luma_mean": -0.156625,
+          "n_channels": -0.384081,
+          "is_no_tumor": -0.654779,
+          "is_grayscale_stored": 0.384081
+        },
+        "aspect": {
+          "width": 0.634077,
+          "height": 0.550457,
+          "aspect": 1.0,
+          "file_bytes": 0.374129,
+          "int_mean": -0.139612,
+          "int_std": -0.251034,
+          "int_p1": -0.037852,
+          "int_p99": -0.020626,
+          "near_black_frac": 0.00812,
+          "brain_frac": 0.005015,
+          "jpeg_qt_luma_mean": -0.132044,
+          "n_channels": -0.241173,
+          "is_no_tumor": -0.417141,
+          "is_grayscale_stored": 0.241173
+        },
+        "file_bytes": {
+          "width": 0.52813,
+          "height": 0.51878,
+          "aspect": 0.374129,
+          "file_bytes": 1.0,
+          "int_mean": 0.505115,
+          "int_std": -0.001643,
+          "int_p1": 0.135735,
+          "int_p99": 0.308821,
+          "near_black_frac": -0.594317,
+          "brain_frac": 0.568789,
+          "jpeg_qt_luma_mean": -0.572181,
+          "n_channels": 0.276419,
+          "is_no_tumor": -0.198204,
+          "is_grayscale_stored": -0.276419
+        },
+        "int_mean": {
+          "width": -0.211854,
+          "height": -0.215394,
+          "aspect": -0.139612,
+          "file_bytes": 0.505115,
+          "int_mean": 1.0,
+          "int_std": 0.487764,
+          "int_p1": 0.245415,
+          "int_p99": 0.542807,
+          "near_black_frac": -0.817916,
+          "brain_frac": 0.815865,
+          "jpeg_qt_luma_mean": -0.231683,
+          "n_channels": 0.33003,
+          "is_no_tumor": 0.250389,
+          "is_grayscale_stored": -0.33003
+        },
+        "int_std": {
+          "width": -0.34665,
+          "height": -0.344433,
+          "aspect": -0.251034,
+          "file_bytes": -0.001643,
+          "int_mean": 0.487764,
+          "int_std": 1.0,
+          "int_p1": 0.18662,
+          "int_p99": 0.721077,
+          "near_black_frac": 0.012569,
+          "brain_frac": -0.012431,
+          "jpeg_qt_luma_mean": -0.107302,
+          "n_channels": 0.357738,
+          "is_no_tumor": 0.453351,
+          "is_grayscale_stored": -0.357738
+        },
+        "int_p1": {
+          "width": -0.101728,
+          "height": -0.107019,
+          "aspect": -0.037852,
+          "file_bytes": 0.135735,
+          "int_mean": 0.245415,
+          "int_std": 0.18662,
+          "int_p1": 1.0,
+          "int_p99": 0.222026,
+          "near_black_frac": -0.23743,
+          "brain_frac": 0.131402,
+          "jpeg_qt_luma_mean": -0.165902,
+          "n_channels": 0.190038,
+          "is_no_tumor": 0.252655,
+          "is_grayscale_stored": -0.190038
+        },
+        "int_p99": {
+          "width": 0.00466,
+          "height": -0.001358,
+          "aspect": -0.020626,
+          "file_bytes": 0.308821,
+          "int_mean": 0.542807,
+          "int_std": 0.721077,
+          "int_p1": 0.222026,
+          "int_p99": 1.0,
+          "near_black_frac": -0.223525,
+          "brain_frac": 0.222163,
+          "jpeg_qt_luma_mean": -0.275399,
+          "n_channels": 0.22694,
+          "is_no_tumor": 0.103575,
+          "is_grayscale_stored": -0.22694
+        },
+        "near_black_frac": {
+          "width": 0.054524,
+          "height": 0.061999,
+          "aspect": 0.00812,
+          "file_bytes": -0.594317,
+          "int_mean": -0.817916,
+          "int_std": 0.012569,
+          "int_p1": -0.23743,
+          "int_p99": -0.223525,
+          "near_black_frac": 1.0,
+          "brain_frac": -0.959732,
+          "jpeg_qt_luma_mean": 0.209484,
+          "n_channels": -0.175478,
+          "is_no_tumor": -0.01939,
+          "is_grayscale_stored": 0.175478
+        },
+        "brain_frac": {
+          "width": -0.026774,
+          "height": -0.032935,
+          "aspect": 0.005015,
+          "file_bytes": 0.568789,
+          "int_mean": 0.815865,
+          "int_std": -0.012431,
+          "int_p1": 0.131402,
+          "int_p99": 0.222163,
+          "near_black_frac": -0.959732,
+          "brain_frac": 1.0,
+          "jpeg_qt_luma_mean": -0.188881,
+          "n_channels": 0.13701,
+          "is_no_tumor": -0.040636,
+          "is_grayscale_stored": -0.13701
+        },
+        "jpeg_qt_luma_mean": {
+          "width": -0.170691,
+          "height": -0.156625,
+          "aspect": -0.132044,
+          "file_bytes": -0.572181,
+          "int_mean": -0.231683,
+          "int_std": -0.107302,
+          "int_p1": -0.165902,
+          "int_p99": -0.275399,
+          "near_black_frac": 0.209484,
+          "brain_frac": -0.188881,
+          "jpeg_qt_luma_mean": 1.0,
+          "n_channels": -0.753139,
+          "is_no_tumor": 0.139229,
+          "is_grayscale_stored": 0.753139
+        },
+        "n_channels": {
+          "width": -0.38596,
+          "height": -0.384081,
+          "aspect": -0.241173,
+          "file_bytes": 0.276419,
+          "int_mean": 0.33003,
+          "int_std": 0.357738,
+          "int_p1": 0.190038,
+          "int_p99": 0.22694,
+          "near_black_frac": -0.175478,
+          "brain_frac": 0.13701,
+          "jpeg_qt_luma_mean": -0.753139,
+          "n_channels": 1.0,
+          "is_no_tumor": 0.477643,
+          "is_grayscale_stored": -1.0
+        },
+        "is_no_tumor": {
+          "width": -0.665678,
+          "height": -0.654779,
+          "aspect": -0.417141,
+          "file_bytes": -0.198204,
+          "int_mean": 0.250389,
+          "int_std": 0.453351,
+          "int_p1": 0.252655,
+          "int_p99": 0.103575,
+          "near_black_frac": -0.01939,
+          "brain_frac": -0.040636,
+          "jpeg_qt_luma_mean": 0.139229,
+          "n_channels": 0.477643,
+          "is_no_tumor": 1.0,
+          "is_grayscale_stored": -0.477643
+        },
+        "is_grayscale_stored": {
+          "width": 0.38596,
+          "height": 0.384081,
+          "aspect": 0.241173,
+          "file_bytes": -0.276419,
+          "int_mean": -0.33003,
+          "int_std": -0.357738,
+          "int_p1": -0.190038,
+          "int_p99": -0.22694,
+          "near_black_frac": 0.175478,
+          "brain_frac": -0.13701,
+          "jpeg_qt_luma_mean": 0.753139,
+          "n_channels": -1.0,
+          "is_no_tumor": -0.477643,
+          "is_grayscale_stored": 1.0
+        }
+      },
+      "constant_columns_nan": [],
+      "indicator_definitions": {
+        "is_no_tumor": "class_code == 'no'",
+        "is_grayscale_stored": "pil_mode == 'L'"
+      }
+    },
+    "pairplot_sample": {
+      "n": 1500,
+      "seed": 42,
+      "strata": "split x class_code (proportional, largest remainder, >= 1 each)",
+      "n_per_stratum": {
+        "test/gl": 64,
+        "test/me": 76,
+        "test/no": 35,
+        "test/pi": 75,
+        "train/gl": 287,
+        "train/me": 332,
+        "train/no": 267,
+        "train/pi": 364
+      }
+    },
+    "centroid_grid": {
+      "bins": 20,
+      "frame": "image frame, not brain frame",
+      "panels": {
+        "gl/ax": {
+          "n": 479,
+          "max_bin_count": 18
+        },
+        "gl/co": {
+          "n": 511,
+          "max_bin_count": 25
+        },
+        "gl/sa": {
+          "n": 411,
+          "max_bin_count": 25
+        },
+        "me/ax": {
+          "n": 560,
+          "max_bin_count": 17
+        },
+        "me/co": {
+          "n": 512,
+          "max_bin_count": 24
+        },
+        "me/sa": {
+          "n": 563,
+          "max_bin_count": 24
+        },
+        "pi/ax": {
+          "n": 550,
+          "max_bin_count": 199
+        },
+        "pi/co": {
+          "n": 600,
+          "max_bin_count": 119
+        },
+        "pi/sa": {
+          "n": 607,
+          "max_bin_count": 66
+        }
+      }
+    },
+    "figures": {
+      "hist_kde": "train only",
+      "scatter": "train + test",
+      "corr": "train only",
+      "pairplot": "train + test sample",
+      "class_balance": "train + test counts",
+      "centroid": "train + test pooled (description only)"
+    }
+  },
+  "artifacts": [
+    "reports/figures/p1_hist_kde_features.png",
+    "reports/figures/p1_scatter_size_brightness.png",
+    "reports/figures/p1_corr_heatmap.png",
+    "reports/figures/p1_pairplot_by_class.png",
+    "reports/figures/p1_class_balance_bars.png",
+    "reports/figures/p1_mask_centroid_heatmap.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "ecfb5181ec51adf85fed785e3f25b6f459d071908602e3ec4ff73958b98b7d9f"
+}

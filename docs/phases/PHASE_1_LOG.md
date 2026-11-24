@@ -155,3 +155,25 @@ Run IDs: P1-AUD-011 (`p1_missing_summary.json`), P1-AUD-012 (`p1_imputation_demo
 - The P1.3b review clusters: c00260 members are flagged on int_mean/int_std; c00264 members are mostly not flagged.
 
 **Problems / fixes:** none blocking. A scratch printout showed p = 1 for two chi-square rows because a p-value underflowed to 0.0 and my print used `p or 1`; the JSON stores 0.0 (shown as "<1e-300" in the doc). Gallery visual verdicts are left null for the Sub-Director. No row in `03_EXPERIMENTS.md` (no training or evaluation run); no test-set evaluation log entry. `06_RUBRIC_MAP.md`: Step 3 (% missing, Impute, Compare), Step 4 (Z, IQR, IF, Boxplots/scatter, mask area), Visualizations #6, #7, #9 → Done; Delete / Remove-cap / Retain stay Planned (P2).
+
+## 2026-11-24 — P1.5 Visualizations #1–#5/#10, class/plane/pixel balance, P1.4 follow-ups — STATUS: DONE
+Run IDs: P1-AUD-015 (`p1_class_balance.json`), P1-AUD-016 (`p1_pixel_balance.json`), P1-AUD-017 (`p1_visualizations.json`); `p1_outliers.json` (P1-AUD-013) extended. Decisions used: D-003, D-008 (handling pointer only), D-011, D-012 (pixel framing), D-013, D-017, D-018 (note only). Description only: nothing fitted on test, no model, no `--final` run.
+
+**Code:** `btmri.audit.visualize` (six figures + JSON), `btmri.audit.balance` (class/plane/pixel balance, `p1_pixel_balance.png`, `--print-md` doc tables), `btmri.audit.outliers --add-followups-only` (follow-ups A/B; refits the IsolationForest deterministically and asserts it reproduces the stored flag counts). Makefile `audit` extended.
+
+**Sub-Director local decisions (applied as given):** pairplot sample 1,500 stratified by split × class (seed 42); Spearman; centroid heatmap as 3 × 3 class × plane; fixed Okabe-Ito class colours (shared with the outlier figures).
+
+**Builder local choices**
+- Pairplot allocation: proportional with largest-remainder rounding and a floor of 1 per stratum (8 strata, all present, total exactly 1,500).
+- Centroid heatmap: 20 × 20 bins, one shared colour scale, but with a square-root colour axis (the pituitary panels are so concentrated that a linear shared scale hides glioma/meningioma). Counts in `p1_visualizations.json`.
+- Foreground/background and the binary "tumor" bar use neutral colours (not class colours).
+- "Tumor fraction of brain" uses `brain_frac` (Otsu estimate, P1.2); pooled shares are sum(fg)/sum(all px), not means of per-image shares.
+- Follow-up A: ≥ 2-methods recomputed as ≥ 2 of {Z-any (all 10 features), IQR-any without degenerate features, IsolationForest}; Z is unchanged.
+- Aspect KDE is a spike at 1.0 (stated in the figure title); `n_channels` is not constant on train, so no NaN rows in the correlation matrix.
+
+**Results (numbers in `04_DATA_AUDIT.md` §4–§6 and the JSONs):** 4-class balanced in train/test/all; binary imbalanced in train, test and all; plane balanced; class counts equal the P1.1 expected counts (asserted in code). Pooled foreground share and per-class tumor fractions: `p1_pixel_balance.json`. Degenerate-IQR features on train: width, height, aspect, mask_n_components. IsolationForest test-meningioma check: no 512×512 meningioma is flagged in either split; the higher test rate follows from the larger share of non-512×512 meningioma images in test, not from having a train look-alike.
+
+**Existing keys byte-identical:** the 11 original keys of `p1_outliers.json` (checked in the writer, printed `True`). Other P1 JSONs were not regenerated, so their `code_hash` predates this commit's `outliers.py` edit (metrics unchanged).
+
+**Problems / fixes:** Python 3.11 rejects nested same-quote f-strings (my first table helper); rewritten. First pixel figure had the legend over the "1 : N" label; moved. A first unit-test fixture had no test-split rows (division by zero in the pooled share); fixed the fixture and made `summary_stats` return nulls for an empty group. Re-running the follow-ups after adding the conclusion sentence tripped the byte-identical check because it compared the new keys too; the check now covers only the original keys.
+No row in `03_EXPERIMENTS.md` (no training/evaluation); test set touched: no (counted/plotted only). `06_RUBRIC_MAP.md`: Step 5 #1–#5, #10 and Step 6 "Check class %" → Done (P1.5).

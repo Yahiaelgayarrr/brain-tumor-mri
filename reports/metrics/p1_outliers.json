@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-013",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T23:05:08+02:00",
-  "git_hash": "3c1ada9",
+  "timestamp": "2026-11-24T23:15:31+02:00",
+  "git_hash": "d2fac4a",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -2886,6 +2886,209 @@
       "content_outliers": "pending the Sub-Director visual verdict on p1_outlier_gallery.png; listed for P2 review, none removed",
       "extreme_mask_areas": "keep (genuine tumor sizes); inspect tiny masks in P2 for the D-012 small-object caveat",
       "delete_or_cap": "nothing deleted or capped in P1"
+    },
+    "degenerate_iqr_features": {
+      "width": {
+        "train_q1": 512.0,
+        "train_q3": 512.0,
+        "iqr_train_n_flagged": 880,
+        "iqr_test_n_flagged": 239
+      },
+      "height": {
+        "train_q1": 512.0,
+        "train_q3": 512.0,
+        "iqr_train_n_flagged": 880,
+        "iqr_test_n_flagged": 239
+      },
+      "aspect": {
+        "train_q1": 1.0,
+        "train_q3": 1.0,
+        "iqr_train_n_flagged": 483,
+        "iqr_test_n_flagged": 176
+      },
+      "mask_n_components": {
+        "train_q1": 1.0,
+        "train_q3": 1.0,
+        "iqr_train_n_flagged": 193,
+        "iqr_test_n_flagged": 45
+      },
+      "note": "IQR = 0 → every value ≠ Q1 is flagged; IQR not informative for these features"
+    },
+    "overall_flags_excluding_degenerate_iqr": {
+      "dropped_from_iqr_rule": [
+        "width",
+        "height",
+        "aspect",
+        "mask_n_components"
+      ],
+      "iqr_any_feature_excluding_degenerate": {
+        "train": {
+          "n_flagged": 481,
+          "population": 5000,
+          "pct": 9.62,
+          "per_class": {
+            "gl": {
+              "n_flagged": 90,
+              "population": 1147,
+              "pct": 7.846556233653008
+            },
+            "me": {
+              "n_flagged": 175,
+              "population": 1329,
+              "pct": 13.167795334838225
+            },
+            "pi": {
+              "n_flagged": 28,
+              "population": 1457,
+              "pct": 1.9217570350034316
+            },
+            "no": {
+              "n_flagged": 188,
+              "population": 1067,
+              "pct": 17.619493908153704
+            }
+          }
+        },
+        "test": {
+          "n_flagged": 157,
+          "population": 1000,
+          "pct": 15.7,
+          "per_class": {
+            "gl": {
+              "n_flagged": 25,
+              "population": 254,
+              "pct": 9.84251968503937
+            },
+            "me": {
+              "n_flagged": 107,
+              "population": 306,
+              "pct": 34.967320261437905
+            },
+            "pi": {
+              "n_flagged": 4,
+              "population": 300,
+              "pct": 1.3333333333333333
+            },
+            "no": {
+              "n_flagged": 21,
+              "population": 140,
+              "pct": 15.0
+            }
+          }
+        }
+      },
+      "flagged_by_ge2_methods_excluding_degenerate": {
+        "train": {
+          "n_flagged": 289,
+          "population": 5000,
+          "pct": 5.78,
+          "per_class": {
+            "gl": {
+              "n_flagged": 41,
+              "population": 1147,
+              "pct": 3.5745422842197034
+            },
+            "me": {
+              "n_flagged": 101,
+              "population": 1329,
+              "pct": 7.599699021820918
+            },
+            "pi": {
+              "n_flagged": 11,
+              "population": 1457,
+              "pct": 0.7549759780370625
+            },
+            "no": {
+              "n_flagged": 136,
+              "population": 1067,
+              "pct": 12.74601686972821
+            }
+          }
+        },
+        "test": {
+          "n_flagged": 121,
+          "population": 1000,
+          "pct": 12.1,
+          "per_class": {
+            "gl": {
+              "n_flagged": 11,
+              "population": 254,
+              "pct": 4.330708661417323
+            },
+            "me": {
+              "n_flagged": 88,
+              "population": 306,
+              "pct": 28.758169934640524
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 300,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 22,
+              "population": 140,
+              "pct": 15.714285714285714
+            }
+          }
+        }
+      },
+      "definition": "ge2 = at least 2 of {zscore_any_feature (all 10 features), iqr_any_feature without the degenerate features, isolation_forest}"
+    },
+    "iforest_test_me_check": {
+      "test": {
+        "n": 306,
+        "if_flagged": 55,
+        "by_size_x_train_match": {
+          "512x512": {
+            "has_train_match": {
+              "n": 180,
+              "if_flagged": 0,
+              "not_flagged": 180,
+              "pct_flagged": 0.0
+            },
+            "no_train_match": {
+              "n": 8,
+              "if_flagged": 0,
+              "not_flagged": 8,
+              "pct_flagged": 0.0
+            }
+          },
+          "other_size": {
+            "has_train_match": {
+              "n": 98,
+              "if_flagged": 48,
+              "not_flagged": 50,
+              "pct_flagged": 48.97959183673469
+            },
+            "no_train_match": {
+              "n": 20,
+              "if_flagged": 7,
+              "not_flagged": 13,
+              "pct_flagged": 35.0
+            }
+          }
+        }
+      },
+      "train": {
+        "n": 1329,
+        "if_flagged": 62,
+        "by_size": {
+          "512x512": {
+            "n": 1201,
+            "if_flagged": 0,
+            "not_flagged": 1201,
+            "pct_flagged": 0.0
+          },
+          "other_size": {
+            "n": 128,
+            "if_flagged": 62,
+            "not_flagged": 66,
+            "pct_flagged": 48.4375
+          }
+        }
+      },
+      "conclusion": "IsolationForest flags 0 of the 512x512 test and 0 of the 512x512 train meningioma images; every flagged meningioma is a non-512x512 image, and non-512x512 images are 38.6% of test meningioma but 9.6% of train meningioma (flag rate among them is similar in both splits), so the higher test flag rate follows from the size mix, not from having a train look-alike."
     }
   },
   "artifacts": [
@@ -2901,5 +3104,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "e926c7dce18c03068ce030159db0b16c00652d6e497cd86e414c647c494bff9f"
+  "code_hash": "f379edf1f37d6bcc9e6d093be2580662252cd856f2c1232ce27005fc11229596"
 }

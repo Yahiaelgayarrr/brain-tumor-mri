@@ -286,10 +286,101 @@ def fig_gallery(tiles: list[dict], raw: Path, out) -> None:
     plt.close(fig)
 
 
+def degenerate_iqr_block(df: pd.DataFrame, feat_block: dict) -> dict:
+    """P1.5 follow-up A: features whose TRAIN Q1 == Q3 (IQR = 0). Every value different from Q1 is outside the fences, so the IQR
+    flag is not informative for them (it just says "not the modal value")."""
+    out = {}
+    for f in ALL_FEATURES + TUMOR_FEATURES:
+        pop = df["class_code"].ne("no") if f in TUMOR_FEATURES else pd.Series(True, index=df.index)
+        q1, q3 = np.percentile(df.loc[pop & df["split"].eq("train"), f].to_numpy(float), [25, 75])
+        if q1 == q3:
+            out[f] = {"train_q1": float(q1), "train_q3": float(q3), "iqr_train_n_flagged": feat_block[f]["iqr"]["train"]["n_flagged"],
+                      "iqr_test_n_flagged": feat_block[f]["iqr"]["test"]["n_flagged"]}
+    out["note"] = "IQR = 0 → every value ≠ Q1 is flagged; IQR not informative for these features"
+    return out
+
+
+def flags_excluding_degenerate(df: pd.DataFrame, zf: pd.DataFrame, qf: pd.DataFrame, if_flag: pd.Series, degenerate: list[str]) -> dict:
+    """P1.5 follow-up A: IQR-any and >=2-methods rates recomputed with the degenerate-IQR features dropped from the IQR rule only.
+
+    Z-any and IsolationForest are unchanged (their features are not degenerate in the same sense), so ge2 = (Z-any, IQR-any without
+    degenerate features, IF) - at least 2 of 3. Per split and class, same layout as ``overall_flags``."""
+    allp = pd.Series(True, index=df.index)
+    q_any = qf.drop(columns=degenerate).any(axis=1)
+    n = zf.any(axis=1).astype(int) + q_any.astype(int) + if_flag.astype(int)
+    return {"dropped_from_iqr_rule": degenerate, "iqr_any_feature_excluding_degenerate": breakdown(q_any, df, allp, CLASSES),
+            "flagged_by_ge2_methods_excluding_degenerate": breakdown(n >= 2, df, allp, CLASSES),
+            "definition": "ge2 = at least 2 of {zscore_any_feature (all 10 features), iqr_any_feature without the degenerate features, isolation_forest}"}
+
+
+def iforest_test_me_check(df: pd.DataFrame, if_flag: pd.Series) -> dict:
+    """P1.5 follow-up B: why does IsolationForest flag 18% of TEST meningioma (4.7% in train)? Cross-tabs of the flag by image size
+    (512x512 or not) and, for test, by whether the image has a train look-alike (test_has_train_match_t1). Description only."""
+    sq = (df["width"].eq(512) & df["height"].eq(512))
+    out = {}
+    for sp in ("test", "train"):
+        m = df["split"].eq(sp) & df["class_code"].eq("me")
+        rows = {}
+        for s_lab, s_val in (("512x512", True), ("other_size", False)):
+            if sp == "test":
+                rows[s_lab] = {}
+                for t_lab, t_val in (("has_train_match", True), ("no_train_match", False)):
+                    mm = m & sq.eq(s_val) & df["test_has_train_match_t1"].eq(t_val).fillna(False)
+                    rows[s_lab][t_lab] = {"n": int(mm.sum()), "if_flagged": int((mm & if_flag).sum()), "not_flagged": int((mm & ~if_flag).sum()),
+                                          "pct_flagged": pct(int((mm & if_flag).sum()), int(mm.sum()))}
+            else:
+                mm = m & sq.eq(s_val)
+                rows[s_lab] = {"n": int(mm.sum()), "if_flagged": int((mm & if_flag).sum()), "not_flagged": int((mm & ~if_flag).sum()),
+                               "pct_flagged": pct(int((mm & if_flag).sum()), int(mm.sum()))}
+        out[sp] = {"n": int(m.sum()), "if_flagged": int((m & if_flag).sum()), "by_size" + ("_x_train_match" if sp == "test" else ""): rows}
+    t_other = int((df["split"].eq("test") & df["class_code"].eq("me") & ~sq).sum())
+    r_other = int((df["split"].eq("train") & df["class_code"].eq("me") & ~sq).sum())
+    t_if_sq = int((df["split"].eq("test") & df["class_code"].eq("me") & sq & if_flag).sum())
+    r_if_sq = int((df["split"].eq("train") & df["class_code"].eq("me") & sq & if_flag).sum())
+    out["conclusion"] = (f"IsolationForest flags {t_if_sq} of the 512x512 test and {r_if_sq} of the 512x512 train meningioma images; every flagged meningioma is a non-512x512 image, "
+                         f"and non-512x512 images are {pct(t_other, int(out['test']['n'])):.1f}% of test meningioma but {pct(r_other, int(out['train']['n'])):.1f}% of train meningioma "
+                         "(flag rate among them is similar in both splits), so the higher test flag rate follows from the size mix, not from having a train look-alike.")
+    return out
+
+
+def add_followups_only(cfg: dict) -> None:
+    """P1.5: add degenerate_iqr_features, overall_flags_excluding_degenerate_iqr and iforest_test_me_check to p1_outliers.json
+    without touching any existing key (the IsolationForest is refitted deterministically: same data, seed 42)."""
+    import json
+
+    path = repo_path(cfg["paths"]["metrics_dir"]) / "p1_outliers.json"
+    new_keys = ("degenerate_iqr_features", "overall_flags_excluding_degenerate_iqr", "iforest_test_me_check")
+    old = {k: v for k, v in json.loads(path.read_text())["metrics"].items() if k not in new_keys}   # re-runnable: keep only the original keys
+    df = pd.read_parquet(repo_path(cfg["metadata"]["parquet"])).reset_index(drop=True)
+    feat_block, zf, qf = feature_table(df)
+    pipe, fit_idx = fit_iforest(df, ALL_FEATURES, df["split"].eq("train"))
+    assert not df.loc[fit_idx, "split"].eq("test").any()
+    _, if_flag, _ = iforest_block(df, pipe, fit_idx)
+    assert int(if_flag.sum()) == old["isolation_forest"]["train"]["n_flagged"] + old["isolation_forest"]["test"]["n_flagged"], "refit does not reproduce the stored IF flags"
+    deg = degenerate_iqr_block(df, feat_block)
+    names = [k for k in deg if k != "note"]
+    new = {**old, "degenerate_iqr_features": deg,
+           "overall_flags_excluding_degenerate_iqr": flags_excluding_degenerate(df, zf, qf, if_flag, names),
+           "iforest_test_me_check": iforest_test_me_check(df, if_flag)}
+    write_metrics_json(path, run_id=RUN_ID, phase=1, task="AUD", cfg=cfg, metrics=new,
+                       artifacts=json.loads(path.read_text())["artifacts"])
+    after = json.loads(path.read_text())["metrics"]
+    same = all(json.dumps(after[k], sort_keys=True) == json.dumps(old[k], sort_keys=True) for k in old)
+    print(f"existing keys byte-identical: {same} ({len(old)} keys)")
+    assert same
+    print("degenerate IQR features:", names)
+    print(json.dumps(after["iforest_test_me_check"], indent=1))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/audit.yaml")
-    cfg = load_config(ap.parse_args().config)
+    ap.add_argument("--add-followups-only", action="store_true", help="P1.5: only add the degenerate-IQR and IF test-meningioma keys")
+    args = ap.parse_args()
+    cfg = load_config(args.config)
+    if args.add_followups_only:
+        add_followups_only(cfg)
+        return
     df = pd.read_parquet(repo_path(cfg["metadata"]["parquet"])).reset_index(drop=True)
     raw = repo_path(cfg["paths"]["raw_dir"])
     fdir = repo_path("reports/figures")

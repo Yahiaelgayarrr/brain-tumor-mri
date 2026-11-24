@@ -559,20 +559,126 @@ Source: `p1_outliers.json` → `metrics.mask_area_extremes` (Z upper limit 5.81 
 
 *Figure `reports/figures/p1_outlier_gallery.png`: 36 numbered tiles #O1–#O36 in sections (a)–(e); **visual verdict pending** (Sub-Director fills `visual_verdict` in `p1_outlier_gallery.json`).*
 
+**Degenerate IQR (P1.5 follow-up).** On TRAIN, Q1 = Q3 for width (Q1 = Q3 = 512), height (Q1 = Q3 = 512), aspect (Q1 = Q3 = 1), mask_n_components (Q1 = Q3 = 1): IQR = 0, so every value ≠ Q1 is flagged and the IQR rule is not informative for these features (it only says "not the usual 512×512 / square / single-component"). Recomputed without them (IQR-any, and ≥ 2 of Z-any / IQR-any / IsolationForest), % of split (n flagged), per class %:
+
+| Rule | split | all | gl | me | pi | no |
+|---|---|---|---|---|---|---|
+| IQR-any (no degenerate features) | train | 9.6 (481) | 7.8 | 13.2 | 1.9 | 17.6 |
+| IQR-any (no degenerate features) | test | 15.7 (157) | 9.8 | 35.0 | 1.3 | 15.0 |
+| ≥ 2 methods (IQR without degenerate features) | train | 5.8 (289) | 3.6 | 7.6 | 0.8 | 12.7 |
+| ≥ 2 methods (IQR without degenerate features) | test | 12.1 (121) | 4.3 | 28.8 | 0.0 | 15.7 |
+
+Source: `p1_outliers.json` → `metrics.degenerate_iqr_features`, `metrics.overall_flags_excluding_degenerate_iqr`. The earlier IQR-any and ≥ 1-method rates above are the uncorrected values (kept for traceability); use these corrected rates when quoting how many images are "outliers".
+
+**Why does IsolationForest flag more test meningioma?** `metrics.iforest_test_me_check`: IsolationForest flags 0 of the 512x512 test and 0 of the 512x512 train meningioma images; every flagged meningioma is a non-512x512 image, and non-512x512 images are 38.6% of test meningioma but 9.6% of train meningioma (flag rate among them is similar in both splits), so the higher test flag rate follows from the size mix, not from having a train look-alike. Counts (flagged / n): test non-512 with train match 48/98, without 7/20; train non-512 62/128.
+
 Recommended P2 actions (no deletion): `p1_outliers.json` → `metrics.recommended_p2_actions` — size/mode/JPEG outliers are handled by D-004 standardization and re-measured in P2; content outliers listed for review after the gallery verdict; extreme mask areas kept.
 
 After preprocessing (P2): _TBD_ — `p2_outliers_after.json`, `p2_outliers_before_after.png`.
 
 
 ## 5. Visualizations (rubric step 5)
-Index of the ≥ 7 figures (see 06_RUBRIC_MAP step 5), each with a one-line takeaway: _TBD_.
+_P1.3–P1.5. Ten figures (rubric step 5 #1–#10); fixed class colours everywhere (gl blue, me orange, pi green, no pink). Sample sizes, correlation matrix and centroid counts: `reports/metrics/p1_visualizations.json` (P1-AUD-017)._
+
+![p1_hist_kde_features](../reports/figures/p1_hist_kde_features.png)
+
+*#1 `reports/figures/p1_hist_kde_features.png`: Histogram + KDE per class (train) of int_mean, int_std, brain_frac, log10(file_bytes), aspect and near_black_frac: the class curves differ in brightness and file size, and aspect is a single spike except for no-tumor and some meningioma images.*
+
+![p1_scatter_size_brightness](../reports/figures/p1_scatter_size_brightness.png)
+
+*#2 `reports/figures/p1_scatter_size_brightness.png`: Image area (log) against mean intensity, colour = class, marker = split: most images sit in the 512×512 vertical band, while the other sizes are dominated by no-tumor and meningioma.*
+
+![p1_corr_heatmap](../reports/figures/p1_corr_heatmap.png)
+
+*#3 `reports/figures/p1_corr_heatmap.png`: Spearman correlation (train) of 12 features plus the indicators is_no_tumor and is_grayscale_stored: the indicator rows show file-property ↔ label association (RF-1); correlation is not causation and uses train only.*
+
+![p1_pairplot_by_class](../reports/figures/p1_pairplot_by_class.png)
+
+*#4 `reports/figures/p1_pairplot_by_class.png`: Pairplot of aspect, log10(file_bytes), int_mean, int_std, brain_frac on a stratified sample (split × class, seed 42): classes separate on simple intensity/size features without any anatomy.*
+
+![p1_class_balance_bars](../reports/figures/p1_class_balance_bars.png)
+
+*#5 `reports/figures/p1_class_balance_bars.png`: Class × split counts and shares, binary tumor/no-tumor shares and class × plane counts, with the 70% reference line: 4-class and plane are balanced, binary is not.*
+
+![p1_missing_heatmap](../reports/figures/p1_missing_heatmap.png)
+
+*#6 `reports/figures/p1_missing_heatmap.png`: Missing-value heatmap of the metadata columns: no true missing cells, only structural NA (JPEG chroma on grayscale files, mask columns on no-tumor images).*
+
+![p1_outlier_boxplots](../reports/figures/p1_outlier_boxplots.png)
+
+*#7 `reports/figures/p1_outlier_boxplots.png`: Boxplots of the 10 features by class with the train IQR limits: size and intensity outliers concentrate in no-tumor and meningioma.*
+
+![p1_dup_pairs_boundary](../reports/figures/p1_dup_pairs_boundary.png)
+
+*#8 `reports/figures/p1_dup_pairs_boundary.png`: Pair grid of train↔test image pairs around the NCC threshold (boundary pairs with the reviewer's verdicts), showing mirrored and identical copies.*
+
+![p1_mask_area_hist](../reports/figures/p1_mask_area_hist.png)
+
+*#9 `reports/figures/p1_mask_area_hist.png`: Mask area per tumor class, train vs test, with train Z/IQR limits: tumors are small, with a long right tail for meningioma.*
+
+![p1_mask_centroid_heatmap](../reports/figures/p1_mask_centroid_heatmap.png)
+
+*#10 `reports/figures/p1_mask_centroid_heatmap.png`: 3 × 3 grid (class × plane) of tumor centroid positions in the image frame, shared (square-root) colour scale: pituitary is tightly centred, glioma and meningioma are spread, and position is only comparable within a plane.*
+
+Pairplot sample: 1500 images, every split × class present (`p1_visualizations.json` → `pairplot_sample.n_per_stratum`). Correlation: Spearman, train; constant columns: none.
 
 ## 6. Imbalance (rubric step 6)
-- 4-class shares (train): 22.9 / 26.6 / 29.1 / 21.3% (gl/me/pi/nt; nt (plan docs) = no (BRISC filenames)) → balanced by the 70/30 rule (verify: `p1_class_balance.json`).
-- Binary tumor / no-tumor: 78.7 / 21.3 (train), 86.0 / 14.0 (test) → imbalanced (verify: `p1_class_balance.json`).
-- Per-plane balance: _TBD_ — `p1_class_balance_bars.png`
-- Pixel-level tumor fraction: _TBD_ — `p1_pixel_balance.json`, `p1_pixel_balance.png`
-- SMOTE/ADASYN on probe features (tabular, inside training folds): _TBD_ — `p1_probe_smote.json`, `p1_probe_smote_before_after.png`
+_P1.5, runs P1-AUD-015 (`p1_class_balance.json`) and P1-AUD-016 (`p1_pixel_balance.json`). Rule: imbalanced iff the majority share is > 70%. Counts are the released set (label-conflict images counted; D-018 excludes them from dev/internal-test only in P2). Plane counts come from filename codes and differ from the paper (E-1). Final dev/internal-test shares are measured in P2 (D-018 revisit if they differ > 2 pp)._
+
+| View | split | counts | shares % | max share % | max/min | verdict (70/30) |
+|---|---|---|---|---|---|---|
+| 4-class (gl/me/pi/no) | train | 1147 / 1329 / 1457 / 1067 | 22.9 / 26.6 / 29.1 / 21.3 | 29.1 | 1.37 | **balanced** |
+| 4-class (gl/me/pi/no) | test | 254 / 306 / 300 / 140 | 25.4 / 30.6 / 30.0 / 14.0 | 30.6 | 2.19 | **balanced** |
+| 4-class (gl/me/pi/no) | all | 1401 / 1635 / 1757 / 1207 | 23.4 / 27.3 / 29.3 / 20.1 | 29.3 | 1.46 | **balanced** |
+| binary (tumor/no-tumor) | train | 3933 / 1067 | 78.7 / 21.3 | 78.7 | 3.69 | **imbalanced** |
+| binary (tumor/no-tumor) | test | 860 / 140 | 86.0 / 14.0 | 86.0 | 6.14 | **imbalanced** |
+| binary (tumor/no-tumor) | all | 4793 / 1207 | 79.9 / 20.1 | 79.9 | 3.97 | **imbalanced** |
+| plane (ax/co/sa) | train | 1595 / 1676 / 1729 | 31.9 / 33.5 / 34.6 | 34.6 | 1.08 | **balanced** |
+| plane (ax/co/sa) | test | 398 / 305 / 297 | 39.8 / 30.5 / 29.7 | 39.8 | 1.34 | **balanced** |
+| plane (ax/co/sa) | all | 1993 / 1981 / 2026 | 33.2 / 33.0 / 33.8 | 33.8 | 1.02 | **balanced** |
+
+| split | class | ax / co / sa counts | plane share % within class | plane verdict |
+|---|---|---|---|---|
+| train | gl | 394 / 430 / 323 | 34.4 / 37.5 / 28.2 | balanced |
+| train | me | 423 / 426 / 480 | 31.8 / 32.1 / 36.1 | balanced |
+| train | pi | 426 / 510 / 521 | 29.2 / 35.0 / 35.8 | balanced |
+| train | no | 352 / 310 / 405 | 33.0 / 29.1 / 38.0 | balanced |
+| test | gl | 85 / 81 / 88 | 33.5 / 31.9 / 34.6 | balanced |
+| test | me | 137 / 86 / 83 | 44.8 / 28.1 / 27.1 | balanced |
+| test | pi | 124 / 90 / 86 | 41.3 / 30.0 / 28.7 | balanced |
+| test | no | 52 / 48 / 40 | 37.1 / 34.3 / 28.6 | balanced |
+
+| split | set | n images | foreground share % | background share % | 1 : N |
+|---|---|---|---|---|---|
+| train | tumor images | 3933 | 1.599 | 98.401 | 1 : 62 |
+| train | whole dataset | 5000 | 1.370 | 98.630 | 1 : 72 |
+| test | tumor images | 860 | 1.717 | 98.283 | 1 : 57 |
+| test | whole dataset | 1000 | 1.583 | 98.417 | 1 : 62 |
+| all | tumor images | 4793 | 1.620 | 98.380 | 1 : 61 |
+| all | whole dataset | 6000 | 1.404 | 98.596 | 1 : 70 |
+
+| split | class | n | tumor fraction of image: mean / median / p5 / p95 (%) | of brain: mean / median / p5 / p95 (%) |
+|---|---|---|---|---|
+| train | gl | 1147 | 1.85 / 1.56 / 0.29 / 4.71 | 4.26 / 3.51 / 0.71 / 10.66 |
+| train | me | 1329 | 2.10 / 1.67 / 0.37 / 5.02 | 4.44 / 3.51 / 0.83 / 10.60 |
+| train | pi | 1457 | 1.07 / 0.90 / 0.26 / 2.33 | 1.75 / 1.50 / 0.43 / 3.82 |
+| train | all_tumor | 3933 | 1.65 / 1.26 / 0.29 / 4.38 | 3.39 / 2.42 / 0.53 / 9.24 |
+| test | gl | 254 | 1.94 / 1.28 / 0.30 / 4.94 | 4.36 / 3.07 / 0.67 / 11.85 |
+| test | me | 306 | 2.87 / 2.07 / 0.52 / 7.80 | 5.25 / 4.34 / 1.08 / 12.50 |
+| test | pi | 300 | 0.89 / 0.70 / 0.23 / 1.97 | 1.49 / 1.23 / 0.37 / 3.48 |
+| test | all_tumor | 860 | 1.91 / 1.24 / 0.29 / 5.63 | 3.67 / 2.39 / 0.52 / 10.91 |
+
+Source: `p1_class_balance.json`, `p1_pixel_balance.json`; figures `p1_class_balance_bars.png` (#5) and `p1_pixel_balance.png`.
+
+![p1_pixel_balance](../reports/figures/p1_pixel_balance.png)
+
+*Figure `reports/figures/p1_pixel_balance.png`: left, ECDF of tumor fraction of the image per class (log x; solid train, dashed test); right, pooled foreground vs background share with the 1 : N ratio.*
+
+**Handling (no resampling decision is made here):**
+- Images, 4-class: balanced by the 70/30 rule → D-008 compares none vs class-weighted CE vs WeightedRandomSampler in P3 (no SMOTE/ADASYN on pixels).
+- Binary tumor/no-tumor: imbalanced → handled by the operating threshold, D-011.
+- Pixels: foreground is a small share of all pixels → Dice + BCE, D-013.
+- SMOTE/ADASYN on probe features (tabular, inside training folds): _TBD (P1.6)_ — `p1_probe_smote.json`, `p1_probe_smote_before_after.png`
 
 ## 7. Shortcut probe (source confound)
 | Probe | Task | Balanced accuracy (raw images) | After standardization (P2) | Chance |
