@@ -227,3 +227,6 @@ Run IDs: P1-AUD-018 (`p1_probe_error_analysis.json`), P1-REP-001 (`p1_reproducib
 **Local choices.** §8 of the audit is titled "Label sanity and recommendations for Phase 2" (task asked for the recommendations in §8, the skeleton had Label sanity there). R1 is worded as a candidate (0.95, D-018 range 0.93–0.97, chosen in P2). The 4:4:4 statement is worded as a count identity (see above). No row added to `03_EXPERIMENTS.md`: no training or evaluation run.
 
 **Test set touched:** no (read-only analysis of the saved E2 audit; no scoring).
+
+---
+**P1 accepted by Director 2026-11-25 00:05 EET.** Tag `p1` placed on the acceptance commit.
