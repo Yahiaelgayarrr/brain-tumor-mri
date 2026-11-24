@@ -23,7 +23,8 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-015 | Location description scope | accepted |
 | D-016 | Explainability evaluation | accepted |
 | D-017 | Results, reproducibility and versioning rules | accepted |
-| D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012 |
+| D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012; amended 2026-11-25 |
+| D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25) |
 
 ---
 
@@ -120,6 +121,22 @@ probe re-run in P2 measures what remains). The crop must lose 0 mask pixels (P2 
 "cheat" by reading the size. Cropping to the brain and resizing everything identically removes that clue, and
 the shortcut probe proves it by dropping towards chance.
 **Revisit if.** Mask pixels are lost, or the processed-image shortcut probe stays > 15 pp above chance.
+**Amendment (2026-11-25, A9, after P1).**
+- *Fallback rule (Q3):* the "< 30% contour → full image" fallback is replaced. Fallback (keep the full image, flag it) applies
+  only if the largest contour covers < 5% of the image [range 3–10%] or cropping would lose any mask pixel. Images with a small
+  brain fraction caused by a wide black frame are cropped normally; the 24 images with brain_frac < 0.20 get a dedicated
+  before/after review grid in P2.
+- *"Shortcut removed" criterion (Q4).* After standardization, three probes run on dev grouped CV (D-018 groups) and once on
+  the official test (audit, logged). **None runs on the internal-test.**
+  1. A file-metadata probe on processed files: a sanity check that should be at chance by construction.
+  2. A **source-trace probe**: features from outside the dilated brain mask (background mean/std/noise, fraction of exact
+     zeros) plus JPEG-blockiness features measured inside the brain. This is **the criterion**.
+  3. A cropped 8×8-thumbnail probe, reported as a "coarse anatomy + layout" baseline and **not** used as the criterion,
+     because 8×8 thumbnails still carry real anatomy (e.g., pituitary location).
+- *Pass threshold:* source-trace probe balanced accuracy ≤ 0.65 binary and ≤ 0.40 4-class (chance + 15 pp).
+- *If it fails:* the Sub-Director may enable **background zeroing outside the dilated brain mask** [dilation 5–15 px] (must
+  zero 0 tumor pixels) and re-run. If it still fails, escalate.
+- Per-image probe predictions are saved.
 
 ### D-005 Duplicate and near-duplicate detection   (accepted)
 **Context.** Duplicates across train/test inflate scores; BRISC deduplicated, but flips/rotations and
@@ -402,8 +419,9 @@ random seed that produced it, so anyone can re-run it and get the same answer.
 ### D-018 Headline evaluation set: internal grouped hold-out   (2026-11-24, accepted; amends D-006, D-007, D-012)
 **Context.** The P1 duplicate audit (tier 1: NCC on 64×64, max over 8 dihedral transforms, threshold 0.98 chosen by visual
 review) found that **566 of 1,000 official test images (56.6%) have a near-duplicate in the official train set**. The result
-is flat across thresholds (0.97: 56.9%, 0.99: 56.6%). 477 of 616 train↔test pairs are horizontal-mirror copies, and 101 test
-images (10.1%) are pixel-identical to a train image (same picture stored as L vs RGB). Per class: glioma 27.2%, meningioma
+is flat across thresholds (0.97: 56.9%, 0.99: 56.6%). Per leaked test image: 462 mirrored, 101 pixel-identical (byte-different
+files, RGB/RGB), 3 rescaled; 477 of 616 train↔test pairs are horizontal mirrors. (Correction 2026-11-25, Q5: "L vs RGB" storage
+differences concern mirrored copies and label conflicts, not the 101 pixel-identical images.) Per class: glioma 27.2%, meningioma
 90.8%, pituitary 73.0%, no-tumor 0% (the no-tumor class comes from a different source, acting as a natural control). A clean-t1
 subset would keep only ≈ 434 images (≈ 28 meningioma, ≈ 81 pituitary). Neighbouring slices (likely same patient) appear at
 NCC ≈ 0.96–0.98. Inside train, the largest tier-1 cluster has 6 images (0.12%), so grouping is feasible. 3 cross-label pairs
@@ -451,3 +469,44 @@ neighbouring slice crosses over, and never touch them until the end — that is 
 test, clearly labelled, so our numbers can be compared with the paper's.
 **Revisit if.** Split groups chain (largest > 2% of train), any internal-test class has < 150 images, or the dev/internal-test
 class shares differ by > 2 pp.
+**Amendment (2026-11-25, A9).**
+- Bootstrap CIs on internal-test and dev resample **split groups**, not single images (cluster bootstrap), because duplicates
+  inside a set are not independent. The official test uses tier-1 clusters.
+- Exclusions now come from `data/processed/exclusions.csv` (D-019), which supersedes `label_conflicts.csv` as the list to exclude.
+- P1 inputs for choosing the split-grouping threshold: largest group = 14 images (0.28%) at NCC 0.95 and 22 (0.44%) at 0.93,
+  so 0.95 is feasible.
+
+### D-019 Data exclusions, within-split duplicates and label policy   (2026-11-25, accepted)
+**Context.** P1 found:
+- 3 cross-label pairs (6 images: the same picture labelled meningioma and pituitary);
+- a 4-image cluster (c00260: train_01303, train_01384, test_00261, test_00314) that looks like CT rather than MRI (visual judgement);
+- plane counts that differ from the paper's table by ≤ 3.48% (net 0 per class, E-1), with 43 images in cross-plane duplicate
+  pairs (the same picture carrying two plane codes);
+- 41 exact (sha256) duplicate pairs inside train;
+- suspected non-T1-CE sequences (FLAIR-like), mostly in no-tumor, visual only.
+Evidence: `data/processed/label_conflicts.csv`, `p1_outlier_gallery.json`, `p1_dataset_summary.json`, `p1_duplicates_exact.json`,
+`docs/04_DATA_AUDIT.md` §8.
+**Options.**
+- (a) Keep everything (honest to the release, but trains on contradictory labels and non-MRI images).
+- (b) Exclude only what has objective evidence (label conflicts, CT-like cluster) and treat noisy plane codes per task.
+- (c) Also exclude suspected non-T1-CE images (no objective test; would remove mostly no-tumor images and could create a new bias).
+**Decision.** Option (b):
+1. `data/processed/exclusions.csv` = the 6 label-conflict images + the 4 CT-like images, each with a reason column. They are
+   excluded from training, dev folds, internal-test and clean sets, and kept only in the official-test row (as released), so
+   paper comparability holds. Files are listed, never deleted.
+2. **Planes (Q1):** the filename plane codes of the release are ground truth; the paper's class × plane table is treated as
+   describing an earlier version and is documented as a discrepancy (E-1). The 43 images in cross-plane duplicate pairs get
+   `plane_label_noisy = true`. They are excluded from training and evaluating the plane classifier (reported separately),
+   but kept for the tumor tasks.
+3. **Within-split duplicates (rubric step 2, "drop, keep first"):** exact duplicates (sha256 or pixel-identical) within the
+   dev set are dropped keeping the first by index. Mirrored or rescaled near-duplicates are kept, because they stay inside one
+   split group and act like augmentation. Exact duplicates inside the official test are kept (as released). All actions are
+   logged in `p2_dedup_actions.json`.
+4. **Suspected non-T1-CE images (Q6):** not excluded. Recorded as a stated limitation and as a likely contributor to the
+   no-tumor source shortcut; optional quantitative check in P8 error analysis.
+**Consequences.** Training loses 10 contradictory or non-MRI images plus a few exact copies; the official row stays
+release-complete. Plane-classifier results exclude 43 noisy-label images.
+**Defense explanation.** We only remove images when there is clear evidence that they are wrong: the same picture with two
+different diagnoses, or a scan that isn't MRI at all. Images we merely suspect are kept and discussed as a limitation,
+because removing them on a hunch could create a new bias.
+**Revisit if.** P2 finds further cross-label or non-MRI clusters (> 0.5% of any class).

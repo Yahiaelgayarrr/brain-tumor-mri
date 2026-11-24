@@ -10,8 +10,8 @@ All dates below are re-based. The lost time is absorbed by the cut list, never b
 |---|---|---|---|---|---|---|
 | Setup | Director Steps A–D (charter, plan, decisions, CLAUDE.md, briefs) | Nov 23 | — | — | Done | — |
 | P0 | Repo scaffolding, docs, environment check | Nov 24 (PM, ≤ 2 h) | None: Director gives the Claude Code prompt directly | medium | Done ✅ (accepted 2026-11-24) | `p0` |
-| P1 | Data acquisition + audit (8 rules, duplicates, shortcut probe) | Nov 24 (evening) – Nov 25 (midday) | Opus 5.5 / high | high for duplicate & probe code, medium otherwise | Not started | `p1` |
-| P2 | Preprocessing, grouped splits, clean test, data loaders | Nov 25 (PM) – Nov 26 (AM) | Opus 5.5 / medium | high for split/leakage code, medium otherwise | Not started | `p2` |
+| P1 | Data acquisition + audit (8 rules, duplicates, shortcut probe) | Nov 24 (evening) – Nov 25 (midday) | Opus 5.5 / high | high for duplicate & probe code, medium otherwise | Done ✅ (accepted 2026-11-25 ~00:20, ~12 h early) | `p1` |
+| P2 | Preprocessing, split groups, internal-test, dev folds, clean lists, probes, data loaders | Nov 25 – Nov 26 12:00 (aim: Nov 25 night) | Opus 5.5 / high (raised from medium: leakage-critical splits, D-018/D-019) | high for split/leakage/probe code, medium otherwise | Not started | `p2` |
 | P3 | Classification (Model A) + plane classifier (Model C), calibration, threshold | Nov 26 – Nov 27 | Opus 5.5 / high | high for training loop & metrics | Not started | `p3` |
 | P4 | Segmentation (Model B) | Nov 28 – Nov 29 (AM) | Opus 5.5 / high | high for training loop & metrics | Not started | `p4` |
 | P5 | Location logic + Grad-CAM evaluation | Nov 29 | Opus 5.5 / medium | medium; high for Grad-CAM metrics | Not started | `p5` |
@@ -52,11 +52,12 @@ A phase is **done** only when the Director gives ACCEPT.
 - [ ] Shortcut probe on raw images: metadata-only model (size, aspect, colour mode, file size, JPEG quality) and 8×8-thumbnail model, grouped CV, balanced accuracy for 4-class and binary
 - [ ] `docs/04_DATA_AUDIT.md` filled; `06_RUBRIC_MAP.md` steps 1–6 point to real files
 
-### P2 — Preprocessing + splits + clean test (Nov 25 PM – Nov 26 AM)
-- [ ] Standardization pipeline (D-004) applied to images and masks with the same crop box; crop boxes saved per image
+### P2 — Preprocessing + splits + clean test (Nov 25 – Nov 26 12:00) — full contract in `docs/phases/PHASE_2_BRIEF.md`
+- [ ] `exclusions.csv` (6 label conflicts + 4 CT-like, D-019); `plane_label_noisy` flag (43 images); exact within-dev duplicates dropped keep-first (`p2_dedup_actions.json`)
+- [ ] Standardization pipeline (D-004 as amended) applied to images and masks with the same crop box; crop boxes saved per image; fallback only if contour < 5% or mask loss
 - [ ] Mask pixels lost by cropping: 0 (or every exception listed)
-- [ ] Before/after figure grid, including failure cases
-- [ ] Shortcut probe re-run on processed images; before/after compared in JSON
+- [ ] Before/after figure grid, including failure cases and the 24 brain_frac < 0.20 images
+- [ ] Probes re-run on processed images (D-004 amendment): metadata sanity, source-trace probe (criterion ≤ 0.65 binary / ≤ 0.40 4-class), cropped thumbnail baseline; dev grouped CV + one official audit run; never on internal-test; per-image predictions saved
 - [ ] Split groups built (D-018): tier-1 ∪ split-grouping NCC threshold chosen in [0.93–0.97] from sweep + visual review ∪ tier-2 if no chaining; largest group ≤ 2% of train
 - [ ] `label_conflicts.csv` (6 images) saved and excluded from training, dev, internal-test and clean sets
 - [ ] Internal-test (≈ 1,000, one StratifiedGroupKFold fold of official train) saved as `internal_test.csv`; per-class n ≥ 150; class shares within ±2 pp of dev
@@ -152,3 +153,4 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-24 | Docs packaged by Director with amendments A1–A6 applied; P0 started (afternoon) |
 | 2026-11-24 | P0 accepted (commit 3824139 + env provenance fix, tag p0); amendment A7 (project .venv); P1 starts |
 | 2026-11-24 | P1 escalation: 56.6% of official test has a train near-duplicate → D-018 internal grouped hold-out as headline test (amendment A8) |
+| 2026-11-25 | P1 accepted (~00:20; tag p1 had been pushed before review — ratified); amendment A9: D-004 fallback + shortcut criterion, D-018 correction + cluster bootstrap, D-019 exclusions/label policy, CLAUDE.md acceptance rule; PHASE_2_BRIEF issued |

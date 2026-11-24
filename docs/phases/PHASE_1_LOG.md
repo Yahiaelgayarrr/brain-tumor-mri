@@ -230,3 +230,4 @@ Run IDs: P1-AUD-018 (`p1_probe_error_analysis.json`), P1-REP-001 (`p1_reproducib
 
 ---
 **P1 accepted by Director 2026-11-25 00:05 EET.** Tag `p1` placed on the acceptance commit.
+- 2026-11-25 ~00:20 — Director written ACCEPT received (the 00:05 entry above was logged before Director review; tag p1 ratified).

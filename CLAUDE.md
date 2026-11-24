@@ -64,7 +64,7 @@ Partial work before the stop is fine: commit it with `wip:` and report STATUS: B
 ```
 configs/            YAML configs (one per experiment family)
 data/raw/           downloaded data, READ-ONLY after download (git-ignored)
-data/processed/     derived data: metadata.parquet, internal_test.csv, folds.csv, label_conflicts.csv, clean_test_t1.csv, clean_test_t2.csv, crops/ (git-ignored)
+data/processed/     derived data: metadata.parquet, internal_test.csv, folds.csv, exclusions.csv, label_conflicts.csv, clean_test_t1.csv, clean_test_t2.csv, crops/ (git-ignored)
 src/btmri/          python package
   audit/  data/  preprocessing/  models/  train/  eval/  xai/  location/  inference/  utils/
 notebooks/          exploration only; may read JSON and plot, never the source of a reported number
@@ -99,8 +99,8 @@ docs/, docs/phases/ documentation
 - **L1 Test isolation.** Two test sets are isolated: the **official test** and the **internal-test**
   (`data/processed/internal_test.csv`, D-018). Their images never influence training, model selection, early stopping,
   hyper-parameters, normalization statistics, temperature, thresholds or post-processing. Audits *may read* test images to
-  measure overlap with train; nothing fitted may depend on them. Images in `label_conflicts.csv` are excluded from training,
-  dev folds, internal-test and clean sets.
+  measure overlap with train; nothing fitted may depend on them. Images in `exclusions.csv` (D-019: label conflicts +
+  non-MRI) are excluded from training, dev folds, internal-test and clean sets; they appear only in the official-test row.
 - **L2 One split.** All training/validation uses `data/processed/folds.csv` (dev set only, D-006 as amended by D-018). Never
   re-split ad hoc. Fold 0 = selection fold.
 - **L3 Groups.** No duplicate cluster may span folds; a pytest asserts it. Segmentation and plane tasks reuse the same folds by basename.
@@ -146,7 +146,8 @@ Write plainly. Explain each concept in one intuitive sentence the first time it 
 - One commit per task, message supplied by the Sub-Director (Conventional Commits: `feat:`, `fix:`, `docs:`, `exp:`, `test:`, `chore:`, `wip:`).
 - Commit code, configs, docs, figures and metrics JSON. Never commit `data/`, `models/`, `logs/`, secrets, or files > 10 MB.
 - If a remote `origin` exists (private GitHub repo), `git push` after each task commit.
-- Phase tags (`p0` … `v1.0`) only when the task says the Director accepted the phase; push tags with `git push --tags`.
+- Phase tags (`p0` … `v1.0`) and any "phase accepted" log entry only after the user pastes the **Director's written ACCEPT**
+  (a Sub-Director cannot accept a phase); quote the Director's acceptance time in the log; push tags with `git push --tags`.
 - Never force-push, rebase shared history or amend pushed commits.
 - `git status` must be clean at the end of each task (except git-ignored paths).
 
