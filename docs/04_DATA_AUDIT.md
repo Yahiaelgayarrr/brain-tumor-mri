@@ -174,10 +174,70 @@ Train medians per class — `reports/metrics/p1_metadata_describe.json` `metrics
 - `reports/figures/p1_sample_masks_overlay.png` — 2 random train images per tumor class × plane with the mask contour (vermillion) and centroid (blue ×); tile = mask area as % of image. Masks follow the visible lesion; some glioma masks have several parts.
 
 ## 2. Duplicates (rubric step 2)
-- Exact duplicates (sha256/MD5): within train _TBD_, within test _TBD_, train↔test _TBD_ — `p1_duplicates_exact.json`
-- Near-duplicates (NCC, 8 dihedral transforms): threshold chosen _TBD_ (sweep `p1_dup_threshold_sweep.png`); counts and % within/across splits _TBD_ — `p1_duplicates_near.json`
-- Visual review at the threshold boundary: `p1_dup_pairs_boundary.png`
-- Causes (flip/rotation vs identical, classes/planes involved): _TBD_ — `p1_dup_causes.json`
+- **Threshold status: provisional 0.98 (D-005 default) — pending Sub-Director visual review (P1.3b).** Nothing below depends on the final choice except the cluster ids; candidate clusters at 0.97 / 0.98 / 0.985 / 0.99 are saved in `data/processed/dup_clusters_t1_candidates.parquet`. Method: 64×64 grayscale (INTER_AREA, non-square images squashed), mean-centred, L2-normalised, maximum NCC over the 8 dihedral transforms, float32 on GPU with TF32 off, self-pairs excluded, 6,000 classification images only (the segmentation copies are a mapping, D-005); zero-norm images: 0; max-over-D4 symmetry check max |S[i,j]−S[j,i]| = 1.2e-07 on 1000 pairs (limit 1e-05); GPU time 0.9 s — `reports/metrics/p1_duplicates_near.json` `metrics.method`, `metrics.symmetry_check`.
+
+- **RED FLAG / escalation (D-001 "revisit if > 5% train↔test near-duplicates").** At the provisional 0.98, **566 of 1,000 test images (56.6%) have a train match**, against a 5% limit — `reports/metrics/p1_duplicates_near.json` `metrics.sweep[threshold=0.98].test_with_train_match`. The count is almost the same at every threshold from 0.97 to 0.995 (56.9% → 56.5%), so the verdict does not depend on the threshold. I verified a random sample of 30 train↔test pairs independently at 256×256 with cubic interpolation and float64: minimum NCC 0.9965, median 0.9997 (one-off check, see `PHASE_1_LOG.md`; not a saved metric).
+
+- **Exact duplicates (D-005 tier 1)** — `reports/metrics/p1_duplicates_exact.json`:
+
+| Key | groups | images in groups | pairs train-train | pairs test-test | pairs train↔test | test images with a train twin | cross-class groups | cross-plane groups |
+|---|---|---|---|---|---|---|---|---|
+| file sha256 | 46 | 96 | 41 | 5 | 9 | 7 / 1000 = 0.7% | 0 | 13 |
+| decoded grayscale pixels | 134 | 278 | 41 | 8 | 110 | 101 / 1000 = 10.1% | 0 | 13 |
+
+  94 pixel-identical groups are not byte-identical. For the pairs between them the size, mode and JPEG table are identical, so only file-level bytes differ; 101 of the 104 such pairs straddle train and test. These are certain duplicates at any threshold. 7 test images (0.7%) have a byte-identical train twin, 101 (10.1%) a pixel-identical one.
+
+- **Near-duplicates: threshold sweep** (counts of pairs with NCC ≥ threshold; % recomputed from counts, e.g. at 0.98: 566/1000 = 56.6%; "cluster" = connected component of pairs ≥ threshold plus exact pairs) — `reports/metrics/p1_duplicates_near.json` `metrics.sweep`:
+
+| NCC ≥ | pairs train-train | test-test | train↔test | cross-class | cross-plane | test with a train match | train with another train match | train in non-singleton cluster | test in non-singleton cluster | clusters spanning train↔test | largest cluster (size, % of train) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0.90 | 4530 | 137 | 2025 | 131 | 66 | 727/1000 = 72.7% | 66.2% | 71.0% | 77.7% | 521 | 97 (1.94%) |
+| 0.92 | 3215 | 115 | 1518 | 39 | 44 | 677/1000 = 67.7% | 59.1% | 65.5% | 72.5% | 538 | 22 (0.44%) |
+| 0.94 | 2014 | 90 | 1028 | 10 | 33 | 631/1000 = 63.1% | 53.0% | 61.5% | 68.4% | 549 | 17 (0.34%) |
+| 0.95 | 1622 | 75 | 841 | 7 | 33 | 612/1000 = 61.2% | 50.6% | 60.0% | 66.8% | 557 | 14 (0.28%) |
+| 0.96 | 1325 | 63 | 680 | 3 | 29 | 582/1000 = 58.2% | 48.6% | 58.8% | 65.4% | 555 | 12 (0.24%) |
+| 0.97 | 1230 | 59 | 626 | 3 | 29 | 569/1000 = 56.9% | 47.5% | 58.0% | 64.9% | 551 | 6 (0.12%) |
+| 0.98 (provisional) | 1210 | 58 | 616 | 3 | 29 | 566/1000 = 56.6% | 47.1% | 57.6% | 64.4% | 549 | 6 (0.12%) |
+| 0.985 | 1202 | 58 | 615 | 3 | 29 | 566/1000 = 56.6% | 46.9% | 57.4% | 64.4% | 549 | 6 (0.12%) |
+| 0.99 | 1200 | 56 | 611 | 3 | 29 | 566/1000 = 56.6% | 46.8% | 57.4% | 64.4% | 551 | 6 (0.12%) |
+| 0.995 | 1199 | 52 | 608 | 3 | 29 | 565/1000 = 56.5% | 46.8% | 57.4% | 63.9% | 552 | 6 (0.12%) |
+
+  Nearest-neighbour NCC quantiles — `reports/metrics/p1_duplicates_near.json` `metrics.nn_ncc_quantiles` (values marginally above 1 are float32 rounding, max 1.000007):
+
+| Series | p50 | p90 | p95 | p99 | max |
+|---|---|---|---|---|---|
+| train_any | 0.9999 | 0.9999 | 1.0000 | 1.0000 | 1.0000 |
+| test_any | 0.9999 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| train_vs_other_train | 0.9535 | 0.9999 | 0.9999 | 1.0000 | 1.0000 |
+| test_vs_train | 0.9999 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+  The distribution has three parts: a continuum of ordinary neighbours up to about 0.96, an almost empty gap between 0.97 and 0.995, and a very large spike at ≈ 1.0. The sweep curve is therefore flat from 0.97 to 0.995 (pairs 1915 → 1859), and the choice inside the allowed range 0.97–0.99 changes the pair count by 48 (2.5%). It moves the cluster membership of only the boundary pairs.
+
+- **Causes at 0.98** — `reports/metrics/p1_dup_causes.json` `metrics.by_threshold`:
+  - Transforms: flipH 1660, id 224. **1660 of 1884 pairs (88%) are horizontally mirrored copies**, 477 of them across train and test. No rotated copy exists at NCC ≥ 0.97 (only `id` and `flipH`); 17 rot180-type pairs appear only between 0.90 and 0.97 (count from `data/processed/dup_pairs_t1.parquet`, not a saved metric). The mirrored copies point at flip augmentation upstream of BRISC, which the exact-hash deduplication it advertises cannot see.
+  - Class pairs: gl-gl 170, me-me 867, me-pi 3, pi-pi 830, no-no 14. Plane pairs: ax-ax 657, ax-co 15, ax-sa 8, co-co 611, co-sa 6, sa-sa 587.
+  - **Cross-class pairs (3, all me↔pi, NCC ≈ 0.9999 — the same picture under two labels = label-conflict signal; red flag):**
+  - `brisc2025_test_00426_me_co_t1.jpg` (me) ↔ `brisc2025_test_00826_pi_co_t1.jpg` (pi): NCC 0.9999, transform flipH, test-test
+  - `brisc2025_train_01447_me_ax_t1.jpg` (me) ↔ `brisc2025_train_03595_pi_ax_t1.jpg` (pi): NCC 0.9999, transform flipH, train-train
+  - `brisc2025_train_01544_me_ax_t1.jpg` (me) ↔ `brisc2025_train_03551_pi_ax_t1.jpg` (pi): NCC 0.9999, transform flipH, train-train
+  - Cross-plane pairs: 29 (e.g. an axial slice labelled `ax` in test and `co` in train; reference pair R1). The plane code in the file name is therefore not always reliable, which is consistent with the plane-count difference E-1 in §0 (not proven to be the same cause).
+  - Cause categories, count (train-train / test-test / train↔test) at each candidate threshold:
+
+| Cause | 0.97 | 0.98 | 0.985 | 0.99 |
+|---|---|---|---|---|
+| exact byte copy | 55 (41/5/9) | 55 (41/5/9) | 55 (41/5/9) | 55 (41/5/9) |
+| pixel-identical re-encode (bytes differ) | 104 (0/3/101) | 104 (0/3/101) | 104 (0/3/101) | 104 (0/3/101) |
+| mirrored / rotated copy | 1669 (1153/35/481) | 1660 (1148/35/477) | 1659 (1147/35/477) | 1659 (1147/35/477) |
+| same pixels, different size/mode/JPEG table | 35 (10/8/17) | 35 (10/8/17) | 35 (10/8/17) | 35 (10/8/17) |
+| near-identical, identity transform (adjacent slice / re-crop?) | 52 (26/8/18) | 30 (11/7/12) | 22 (4/7/11) | 14 (2/5/7) |
+
+- **Visual review material for the threshold decision** (not a verdict; the Sub-Director records verdicts per pair in `reports/metrics/p1_dup_boundary_pairs.json`, field `verdict`): band [0.96,0.97): 8 pairs (5 train-test, 0 cross-class); band [0.97,0.98): 8 pairs (4 train-test, 0 cross-class); band [0.98,0.99): 8 pairs (4 train-test, 0 cross-class). Builder's description only: in [0.96, 0.98) the pairs show the same anatomy with visible slice-to-slice differences (adjacent slices of one patient, difference maps with structure); in [0.98, 0.99) pairs #17–#22 are the same slice re-exported at other sizes (difference maps nearly black), #23–#24 are less clear.
+- **Figures** (all in `reports/figures/`):
+  - `p1_dup_threshold_sweep.png` — left: pair counts vs threshold (log y) for the three pair types; right: % of test images with a train match and % of images in non-singleton clusters; dashed lines at 0.97 / 0.98 / 0.99.
+  - `p1_dup_nn_hist.png` — each image's nearest-neighbour NCC (train, test, test→train), full range and 0.90–1.00 zoom, log y.
+  - `p1_dup_pairs_boundary.png` — 24 numbered pairs (#1–#24) in bands [0.96, 0.97), [0.97, 0.98), [0.98, 0.99): A | T(B) | z-scored difference | B original, caption with NCC, transform, split/class/plane.
+  - `p1_dup_pairs_reference.png` — R1–R4 (NCC ≥ 0.995, "certainly same") and R5–R8 (NCC 0.93–0.95, "certainly different").
+- Not done in P1.3 (by design): final threshold and `dup_cluster_t1` column in `metadata.parquet` (P1.3b); drop actions (P2).
 - Cropped-image re-run and tier-2 neighbours (P2): _TBD_ — `p2_duplicates_tier2.json`
 - Actions taken (P2): _TBD_ — `p2_dedup_actions.json`
 

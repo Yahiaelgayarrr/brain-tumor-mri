@@ -1,0 +1,911 @@
+{
+  "run_id": "P1-AUD-006",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T22:15:53+02:00",
+  "git_hash": "efa1e03",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "provisional_threshold": 0.98,
+    "threshold_status": "provisional 0.98 - pending Sub-Director visual review (P1.3b)",
+    "method": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "dtype": "float32",
+      "tf32": false,
+      "transforms": [
+        "id",
+        "rot90",
+        "rot180",
+        "rot270",
+        "flipH",
+        "flipH_rot90",
+        "flipH_rot180",
+        "flipH_rot270"
+      ],
+      "keep_min": 0.9,
+      "device": "cuda",
+      "gpu_seconds": 0.8778636455535889,
+      "note": "non-square images are squashed to 64x64; score = max over D4 of x_a . T(x_b); self-pairs excluded"
+    },
+    "n_images": 6000,
+    "zero_norm_images": [],
+    "symmetry_check": {
+      "max_abs_asymmetry": 1.1920928955078125e-07,
+      "n_pairs": 1000,
+      "limit": 1e-05
+    },
+    "max_ncc": 1.0000067949295044,
+    "n_pairs_ge_keep_min": 6692,
+    "sweep": [
+      {
+        "threshold": 0.9,
+        "provisional": false,
+        "pairs": {
+          "train-train": 4530,
+          "test-test": 137,
+          "train-test": 2025,
+          "total": 6692
+        },
+        "cross_class_pairs": {
+          "train-train": 98,
+          "test-test": 1,
+          "train-test": 32,
+          "total": 131
+        },
+        "cross_plane_pairs": {
+          "train-train": 47,
+          "test-test": 3,
+          "train-test": 16,
+          "total": 66
+        },
+        "test_with_train_match": {
+          "n": 727,
+          "denominator": 1000,
+          "pct": 72.7
+        },
+        "train_with_other_train_match": {
+          "n": 3309,
+          "denominator": 5000,
+          "pct": 66.18
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1067,
+          "train_images_in_non_singleton": {
+            "n": 3550,
+            "denominator": 5000,
+            "pct": 71.0
+          },
+          "test_images_in_non_singleton": {
+            "n": 777,
+            "denominator": 1000,
+            "pct": 77.7
+          },
+          "n_clusters_spanning_train_test": 521,
+          "largest_cluster_size": 97,
+          "largest_cluster_pct_of_train": 1.94,
+          "largest_cluster_train_members": 85,
+          "largest_cluster_test_members": 12,
+          "cluster_size_distribution": {
+            "1": 1673,
+            "2": 668,
+            "3": 46,
+            "4": 85,
+            "5": 22,
+            "6": 62,
+            "7": 23,
+            "8": 49,
+            "9": 13,
+            "10": 35,
+            "11": 12,
+            "12": 22,
+            "13": 5,
+            "14": 10,
+            "15": 4,
+            "16": 2,
+            "17": 2,
+            "18": 1,
+            "19": 1,
+            "21": 1,
+            "22": 1,
+            "23": 1,
+            "84": 1,
+            "97": 1
+          }
+        }
+      },
+      {
+        "threshold": 0.92,
+        "provisional": false,
+        "pairs": {
+          "train-train": 3215,
+          "test-test": 115,
+          "train-test": 1518,
+          "total": 4848
+        },
+        "cross_class_pairs": {
+          "train-train": 32,
+          "test-test": 1,
+          "train-test": 6,
+          "total": 39
+        },
+        "cross_plane_pairs": {
+          "train-train": 30,
+          "test-test": 3,
+          "train-test": 11,
+          "total": 44
+        },
+        "test_with_train_match": {
+          "n": 677,
+          "denominator": 1000,
+          "pct": 67.7
+        },
+        "train_with_other_train_match": {
+          "n": 2954,
+          "denominator": 5000,
+          "pct": 59.08
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1263,
+          "train_images_in_non_singleton": {
+            "n": 3274,
+            "denominator": 5000,
+            "pct": 65.48
+          },
+          "test_images_in_non_singleton": {
+            "n": 725,
+            "denominator": 1000,
+            "pct": 72.5
+          },
+          "n_clusters_spanning_train_test": 538,
+          "largest_cluster_size": 22,
+          "largest_cluster_pct_of_train": 0.44,
+          "largest_cluster_train_members": 19,
+          "largest_cluster_test_members": 3,
+          "cluster_size_distribution": {
+            "1": 2001,
+            "2": 943,
+            "3": 40,
+            "4": 80,
+            "5": 20,
+            "6": 58,
+            "7": 19,
+            "8": 29,
+            "9": 12,
+            "10": 23,
+            "11": 8,
+            "12": 13,
+            "13": 5,
+            "14": 5,
+            "15": 1,
+            "16": 1,
+            "17": 3,
+            "19": 1,
+            "20": 1,
+            "22": 1
+          }
+        }
+      },
+      {
+        "threshold": 0.94,
+        "provisional": false,
+        "pairs": {
+          "train-train": 2014,
+          "test-test": 90,
+          "train-test": 1028,
+          "total": 3132
+        },
+        "cross_class_pairs": {
+          "train-train": 9,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 10
+        },
+        "cross_plane_pairs": {
+          "train-train": 21,
+          "test-test": 3,
+          "train-test": 9,
+          "total": 33
+        },
+        "test_with_train_match": {
+          "n": 631,
+          "denominator": 1000,
+          "pct": 63.1
+        },
+        "train_with_other_train_match": {
+          "n": 2649,
+          "denominator": 5000,
+          "pct": 52.98
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1537,
+          "train_images_in_non_singleton": {
+            "n": 3075,
+            "denominator": 5000,
+            "pct": 61.5
+          },
+          "test_images_in_non_singleton": {
+            "n": 684,
+            "denominator": 1000,
+            "pct": 68.4
+          },
+          "n_clusters_spanning_train_test": 549,
+          "largest_cluster_size": 17,
+          "largest_cluster_pct_of_train": 0.34,
+          "largest_cluster_train_members": 13,
+          "largest_cluster_test_members": 4,
+          "cluster_size_distribution": {
+            "1": 2241,
+            "2": 1343,
+            "3": 38,
+            "4": 59,
+            "5": 18,
+            "6": 35,
+            "7": 7,
+            "8": 14,
+            "9": 6,
+            "10": 4,
+            "11": 2,
+            "12": 6,
+            "13": 1,
+            "14": 2,
+            "16": 1,
+            "17": 1
+          }
+        }
+      },
+      {
+        "threshold": 0.95,
+        "provisional": false,
+        "pairs": {
+          "train-train": 1622,
+          "test-test": 75,
+          "train-test": 841,
+          "total": 2538
+        },
+        "cross_class_pairs": {
+          "train-train": 6,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 7
+        },
+        "cross_plane_pairs": {
+          "train-train": 21,
+          "test-test": 3,
+          "train-test": 9,
+          "total": 33
+        },
+        "test_with_train_match": {
+          "n": 612,
+          "denominator": 1000,
+          "pct": 61.2
+        },
+        "train_with_other_train_match": {
+          "n": 2530,
+          "denominator": 5000,
+          "pct": 50.6
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1638,
+          "train_images_in_non_singleton": {
+            "n": 3001,
+            "denominator": 5000,
+            "pct": 60.02
+          },
+          "test_images_in_non_singleton": {
+            "n": 668,
+            "denominator": 1000,
+            "pct": 66.8
+          },
+          "n_clusters_spanning_train_test": 557,
+          "largest_cluster_size": 14,
+          "largest_cluster_pct_of_train": 0.28,
+          "largest_cluster_train_members": 12,
+          "largest_cluster_test_members": 2,
+          "cluster_size_distribution": {
+            "1": 2331,
+            "2": 1496,
+            "3": 38,
+            "4": 50,
+            "5": 15,
+            "6": 17,
+            "7": 7,
+            "8": 7,
+            "9": 3,
+            "10": 4,
+            "14": 1
+          }
+        }
+      },
+      {
+        "threshold": 0.96,
+        "provisional": false,
+        "pairs": {
+          "train-train": 1325,
+          "test-test": 63,
+          "train-test": 680,
+          "total": 2068
+        },
+        "cross_class_pairs": {
+          "train-train": 2,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 3
+        },
+        "cross_plane_pairs": {
+          "train-train": 18,
+          "test-test": 3,
+          "train-test": 8,
+          "total": 29
+        },
+        "test_with_train_match": {
+          "n": 582,
+          "denominator": 1000,
+          "pct": 58.2
+        },
+        "train_with_other_train_match": {
+          "n": 2431,
+          "denominator": 5000,
+          "pct": 48.62
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1718,
+          "train_images_in_non_singleton": {
+            "n": 2940,
+            "denominator": 5000,
+            "pct": 58.8
+          },
+          "test_images_in_non_singleton": {
+            "n": 654,
+            "denominator": 1000,
+            "pct": 65.4
+          },
+          "n_clusters_spanning_train_test": 555,
+          "largest_cluster_size": 12,
+          "largest_cluster_pct_of_train": 0.24,
+          "largest_cluster_train_members": 10,
+          "largest_cluster_test_members": 2,
+          "cluster_size_distribution": {
+            "1": 2406,
+            "2": 1641,
+            "3": 37,
+            "4": 20,
+            "5": 10,
+            "6": 6,
+            "7": 1,
+            "8": 2,
+            "12": 1
+          }
+        }
+      },
+      {
+        "threshold": 0.97,
+        "provisional": false,
+        "pairs": {
+          "train-train": 1230,
+          "test-test": 59,
+          "train-test": 626,
+          "total": 1915
+        },
+        "cross_class_pairs": {
+          "train-train": 2,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 3
+        },
+        "cross_plane_pairs": {
+          "train-train": 18,
+          "test-test": 3,
+          "train-test": 8,
+          "total": 29
+        },
+        "test_with_train_match": {
+          "n": 569,
+          "denominator": 1000,
+          "pct": 56.9
+        },
+        "train_with_other_train_match": {
+          "n": 2376,
+          "denominator": 5000,
+          "pct": 47.52
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1735,
+          "train_images_in_non_singleton": {
+            "n": 2899,
+            "denominator": 5000,
+            "pct": 57.98
+          },
+          "test_images_in_non_singleton": {
+            "n": 649,
+            "denominator": 1000,
+            "pct": 64.9
+          },
+          "n_clusters_spanning_train_test": 551,
+          "largest_cluster_size": 6,
+          "largest_cluster_pct_of_train": 0.12,
+          "largest_cluster_train_members": 3,
+          "largest_cluster_test_members": 3,
+          "cluster_size_distribution": {
+            "1": 2452,
+            "2": 1683,
+            "3": 35,
+            "4": 11,
+            "5": 3,
+            "6": 3
+          }
+        }
+      },
+      {
+        "threshold": 0.98,
+        "provisional": true,
+        "pairs": {
+          "train-train": 1210,
+          "test-test": 58,
+          "train-test": 616,
+          "total": 1884
+        },
+        "cross_class_pairs": {
+          "train-train": 2,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 3
+        },
+        "cross_plane_pairs": {
+          "train-train": 18,
+          "test-test": 3,
+          "train-test": 8,
+          "total": 29
+        },
+        "test_with_train_match": {
+          "n": 566,
+          "denominator": 1000,
+          "pct": 56.6
+        },
+        "train_with_other_train_match": {
+          "n": 2357,
+          "denominator": 5000,
+          "pct": 47.14
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1732,
+          "train_images_in_non_singleton": {
+            "n": 2882,
+            "denominator": 5000,
+            "pct": 57.64
+          },
+          "test_images_in_non_singleton": {
+            "n": 644,
+            "denominator": 1000,
+            "pct": 64.4
+          },
+          "n_clusters_spanning_train_test": 549,
+          "largest_cluster_size": 6,
+          "largest_cluster_pct_of_train": 0.12,
+          "largest_cluster_train_members": 3,
+          "largest_cluster_test_members": 3,
+          "cluster_size_distribution": {
+            "1": 2474,
+            "2": 1689,
+            "3": 31,
+            "4": 7,
+            "5": 3,
+            "6": 2
+          }
+        }
+      },
+      {
+        "threshold": 0.985,
+        "provisional": false,
+        "pairs": {
+          "train-train": 1202,
+          "test-test": 58,
+          "train-test": 615,
+          "total": 1875
+        },
+        "cross_class_pairs": {
+          "train-train": 2,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 3
+        },
+        "cross_plane_pairs": {
+          "train-train": 18,
+          "test-test": 3,
+          "train-test": 8,
+          "total": 29
+        },
+        "test_with_train_match": {
+          "n": 566,
+          "denominator": 1000,
+          "pct": 56.6
+        },
+        "train_with_other_train_match": {
+          "n": 2344,
+          "denominator": 5000,
+          "pct": 46.88
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1727,
+          "train_images_in_non_singleton": {
+            "n": 2870,
+            "denominator": 5000,
+            "pct": 57.4
+          },
+          "test_images_in_non_singleton": {
+            "n": 644,
+            "denominator": 1000,
+            "pct": 64.4
+          },
+          "n_clusters_spanning_train_test": 549,
+          "largest_cluster_size": 6,
+          "largest_cluster_pct_of_train": 0.12,
+          "largest_cluster_train_members": 3,
+          "largest_cluster_test_members": 3,
+          "cluster_size_distribution": {
+            "1": 2486,
+            "2": 1686,
+            "3": 29,
+            "4": 7,
+            "5": 3,
+            "6": 2
+          }
+        }
+      },
+      {
+        "threshold": 0.99,
+        "provisional": false,
+        "pairs": {
+          "train-train": 1200,
+          "test-test": 56,
+          "train-test": 611,
+          "total": 1867
+        },
+        "cross_class_pairs": {
+          "train-train": 2,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 3
+        },
+        "cross_plane_pairs": {
+          "train-train": 18,
+          "test-test": 3,
+          "train-test": 8,
+          "total": 29
+        },
+        "test_with_train_match": {
+          "n": 566,
+          "denominator": 1000,
+          "pct": 56.6
+        },
+        "train_with_other_train_match": {
+          "n": 2340,
+          "denominator": 5000,
+          "pct": 46.8
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1729,
+          "train_images_in_non_singleton": {
+            "n": 2870,
+            "denominator": 5000,
+            "pct": 57.4
+          },
+          "test_images_in_non_singleton": {
+            "n": 644,
+            "denominator": 1000,
+            "pct": 64.4
+          },
+          "n_clusters_spanning_train_test": 551,
+          "largest_cluster_size": 6,
+          "largest_cluster_pct_of_train": 0.12,
+          "largest_cluster_train_members": 3,
+          "largest_cluster_test_members": 3,
+          "cluster_size_distribution": {
+            "1": 2486,
+            "2": 1690,
+            "3": 29,
+            "4": 5,
+            "5": 3,
+            "6": 2
+          }
+        }
+      },
+      {
+        "threshold": 0.995,
+        "provisional": false,
+        "pairs": {
+          "train-train": 1199,
+          "test-test": 52,
+          "train-test": 608,
+          "total": 1859
+        },
+        "cross_class_pairs": {
+          "train-train": 2,
+          "test-test": 1,
+          "train-test": 0,
+          "total": 3
+        },
+        "cross_plane_pairs": {
+          "train-train": 18,
+          "test-test": 3,
+          "train-test": 8,
+          "total": 29
+        },
+        "test_with_train_match": {
+          "n": 565,
+          "denominator": 1000,
+          "pct": 56.5
+        },
+        "train_with_other_train_match": {
+          "n": 2338,
+          "denominator": 5000,
+          "pct": 46.76
+        },
+        "clusters": {
+          "n_non_singleton_clusters": 1728,
+          "train_images_in_non_singleton": {
+            "n": 2870,
+            "denominator": 5000,
+            "pct": 57.4
+          },
+          "test_images_in_non_singleton": {
+            "n": 639,
+            "denominator": 1000,
+            "pct": 63.9
+          },
+          "n_clusters_spanning_train_test": 552,
+          "largest_cluster_size": 6,
+          "largest_cluster_pct_of_train": 0.12,
+          "largest_cluster_train_members": 3,
+          "largest_cluster_test_members": 3,
+          "cluster_size_distribution": {
+            "1": 2491,
+            "2": 1691,
+            "3": 28,
+            "4": 4,
+            "5": 3,
+            "6": 2
+          }
+        }
+      }
+    ],
+    "nn_ncc_quantiles": {
+      "train_any": {
+        "p50": 0.9998960494995117,
+        "p90": 0.9999462366104126,
+        "p95": 0.9999537467956543,
+        "p99": 1.0000008344650269,
+        "max": 1.0000067949295044
+      },
+      "test_any": {
+        "p50": 0.9999074935913086,
+        "p90": 0.9999985098838806,
+        "p95": 1.0000003576278687,
+        "p99": 1.000002145767212,
+        "max": 1.0000067949295044
+      },
+      "train_vs_other_train": {
+        "p50": 0.9535415172576904,
+        "p90": 0.9999417662620544,
+        "p95": 0.9999494552612305,
+        "p99": 0.9999993443489075,
+        "max": 1.0000022649765015
+      },
+      "test_vs_train": {
+        "p50": 0.9998937845230103,
+        "p90": 0.9999964237213135,
+        "p95": 1.000000238418579,
+        "p99": 1.0000019073486328,
+        "max": 1.0000067949295044
+      }
+    },
+    "exact_pairs_in_ncc_table": {
+      "n_exact_pairs": 159,
+      "min_ncc_among_exact_pairs": 0.9999963045120239
+    },
+    "candidate_thresholds": [
+      0.97,
+      0.98,
+      0.985,
+      0.99
+    ],
+    "candidate_cluster_columns": {
+      "0.97": "cluster_097",
+      "0.98": "cluster_098",
+      "0.985": "cluster_0985",
+      "0.99": "cluster_099"
+    }
+  },
+  "artifacts": [
+    "data/processed/dup_pairs_t1.parquet",
+    "data/processed/dup_nn_t1.parquet",
+    "data/processed/dup_clusters_t1_candidates.parquet",
+    "data/processed/dup_gray64_t1.npy"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "63d74218ac97559846c6212a7715e0d50803e8b31cf5e494a3efb975b2fe916b"
+}

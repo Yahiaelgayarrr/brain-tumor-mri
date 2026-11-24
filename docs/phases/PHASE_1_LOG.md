@@ -60,3 +60,29 @@ Run IDs: P1-AUD-003 (`p1_metadata_describe.json`), P1-AUD-004 (`p1_type_checks.j
 **Problems / fixes:** none blocking. Progress bar in the metadata build limited with `mininterval` to keep logs short.
 
 **Test set touched:** no (metadata/type checks read test images only for descriptive statistics; nothing fitted). No model run, no row in `03_EXPERIMENTS.md`.
+
+## 2026-11-24 — P1.3 Duplicate audit: sha256 + NCC (8 dihedral), sweep, boundary grid, candidate clusters, causes — STATUS: DONE (threshold provisional; escalation raised)
+Run IDs: P1-AUD-005 (`p1_duplicates_exact.json`), P1-AUD-006 (`p1_duplicates_near.json`), P1-AUD-007 (`p1_dup_causes.json`), P1-AUD-008 (`p1_dup_boundary_pairs.json`). Decisions used: D-005 (tier 1; the 6,000 classification images only), D-003, D-006/D-007 (clusters are for later grouping), D-017. Test images were read for the overlap measurement (L1 allows it); nothing is fitted.
+
+**Built:** `btmri.audit.{ncc,unionfind,duplicates,dup_figures,dup_causes}`; Makefile `audit` now also runs the duplicate steps. Tests: 67 pass (18 new: `tests/test_ncc.py` — each of the 7 non-identity transforms recovered with NCC ≥ 0.999 and the correct (inverse) name, unrelated images < 0.9, constant image flagged without NaN, symmetry, 369→512 resize ≥ 0.99, torch/numpy transform agreement, flipped copy found by `all_pairs`; `tests/test_unionfind.py` — chain, disjoint, singletons, order-independent ids). Re-running the whole step reproduces the near-duplicate JSON exactly (except the GPU seconds).
+
+**Local choices**
+- float32 with TF32 off (fp16 rounding, ~1e-3, could move pairs across 0.985 / 0.99). Max-over-D4 symmetry max |S[i,j]−S[j,i]| = 1.2e-7 (limit 1e-5). NCC for all 6,000² × 8 transforms takes about 1 s on the GPU; max NCC 1.000007 (float32 rounding).
+- Both a file-sha256 and a decoded-pixel hash are used for exact duplicates; the pixel hash is on the PIL `.convert("L")` array + shape.
+- Cluster edges = pairs ≥ threshold plus all exact pairs (they have NCC ≥ 0.99999 anyway: min NCC among exact pairs 0.99999).
+- Transform direction: score = x_a · T(x_b) with i<j; "T(B)" is applied to the second image. Non-square images are squashed to 64×64 for all images alike.
+- Boundary grid selection: seed 42, cross-class pairs first, then train-test pairs, up to half of each band, rest random; 8 per band (24 pairs) plus a reference sheet (R1–R4 ≥ 0.995, R5–R8 in [0.93, 0.95)). The difference map uses z-scored images (the NCC normalisation) on a fixed 0–2 SD scale. Verdict fields in `p1_dup_boundary_pairs.json` are left `null` for the Sub-Director.
+- A first version of the NN histogram used a linear y axis, where the spike near 1.0 hid everything else; changed to log. A caption/title overlap in the pair sheets was fixed.
+
+**Findings (numbers in `04_DATA_AUDIT.md` §2 and the JSONs)**
+1. **Escalation: 566 of 1,000 test images (56.6%) have a train match at 0.98 (limit 5%).** The share is practically the same at every threshold from 0.97 to 0.995 (56.9% → 56.5%): the nearest-neighbour NCC has a continuum up to ~0.96, an almost empty gap, then a spike at ≈ 1.0. The threshold choice therefore hardly matters for the verdict. Verified independently on 30 random train↔test pairs at 256×256, cubic interpolation, float64: min NCC 0.9965, median 0.9997 (ad-hoc check, not a saved metric).
+2. **The dominant cause is mirrored copies:** 1,660 of 1,884 pairs at 0.98 use `flipH` (477 of them train↔test); the rest are identity. No rotated copy at ≥ 0.97. Hypothesis (unproven): flip augmentation upstream of BRISC, invisible to its exact-hash deduplication.
+3. **Exact duplicates:** 46 sha256 groups (7 test images with a byte-identical train twin, 0.7%); 134 pixel-hash groups (101 test images, 10.1%, with a pixel-identical train twin). The 94 groups that are pixel- but not byte-identical have the same size, mode and JPEG tables, so they differ only in file-level bytes.
+4. **Cross-class pairs: 3 at ≥ 0.96 (all me↔pi, NCC ≈ 0.9999, 2 train-train, 1 test-test): the same image under two labels (label conflict).** None crosses train↔test.
+5. **Cross-plane pairs: 29 at ≥ 0.96** (e.g. reference pair R1: the same axial slice is `ax` in test and `co` in train). The filename plane code is not fully reliable; consistent with E-1 but not proven to share its cause.
+6. Largest cluster at 0.98 has 6 images (0.12% of train); 1,732 non-singleton clusters; 57.6% of train and 64.4% of test images lie in one; 549 clusters span train and test. Clusters are small (size 2 dominates), so grouping by cluster will not collapse the data.
+7. In the boundary band [0.96, 0.98) the pairs look like adjacent slices of the same patient (same anatomy, visible slice differences); in [0.98, 0.99) pairs #17–#22 are the same slice at other sizes. Builder's description only; the verdict is the Sub-Director's (P1.3b).
+
+**Implications to be decided by the Director/Sub-Director (not by me):** D-001's revisit trigger (> 5% train↔test near-duplicates) is met by a wide margin; D-007 (clean test set) will exclude a large part of the official test set if mirrored twins count; flips must be part of the leakage groups (D-005 already includes them in the NCC); the 3 me↔pi label conflicts need a P2 decision.
+
+**Problems / fixes:** none blocking. No test-set metric was produced (no model), so no entry in the test-set evaluation log; no row in `03_EXPERIMENTS.md`. Rubric Step 2 statuses stay Planned (Done in P1.3b).

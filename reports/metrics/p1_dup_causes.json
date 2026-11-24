@@ -1,0 +1,2302 @@
+{
+  "run_id": "P1-AUD-007",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T22:16:03+02:00",
+  "git_hash": "efa1e03",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "cause_definitions": "(mutually exclusive, first match wins):\n1. exact byte copy            - identical file sha256\n2. pixel-identical re-encode  - identical decoded grayscale pixels, different bytes\n3. mirrored / rotated copy    - best transform is not the identity\n4. same pixels, different file properties - identity transform, NCC >= 0.995, size / mode / JPEG table differ\n5. near-identical, identity   - identity transform, everything else (possible adjacent slice or re-crop)",
+    "by_threshold": {
+      "0.97": {
+        "threshold": 0.97,
+        "n_pairs": {
+          "train-train": 1230,
+          "test-test": 59,
+          "train-test": 626,
+          "total": 1915
+        },
+        "transform_distribution": {
+          "flipH": {
+            "train-train": 1153,
+            "test-test": 35,
+            "train-test": 481,
+            "total": 1669
+          },
+          "id": {
+            "train-train": 77,
+            "test-test": 24,
+            "train-test": 145,
+            "total": 246
+          }
+        },
+        "class_pair_matrix": {
+          "gl-gl": 186,
+          "gl-me": 0,
+          "gl-pi": 0,
+          "gl-no": 0,
+          "me-me": 867,
+          "me-pi": 3,
+          "me-no": 0,
+          "pi-pi": 844,
+          "pi-no": 0,
+          "no-no": 15
+        },
+        "plane_pair_matrix": {
+          "ax-ax": 688,
+          "ax-co": 15,
+          "ax-sa": 8,
+          "co-co": 611,
+          "co-sa": 6,
+          "sa-sa": 587
+        },
+        "cross_class_pairs": {
+          "n": 3,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00426_me_co_t1.jpg",
+              "basename_b": "brisc2025_test_00826_pi_co_t1.jpg",
+              "ncc": 0.9999478459358215,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01447_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03595_pi_ax_t1.jpg",
+              "ncc": 0.9999203681945801,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_train_01544_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03551_pi_ax_t1.jpg",
+              "ncc": 0.9999076128005981,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            }
+          ]
+        },
+        "cross_plane_pairs": {
+          "n": 29,
+          "listed": 29,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00361_me_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00429_me_co_t1.jpg",
+              "ncc": 1.0000030994415283,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01240_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01238_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01460_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 1.0000014305114746,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01237_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 1.0000011920928955,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01251_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01652_me_co_t1.jpg",
+              "ncc": 1.0000005960464478,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01456_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 1.000000238418579,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00092_gl_co_t1.jpg",
+              "ncc": 0.9999996423721313,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01469_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01239_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01442_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999982118606567,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01571_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.999998152256012,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01467_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999963045120239,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01340_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 0.9999500513076782,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00380_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 0.9999481439590454,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01821_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.9999467730522156,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01495_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 0.9999465942382812,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00429_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01318_me_ax_t1.jpg",
+              "ncc": 0.9999452829360962,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_test_00381_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 0.9999434947967529,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01496_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999403953552246,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_train_00788_gl_co_t1.jpg",
+              "ncc": 0.9999401569366455,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00330_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999365210533142,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01152_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01290_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01325_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999291896820068,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04177_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04178_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00825_pi_co_t1.jpg",
+              "basename_b": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04176_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            }
+          ]
+        },
+        "cause_categories": {
+          "exact_byte_copy": {
+            "train-train": 41,
+            "test-test": 5,
+            "train-test": 9,
+            "total": 55
+          },
+          "pixel_identical_reencode": {
+            "train-train": 0,
+            "test-test": 3,
+            "train-test": 101,
+            "total": 104
+          },
+          "mirrored_or_rotated_copy": {
+            "train-train": 1153,
+            "test-test": 35,
+            "train-test": 481,
+            "total": 1669
+          },
+          "same_pixels_different_file_properties": {
+            "train-train": 10,
+            "test-test": 8,
+            "train-test": 17,
+            "total": 35
+          },
+          "near_identical_identity_transform": {
+            "train-train": 26,
+            "test-test": 8,
+            "train-test": 18,
+            "total": 52
+          }
+        },
+        "ncc_range_by_cause": {
+          "exact_byte_copy": [
+            0.9999963045120239,
+            1.0000030994415283
+          ],
+          "pixel_identical_reencode": [
+            0.9999964237213135,
+            1.0000067949295044
+          ],
+          "mirrored_or_rotated_copy": [
+            0.9702749252319336,
+            0.9999695420265198
+          ],
+          "same_pixels_different_file_properties": [
+            0.9976681470870972,
+            0.9999822974205017
+          ],
+          "near_identical_identity_transform": [
+            0.9700949788093567,
+            0.9999556541442871
+          ]
+        },
+        "same_class_share_of_pairs": 0.9984334203655353
+      },
+      "0.98": {
+        "threshold": 0.98,
+        "n_pairs": {
+          "train-train": 1210,
+          "test-test": 58,
+          "train-test": 616,
+          "total": 1884
+        },
+        "transform_distribution": {
+          "flipH": {
+            "train-train": 1148,
+            "test-test": 35,
+            "train-test": 477,
+            "total": 1660
+          },
+          "id": {
+            "train-train": 62,
+            "test-test": 23,
+            "train-test": 139,
+            "total": 224
+          }
+        },
+        "class_pair_matrix": {
+          "gl-gl": 170,
+          "gl-me": 0,
+          "gl-pi": 0,
+          "gl-no": 0,
+          "me-me": 867,
+          "me-pi": 3,
+          "me-no": 0,
+          "pi-pi": 830,
+          "pi-no": 0,
+          "no-no": 14
+        },
+        "plane_pair_matrix": {
+          "ax-ax": 657,
+          "ax-co": 15,
+          "ax-sa": 8,
+          "co-co": 611,
+          "co-sa": 6,
+          "sa-sa": 587
+        },
+        "cross_class_pairs": {
+          "n": 3,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00426_me_co_t1.jpg",
+              "basename_b": "brisc2025_test_00826_pi_co_t1.jpg",
+              "ncc": 0.9999478459358215,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01447_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03595_pi_ax_t1.jpg",
+              "ncc": 0.9999203681945801,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_train_01544_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03551_pi_ax_t1.jpg",
+              "ncc": 0.9999076128005981,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            }
+          ]
+        },
+        "cross_plane_pairs": {
+          "n": 29,
+          "listed": 29,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00361_me_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00429_me_co_t1.jpg",
+              "ncc": 1.0000030994415283,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01240_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01238_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01460_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 1.0000014305114746,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01237_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 1.0000011920928955,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01251_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01652_me_co_t1.jpg",
+              "ncc": 1.0000005960464478,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01456_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 1.000000238418579,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00092_gl_co_t1.jpg",
+              "ncc": 0.9999996423721313,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01469_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01239_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01442_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999982118606567,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01571_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.999998152256012,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01467_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999963045120239,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01340_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 0.9999500513076782,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00380_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 0.9999481439590454,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01821_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.9999467730522156,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01495_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 0.9999465942382812,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00429_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01318_me_ax_t1.jpg",
+              "ncc": 0.9999452829360962,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_test_00381_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 0.9999434947967529,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01496_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999403953552246,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_train_00788_gl_co_t1.jpg",
+              "ncc": 0.9999401569366455,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00330_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999365210533142,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01152_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01290_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01325_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999291896820068,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04177_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04178_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00825_pi_co_t1.jpg",
+              "basename_b": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04176_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            }
+          ]
+        },
+        "cause_categories": {
+          "exact_byte_copy": {
+            "train-train": 41,
+            "test-test": 5,
+            "train-test": 9,
+            "total": 55
+          },
+          "pixel_identical_reencode": {
+            "train-train": 0,
+            "test-test": 3,
+            "train-test": 101,
+            "total": 104
+          },
+          "mirrored_or_rotated_copy": {
+            "train-train": 1148,
+            "test-test": 35,
+            "train-test": 477,
+            "total": 1660
+          },
+          "same_pixels_different_file_properties": {
+            "train-train": 10,
+            "test-test": 8,
+            "train-test": 17,
+            "total": 35
+          },
+          "near_identical_identity_transform": {
+            "train-train": 11,
+            "test-test": 7,
+            "train-test": 12,
+            "total": 30
+          }
+        },
+        "ncc_range_by_cause": {
+          "exact_byte_copy": [
+            0.9999963045120239,
+            1.0000030994415283
+          ],
+          "pixel_identical_reencode": [
+            0.9999964237213135,
+            1.0000067949295044
+          ],
+          "mirrored_or_rotated_copy": [
+            0.9808408617973328,
+            0.9999695420265198
+          ],
+          "same_pixels_different_file_properties": [
+            0.9976681470870972,
+            0.9999822974205017
+          ],
+          "near_identical_identity_transform": [
+            0.9804747104644775,
+            0.9999556541442871
+          ]
+        },
+        "same_class_share_of_pairs": 0.9984076433121019
+      },
+      "0.985": {
+        "threshold": 0.985,
+        "n_pairs": {
+          "train-train": 1202,
+          "test-test": 58,
+          "train-test": 615,
+          "total": 1875
+        },
+        "transform_distribution": {
+          "flipH": {
+            "train-train": 1147,
+            "test-test": 35,
+            "train-test": 477,
+            "total": 1659
+          },
+          "id": {
+            "train-train": 55,
+            "test-test": 23,
+            "train-test": 138,
+            "total": 216
+          }
+        },
+        "class_pair_matrix": {
+          "gl-gl": 165,
+          "gl-me": 0,
+          "gl-pi": 0,
+          "gl-no": 0,
+          "me-me": 865,
+          "me-pi": 3,
+          "me-no": 0,
+          "pi-pi": 830,
+          "pi-no": 0,
+          "no-no": 12
+        },
+        "plane_pair_matrix": {
+          "ax-ax": 650,
+          "ax-co": 15,
+          "ax-sa": 8,
+          "co-co": 611,
+          "co-sa": 6,
+          "sa-sa": 585
+        },
+        "cross_class_pairs": {
+          "n": 3,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00426_me_co_t1.jpg",
+              "basename_b": "brisc2025_test_00826_pi_co_t1.jpg",
+              "ncc": 0.9999478459358215,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01447_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03595_pi_ax_t1.jpg",
+              "ncc": 0.9999203681945801,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_train_01544_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03551_pi_ax_t1.jpg",
+              "ncc": 0.9999076128005981,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            }
+          ]
+        },
+        "cross_plane_pairs": {
+          "n": 29,
+          "listed": 29,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00361_me_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00429_me_co_t1.jpg",
+              "ncc": 1.0000030994415283,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01240_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01238_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01460_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 1.0000014305114746,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01237_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 1.0000011920928955,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01251_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01652_me_co_t1.jpg",
+              "ncc": 1.0000005960464478,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01456_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 1.000000238418579,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00092_gl_co_t1.jpg",
+              "ncc": 0.9999996423721313,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01469_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01239_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01442_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999982118606567,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01571_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.999998152256012,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01467_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999963045120239,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01340_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 0.9999500513076782,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00380_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 0.9999481439590454,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01821_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.9999467730522156,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01495_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 0.9999465942382812,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00429_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01318_me_ax_t1.jpg",
+              "ncc": 0.9999452829360962,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_test_00381_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 0.9999434947967529,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01496_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999403953552246,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_train_00788_gl_co_t1.jpg",
+              "ncc": 0.9999401569366455,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00330_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999365210533142,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01152_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01290_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01325_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999291896820068,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04177_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04178_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00825_pi_co_t1.jpg",
+              "basename_b": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04176_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            }
+          ]
+        },
+        "cause_categories": {
+          "exact_byte_copy": {
+            "train-train": 41,
+            "test-test": 5,
+            "train-test": 9,
+            "total": 55
+          },
+          "pixel_identical_reencode": {
+            "train-train": 0,
+            "test-test": 3,
+            "train-test": 101,
+            "total": 104
+          },
+          "mirrored_or_rotated_copy": {
+            "train-train": 1147,
+            "test-test": 35,
+            "train-test": 477,
+            "total": 1659
+          },
+          "same_pixels_different_file_properties": {
+            "train-train": 10,
+            "test-test": 8,
+            "train-test": 17,
+            "total": 35
+          },
+          "near_identical_identity_transform": {
+            "train-train": 4,
+            "test-test": 7,
+            "train-test": 11,
+            "total": 22
+          }
+        },
+        "ncc_range_by_cause": {
+          "exact_byte_copy": [
+            0.9999963045120239,
+            1.0000030994415283
+          ],
+          "pixel_identical_reencode": [
+            0.9999964237213135,
+            1.0000067949295044
+          ],
+          "mirrored_or_rotated_copy": [
+            0.9997247457504272,
+            0.9999695420265198
+          ],
+          "same_pixels_different_file_properties": [
+            0.9976681470870972,
+            0.9999822974205017
+          ],
+          "near_identical_identity_transform": [
+            0.9872437119483948,
+            0.9999556541442871
+          ]
+        },
+        "same_class_share_of_pairs": 0.9984
+      },
+      "0.99": {
+        "threshold": 0.99,
+        "n_pairs": {
+          "train-train": 1200,
+          "test-test": 56,
+          "train-test": 611,
+          "total": 1867
+        },
+        "transform_distribution": {
+          "flipH": {
+            "train-train": 1147,
+            "test-test": 35,
+            "train-test": 477,
+            "total": 1659
+          },
+          "id": {
+            "train-train": 53,
+            "test-test": 21,
+            "train-test": 134,
+            "total": 208
+          }
+        },
+        "class_pair_matrix": {
+          "gl-gl": 165,
+          "gl-me": 0,
+          "gl-pi": 0,
+          "gl-no": 0,
+          "me-me": 857,
+          "me-pi": 3,
+          "me-no": 0,
+          "pi-pi": 830,
+          "pi-no": 0,
+          "no-no": 12
+        },
+        "plane_pair_matrix": {
+          "ax-ax": 642,
+          "ax-co": 15,
+          "ax-sa": 8,
+          "co-co": 611,
+          "co-sa": 6,
+          "sa-sa": 585
+        },
+        "cross_class_pairs": {
+          "n": 3,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00426_me_co_t1.jpg",
+              "basename_b": "brisc2025_test_00826_pi_co_t1.jpg",
+              "ncc": 0.9999478459358215,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01447_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03595_pi_ax_t1.jpg",
+              "ncc": 0.9999203681945801,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_train_01544_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_03551_pi_ax_t1.jpg",
+              "ncc": 0.9999076128005981,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "pi",
+              "plane_a": "ax",
+              "plane_b": "ax"
+            }
+          ]
+        },
+        "cross_plane_pairs": {
+          "n": 29,
+          "listed": 29,
+          "pairs": [
+            {
+              "basename_a": "brisc2025_test_00361_me_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00429_me_co_t1.jpg",
+              "ncc": 1.0000030994415283,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01240_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01238_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 1.0000019073486328,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01460_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 1.0000014305114746,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01237_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 1.0000011920928955,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01251_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01652_me_co_t1.jpg",
+              "ncc": 1.0000005960464478,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01456_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 1.000000238418579,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_test_00092_gl_co_t1.jpg",
+              "ncc": 0.9999996423721313,
+              "transform": "id",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01469_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01239_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999988079071045,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01442_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999982118606567,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01571_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.999998152256012,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01467_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999963045120239,
+              "transform": "id",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01340_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02286_me_sa_t1.jpg",
+              "ncc": 0.9999500513076782,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00380_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01648_me_co_t1.jpg",
+              "ncc": 0.9999481439590454,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01821_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01997_me_sa_t1.jpg",
+              "ncc": 0.9999467730522156,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01495_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01649_me_co_t1.jpg",
+              "ncc": 0.9999465942382812,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00429_me_co_t1.jpg",
+              "basename_b": "brisc2025_train_01318_me_ax_t1.jpg",
+              "ncc": 0.9999452829360962,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "co",
+              "plane_b": "ax"
+            },
+            {
+              "basename_a": "brisc2025_test_00381_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01651_me_co_t1.jpg",
+              "ncc": 0.9999434947967529,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_train_01496_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01650_me_co_t1.jpg",
+              "ncc": 0.9999403953552246,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00030_gl_ax_t1.jpg",
+              "basename_b": "brisc2025_train_00788_gl_co_t1.jpg",
+              "ncc": 0.9999401569366455,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "gl",
+              "class_b": "gl",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00330_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02365_me_sa_t1.jpg",
+              "ncc": 0.9999365210533142,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01152_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02310_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01290_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_02394_me_sa_t1.jpg",
+              "ncc": 0.9999362826347351,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_train_01325_me_ax_t1.jpg",
+              "basename_b": "brisc2025_train_01887_me_co_t1.jpg",
+              "ncc": 0.9999291896820068,
+              "transform": "flipH",
+              "pair_type": "train-train",
+              "split_a": "train",
+              "split_b": "train",
+              "class_a": "me",
+              "class_b": "me",
+              "plane_a": "ax",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04177_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04178_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            },
+            {
+              "basename_a": "brisc2025_test_00825_pi_co_t1.jpg",
+              "basename_b": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "test-test",
+              "split_a": "test",
+              "split_b": "test",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "co",
+              "plane_b": "sa"
+            },
+            {
+              "basename_a": "brisc2025_test_00937_pi_sa_t1.jpg",
+              "basename_b": "brisc2025_train_04176_pi_co_t1.jpg",
+              "ncc": 0.9999256730079651,
+              "transform": "flipH",
+              "pair_type": "train-test",
+              "split_a": "test",
+              "split_b": "train",
+              "class_a": "pi",
+              "class_b": "pi",
+              "plane_a": "sa",
+              "plane_b": "co"
+            }
+          ]
+        },
+        "cause_categories": {
+          "exact_byte_copy": {
+            "train-train": 41,
+            "test-test": 5,
+            "train-test": 9,
+            "total": 55
+          },
+          "pixel_identical_reencode": {
+            "train-train": 0,
+            "test-test": 3,
+            "train-test": 101,
+            "total": 104
+          },
+          "mirrored_or_rotated_copy": {
+            "train-train": 1147,
+            "test-test": 35,
+            "train-test": 477,
+            "total": 1659
+          },
+          "same_pixels_different_file_properties": {
+            "train-train": 10,
+            "test-test": 8,
+            "train-test": 17,
+            "total": 35
+          },
+          "near_identical_identity_transform": {
+            "train-train": 2,
+            "test-test": 5,
+            "train-test": 7,
+            "total": 14
+          }
+        },
+        "ncc_range_by_cause": {
+          "exact_byte_copy": [
+            0.9999963045120239,
+            1.0000030994415283
+          ],
+          "pixel_identical_reencode": [
+            0.9999964237213135,
+            1.0000067949295044
+          ],
+          "mirrored_or_rotated_copy": [
+            0.9997247457504272,
+            0.9999695420265198
+          ],
+          "same_pixels_different_file_properties": [
+            0.9976681470870972,
+            0.9999822974205017
+          ],
+          "near_identical_identity_transform": [
+            0.9901220798492432,
+            0.9999556541442871
+          ]
+        },
+        "same_class_share_of_pairs": 0.998393144081414
+      }
+    }
+  },
+  "artifacts": [
+    "data/processed/dup_pairs_t1.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "63d74218ac97559846c6212a7715e0d50803e8b31cf5e494a3efb975b2fe916b"
+}

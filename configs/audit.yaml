@@ -53,3 +53,19 @@ metadata:
   n_workers: 8
   sample_seed: 42
   parquet: data/processed/metadata.parquet
+duplicates:
+  size: 64                    # NCC works on size x size grayscale (non-square images are squashed, same for all)
+  interpolation: INTER_AREA
+  keep_min: 0.90              # all pairs >= this are stored
+  sweep: [0.90, 0.92, 0.94, 0.95, 0.96, 0.97, 0.98, 0.985, 0.99, 0.995]
+  candidates: [0.97, 0.98, 0.985, 0.99]   # candidate cluster thresholds (final choice: Sub-Director, P1.3b)
+  provisional: 0.98           # D-005 default; NOT final
+  chunk_rows: 1024
+  dtype: float32              # fp16 rounding (~1e-3) could move pairs across 0.985/0.99
+  allow_tf32: false
+  grid_bands: [[0.96, 0.97], [0.97, 0.98], [0.98, 0.99]]
+  grid_pairs_per_band: 8
+  reference_bands: [[0.995, 1.0001], [0.93, 0.95]]
+  reference_pairs_per_band: 4
+  symmetry_sample: 1000
+  seed: 42

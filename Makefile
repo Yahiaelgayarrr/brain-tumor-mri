@@ -22,11 +22,14 @@ data:
 metadata:
 	$(PY) -m btmri.data.metadata --config configs/audit.yaml
 
-# P1 audit steps so far (grows in P1.3+): metadata table, summary stats, type checks, sample figures
+# P1 audit steps so far: metadata, summary stats, type checks, sample figures, duplicate audit (exact + NCC), figures, causes
 audit: metadata
 	$(PY) -m btmri.audit.describe --config configs/audit.yaml
 	$(PY) -m btmri.audit.type_checks --config configs/audit.yaml
 	$(PY) -m btmri.audit.sample_figures --config configs/audit.yaml
+	$(PY) -m btmri.audit.duplicates --config configs/audit.yaml
+	$(PY) -m btmri.audit.dup_figures --config configs/audit.yaml
+	$(PY) -m btmri.audit.dup_causes --config configs/audit.yaml
 
 preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"

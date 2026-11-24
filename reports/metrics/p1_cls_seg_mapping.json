@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-002",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T22:04:03+02:00",
-  "git_hash": "5a9ba02",
+  "timestamp": "2026-11-24T22:27:16+02:00",
+  "git_hash": "efa1e03",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -124,6 +124,61 @@
       "n_workers": 8,
       "sample_seed": 42,
       "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42
     }
   },
   "seed": 42,
@@ -189,5 +244,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "969283dd54a40dde7af2dacbe7564b918e6254c3f5ffa3506b0542d3bd06afb7"
+  "code_hash": "63d74218ac97559846c6212a7715e0d50803e8b31cf5e494a3efb975b2fe916b"
 }
