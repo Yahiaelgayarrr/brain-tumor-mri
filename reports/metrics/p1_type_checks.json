@@ -1,0 +1,1240 @@
+{
+  "run_id": "P1-AUD-004",
+  "phase": 1,
+  "task": "AUD",
+  "timestamp": "2026-11-24T22:04:27+02:00",
+  "git_hash": "5a9ba02",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "colour_mode_by_split_class": {
+      "test/gl/L": 189,
+      "test/gl/RGB": 65,
+      "test/me/L": 160,
+      "test/me/RGB": 146,
+      "test/no/RGB": 140,
+      "test/pi/L": 233,
+      "test/pi/RGB": 67,
+      "train/gl/L": 1038,
+      "train/gl/RGB": 109,
+      "train/me/L": 549,
+      "train/me/RGB": 780,
+      "train/no/RGB": 1067,
+      "train/pi/L": 697,
+      "train/pi/RGB": 760
+    },
+    "n_channels_by_split_class": {
+      "test/gl/1": 189,
+      "test/gl/3": 65,
+      "test/me/1": 160,
+      "test/me/3": 146,
+      "test/no/3": 140,
+      "test/pi/1": 233,
+      "test/pi/3": 67,
+      "train/gl/1": 1038,
+      "train/gl/3": 109,
+      "train/me/1": 549,
+      "train/me/3": 780,
+      "train/no/3": 1067,
+      "train/pi/1": 697,
+      "train/pi/3": 760
+    },
+    "rgb_stored_grayscale": {
+      "n": 3134,
+      "of_rgb_images": 3134
+    },
+    "rgb_non_identical": {
+      "n": 0,
+      "examples": []
+    },
+    "rgb_max_channel_diff_max": 0,
+    "format_vs_extension_mismatch": {
+      "n": 0,
+      "paths": []
+    },
+    "folder_vs_filename_class_mismatch": {
+      "n": 0,
+      "paths": []
+    },
+    "invalid_plane_codes": {
+      "n": 0,
+      "paths": []
+    },
+    "mask_size_mismatch": {
+      "n": 0,
+      "paths": []
+    },
+    "mask_non_binary_raw": {
+      "n": 4793,
+      "of_masks": 4793,
+      "examples": [
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00001_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.002285003662109375
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00002_gl_ax_t1.png",
+          "n_unique": 14,
+          "nonbinary_px_frac": 0.0027923583984375
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00003_gl_ax_t1.png",
+          "n_unique": 16,
+          "nonbinary_px_frac": 0.00728607177734375
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00004_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.005756378173828125
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00005_gl_ax_t1.png",
+          "n_unique": 14,
+          "nonbinary_px_frac": 0.002613067626953125
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00006_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.003406524658203125
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00007_gl_ax_t1.png",
+          "n_unique": 13,
+          "nonbinary_px_frac": 0.00154876708984375
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00008_gl_ax_t1.png",
+          "n_unique": 14,
+          "nonbinary_px_frac": 0.00223541259765625
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00009_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.00595855712890625
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00010_gl_ax_t1.png",
+          "n_unique": 14,
+          "nonbinary_px_frac": 0.00232696533203125
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00011_gl_ax_t1.png",
+          "n_unique": 13,
+          "nonbinary_px_frac": 0.0010223388671875
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00012_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.003215789794921875
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00013_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.0032501220703125
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00014_gl_ax_t1.png",
+          "n_unique": 16,
+          "nonbinary_px_frac": 0.00510406494140625
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00015_gl_ax_t1.png",
+          "n_unique": 16,
+          "nonbinary_px_frac": 0.004150390625
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00016_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.0045318603515625
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00017_gl_ax_t1.png",
+          "n_unique": 14,
+          "nonbinary_px_frac": 0.00290679931640625
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00018_gl_ax_t1.png",
+          "n_unique": 16,
+          "nonbinary_px_frac": 0.007076263427734375
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00019_gl_ax_t1.png",
+          "n_unique": 16,
+          "nonbinary_px_frac": 0.0074920654296875
+        },
+        {
+          "mask": "brisc2025/segmentation_task/test/masks/brisc2025_test_00020_gl_ax_t1.png",
+          "n_unique": 15,
+          "nonbinary_px_frac": 0.003620147705078125
+        }
+      ],
+      "n_unique_min_max": [
+        10,
+        18
+      ],
+      "nonbinary_px_frac_max": 0.04695364881935672,
+      "n_masks_with_ambiguous_px": 0,
+      "ambiguous_band": [
+        32,
+        223
+      ],
+      "interpretation": "non-binary raw values are PNG edge ringing near 0/255; no pixel falls in the ambiguous band, so binarising at 127 is stable"
+    },
+    "mask_empty": {
+      "n": 0
+    },
+    "mask_multi_component": {
+      "n_masks_with_more_than_1_component": 238,
+      "max_components": 5
+    },
+    "no_tumor_images_with_mask": 0,
+    "tumor_images_without_mask": 0,
+    "shortcut_check": {
+      "categorical": {
+        "width": {
+          "train": {
+            "n_distinct": 116,
+            "v": 0.47060068824626666,
+            "v_bias_corrected": 0.44562268618087153,
+            "overlap_no_tumor_vs_tumor": 0.3422107078952015,
+            "crosstab_top": {
+              "512": {
+                "gl": 1147,
+                "me": 1201,
+                "pi": 1418,
+                "no": 354
+              },
+              "369": {
+                "gl": 0,
+                "me": 1,
+                "pi": 0,
+                "no": 323
+              },
+              "216": {
+                "gl": 0,
+                "me": 1,
+                "pi": 0,
+                "no": 277
+              },
+              "256": {
+                "gl": 0,
+                "me": 1,
+                "pi": 24,
+                "no": 2
+              },
+              "236": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 22
+              },
+              "202": {
+                "gl": 0,
+                "me": 1,
+                "pi": 1,
+                "no": 19
+              },
+              "187": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 21
+              },
+              "225": {
+                "gl": 0,
+                "me": 8,
+                "pi": 0,
+                "no": 5
+              },
+              "210": {
+                "gl": 0,
+                "me": 1,
+                "pi": 0,
+                "no": 12
+              },
+              "442": {
+                "gl": 0,
+                "me": 3,
+                "pi": 1,
+                "no": 2
+              },
+              "200": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 2
+              },
+              "201": {
+                "gl": 0,
+                "me": 3,
+                "pi": 1,
+                "no": 1
+              },
+              "__other__": {
+                "gl": 0,
+                "me": 105,
+                "pi": 12,
+                "no": 27
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 79,
+            "v": 0.5982113922859065,
+            "v_bias_corrected": 0.5297371980394892,
+            "overlap_no_tumor_vs_tumor": 0.16777408637873753,
+            "crosstab_top": {
+              "512": {
+                "gl": 254,
+                "me": 188,
+                "pi": 296,
+                "no": 23
+              },
+              "216": {
+                "gl": 0,
+                "me": 1,
+                "pi": 0,
+                "no": 77
+              },
+              "369": {
+                "gl": 0,
+                "me": 2,
+                "pi": 0,
+                "no": 40
+              },
+              "225": {
+                "gl": 0,
+                "me": 7,
+                "pi": 0,
+                "no": 0
+              },
+              "200": {
+                "gl": 0,
+                "me": 5,
+                "pi": 0,
+                "no": 0
+              },
+              "256": {
+                "gl": 0,
+                "me": 1,
+                "pi": 4,
+                "no": 0
+              },
+              "201": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "442": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "341": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "300": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "210": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "212": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "__other__": {
+                "gl": 0,
+                "me": 81,
+                "pi": 0,
+                "no": 0
+              }
+            }
+          }
+        },
+        "height": {
+          "train": {
+            "n_distinct": 116,
+            "v": 0.4714432975070652,
+            "v_bias_corrected": 0.4465129674173414,
+            "overlap_no_tumor_vs_tumor": 0.3427990537853946,
+            "crosstab_top": {
+              "512": {
+                "gl": 1147,
+                "me": 1201,
+                "pi": 1418,
+                "no": 354
+              },
+              "369": {
+                "gl": 0,
+                "me": 1,
+                "pi": 0,
+                "no": 652
+              },
+              "256": {
+                "gl": 0,
+                "me": 1,
+                "pi": 24,
+                "no": 2
+              },
+              "225": {
+                "gl": 0,
+                "me": 9,
+                "pi": 0,
+                "no": 5
+              },
+              "236": {
+                "gl": 0,
+                "me": 1,
+                "pi": 0,
+                "no": 12
+              },
+              "223": {
+                "gl": 0,
+                "me": 5,
+                "pi": 0,
+                "no": 2
+              },
+              "216": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 2
+              },
+              "442": {
+                "gl": 0,
+                "me": 3,
+                "pi": 1,
+                "no": 2
+              },
+              "395": {
+                "gl": 0,
+                "me": 5,
+                "pi": 0,
+                "no": 0
+              },
+              "237": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "210": {
+                "gl": 0,
+                "me": 0,
+                "pi": 1,
+                "no": 3
+              },
+              "500": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 1
+              },
+              "__other__": {
+                "gl": 0,
+                "me": 92,
+                "pi": 13,
+                "no": 32
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 80,
+            "v": 0.606541595900516,
+            "v_bias_corrected": 0.5382225831811334,
+            "overlap_no_tumor_vs_tumor": 0.16428571428571428,
+            "crosstab_top": {
+              "512": {
+                "gl": 254,
+                "me": 188,
+                "pi": 296,
+                "no": 23
+              },
+              "369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 117
+              },
+              "225": {
+                "gl": 0,
+                "me": 7,
+                "pi": 0,
+                "no": 0
+              },
+              "395": {
+                "gl": 0,
+                "me": 6,
+                "pi": 0,
+                "no": 0
+              },
+              "256": {
+                "gl": 0,
+                "me": 1,
+                "pi": 4,
+                "no": 0
+              },
+              "216": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "251": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "442": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "240": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "237": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "554": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "221": {
+                "gl": 0,
+                "me": 2,
+                "pi": 0,
+                "no": 0
+              },
+              "__other__": {
+                "gl": 0,
+                "me": 81,
+                "pi": 0,
+                "no": 0
+              }
+            }
+          }
+        },
+        "size_pair": {
+          "train": {
+            "n_distinct": 167,
+            "v": 0.4775511695621142,
+            "v_bias_corrected": 0.44154895641475805,
+            "overlap_no_tumor_vs_tumor": 0.33669684173352576,
+            "crosstab_top": {
+              "512x512": {
+                "gl": 1147,
+                "me": 1201,
+                "pi": 1418,
+                "no": 354
+              },
+              "369x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 323
+              },
+              "216x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 277
+              },
+              "256x256": {
+                "gl": 0,
+                "me": 1,
+                "pi": 24,
+                "no": 2
+              },
+              "187x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 21
+              },
+              "202x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 19
+              },
+              "225x225": {
+                "gl": 0,
+                "me": 8,
+                "pi": 0,
+                "no": 5
+              },
+              "210x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 12
+              },
+              "236x236": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 11
+              },
+              "442x442": {
+                "gl": 0,
+                "me": 3,
+                "pi": 1,
+                "no": 2
+              },
+              "455x500": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "201x251": {
+                "gl": 0,
+                "me": 2,
+                "pi": 0,
+                "no": 0
+              },
+              "__other__": {
+                "gl": 0,
+                "me": 111,
+                "pi": 14,
+                "no": 41
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 101,
+            "v": 0.606541595900516,
+            "v_bias_corrected": 0.5182655802740275,
+            "overlap_no_tumor_vs_tumor": 0.16428571428571428,
+            "crosstab_top": {
+              "512x512": {
+                "gl": 254,
+                "me": 188,
+                "pi": 296,
+                "no": 23
+              },
+              "216x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 77
+              },
+              "369x369": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 40
+              },
+              "225x225": {
+                "gl": 0,
+                "me": 7,
+                "pi": 0,
+                "no": 0
+              },
+              "256x256": {
+                "gl": 0,
+                "me": 1,
+                "pi": 4,
+                "no": 0
+              },
+              "442x442": {
+                "gl": 0,
+                "me": 4,
+                "pi": 0,
+                "no": 0
+              },
+              "201x251": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "210x240": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "554x554": {
+                "gl": 0,
+                "me": 3,
+                "pi": 0,
+                "no": 0
+              },
+              "212x237": {
+                "gl": 0,
+                "me": 2,
+                "pi": 0,
+                "no": 0
+              },
+              "228x221": {
+                "gl": 0,
+                "me": 2,
+                "pi": 0,
+                "no": 0
+              },
+              "455x500": {
+                "gl": 0,
+                "me": 2,
+                "pi": 0,
+                "no": 0
+              },
+              "__other__": {
+                "gl": 0,
+                "me": 91,
+                "pi": 0,
+                "no": 0
+              }
+            }
+          }
+        },
+        "pil_mode": {
+          "train": {
+            "n_distinct": 2,
+            "v": 0.60641730367753,
+            "v_bias_corrected": 0.6059829072868766,
+            "overlap_no_tumor_vs_tumor": 0.41927281973048564,
+            "crosstab_top": {
+              "RGB": {
+                "gl": 109,
+                "me": 780,
+                "pi": 760,
+                "no": 1067
+              },
+              "L": {
+                "gl": 1038,
+                "me": 549,
+                "pi": 697,
+                "no": 0
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 2,
+            "v": 0.5229618062440756,
+            "v_bias_corrected": 0.5203432289278473,
+            "overlap_no_tumor_vs_tumor": 0.32325581395348835,
+            "crosstab_top": {
+              "L": {
+                "gl": 189,
+                "me": 160,
+                "pi": 233,
+                "no": 0
+              },
+              "RGB": {
+                "gl": 65,
+                "me": 146,
+                "pi": 67,
+                "no": 140
+              }
+            }
+          }
+        },
+        "n_channels": {
+          "train": {
+            "n_distinct": 2,
+            "v": 0.60641730367753,
+            "v_bias_corrected": 0.6059829072868766,
+            "overlap_no_tumor_vs_tumor": 0.41927281973048564,
+            "crosstab_top": {
+              "3": {
+                "gl": 109,
+                "me": 780,
+                "pi": 760,
+                "no": 1067
+              },
+              "1": {
+                "gl": 1038,
+                "me": 549,
+                "pi": 697,
+                "no": 0
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 2,
+            "v": 0.5229618062440756,
+            "v_bias_corrected": 0.5203432289278473,
+            "overlap_no_tumor_vs_tumor": 0.32325581395348835,
+            "crosstab_top": {
+              "1": {
+                "gl": 189,
+                "me": 160,
+                "pi": 233,
+                "no": 0
+              },
+              "3": {
+                "gl": 65,
+                "me": 146,
+                "pi": 67,
+                "no": 140
+              }
+            }
+          }
+        },
+        "pil_format": {
+          "train": {
+            "n_distinct": 1,
+            "v": 0.0,
+            "v_bias_corrected": 0.0,
+            "overlap_no_tumor_vs_tumor": 1.0,
+            "crosstab_top": {
+              "JPEG": {
+                "gl": 1147,
+                "me": 1329,
+                "pi": 1457,
+                "no": 1067
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 1,
+            "v": 0.0,
+            "v_bias_corrected": 0.0,
+            "overlap_no_tumor_vs_tumor": 1.0,
+            "crosstab_top": {
+              "JPEG": {
+                "gl": 254,
+                "me": 306,
+                "pi": 300,
+                "no": 140
+              }
+            }
+          }
+        },
+        "jpeg_qt_hash": {
+          "train": {
+            "n_distinct": 4,
+            "v": 0.6069299491391769,
+            "v_bias_corrected": 0.6066174067004185,
+            "overlap_no_tumor_vs_tumor": 0.05400915188831865,
+            "crosstab_top": {
+              "8283c333acd40ab5eee5f749ec19eb5f91e90bf9": {
+                "gl": 1038,
+                "me": 549,
+                "pi": 697,
+                "no": 0
+              },
+              "02f5518508ae80c0f2022ea6c440794786507f44": {
+                "gl": 109,
+                "me": 774,
+                "pi": 760,
+                "no": 56
+              },
+              "16c77e93989dd997b90edb40c72ac4c9f0ecccea": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 652
+              },
+              "71b4a9b28504337c7438f25108de1a4b3355123f": {
+                "gl": 0,
+                "me": 6,
+                "pi": 0,
+                "no": 359
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 4,
+            "v": 0.5945736275136896,
+            "v_bias_corrected": 0.5929338605512471,
+            "overlap_no_tumor_vs_tumor": 0.0,
+            "crosstab_top": {
+              "8283c333acd40ab5eee5f749ec19eb5f91e90bf9": {
+                "gl": 189,
+                "me": 160,
+                "pi": 233,
+                "no": 0
+              },
+              "02f5518508ae80c0f2022ea6c440794786507f44": {
+                "gl": 65,
+                "me": 146,
+                "pi": 67,
+                "no": 0
+              },
+              "16c77e93989dd997b90edb40c72ac4c9f0ecccea": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 117
+              },
+              "71b4a9b28504337c7438f25108de1a4b3355123f": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 23
+              }
+            }
+          }
+        },
+        "jpeg_subsampling": {
+          "train": {
+            "n_distinct": 3,
+            "v": 0.44287184206418184,
+            "v_bias_corrected": 0.4422822736277842,
+            "overlap_no_tumor_vs_tumor": 0.41927281973048564,
+            "crosstab_top": {
+              "2": {
+                "gl": 109,
+                "me": 780,
+                "pi": 760,
+                "no": 1015
+              },
+              "-1": {
+                "gl": 1038,
+                "me": 549,
+                "pi": 697,
+                "no": 0
+              },
+              "0": {
+                "gl": 0,
+                "me": 0,
+                "pi": 0,
+                "no": 52
+              }
+            }
+          },
+          "test": {
+            "n_distinct": 3,
+            "v": 0.5695733243756501,
+            "v_bias_corrected": 0.5674993609180689,
+            "overlap_no_tumor_vs_tumor": 0.18953488372093022,
+            "crosstab_top": {
+              "-1": {
+                "gl": 189,
+                "me": 160,
+                "pi": 233,
+                "no": 0
+              },
+              "2": {
+                "gl": 65,
+                "me": 31,
+                "pi": 67,
+                "no": 140
+              },
+              "0": {
+                "gl": 0,
+                "me": 115,
+                "pi": 0,
+                "no": 0
+              }
+            }
+          }
+        }
+      },
+      "numeric": {
+        "file_bytes": {
+          "train": {
+            "per_class": {
+              "gl": {
+                "median": 18701.0,
+                "q1": 16030.0,
+                "q3": 21329.0,
+                "iqr": 5299.0
+              },
+              "me": {
+                "median": 22286.0,
+                "q1": 18623.0,
+                "q3": 26018.0,
+                "iqr": 7395.0
+              },
+              "pi": {
+                "median": 28810.0,
+                "q1": 25308.0,
+                "q3": 33489.0,
+                "iqr": 8181.0
+              },
+              "no": {
+                "median": 17209.0,
+                "q1": 12272.0,
+                "q3": 29399.0,
+                "iqr": 17127.0
+              }
+            },
+            "kruskal_wallis_p": 0.0
+          },
+          "test": {
+            "per_class": {
+              "gl": {
+                "median": 20220.5,
+                "q1": 17693.0,
+                "q3": 22698.75,
+                "iqr": 5005.75
+              },
+              "me": {
+                "median": 20248.0,
+                "q1": 16756.5,
+                "q3": 23595.0,
+                "iqr": 6838.5
+              },
+              "pi": {
+                "median": 26490.0,
+                "q1": 24107.0,
+                "q3": 28565.0,
+                "iqr": 4458.0
+              },
+              "no": {
+                "median": 12660.0,
+                "q1": 10593.0,
+                "q3": 17928.0,
+                "iqr": 7335.0
+              }
+            },
+            "kruskal_wallis_p": 5.3473527777406034e-77
+          }
+        },
+        "jpeg_qt_luma_mean": {
+          "train": {
+            "per_class": {
+              "gl": {
+                "median": 29.03125,
+                "q1": 29.03125,
+                "q3": 29.03125,
+                "iqr": 0.0
+              },
+              "me": {
+                "median": 9.25,
+                "q1": 9.25,
+                "q3": 29.03125,
+                "iqr": 19.78125
+              },
+              "pi": {
+                "median": 9.25,
+                "q1": 9.25,
+                "q3": 29.03125,
+                "iqr": 19.78125
+              },
+              "no": {
+                "median": 29.03125,
+                "q1": 11.5,
+                "q3": 29.03125,
+                "iqr": 17.53125
+              }
+            },
+            "kruskal_wallis_p": 5.4384835247571927e-191
+          },
+          "test": {
+            "per_class": {
+              "gl": {
+                "median": 29.03125,
+                "q1": 9.25,
+                "q3": 29.03125,
+                "iqr": 19.78125
+              },
+              "me": {
+                "median": 29.03125,
+                "q1": 9.25,
+                "q3": 29.03125,
+                "iqr": 19.78125
+              },
+              "pi": {
+                "median": 29.03125,
+                "q1": 29.03125,
+                "q3": 29.03125,
+                "iqr": 0.0
+              },
+              "no": {
+                "median": 29.03125,
+                "q1": 29.03125,
+                "q3": 29.03125,
+                "iqr": 0.0
+              }
+            },
+            "kruskal_wallis_p": 1.4104747232323994e-17
+          }
+        }
+      },
+      "size_differs_by_class": true,
+      "size_differs_by_class_bias_corrected_V_only": true,
+      "flag_details": {
+        "v_ge_0.3": [
+          "width/train V=0.471",
+          "width/test V=0.598",
+          "height/train V=0.471",
+          "height/test V=0.607",
+          "size_pair/train V=0.478",
+          "size_pair/test V=0.607"
+        ],
+        "v_bias_corrected_ge_0.3": [
+          "width/train V_corr=0.446",
+          "width/test V_corr=0.530",
+          "height/train V_corr=0.447",
+          "height/test V_corr=0.538",
+          "size_pair/train V_corr=0.442",
+          "size_pair/test V_corr=0.518"
+        ],
+        "overlap_lt_0.5": [
+          "size_pair/train overlap=0.337",
+          "size_pair/test overlap=0.164"
+        ]
+      },
+      "flag_rule": "size_differs_by_class = any size variable (width, height, width x height) with Cramér's V >= 0.3 (plain, per split) OR no-tumor vs tumor size-pair overlap < 0.5 in any split"
+    },
+    "red_flags": [
+      "FILE-SIZE SHORTCUT RISK: {'v_ge_0.3': ['width/train V=0.471', 'width/test V=0.598', 'height/train V=0.471', 'height/test V=0.607', 'size_pair/train V=0.478', 'size_pair/test V=0.607'], 'v_bias_corrected_ge_0.3': ['width/train V_corr=0.446', 'width/test V_corr=0.530', 'height/train V_corr=0.447', 'height/test V_corr=0.538', 'size_pair/train V_corr=0.442', 'size_pair/test V_corr=0.518'], 'overlap_lt_0.5': ['size_pair/train overlap=0.337', 'size_pair/test overlap=0.164']}",
+      "FILE-PROPERTY SHORTCUT RISK: pil_mode Cramér's V train=0.606, test=0.523; no-tumor vs tumor overlap train=0.419, test=0.323",
+      "FILE-PROPERTY SHORTCUT RISK: jpeg_qt_hash Cramér's V train=0.607, test=0.595; no-tumor vs tumor overlap train=0.054, test=0.000",
+      "FILE-PROPERTY SHORTCUT RISK: jpeg_subsampling Cramér's V train=0.443, test=0.570; no-tumor vs tumor overlap train=0.419, test=0.190"
+    ]
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "969283dd54a40dde7af2dacbe7564b918e6254c3f5ffa3506b0542d3bd06afb7"
+}

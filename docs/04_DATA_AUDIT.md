@@ -59,10 +59,119 @@ Segmentation task: 4,793 image–mask pairs expected (= tumor images).
 - Observed counts vs expected: class and split counts match; plane counts differ (E-1) — see §0, P1.1 block — `reports/metrics/p1_dataset_summary.json` `metrics.counts_vs_paper`
 - Manifest checksum verification: see §0, P1.1 block — `p1_dataset_summary.json` `metrics.release_manifest`
 - Classification ↔ segmentation mapping: see §0, P1.1 block — `reports/metrics/p1_cls_seg_mapping.json`
-- Metadata table columns and dtypes: _TBD_ — `data/processed/metadata.parquet`, `p1_metadata_describe.json`
-- Summary statistics table: _TBD_
+- Metadata table columns and dtypes: see the §1 P1.2 block below (data dictionary) — `data/processed/metadata.parquet`, `p1_metadata_describe.json`
+- Summary statistics table: see the §1 P1.2 block below — `p1_metadata_describe.json`
 - Sample grids: `reports/figures/p1_sample_grid_class_plane.png`, `p1_sample_masks_overlay.png`
-- Type mismatches (colour mode, identical RGB channels, extension vs format, label conflicts, image/mask size): _TBD_ — `p1_type_checks.json`
+- Type mismatches (colour mode, identical RGB channels, extension vs format, label conflicts, image/mask size): see the §1 P1.2 block below — `p1_type_checks.json`
+
+
+### P1.2 — metadata table, summary statistics, type checks (runs P1-AUD-003, P1-AUD-004)
+- **Table:** `data/processed/metadata.parquet`, 6,000 rows × 47 columns (train 5,000, test 1,000); dtypes in `reports/metrics/p1_metadata_describe.json` `metrics.dtypes`. Rows per split × class equal the P1.1 counts (`reports/metrics/p1_metadata_describe.json` `metrics.rows_per_split_class`).
+
+**Data dictionary — `data/processed/metadata.parquet`** (one row per classification image; built by `btmri.data.metadata`; image columns come from PIL/OpenCV on the unmodified file; masks are matched by file stem, D-005)
+
+| Column | dtype | Unit | Meaning / how computed |
+|---|---|---|---|
+| rel_path, basename | str | – | path relative to `data/raw/brisc2025`; file name |
+| split, class_code, plane_code, index | str/int | – | parsed from the file name (`btmri.data.labels`); class `no` = no-tumor |
+| folder_label | str | – | classification folder name (compared with class_code in the type checks) |
+| sha256, file_bytes, ext | str/int | bytes | from `manifest.csv` (file hash, size, extension) |
+| seg_image_rel_path, mask_rel_path | str | – | segmentation copy / mask with the same stem; empty for no-tumor |
+| pil_format, format_matches_ext | str/bool | – | PIL-detected format; True if it agrees with the extension |
+| width, height, aspect | int/int/float | px, w/h | image size and width/height |
+| pil_mode, n_channels | str/int | – | PIL mode (L or RGB), number of bands |
+| rgb_identical, rgb_max_channel_diff | bool/int | 0–255 | all channels equal (True for 1-channel); largest per-pixel channel difference |
+| jpeg_n_qtables, jpeg_qt_luma_mean, jpeg_qt_chroma_mean | Int/float | – | JPEG quantisation tables: count, mean of table 0 (luma) and table 1 (chroma; NaN if only one table) |
+| jpeg_qt_hash | str | – | sha1 of all tables (an export/camera fingerprint) |
+| jpeg_subsampling | Int | code | PIL code: 0 = 4:4:4, 1 = 4:2:2, 2 = 4:2:0, −1 = unknown (grayscale) |
+| int_mean, int_std, int_min, int_max, int_p1, int_p99 | float/int | 0–255 | statistics of the greyscale (`convert("L")`) pixels |
+| near_black_frac | float | fraction | share of pixels ≤ 10 (`near_black_threshold`) |
+| brain_frac | float | fraction of H·W | pixels > 20 (`brain_threshold`) → opening 5×5 → largest 8-connected component area / (H·W). A fixed low threshold is robust on dark-background T1 slices where Otsu can cut dim tissue |
+| otsu_threshold | float | 0–255 | Otsu threshold, reference only |
+| has_mask | bool | – | a segmentation mask exists for this image |
+| mask_area_px, mask_area_pct | Int/float | px, percent of image | foreground = mask > 127 (CLAUDE.md §5); NaN if no mask |
+| mask_n_components | Int | count | 8-connected components of the binarised mask |
+| mask_n_unique_raw, mask_is_binary_raw | Int/bool | – | number of distinct raw values; raw values ⊆ {0,255} or ⊆ {0,1} |
+| mask_nonbinary_px_frac, mask_ambiguous_px | float/Int | fraction, px | extra columns (not in the Brief): share of pixels ∉ {0,255}; pixels with raw value in 32..223 (`mask_ambiguous_band`) |
+| mask_size_matches_image | bool | – | mask (H, W) equals image (H, W) |
+| mask_centroid_x_norm, mask_centroid_y_norm | float | 0–1 | mean column / width, mean row / height of the binarised mask; NaN if no mask or empty |
+| mask_empty | bool | – | has_mask and area 0 (plain bool: False when there is no mask) |
+
+NaN only where expected (jpeg_qt_chroma_mean for single-table grayscale JPEGs; seg/mask columns for no-tumor images). Counts per column: `reports/metrics/p1_metadata_describe.json` `metrics.nan_count_per_column` → seg_image_rel_path 1207, mask_rel_path 1207, jpeg_qt_chroma_mean 2866, mask_area_px 1207, mask_area_pct 1207, mask_n_components 1207, mask_n_unique_raw 1207, mask_is_binary_raw 1207, mask_nonbinary_px_frac 1207, mask_ambiguous_px 1207, mask_size_matches_image 1207, mask_centroid_x_norm 1207, mask_centroid_y_norm 1207.
+
+**Summary statistics (all 6,000 rows; mask columns over the 4,793 tumor rows)** — `reports/metrics/p1_metadata_describe.json` `metrics.describe_overall`
+
+| Column | n | mean | std | min | median | max |
+|---|---|---|---|---|---|---|
+| width | 6,000 | 473 | 97 | 174 | 512 | 1365 |
+| height | 6,000 | 484 | 72 | 195 | 512 | 1427 |
+| aspect | 6,000 | 0.969 | 0.110 | 0.507 | 1.000 | 1.610 |
+| file_bytes | 6,000 | 23250 | 10022 | 4919 | 22460 | 252827 |
+| int_mean | 6,000 | 44.5 | 13.7 | 13.7 | 43.5 | 137.8 |
+| int_std | 6,000 | 44.6 | 9.0 | 20.8 | 43.5 | 91.4 |
+| int_p1 | 6,000 | 0.3 | 2.1 | 0.0 | 0.0 | 47.0 |
+| int_p99 | 6,000 | 173.7 | 28.0 | 82.0 | 173.0 | 255.0 |
+| near_black_frac | 6,000 | 0.428 | 0.150 | 0.000 | 0.436 | 0.821 |
+| brain_frac | 6,000 | 0.522 | 0.130 | 0.107 | 0.522 | 1.000 |
+| otsu_threshold | 6,000 | 49.6 | 13.3 | 21.0 | 48.0 | 166.0 |
+| mask_area_px | 4,793 | 4132 | 3749 | 23 | 3199 | 73320 |
+| mask_area_pct | 4,793 | 1.69 | 1.50 | 0.01 | 1.26 | 17.35 |
+| mask_n_components | 4,793 | 1.06 | 0.27 | 1.00 | 1.00 | 5.00 |
+| mask_centroid_x_norm | 4,793 | 0.497 | 0.102 | 0.153 | 0.498 | 0.793 |
+| mask_centroid_y_norm | 4,793 | 0.461 | 0.121 | 0.124 | 0.462 | 0.794 |
+
+Train medians per class — `reports/metrics/p1_metadata_describe.json` `metrics.describe_by_split_class`
+
+| split/class | n | file_bytes | brain_frac | int_mean | mask_area_pct |
+|---|---|---|---|---|---|
+| train/gl | 1147 | 18,701 | 0.440 | 31.9 | 1.56 |
+| train/me | 1329 | 22,286 | 0.485 | 40.7 | 1.67 |
+| train/no | 1067 | 17,209 | 0.520 | 50.0 | – |
+| train/pi | 1457 | 28,810 | 0.631 | 49.8 | 0.90 |
+
+- **Brain-area estimate:** 24 images have brain_frac < 0.20 (candidates for the P2 crop fallback, D-004) — `reports/metrics/p1_metadata_describe.json` `metrics.brain_frac_below_0.20`.
+- **Colour mode / type mismatches** — `reports/metrics/p1_type_checks.json`:
+  - All 6,000 classification files are JPEG and agree with their extension (format mismatches 0); folder-vs-filename class mismatches 0; invalid plane codes 0.
+  - 3,134 of 3,134 RGB-stored images have identical channels (non-identical RGB: 0; largest channel difference 0), so colour carries no information, but the **storage mode itself differs by class** (table below).
+  - Masks: size mismatches 0; empty masks 0; no-tumor images with a mask 0; tumor images without a mask 0; masks with more than one component 238 (max 5).
+  - **Raw masks are not strictly binary:** 4,793 of 4,793 masks contain 10–18 distinct values (PNG edge ringing near 0 and 255; at most 4.70% of pixels). Masks with a pixel in the ambiguous band [32, 223]: 0, so binarising at 127 is stable. P2 must binarise (D-013 / CLAUDE.md §5); nothing is repaired in `data/raw`.
+
+| split | class | L (greyscale) | RGB |
+|---|---|---|---|
+| train | gl | 1038 | 109 |
+| train | me | 549 | 780 |
+| train | pi | 697 | 760 |
+| train | no | 0 | 1067 |
+| test | gl | 189 | 65 |
+| test | me | 160 | 146 |
+| test | pi | 233 | 67 |
+| test | no | 0 | 140 |
+
+- **Shortcut check on file properties (RED FLAGS, reported not fixed)** — `reports/metrics/p1_type_checks.json` `metrics.shortcut_check`. Cramér's V of the property against the 4-class label (train / test); overlap = histogram intersection of no-tumor vs pooled tumor distribution (1 = identical):
+
+| Property | distinct values (train / test) | Cramér's V | V bias-corrected | no-tumor vs tumor overlap |
+|---|---|---|---|---|
+| width | 116 / 79 | 0.471 / 0.598 | 0.446 / 0.530 | 0.342 / 0.168 |
+| height | 116 / 80 | 0.471 / 0.607 | 0.447 / 0.538 | 0.343 / 0.164 |
+| size_pair | 167 / 101 | 0.478 / 0.607 | 0.442 / 0.518 | 0.337 / 0.164 |
+| pil_mode | 2 / 2 | 0.606 / 0.523 | 0.606 / 0.520 | 0.419 / 0.323 |
+| jpeg_qt_hash | 4 / 4 | 0.607 / 0.595 | 0.607 / 0.593 | 0.054 / 0.000 |
+| jpeg_subsampling | 3 / 3 | 0.443 / 0.570 | 0.442 / 0.567 | 0.419 / 0.190 |
+| pil_format | 1 / 1 | 0.000 / 0.000 | 0.000 / 0.000 | 1.000 / 1.000 |
+
+  - `size_differs_by_class` = **True** (rule: size_differs_by_class = any size variable (width, height, width x height) with Cramér's V >= 0.3 (plain, per split) OR no-tumor vs tumor size-pair overlap < 0.5 in any split). The bias-corrected V also exceeds 0.3 (`size_differs_by_class_bias_corrected_V_only` = True), so the flag does not come from sparse tables.
+  - JPEG quantisation tables and chroma subsampling separate no-tumor from tumor images almost completely (table overlap 0.054 train / 0.000 test); colour mode V is 0.606 / 0.523. Image width, height and file bytes also differ by class (next table). These are properties of how the images were exported, not of anatomy, so a network could learn them. Quantifying this with probes is the later P1 shortcut-probe task; P2 standardisation (crop, resize, re-encode) must be designed with it in mind. Statistical significance here only says the classes differ; V and overlap say by how much.
+
+| Property | split | gl median (IQR) | me | pi | no | Kruskal–Wallis p |
+|---|---|---|---|---|---|---|
+| file_bytes | train | 18,701.0 (5,299.0) | 22,286.0 (7,395.0) | 28,810.0 (8,181.0) | 17,209.0 (17,127.0) | 0.00e+00 |
+| file_bytes | test | 20,220.5 (5,005.8) | 20,248.0 (6,838.5) | 26,490.0 (4,458.0) | 12,660.0 (7,335.0) | 5.35e-77 |
+| jpeg_qt_luma_mean | train | 29.0 (0.0) | 9.2 (19.8) | 9.2 (19.8) | 29.0 (17.5) | 5.44e-191 |
+| jpeg_qt_luma_mean | test | 29.0 (19.8) | 29.0 (19.8) | 29.0 (0.0) | 29.0 (0.0) | 1.41e-17 |
+
+*Figure captions:*
+- `reports/figures/p1_sample_grid_class_plane.png` — 3 random train images per class (rows) × plane (column groups); tile = name, width×height, PIL mode. The no-tumor images visibly differ from the tumor images in size (several smaller, non-square crops) and contrast.
+- `reports/figures/p1_sample_masks_overlay.png` — 2 random train images per tumor class × plane with the mask contour (vermillion) and centroid (blue ×); tile = mask area as % of image. Masks follow the visible lesion; some glioma masks have several parts.
 
 ## 2. Duplicates (rubric step 2)
 - Exact duplicates (sha256/MD5): within train _TBD_, within test _TBD_, train↔test _TBD_ — `p1_duplicates_exact.json`

@@ -7,10 +7,10 @@ not a pipeline action.
 ## Step 1 — Load & explore
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
-| Load data | Index all files into a per-image metadata table; verify against manifest sha256 and paper counts | `data/processed/metadata.parquet`; `reports/metrics/p1_dataset_summary.json` | P1 | Planned (manifest + counts: P1.1, data_manifest_hash 2f7c2bfb) |
-| Shape / types / summary stats | Columns + dtypes; describe() of numeric features (H, W, aspect, channels, file size, mean/std intensity, brain-area fraction, mask area) | `p1_metadata_describe.json`; 04_DATA_AUDIT §1 table | P1 | Planned |
-| Inspect samples | Grid per class × plane; mask overlays | `reports/figures/p1_sample_grid_class_plane.png`, `p1_sample_masks_overlay.png` | P1 | Planned |
-| Detect type mismatches | RGB-stored grayscale (identical channels?), colour mode, file format vs extension, folder label vs filename label, plane-code validity, image/mask size mismatch | `p1_type_checks.json` | P1 | Planned |
+| Load data | Index all files into a per-image metadata table; verify against manifest sha256 and paper counts | `data/processed/metadata.parquet`; `reports/metrics/p1_dataset_summary.json` | P1 | Done (P1.1 5a9ba02, P1.2) |
+| Shape / types / summary stats | Columns + dtypes; describe() of numeric features (H, W, aspect, channels, file size, mean/std intensity, brain-area fraction, mask area) | `p1_metadata_describe.json`; 04_DATA_AUDIT §1 table | P1 | Done (P1.2) |
+| Inspect samples | Grid per class × plane; mask overlays | `reports/figures/p1_sample_grid_class_plane.png`, `p1_sample_masks_overlay.png` | P1 | Done (P1.2) |
+| Detect type mismatches | RGB-stored grayscale (identical channels?), colour mode, file format vs extension, folder label vs filename label, plane-code validity, image/mask size mismatch | `p1_type_checks.json` | P1 | Done (P1.2) |
 
 ## Step 2 — Duplicates
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |

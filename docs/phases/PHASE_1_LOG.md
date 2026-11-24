@@ -35,3 +35,28 @@ Class counts and split totals match the paper exactly; the plane totals derived 
 - A `touch` permission test created an empty stray file in `data/raw/brisc2025/` (while still writable); removed at once, before the final `make data` + chmod. Data files untouched (manifest hash unchanged).
 
 **Test set touched:** no. No model run (no row in `03_EXPERIMENTS.md`).
+
+## 2026-11-24 — P1.2 Metadata table, type checks, summary stats, sample grids — STATUS: DONE
+Run IDs: P1-AUD-003 (`p1_metadata_describe.json`), P1-AUD-004 (`p1_type_checks.json`). Decisions used: D-003, D-005, D-012, D-017.
+
+**Traceability fix (step 0).** Every metrics JSON now also stores `code_hash` (`btmri.utils.metrics_io` → `btmri.utils.code_hash`; CLI `python -m btmri.utils.code_hash`). Definition: sha256 over the sorted lines `<path> <sha256(content)>` of all git-tracked files under `src/`, `configs/`, `tests/` plus the `Makefile`, read from the working tree at run time. **Meaning: code_hash in a JSON equals code_hash recomputed at the task's commit ⇒ that commit's code produced it.** `git_hash`/`git_dirty` are unchanged. The two P1.1 JSONs were regenerated; their `metrics` sections are byte-identical to before (checked by dumping both with sorted keys). New files must be at least staged to count, so JSONs are generated after `git add`.
+
+**Built:** `data/processed/metadata.parquet` (6,000 × 47; `btmri.data.metadata`), `btmri.audit.{describe,type_checks,sample_figures}`, Makefile targets `metadata` and `audit` (audit = metadata + describe + type_checks + sample figures; grows in P1.3+). Tests: 49 pass (5 new in `tests/test_metadata_features.py`: disk brain_frac and near-black, two-square mask components/area/centroid, non-binary / size-mismatch / empty masks, RGB identical, code_hash stable).
+
+**Local choices (with reasons)**
+- brain_threshold = 20 (allowed 10–45), opening kernel 5, near-black threshold 10: a fixed low threshold is robust on dark-background T1 slices, where Otsu can cut dim tissue; Otsu is kept as the reference column `otsu_threshold`.
+- Two extra columns not in the Brief: `mask_nonbinary_px_frac`, `mask_ambiguous_px` (config `mask_ambiguous_band` 32..223). Reason: strict "binary raw" is false for every mask, so we needed to show it is only edge ringing and that binarising at 127 is stable.
+- `mask_empty` is a plain bool (False when there is no mask) since it is defined as a conjunction; all other mask_* columns are NaN without a mask.
+- Mask centroid is normalised by the mask's own size (identical to the image size: 0 mismatches).
+- Cramér's V reported plain (as the Brief asks) and Bergsma bias-corrected. First version used scipy `association(correction=True)` as "bias-corrected"; that only applies Yates to 2×2 tables, so it was identical to plain V. Found and replaced with a proper implementation before any number was used.
+- `json_safe` added to `metrics_io` (numpy types to Python, NaN to null).
+
+**Findings (numbers: see `04_DATA_AUDIT.md` §1 and the JSONs)**
+- All type checks clean: 6,000 JPEG files agree with extension; 0 folder/filename class mismatches; 0 invalid planes; 0 mask size mismatches; 0 empty masks; no-tumor images with masks 0; every tumor image has a mask.
+- Raw masks are not strictly binary (all 4,793; 10–18 distinct values, PNG edge ringing); 0 masks have pixels in the 32..223 band, so >127 binarisation is stable.
+- **RED FLAG (reported, not stopped, per Sub-Director): file-property shortcuts.** Image size differs systematically by class (width/height/size-pair Cramér's V 0.47–0.61, bias-corrected 0.44–0.54; no-tumor vs tumor size overlap 0.34 train / 0.16 test). Colour mode: all no-tumor images are RGB-stored, many tumor images are greyscale (V 0.61 / 0.52). JPEG quantisation-table hash and subsampling separate no-tumor from tumor almost completely (table overlap 0.054 / 0.0). Colour channels themselves carry nothing (all RGB images have identical channels). Implication for P2: standardise size/mode/encoding; for P1: the shortcut probes will quantify it. 
+- 24 images have brain_frac < 0.20 (candidates for P2's crop fallback, D-004).
+
+**Problems / fixes:** none blocking. Progress bar in the metadata build limited with `mininterval` to keep logs short.
+
+**Test set touched:** no (metadata/type checks read test images only for descriptive statistics; nothing fitted). No model run, no row in `03_EXPERIMENTS.md`.

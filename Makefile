@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: env-check test data audit preprocess splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -18,5 +18,15 @@ data:
 	$(PY) -m btmri.audit.p1_counts_figure --config configs/audit.yaml
 	chmod -R a-w data/raw/brisc2025
 
-audit preprocess splits train-cls train-plane train-seg eval xai app reproduce:
+# P1.2: one row per classification image -> data/processed/metadata.parquet
+metadata:
+	$(PY) -m btmri.data.metadata --config configs/audit.yaml
+
+# P1 audit steps so far (grows in P1.3+): metadata table, summary stats, type checks, sample figures
+audit: metadata
+	$(PY) -m btmri.audit.describe --config configs/audit.yaml
+	$(PY) -m btmri.audit.type_checks --config configs/audit.yaml
+	$(PY) -m btmri.audit.sample_figures --config configs/audit.yaml
+
+preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"

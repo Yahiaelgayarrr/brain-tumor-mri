@@ -2,8 +2,8 @@
   "run_id": "P1-AUD-002",
   "phase": 1,
   "task": "AUD",
-  "timestamp": "2026-11-24T21:54:49+02:00",
-  "git_hash": "ce7cd16",
+  "timestamp": "2026-11-24T22:04:03+02:00",
+  "git_hash": "5a9ba02",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -111,6 +111,19 @@
     },
     "index": {
       "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
     }
   },
   "seed": 42,
@@ -175,5 +188,6 @@
     "torch": "2.15.0+cu132",
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
-  }
+  },
+  "code_hash": "969283dd54a40dde7af2dacbe7564b918e6254c3f5ffa3506b0542d3bd06afb7"
 }

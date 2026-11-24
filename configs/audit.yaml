@@ -44,3 +44,12 @@ mapping:
   pixel_compare_workers: 8
 index:
   workers: 8
+metadata:
+  brain_threshold: 20        # allowed 10-45 (Brief). Fixed low threshold: robust on dark-background T1 slices; Otsu kept as reference column
+  brain_open_kernel: 5       # morphological opening kernel (px) before the largest-component step
+  near_black_threshold: 10   # pixel <= this counts as near-black
+  mask_binarize: 127         # CLAUDE.md §5: mask > 127 is foreground
+  mask_ambiguous_band: [32, 223]   # raw values inside this band are 'ambiguous' (extra column mask_ambiguous_px)
+  n_workers: 8
+  sample_seed: 42
+  parquet: data/processed/metadata.parquet
