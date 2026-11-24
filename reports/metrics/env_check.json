@@ -2,9 +2,9 @@
   "run_id": "P0-ENV-001",
   "phase": 0,
   "task": "ENV",
-  "timestamp": "2026-11-24T18:08:31+02:00",
-  "git_hash": null,
-  "git_dirty": true,
+  "timestamp": "2026-11-24T18:13:54+02:00",
+  "git_hash": "3824139",
+  "git_dirty": false,
   "config": {
     "amp_dtype": "torch.bfloat16"
   },
@@ -25,7 +25,7 @@
       "bf16_supported": true,
       "cpu_count": 20,
       "ram_total_gib": 23.5,
-      "ram_available_gib": 19.0,
+      "ram_available_gib": 19.4,
       "disk_free_gib": 890.7,
       "library_versions": {
         "torch": "2.15.0+cu132",
@@ -55,8 +55,8 @@
       "a_cuda_matmul_4096": {
         "pass": true,
         "message": "ok",
-        "fp32_ms": 17.681016599999566,
-        "autocast_ms": 60.908289100007096,
+        "fp32_ms": 30.618379899988213,
+        "autocast_ms": 55.59562469998127,
         "autocast_dtype": "torch.bfloat16"
       },
       "b_efficientnet_b0_fwd_bwd": {
@@ -68,7 +68,7 @@
           4
         ],
         "peak_vram_mib": 1869.8,
-        "step_s": 3.799
+        "step_s": 1.672
       },
       "c_resnet50_fwd_bwd": {
         "pass": true,
@@ -79,7 +79,7 @@
           4
         ],
         "peak_vram_mib": 2041.2,
-        "step_s": 0.407
+        "step_s": 0.357
       },
       "d_smp_unet_resnet34_fwd_bwd": {
         "pass": true,
@@ -92,7 +92,7 @@
           256
         ],
         "peak_vram_mib": 592.8,
-        "step_s": 0.188
+        "step_s": 0.106
       },
       "e_albumentations_image_mask": {
         "pass": true,

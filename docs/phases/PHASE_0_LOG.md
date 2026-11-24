@@ -24,3 +24,8 @@
 
 **Problems / fixes**
 - Interpreter blocker (above) resolved by A7.
+
+## 2026-11-24 — P0.2 Director review: ACCEPTED
+- Director accepted P0 (commit 3824139). Tag `p0` created.
+- `make env-check` re-run on the committed tree: `reports/metrics/env_check.json` now has git_hash 3824139, git_dirty false; all checks a–h pass.
+- Director edits applied verbatim to `docs/01_PLAN.md` and `docs/DIRECTOR_STATE.md`.

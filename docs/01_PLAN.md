@@ -9,7 +9,7 @@ All dates below are re-based. The lost time is absorbed by the cut list, never b
 | Phase | Name | Dates | Sub-Director (model / effort) | Builder default effort | Status | Git tag |
 |---|---|---|---|---|---|---|
 | Setup | Director Steps A–D (charter, plan, decisions, CLAUDE.md, briefs) | Nov 23 | — | — | Done | — |
-| P0 | Repo scaffolding, docs, environment check | Nov 24 (PM, ≤ 2 h) | None: Director gives the Claude Code prompt directly | medium | In progress | `p0` |
+| P0 | Repo scaffolding, docs, environment check | Nov 24 (PM, ≤ 2 h) | None: Director gives the Claude Code prompt directly | medium | Done ✅ (accepted 2026-11-24) | `p0` |
 | P1 | Data acquisition + audit (8 rules, duplicates, shortcut probe) | Nov 24 (evening) – Nov 25 (midday) | Opus 5.5 / high | high for duplicate & probe code, medium otherwise | Not started | `p1` |
 | P2 | Preprocessing, grouped splits, clean test, data loaders | Nov 25 (PM) – Nov 26 (AM) | Opus 5.5 / medium | high for split/leakage code, medium otherwise | Not started | `p2` |
 | P3 | Classification (Model A) + plane classifier (Model C), calibration, threshold | Nov 26 – Nov 27 | Opus 5.5 / high | high for training loop & metrics | Not started | `p3` |
@@ -147,3 +147,4 @@ documentation, reproducibility, the disclaimer.
 |---|---|
 | 2026-11-23 | Director session started; dates re-based (−1 day); Steps A–D delivered (charter, plan, decisions, rubric map, CLAUDE.md, skeletons, P0 prompt, Phase 1 brief + Sub-Director prompt); literature verified |
 | 2026-11-24 | Docs packaged by Director with amendments A1–A6 applied; P0 started (afternoon) |
+| 2026-11-24 | P0 accepted (commit 3824139 + env provenance fix, tag p0); amendment A7 (project .venv); P1 starts |

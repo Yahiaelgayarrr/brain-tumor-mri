@@ -7,13 +7,13 @@ Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
 - All docs packaged by the Director with amendments A1–A6 already applied; P0 started 2026-11-24 afternoon.
 - Repo location: `~/projects/brain-tumor-mri` inside WSL (not the Windows folder `C:\Users\yahia\projects`). Private GitHub repo `brain-tumor-mri` created in P0 via `gh`.
 - Schedule re-based: P0 Nov 24 PM; P1 Nov 24 evening – Nov 25 midday. Main deadline Dec 1, final Dec 15 (unchanged).
-- No phase accepted yet.
+- P0 accepted 2026-11-24 (tag `p0`). Repo: https://github.com/Yahiaelgayarrr/brain-tumor-mri (private). Env: .venv Python 3.11.18, torch 2.15.0+cu132, bf16 OK, RAM 23.5 GiB, peak VRAM ≤ 2.1 GiB for B0/R50 at batch 32.
 
 ## 2. Phase status
 | Phase | Dates | Status |
 |---|---|---|
-| P0 | Nov 24 PM | In progress |
-| P1 | Nov 24 evening – Nov 25 midday | Not started |
+| P0 | Nov 24 PM | Accepted ✅ |
+| P1 | Nov 24 evening – Nov 25 midday | In progress |
 | P2 | Nov 25 – 26 | Not started |
 | P3 | Nov 26 – 27 | Not started |
 | P4 | Nov 28 – 29 | Not started |
@@ -73,5 +73,5 @@ Last updated: 2026-11-24 ~16:50 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. P0 by Builder (Nov 24 PM) → Director reviews P0 SUMMARY → tag p0 → Phase 1 Sub-Director chat.
+1. Phase 1 Sub-Director chat (Opus 5.5, high) → P1 short report to Director by Nov 25 12:00.
 2. User: Kaggle token installed in `~/.kaggle/` before P1; optional `.wslconfig` memory=20GB.
