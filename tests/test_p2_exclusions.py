@@ -32,7 +32,7 @@ def test_exclusions_ten_unique_valid_rows(meta, excl):
 
 
 def test_metadata_columns_and_flags(meta, excl):
-    assert meta.shape == (6000, 59) and list(meta.columns[53:]) == ex.NEW_COLS
+    assert len(meta) == 6000 and list(meta.columns[53:59]) == ex.NEW_COLS   # later P2 tasks append after these
     assert set(meta.loc[meta["is_excluded"], "basename"]) == set(excl["basename"])
     assert int(meta["plane_label_noisy"].sum()) == 43
 
@@ -78,5 +78,5 @@ def test_builder_is_idempotent(meta, excl):
     ex.run(CFG)
     assert (PROC / "exclusions.csv").read_bytes() == before_csv
     after = pd.read_parquet(PROC / "metadata.parquet")
-    assert after.shape == (6000, 59)
+    assert list(after.columns) == list(meta.columns)
     pd.testing.assert_frame_equal(after[ex.NEW_COLS], before_cols)

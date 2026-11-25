@@ -235,9 +235,10 @@ def load_json(p: Path) -> dict:
 def run(cfg: dict) -> dict:
     meta_path = repo_path(cfg["paths"]["metadata_parquet"])
     meta = pd.read_parquet(meta_path)
-    meta = meta[[c for c in meta.columns if c not in NEW_COLS]]            # idempotent: drop previous P2.1 columns
-    if meta.shape != (6000, N_P1_COLS):
-        raise Stop(f"metadata shape {meta.shape} != (6000, {N_P1_COLS})")
+    later = meta[[c for c in meta.columns[N_P1_COLS:] if c not in NEW_COLS]]   # columns added by later P2 tasks stay in place after ours
+    meta = meta.iloc[:, :N_P1_COLS]                                          # idempotent: our six columns are rebuilt below
+    if meta.shape != (6000, N_P1_COLS) or any(c in NEW_COLS for c in meta.columns):
+        raise Stop(f"metadata shape {meta.shape} != (6000, {N_P1_COLS}) or P2.1 columns inside the P1 block")
     ex = cfg["exclusions"]
     excl = build_exclusions(meta, cfg)
     excl.to_csv(repo_path(cfg["paths"]["processed_dir"]) / "exclusions.csv", index=False)
@@ -253,10 +254,10 @@ def run(cfg: dict) -> dict:
     new["dedup_group"] = dd["dedup_group"].to_numpy()
     new["dedup_drop"] = dd["dedup_drop"].to_numpy().astype(bool)
     new["dedup_kept_basename"] = dd["dedup_kept_basename"].to_numpy()
-    out = pd.concat([meta, new], axis=1)
+    out = pd.concat([meta, new, later], axis=1)
     out.to_parquet(meta_path, index=False)
     chk = pd.read_parquet(meta_path)
-    assert chk.shape == (6000, N_P1_COLS + len(NEW_COLS)) and list(chk.columns[N_P1_COLS:]) == NEW_COLS
+    assert len(chk) == 6000 and list(chk.columns[N_P1_COLS:N_P1_COLS + len(NEW_COLS)]) == NEW_COLS
     return {"meta": chk, "excl": excl, "noisy": noisy_rep, "dedup": dres, "pix_n_unique": len(set(pix))}
 
 

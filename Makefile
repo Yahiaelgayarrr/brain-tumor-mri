@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -56,7 +56,11 @@ probes-test:
 exclusions:
 	$(PY) -m btmri.preprocessing.exclusions --config configs/preprocess.yaml
 
-preprocess splits train-cls train-plane train-seg eval xai app reproduce:
+# P2.2: D-004 standardization (depends on exclusions)
+preprocess: exclusions
+	$(PY) -m btmri.preprocessing.standardize --config configs/preprocess.yaml
+
+splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)

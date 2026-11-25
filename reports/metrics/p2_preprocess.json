@@ -1,0 +1,834 @@
+{
+  "run_id": "P2-PRE-003",
+  "phase": 2,
+  "task": "PRE",
+  "timestamp": "2026-11-25T16:21:42+02:00",
+  "git_hash": "2b904ac",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "expected": {
+        "total": 10,
+        "train": 6,
+        "test": 4,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 2,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 2
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "all_6000",
+  "metrics": {
+    "parameters": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127
+    },
+    "interpolation_rule": "INTER_AREA when the padded side > 256 (shrinking), INTER_LINEAR when < 256 (enlarging), 'none' when == 256; masks nearest",
+    "n_images_processed": 6000,
+    "n_masks_processed": 4793,
+    "n_excluded_and_dropped_also_processed": {
+      "excluded": 10,
+      "dedup_drop": 38
+    },
+    "fallback": {
+      "n": 0,
+      "by_reason": {},
+      "per_split_class": {
+        "train": {
+          "gl": 0,
+          "me": 0,
+          "pi": 0,
+          "no": 0
+        },
+        "test": {
+          "gl": 0,
+          "me": 0,
+          "pi": 0,
+          "no": 0
+        }
+      },
+      "basenames": []
+    },
+    "mask_pixels_lost_total": 0,
+    "masks_emptied_after_resize": 0,
+    "area_ratio": {
+      "definition": "mask_px_processed / (mask_px_raw * scale^2)",
+      "min": 0.8718367866847825,
+      "median": 0.999974402534496,
+      "max": 1.0467864371634819,
+      "n_outside_0.8_1.25": 0,
+      "min_basename": "brisc2025_train_02221_me_sa_t1.jpg",
+      "max_basename": "brisc2025_train_00979_gl_sa_t1.jpg"
+    },
+    "scale": {
+      "min": 0.1855072463768116,
+      "median": 0.565121412803532,
+      "max": 1.673202614379085
+    },
+    "interpolation_per_split_class": {
+      "train": {
+        "gl": {
+          "area": 1146,
+          "linear": 1
+        },
+        "me": {
+          "area": 1280,
+          "linear": 49
+        },
+        "pi": {
+          "area": 1431,
+          "linear": 17,
+          "none": 9
+        },
+        "no": {
+          "area": 1000,
+          "linear": 65,
+          "none": 2
+        }
+      },
+      "test": {
+        "gl": {
+          "area": 254
+        },
+        "me": {
+          "area": 254,
+          "linear": 52
+        },
+        "pi": {
+          "area": 296,
+          "linear": 3,
+          "none": 1
+        },
+        "no": {
+          "area": 130,
+          "linear": 10
+        }
+      }
+    },
+    "crop_is_noop_per_split_class": {
+      "train": {
+        "gl": 9,
+        "me": 62,
+        "pi": 277,
+        "no": 56
+      },
+      "test": {
+        "gl": 4,
+        "me": 46,
+        "pi": 46,
+        "no": 2
+      }
+    },
+    "crop_is_noop_total": 502,
+    "fg_outside_crop_frac": {
+      "n_gt_1pct": 98,
+      "n_gt_5pct": 12,
+      "per_split_class_gt_1pct": {
+        "train": {
+          "gl": 21,
+          "me": 24,
+          "pi": 2,
+          "no": 36
+        },
+        "test": {
+          "gl": 1,
+          "me": 11,
+          "pi": 1,
+          "no": 2
+        }
+      },
+      "max": 0.12025650798745545,
+      "top10": [
+        {
+          "basename": "brisc2025_train_02732_no_ax_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.12025650798745545
+        },
+        {
+          "basename": "brisc2025_train_03461_no_sa_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.0764291072768192
+        },
+        {
+          "basename": "brisc2025_train_03457_no_sa_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.07481554471388402
+        },
+        {
+          "basename": "brisc2025_train_03140_no_sa_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.07333009958056325
+        },
+        {
+          "basename": "brisc2025_train_03139_no_sa_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.07328800686022295
+        },
+        {
+          "basename": "brisc2025_train_02697_no_ax_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.06722918331157317
+        },
+        {
+          "basename": "brisc2025_train_03459_no_sa_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.06680558960529541
+        },
+        {
+          "basename": "brisc2025_train_02724_no_ax_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.06514450079994553
+        },
+        {
+          "basename": "brisc2025_train_02631_no_ax_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.06337874159617922
+        },
+        {
+          "basename": "brisc2025_train_02701_no_ax_t1.jpg",
+          "split": "train",
+          "class_code": "no",
+          "fg_outside_crop_frac": 0.06147856798844116
+        }
+      ]
+    },
+    "contour_area_frac": {
+      "min": 0.1372852325439453,
+      "median": 0.5568204371437013
+    },
+    "low_brain_frac_images": {
+      "threshold": 0.2,
+      "n": 24,
+      "images": [
+        {
+          "basename": "brisc2025_train_03135_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.10749774164408311,
+          "box": [
+            37,
+            98,
+            179,
+            277
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02544_no_ax_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.10766084512696979,
+          "box": [
+            39,
+            91,
+            180,
+            303
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_test_00589_no_ax_t1.jpg",
+          "class": "no",
+          "split": "test",
+          "brain_frac": 0.11952976011241594,
+          "box": [
+            45,
+            85,
+            179,
+            289
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_test_00660_no_co_t1.jpg",
+          "class": "no",
+          "split": "test",
+          "brain_frac": 0.13029458998293686,
+          "box": [
+            38,
+            85,
+            175,
+            299
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_test_00659_no_co_t1.jpg",
+          "class": "no",
+          "split": "test",
+          "brain_frac": 0.13029458998293686,
+          "box": [
+            38,
+            85,
+            175,
+            299
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03137_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.13060825052694972,
+          "box": [
+            33,
+            66,
+            176,
+            306
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_test_00656_no_co_t1.jpg",
+          "class": "no",
+          "split": "test",
+          "brain_frac": 0.13560172638763424,
+          "box": [
+            38,
+            76,
+            179,
+            299
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03124_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.13789772156980828,
+          "box": [
+            31,
+            46,
+            186,
+            294
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_00754_gl_co_t1.jpg",
+          "class": "gl",
+          "split": "train",
+          "brain_frac": 0.13821792602539062,
+          "box": [
+            154,
+            137,
+            385,
+            358
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 1501,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03127_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.15699337548931044,
+          "box": [
+            29,
+            69,
+            186,
+            318
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02880_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.1587373281140219,
+          "box": [
+            44,
+            43,
+            179,
+            316
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_01498_me_ax_t1.jpg",
+          "class": "me",
+          "split": "train",
+          "brain_frac": 0.1616973876953125,
+          "box": [
+            159,
+            127,
+            373,
+            400
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 616,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03459_no_sa_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.16310837905127018,
+          "box": [
+            48,
+            86,
+            315,
+            272
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02484_no_ax_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.16340459700893306,
+          "box": [
+            9,
+            6,
+            209,
+            355
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02348_me_sa_t1.jpg",
+          "class": "me",
+          "split": "train",
+          "brain_frac": 0.16756057739257812,
+          "box": [
+            134,
+            112,
+            360,
+            403
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 10598,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02535_no_ax_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.16901284753588278,
+          "box": [
+            40,
+            99,
+            182,
+            326
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03159_no_sa_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.17708448087190898,
+          "box": [
+            51,
+            72,
+            313,
+            319
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03157_no_sa_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.17898664081491764,
+          "box": [
+            44,
+            70,
+            293,
+            313
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03456_no_sa_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.18337850045167117,
+          "box": [
+            48,
+            75,
+            313,
+            312
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02885_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.1878324801766536,
+          "box": [
+            48,
+            42,
+            173,
+            289
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_03455_no_sa_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.19056117390442198,
+          "box": [
+            33,
+            73,
+            312,
+            306
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_02879_no_co_t1.jpg",
+          "class": "no",
+          "split": "train",
+          "brain_frac": 0.1948610929959567,
+          "box": [
+            33,
+            58,
+            157,
+            301
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_train_00611_gl_co_t1.jpg",
+          "class": "gl",
+          "split": "train",
+          "brain_frac": 0.199371337890625,
+          "box": [
+            140,
+            145,
+            387,
+            463
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 1088,
+          "mask_px_outside_crop": 0
+        },
+        {
+          "basename": "brisc2025_test_00562_no_ax_t1.jpg",
+          "class": "no",
+          "split": "test",
+          "brain_frac": 0.19975158084914182,
+          "box": [
+            6,
+            1,
+            207,
+            359
+          ],
+          "fallback": false,
+          "fallback_reason": null,
+          "mask_px_raw": 0,
+          "mask_px_outside_crop": 0
+        }
+      ]
+    },
+    "annotation_agreement": {
+      "label": "annotation agreement on identical images (an upper reference for segmentation Dice), not a model result",
+      "all_pairs": {
+        "n": 29,
+        "mean": 0.9783662358438103,
+        "median": 1.0,
+        "min": 0.8926972758664791,
+        "iou_mean": 0.9590747288489919,
+        "iou_median": 1.0,
+        "iou_min": 0.8061908061908062
+      },
+      "differing_pairs": {
+        "n": 14,
+        "mean": 0.9551872028193216,
+        "median": 0.9650142210335535,
+        "min": 0.8926972758664791,
+        "iou_mean": 0.9152262240443402,
+        "iou_median": 0.932397579290897,
+        "iou_min": 0.8061908061908062
+      },
+      "n_identical": 15,
+      "differing_list": [
+        {
+          "dropped": "brisc2025_train_01277_me_ax_t1.jpg",
+          "kept": "brisc2025_train_01276_me_ax_t1.jpg",
+          "class": "me",
+          "dice": 0.8926972758664791,
+          "iou": 0.8061908061908062,
+          "identical": false,
+          "area_dropped": 8433,
+          "area_kept": 7205
+        },
+        {
+          "dropped": "brisc2025_train_04594_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04494_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9196704428424305,
+          "iou": 0.8512869399428027,
+          "identical": false,
+          "area_dropped": 1020,
+          "area_kept": 922
+        },
+        {
+          "dropped": "brisc2025_train_04551_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04550_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9279429250891795,
+          "iou": 0.8655723158828749,
+          "identical": false,
+          "area_dropped": 1961,
+          "area_kept": 2244
+        },
+        {
+          "dropped": "brisc2025_train_04677_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04676_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9476190476190476,
+          "iou": 0.9004524886877828,
+          "identical": false,
+          "area_dropped": 2060,
+          "area_kept": 2140
+        },
+        {
+          "dropped": "brisc2025_train_04648_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04647_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9538926681783825,
+          "iou": 0.911849710982659,
+          "identical": false,
+          "area_dropped": 1995,
+          "area_kept": 1974
+        },
+        {
+          "dropped": "brisc2025_train_04743_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04741_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9616648411829135,
+          "iou": 0.9261603375527426,
+          "identical": false,
+          "area_dropped": 1368,
+          "area_kept": 1371
+        },
+        {
+          "dropped": "brisc2025_train_04071_pi_co_t1.jpg",
+          "kept": "brisc2025_train_04070_pi_co_t1.jpg",
+          "class": "pi",
+          "dice": 0.9635479951397327,
+          "iou": 0.9296600234466589,
+          "identical": false,
+          "area_dropped": 1617,
+          "area_kept": 1675
+        },
+        {
+          "dropped": "brisc2025_train_02100_me_sa_t1.jpg",
+          "kept": "brisc2025_train_02099_me_sa_t1.jpg",
+          "class": "me",
+          "dice": 0.9664804469273743,
+          "iou": 0.9351351351351351,
+          "identical": false,
+          "area_dropped": 3364,
+          "area_kept": 3438
+        },
+        {
+          "dropped": "brisc2025_train_04742_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04741_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9673676577229877,
+          "iou": 0.9367977528089888,
+          "identical": false,
+          "area_dropped": 1387,
+          "area_kept": 1371
+        },
+        {
+          "dropped": "brisc2025_train_01268_me_ax_t1.jpg",
+          "kept": "brisc2025_train_01247_me_ax_t1.jpg",
+          "class": "me",
+          "dice": 0.9673711768086329,
+          "iou": 0.936804353203067,
+          "identical": false,
+          "area_dropped": 7838,
+          "area_kept": 7823
+        },
+        {
+          "dropped": "brisc2025_train_01386_me_ax_t1.jpg",
+          "kept": "brisc2025_train_01247_me_ax_t1.jpg",
+          "class": "me",
+          "dice": 0.9723350253807107,
+          "iou": 0.9461595455668066,
+          "identical": false,
+          "area_dropped": 7937,
+          "area_kept": 7823
+        },
+        {
+          "dropped": "brisc2025_train_04597_pi_sa_t1.jpg",
+          "kept": "brisc2025_train_04596_pi_sa_t1.jpg",
+          "class": "pi",
+          "dice": 0.9745439117522274,
+          "iou": 0.9503516756309475,
+          "identical": false,
+          "area_dropped": 2363,
+          "area_kept": 2351
+        },
+        {
+          "dropped": "brisc2025_train_01302_me_ax_t1.jpg",
+          "kept": "brisc2025_train_01246_me_ax_t1.jpg",
+          "class": "me",
+          "dice": 0.9781117281934009,
+          "iou": 0.9571611253196931,
+          "identical": false,
+          "area_dropped": 4614,
+          "area_kept": 4569
+        },
+        {
+          "dropped": "brisc2025_train_01668_me_co_t1.jpg",
+          "kept": "brisc2025_train_01667_me_co_t1.jpg",
+          "class": "me",
+          "dice": 0.9793756967670011,
+          "iou": 0.959584926269798,
+          "identical": false,
+          "area_dropped": 7213,
+          "area_kept": 7139
+        }
+      ]
+    },
+    "runtime_s": 9.135211706161499,
+    "idempotence_sample": {
+      "n_sampled": 20,
+      "bytes_identical": true
+    }
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet",
+    "data/processed/crops/images",
+    "data/processed/crops/masks",
+    "reports/figures/p2_preprocess_before_after.png",
+    "reports/figures/p2_lowbrain_review.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "570ae0bdce0cbf7746cd0761f8304d1d900c576634dcf91de8027e6e3b6517fa"
+}

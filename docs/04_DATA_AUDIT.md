@@ -908,6 +908,18 @@ Nothing is deleted: `data/processed/exclusions.csv` lists images, and six new me
 - **Record only:** exact groups inside the official test: 5 (kept as released); train↔test exact groups: 98 covering 101 test images (handled by clean lists, P2.4).
 - **Missing values (rubric step 3):** Nothing is dropped for missing or corrupt data beyond the 10 D-019 exclusions (label conflicts and non-MRI CT); unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json). Table: `reports/metrics/p2_missing_actions.json`.
 
+### 9.2 Standardization (P2.2, run P2-PRE-003)
+D-004 as amended: grayscale → threshold 20 → 5 px elliptical open+close → largest external contour → bbox + 5 px margin → centred zero-pad to square → resize 256 (INTER_AREA shrinking, INTER_LINEAR enlarging) → PNG. The crop is computed from the image alone; the mask is used only to check that no tumor pixel is cut. Applied identically to all 6000 images (incl. excluded, dropped and official-test; nothing fitted); 4793 mask PNGs. Evidence: `reports/metrics/p2_preprocess.json`; files `data/processed/crops/{images,masks}/`.
+- **Fallbacks:** 0 (reasons none). The margin box never cut a tumor pixel and no contour was below 5% of the image, so no image fell back to the full image.
+- **Mask pixels lost to cropping:** 0; **masks emptied by the resize:** 0. Area ratio mask_px_processed / (mask_px_raw × scale²): min 0.872, median 1.0000, max 1.047 (0 outside 0.8–1.25).
+- **Scale:** 0.19–1.67, median 0.57. Interpolation: 5791 area, 197 linear, 12 none (side already 256).
+- **Crop is a near no-op (box > 95% of image), per split × class:** train gl 9/me 62/pi 277/no 56; test gl 4/me 46/pi 46/no 2 (total 502). The share differs strongly by class (pituitary has many full-frame images), so it is a potential source fingerprint; it feeds the P2.5 probes (reported, not acted on).
+- **Brain parts outside the largest contour (fg_outside_crop_frac):** 98 images > 1%, 12 > 5% (max 0.120); per split × class > 1%: train gl 21/me 24/pi 2/no 36; test gl 1/me 11/pi 1/no 2. Top five: _train_02732_no_ax (0.120), _train_03461_no_sa (0.076), _train_03457_no_sa (0.075), _train_03140_no_sa (0.073), _train_03139_no_sa (0.073).
+- **The 24 images with brain_frac < 0.2:** all 24 cropped normally (fallback: 0), mask pixels outside crop: 0; most are small heads inside a wide black frame, which the crop removes.
+- **Annotation agreement on identical images** (an upper reference for segmentation Dice, not a model result): 29 dropped-vs-kept tumor pairs from P2.1, Dice mean 0.978, median 1.000, min 0.893 (IoU mean 0.959, min 0.806); the 14 differing pairs: Dice mean 0.955, median 0.965, min 0.893. List in `p2_preprocess.json` → `metrics.annotation_agreement.differing_list`.
+- **Idempotence:** a re-run of 20 seeded images reproduces the PNG bytes (True).
+- **Figures.** `reports/figures/p2_preprocess_before_after.png` — caption: raw image with the crop box (orange) and mask contour (blue) beside the processed image, for 1 random image per class × plane, the worst fg_outside_crop_frac images (no fallback occurred). `reports/figures/p2_lowbrain_review.png` — caption: all 24 images with brain_frac < 0.2, before with the crop box and after; the crops are tight on the head and keep every tumor.
+
 - Contour crop success rate, fallbacks, mask pixels lost (must be 0): _TBD_
 - Before/after grid: `p2_preprocess_before_after.png`
 

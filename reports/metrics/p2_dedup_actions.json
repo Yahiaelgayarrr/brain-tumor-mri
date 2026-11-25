@@ -2,8 +2,8 @@
   "run_id": "P2-PRE-001",
   "phase": 2,
   "task": "PRE",
-  "timestamp": "2026-11-25T16:13:40+02:00",
-  "git_hash": "78edfe9",
+  "timestamp": "2026-11-25T16:21:28+02:00",
+  "git_hash": "2b904ac",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -45,6 +45,22 @@
         "mask_binarize": 127,
         "p1_pixel_hash_groups": 134
       }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150
     }
   },
   "seed": 42,
@@ -552,5 +568,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "574fa8fc2a5129d2e6854fbd5f1da8bec7e3be675546b76681eb82c59f3d9ae5"
+  "code_hash": "570ae0bdce0cbf7746cd0761f8304d1d900c576634dcf91de8027e6e3b6517fa"
 }

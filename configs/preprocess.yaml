@@ -23,3 +23,19 @@ exclusions:                                     # D-019 option (b)
     keep: min_index
     mask_binarize: 127
     p1_pixel_hash_groups: 134                   # p1_duplicates_exact.json metrics.pixel_hash.n_groups (same definition)
+
+standardize:                                    # D-004 as amended (A9); deterministic, nothing fitted
+  threshold: 20                                 # fixed on 0-255 (range 10-45), same value as P1 brain_frac
+  morph_kernel: 5                               # elliptical, open then close (range 3-9)
+  crop_margin: 5                                # px (range 0-10)
+  fallback_contour_frac: 0.05                   # contour area / image area below this -> full image (range 0.03-0.10)
+  out_size: 256
+  mask_binarize: 127
+  noop_box_frac: 0.95                           # crop_is_noop if box area > 95% of the image
+  workers: 8
+  out_images: data/processed/crops/images
+  out_masks: data/processed/crops/masks
+  idempotence_sample: 20
+  low_brain_frac: 0.20
+  figures_dir: reports/figures
+  fig_dpi: 150

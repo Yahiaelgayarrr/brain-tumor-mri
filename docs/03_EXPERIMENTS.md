@@ -51,6 +51,7 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 |---|---|---|---|---|---|---|---|---|
 | P2-PRE-001 | 2026-11-25 | — (data action, no model) | exclusions + plane_label_noisy + exact-dup drop flags (C1), seed 42 | — | — | — | `reports/metrics/p2_dedup_actions.json` | 38 dropped, 6 excluded (train), plane_noisy 43; train 4956 remain |
 | P2-PRE-002 | 2026-11-25 | — (data action, no model) | missing-value actions, rubric < 5% rule | — | — | — | `reports/metrics/p2_missing_actions.json` | nothing dropped beyond exclusions |
+| P2-PRE-003 | 2026-11-25 | — (data transform, no model) | D-004 standardization: thr 20, kernel 5, margin 5, fallback 5%, 256², seed 42 | — | — | — | `reports/metrics/p2_preprocess.json` | 6000 images / 4793 masks; mask px lost 0; fallbacks 0 |
 
 ## P3 — Classification and plane classifier
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

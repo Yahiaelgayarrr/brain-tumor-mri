@@ -12,3 +12,16 @@ Run IDs: P2-PRE-001 (`p2_dedup_actions.json`), P2-PRE-002 (`p2_missing_actions.j
 **Problems / fixes.** None blocking. The 41 P1 sha256 pairs become 38 copies to drop (groups of 3–4; the pair count over-counts).
 
 **Test set touched:** no (official-test images were only listed; nothing was fitted).
+
+## 2026-11-25 16:22 — P2.2 Standardization of images and masks (D-004 as amended) — STATUS: DONE
+Run ID: P2-PRE-003 (`p2_preprocess.json`). Decisions used: D-004 (+A9), D-013 (no empty masks written here), D-019, D-017. Director docs not edited.
+
+**What was done.** `btmri.preprocessing.standardize` (+ `standardize_figures`, `make preprocess`, config section `standardize:`) writes 6000 256×256 single-channel PNGs and 4793 binary mask PNGs ({0,255}) and adds 20 metadata columns (59 → 79; P1/P2.1 columns untouched). `to_original_coords` maps processed points or masks back to the original image (for the P6 app). Annotation agreement on the exact-duplicate pairs (answer to the P2.1 open question: keep-first rule kept).
+
+**Results (all in the JSON).** Fallbacks 0; mask pixels lost 0; masks emptied 0; area ratio 0.872/1.0000/1.047; crop no-op 502; fg_outside_crop_frac > 1%: 98; annotation Dice mean 0.978 (differing pairs mean 0.955). Runtime 9 s.
+
+**Local choices (within ranges).** threshold = 20 (10–45) same as P1 brain_frac; kernel = 5 px elliptical, open then close (3–9); margin = 5 px (0–10); fallback_contour_frac = 0.05 (0.03–0.10); interpolation INTER_AREA if padded side > 256, INTER_LINEAR if < 256, plus the value `none` when the side is exactly 256 (no resize; allowed values in the task were two, this is the third case). Contour area = `cv2.contourArea` of the largest external contour. `fg_outside_crop_frac` is measured against the contour-derived box (before any fallback). PNG compression level 6 (deterministic bytes).
+
+**Problems / fixes.** (1) Makefile: `preprocess` was still the placeholder; it now depends on `exclusions`. (2) `exclusions.run` assumed exactly 53 columns; it now keeps columns added by later P2 tasks in place (after its six), which `make preprocess` needs; tests of P1/P2.1 that assumed the column count were relaxed to "P1 block = first 53 columns", "P2.1 block = columns 53–58". P2.1 JSON metrics are unchanged (checked against HEAD). (3) The round-trip test uses a 100×70 px ellipse: with the 60×40 one nearest-neighbour up- and down-sampling loses ~7% IoU at the border, a property of tiny masks, not of the mapping.
+
+**Test set touched:** no (deterministic transform, nothing fitted; official-test images processed with the same parameters).
