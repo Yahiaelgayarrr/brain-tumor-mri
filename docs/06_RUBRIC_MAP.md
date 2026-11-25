@@ -17,7 +17,7 @@ not a pipeline action.
 |---|---|---|---|---|
 | Detect on all columns/keys | Exact: sha256/MD5. Near: NCC 64×64 with 8 dihedral transforms (D-005); tier-2 CNN-embedding neighbours | `p1_duplicates_exact.json`, `p1_duplicates_near.json`, `p2_duplicates_tier2.json` | P1, P2 | Done (P2.3 fef5a73, P2.3b ae2e51d final split groups; P1.3 2ec981f, P1.3b ede9496) |
 | Report count & % | Within-train, within-test, train↔test; per class and plane; threshold sweep 0.90–0.995 | `p1_dup_threshold_sweep.png`, `p1_dup_pairs_random.png`; 04_DATA_AUDIT §2 table | P1 | Done (P1.3 2ec981f, P1.3b ede9496, P1.3c 3c1ada9) |
-| Drop (keep first/last) | Within-split duplicates: keep first by index; train↔test: test images kept in the official row and handled by the clean lists (clean-t1 / clean-t2: no look-alike in official train, D-007), not dropped | `p2_dedup_actions.json`; `p2_splits.json` (clean-list tables), `data/processed/clean_test_t1.csv`, `clean_test_t2.csv` | P2 | Done (P2.1 ec5fcd6; refreshed P2.1b 2b5be21; clean lists P2.4 PENDING_HASH) |
+| Drop (keep first/last) | Within-split duplicates: keep first by index; train↔test: test images kept in the official row and handled by the clean lists (clean-t1 / clean-t2: no look-alike in official train, D-007), not dropped | `p2_dedup_actions.json`; `p2_splits.json` (clean-list tables), `data/processed/clean_test_t1.csv`, `clean_test_t2.csv` | P2 | Done (P2.1 ec5fcd6; refreshed P2.1b 2b5be21; clean lists P2.4 af9af4a) |
 | Investigate causes | Flip/rotation vs identical; classes/planes involved; source overlap; classification vs segmentation copies mapped (not counted) | `p1_dup_pairs_boundary.png`, `p1_dup_causes.json` | P1 | Done (P1.3 2ec981f, P1.3b ede9496) |
 
 ## Step 3 — Missing values
