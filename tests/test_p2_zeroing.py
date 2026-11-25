@@ -85,14 +85,42 @@ def test_background_features_of_a_zeroed_image_are_constant_zero():
 
 
 # ------------------------------------------------------------------ real data
+def test_d_is_fixed_at_10_in_config_and_no_code_path_chooses_d_from_masks():
+    """A12 item 5: d = 10 is a constant of the config; the old selection rule survives only as a report that nothing calls."""
+    import inspect
+    assert ZB["dilation_px"] == 10 == Z.FIXED_D and ZB["enabled"] is True
+    assert not hasattr(Z, "choose_d"), "the selecting function was renamed rule_d_report (report only)"
+    for fn in (Z.main, Z.apply_zeroing, Z.run_safety, Z.safety_by_role, Z.zero_background, Z.keep_region, st.standardize_one):
+        body = inspect.getsource(fn)
+        assert "rule_d_report" not in body and "scan_candidates" not in body and "candidate_table" not in body, fn.__name__
+    main_src = inspect.getsource(Z.main)
+    assert 'choices=["apply", "safety"]' in main_src and "choose" not in main_src               # no 'choose' stage any more
+    assert 'z["dilation_px"] == FIXED_D' in main_src                                           # a different d in the config stops every stage
+    assert "dilation_px" in inspect.getsource(st.standardize_one)                              # the entry point reads d from the config only
+
+
 @real
-def test_chosen_d_is_in_range_smallest_with_zero_loss_and_config_matches():
+def test_safety_after_fixing_reports_zero_tumor_pixels_zeroed_per_role():
+    rec = json.loads((MDIR / "p2_zeroing.json").read_text())["metrics"]
+    sa = rec["safety_after_fixing"]
+    assert sa["run_id"] == "P2-PRE-006" and sa["fixed_dilation_px"] == 10 and sa["pass"] is True
+    assert set(sa["per_role"]) == {"dev", "internal_test", "official_test", "excluded", "dropped_duplicate"}
+    for role, v in sa["per_role"].items():
+        assert v["tumor_px_zeroed_written_images"] == 0 and v["tumor_px_outside_dilated_head"] == 0, role
+    assert sum(v["n_masks_checked"] for v in sa["per_role"].values()) == 4793
+    assert sa["total_tumor_px_zeroed"] == 0
+    dev = pd.read_parquet(META_P, columns=["role", "mask_path"])
+    assert sa["per_role"]["dev"]["n_masks_checked"] == int(((dev["role"] == "dev") & dev["mask_path"].notna()).sum())
+    pdv = rec["protocol_deviation"]
+    assert {"what_happened", "decision", "impact"} <= set(pdv) and "train_00687_gl_co" in pdv["what_happened"] and "d = 10" in pdv["decision"]
+
+
+@real
+def test_historical_selection_record_matches_fixed_d():
     rec = json.loads((MDIR / "p2_zeroing.json").read_text())["metrics"]
     d = rec["chosen_dilation_px"]
-    assert d in ZB["candidates"] and 5 <= d <= 15 and ZB["dilation_px"] == d and ZB["enabled"]
-    t = rec["table"]
-    assert t[str(d)]["all_images"]["tumor_px_outside"] == 0
-    assert all(t[str(c)]["all_images"]["tumor_px_outside"] > 0 for c in ZB["candidates"] if c < d)      # smallest
+    assert d == ZB["dilation_px"] == 10 and "HISTORICAL" in rec["selection_status"]
+    assert rec["table"][str(d)]["all_images"]["tumor_px_outside"] == 0
     assert rec["applied"]["tumor_px_zeroed_check_on_written_images"]["tumor_px_zeroed_total"] == 0
 
 

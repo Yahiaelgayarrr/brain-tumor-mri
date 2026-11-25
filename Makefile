@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+.PHONY: probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
@@ -117,25 +117,33 @@ splits: groups
 	$(PY) -m btmri.data.splits --config configs/splits.yaml
 	$(PY) -m btmri.data.splits_report
 
-# P2.5 shortcut probes on processed images (A9). `probes-p2` never touches the official test; `probes-p2-test` runs only if the
-# criterion passed (the stage refuses otherwise) and refuses to overwrite an existing audit (L5).
+# P2.5 / P2.5c shortcut probes on processed images (A9, A12). `probes-p2` never touches the official test (dev CV only, incl. the A12
+# criterion (ii*) and the residual-shortcut record); `probes-p2-test` is the one-shot official audit.
 probes-p2:
 	$(PY) -m btmri.audit.probes_p2 --stage features
 	$(PY) -m btmri.audit.probes_p2 --stage cv
 	$(PY) -m btmri.audit.probes_p2 --stage features_z
 	$(PY) -m btmri.audit.probes_p2 --stage cv_z
 	$(PY) -m btmri.audit.probes_p2 --stage diag_blur
+	$(PY) -m btmri.audit.probes_p2 --stage cv_a12
 	$(PY) -m btmri.audit.probes_p2 --stage traces
 	$(PY) -m btmri.audit.probes_p2 --stage compare
 	$(PY) -m btmri.audit.probes_p2_docs
 
-# P2.5b: choose d (smallest candidate with 0 tumor pixels zeroed), then write crops_z/ + metadata columns + review figure.
-# Set standardize.zero_background.{enabled, dilation_px} in configs/preprocess.yaml between the two steps if the chosen d changes.
+# P2.5c (A12 item 5): d = 10 px is FIXED in configs/preprocess.yaml (no automatic choice from masks). `apply` writes crops_z/ + metadata columns +
+# review figure; `safety` re-checks, per role (dev / internal_test / official_test / excluded), that 0 tumor pixels are zeroed (run P2-PRE-006).
 zero-background:
-	$(PY) -m btmri.preprocessing.zero_background --stage choose
 	$(PY) -m btmri.preprocessing.zero_background --stage apply
+	$(PY) -m btmri.preprocessing.zero_background --stage safety
+
+# One scoring per configuration (CLAUDE.md L5): refuses to run if the audit JSON or the predictions already exist. The Python stage ALSO refuses
+# (and without a passing A12 criterion). `probes-p2-dry` runs the identical code on dev fold 0 (no official image).
+probes-p2-dry:
+	$(PY) -m btmri.audit.probes_p2 --stage test_dry
 
 probes-p2-test:
+	@if [ -e reports/metrics/p2_probe_test_audit.json ] || [ -e reports/metrics/p2_probe_predictions_official.parquet ]; then \
+		echo "REFUSED: the official probe audit already exists; each configuration is scored once (L5). Re-scoring needs the Director."; exit 1; fi
 	$(PY) -m btmri.audit.probes_p2 --stage test --official-test-audit
 	$(PY) -m btmri.audit.probes_p2 --stage traces
 	$(PY) -m btmri.audit.probes_p2 --stage compare

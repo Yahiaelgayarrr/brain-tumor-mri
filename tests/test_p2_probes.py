@@ -159,16 +159,76 @@ def test_cv_one_covers_every_row_exactly_once_and_constant_features_give_chance(
 
 # ------------------------------------------------------------------ gates (L5)
 def test_official_stage_refuses_without_flag_or_failed_criterion(tmp_path, capsys):
-    """The gate reads ``criterion_zeroed`` (the audit runs on the zeroed images, P2.5b)."""
+    """The gate reads ``criterion_a12`` (A12: the audit needs the redefined criterion (ii*) to pass; the A9 verdicts are history)."""
     with pytest.raises(SystemExit):
         P.require_audit_flag("test", False)
     P.require_audit_flag("cv", False)                                     # other stages need no flag
     fake = {"paths": {"metrics_dir": str(tmp_path)}, "probes_p2": {"cv_json": "cv.json"}}
-    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion": {"pass": True}, "criterion_zeroed": {"pass": False, "binary": {"max": 0.9}, "four_class": {"max": 0.7}}}}))
+    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion_zeroed": {"pass": True}}}))      # an old A9 pass is NOT enough
     with pytest.raises(SystemExit):
         P.require_criterion_pass(fake)
-    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion_zeroed": {"pass": True, "binary": {"max": 0.5}, "four_class": {"max": 0.3}}}}))
+    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion_a12": {"pass": False, "binary": {"max": 0.9}, "four_class": {"max": 0.7}}}}))
+    with pytest.raises(SystemExit):
+        P.require_criterion_pass(fake)
+    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion_a12": {"pass": True, "binary": {"max": 0.5}, "four_class": {"max": 0.3}}}}))
     assert P.require_criterion_pass(fake)["pass"] is True
+
+
+def test_audit_guard_refuses_a_second_run(tmp_path):
+    """One scoring per configuration (L5): an existing audit JSON OR predictions file stops the stage; there is no override flag."""
+    j, pr = tmp_path / "audit.json", tmp_path / "pred.parquet"
+    P.require_fresh_audit(j, pr)                                          # nothing exists -> fine
+    j.write_text("{}")
+    with pytest.raises(SystemExit):
+        P.require_fresh_audit(j, pr)
+    j.unlink()
+    pr.write_text("x")
+    with pytest.raises(SystemExit):
+        P.require_fresh_audit(j, pr)
+    import inspect
+    assert "rebuild" not in inspect.getsource(P.main).lower(), "no override flag may exist"
+
+
+def test_makefile_guard_refuses_when_audit_exists():
+    mk = Path(__file__).resolve().parents[1].joinpath("Makefile").read_text()
+    blk = mk.split("probes-p2-test:")[1].split("\n\n")[0]
+    assert "p2_probe_test_audit.json" in blk and "exit 1" in blk, "make probes-p2-test must refuse when the audit JSON exists"
+
+
+def test_a12_criterion_feature_list_excludes_every_projected_grid_feature():
+    cols = set(F.FEATURE_SETS["ii_a12"])
+    assert not cols & set(F.JPEG_PROJ_COLS) and not any(c.startswith("blk_proj") for c in cols)
+    assert set(F.JPEG_P8_COLS) <= cols and set(F.BG_COLS) <= cols and cols == set(F.BG_COLS) | set(F.JPEG_P8_COLS)
+    assert set(F.FEATURE_SETS["res_projgrid"]) == set(F.JPEG_PROJ_COLS)           # the residual probe is exactly the removed half
+    assert not any(c.startswith("blk_proj") for c in F.FEATURE_SETS["ii_a12"]) and {"scale", "log10_crop_side"}.isdisjoint(cols)
+
+
+def test_audit_configuration_grid_is_24_with_unique_ids():
+    cfgs = P.test_configs()
+    assert len(cfgs) == len(set(cfgs)) == 24 and {c[0] for c in cfgs} == set(P.AUDIT_PROBES) == {"i", "ii_a12", "ii", "iii", "iv", "ref_scale"}
+    ids = [P.test_run_id(i) for i in range(24)]
+    assert ids[0] == "P2-PRB-006-01" and ids[-1] == "P2-PRB-006-24" and len(set(ids)) == 24
+
+
+def test_dry_audit_core_runs_on_synthetic_tables_and_never_needs_official_rows():
+    """The whole audit path (fit, score, subsets, breakdowns, 4:4:4 answer) on synthetic data: 24 configs x len(target) rows."""
+    rng = np.random.default_rng(0)
+    def table(n, off):
+        cls = rng.choice(["gl", "me", "pi", "no"], n)
+        t = pd.DataFrame({"basename": [f"{'o' if off else 'd'}{i}" for i in range(n)], "class_code": cls, "is_excluded": False, "clean_t1": off, "clean_t2": False,
+                          "jpeg_subsampling": rng.choice([0, 2, -1], n)})
+        for c in set(sum(F.FEATURE_SETS.values(), [])) | set(F.THUMB_R_COLS):
+            t[c] = rng.normal(size=n)
+        for c in F.FILE_COLS_I:
+            t[c] = rng.normal(size=n)
+        return t
+    tr, te = table(400, False), table(120, True)
+    meta = pd.DataFrame({"plane_code": "ax", "scale": rng.random(520) + 0.2, "crop_x0": 0, "crop_x1": 100, "crop_y0": 0, "crop_y1": 120}, index=[*tr["basename"], *te["basename"]])
+    metrics, pred = P.run_audit(tr, te, meta, dry=True)
+    assert len(metrics["runs"]) == 24 and pred.groupby("run_id").size().eq(len(te)).all() and pred["run_id"].nunique() == 24
+    assert set(metrics["runs"][0]["metrics"]) == {"all_1000", "non_excluded_990", "clean_t1"}      # empty subsets (clean_t2) are dropped
+    m444 = metrics["meningioma_444"]
+    assert m444["n_official_meningioma_444"] == int(((te["class_code"] == "me") & (te["jpeg_subsampling"] == 0)).sum()) and len(m444["per_binary_config"]) == 12
 
 
 def test_criterion_verdict_uses_both_models_and_both_tasks():
@@ -254,19 +314,57 @@ def test_comparison_copies_p1_numbers_exactly():
 
 # ------------------------------------------------------------------ L5: the official test is scored once per configuration
 @real_cv
-def test_official_audit_is_gated_by_the_criterion_and_logged_once_per_config():
-    crit = json.loads(CV_JSON.read_text())["metrics"].get("criterion_zeroed")
+def test_criterion_a12_block_is_consistent_and_old_verdicts_are_marked_superseded():
+    m = json.loads(CV_JSON.read_text())["metrics"]
+    if "criterion_a12" not in m:
+        pytest.skip("cv_a12 not run")
+    c = m["criterion_a12"]
+    assert c["pass"] == (c["binary"]["pass"] and c["four_class"]["pass"]) and c["binary"]["limit"] == 0.65 and c["four_class"]["limit"] == 0.40
+    assert set(c["removed_features"]) == set(F.JPEG_PROJ_COLS) and not set(c["feature_columns"]) & set(F.JPEG_PROJ_COLS)
+    assert c["binary"]["max"] == max(c["binary"]["lr"], c["binary"]["hgb"])
+    for old in (m["criterion"], m["criterion_zeroed"]):
+        assert "superseded_by" in old
+    assert set(m["residual_shortcut"]["probes"]) == {"scale_only", "log_original_crop_side", "projected_grid_only"}
+    assert "documented residual shortcut (A12)" in m["residual_shortcut"]["label"]
+
+
+@real_cv
+def test_official_audit_is_gated_by_the_a12_criterion_and_logged_once_per_config():
+    crit = json.loads(CV_JSON.read_text())["metrics"].get("criterion_a12")
     if crit is None:
-        pytest.skip("zeroed CV not run")
+        pytest.skip("A12 CV not run")
     log = (repo_path("docs/03_EXPERIMENTS.md")).read_text()
-    ids = re.findall(r"\|\s*(P2-PRB-002-\d\d)\s*\|", log)
+    ids = re.findall(r"\|\s*(P2-PRB-006-\d\d)\s*\|", log)
     if not crit["pass"]:
         assert not TEST_JSON.exists() and not TEST_PRED.exists(), "criterion failed: the official audit must not exist"
         assert ids == [], "criterion failed: no official scoring may be logged"
         return
+    if not TEST_JSON.exists():
+        pytest.skip("audit not run yet")
     audit = json.loads(TEST_JSON.read_text())["metrics"]
     run_ids = audit["run_ids"]
-    assert len(run_ids) == len(set(run_ids)) == 20 == len(P.test_configs())
+    assert len(run_ids) == len(set(run_ids)) == 24 == len(P.test_configs())
     assert sorted(ids) == sorted(run_ids) and len(ids) == len(set(ids)), "one test-set log row per configuration"
     pr = pd.read_parquet(TEST_PRED)
-    assert pr.groupby("run_id").size().eq(1000).all() and pr["run_id"].nunique() == 20
+    assert pr.groupby("run_id").size().eq(1000).all() and pr["run_id"].nunique() == 24
+    assert pr.groupby("config").size().eq(1000).all() and pr.groupby("config")["basename"].nunique().eq(1000).all()
+    internal = set(pd.read_csv(INTERNAL)["basename"])
+    assert not (set(pr["basename"]) & internal), "no internal-test basename in the official predictions"
+    meta = pd.read_parquet(repo_path("data/processed/metadata.parquet"), columns=["basename", "role"])
+    assert set(pr["basename"]) == set(meta.loc[meta["role"] == "official_test", "basename"])
+
+
+@real_cv
+def test_official_audit_subsets_come_from_the_same_predictions():
+    if not TEST_JSON.exists():
+        pytest.skip("audit not run yet")
+    audit = json.loads(TEST_JSON.read_text())["metrics"]
+    pr = pd.read_parquet(TEST_PRED)
+    for r in audit["runs"]:
+        g = pr[pr["run_id"] == r["run_id"]]
+        assert r["metrics"]["all_1000"]["n"] == 1000 == len(g)
+        assert r["metrics"]["non_excluded_990"]["n"] == int((~g["is_excluded"].astype(bool)).sum()) == 990
+        assert r["metrics"]["clean_t1"]["n"] == int(g["clean_t1"].astype(bool).sum())
+        assert r["metrics"]["clean_t2"]["n"] == int(g["clean_t2"].astype(bool).sum())
+        acc = float((g["y_pred"] == g["y_true"]).mean())
+        assert r["metrics"]["all_1000"]["accuracy"] == pytest.approx(acc)

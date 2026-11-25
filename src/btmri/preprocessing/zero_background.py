@@ -1,7 +1,7 @@
 """P2.5b (D-004 amendment A9): zero the background outside the dilated head mask of the processed 256x256 images.
 
-    python -m btmri.preprocessing.zero_background --config configs/preprocess.yaml --stage choose   # P2-PRE-005 -> p2_zeroing.json
     python -m btmri.preprocessing.zero_background --config configs/preprocess.yaml --stage apply    # crops_z/images + metadata + figure
+    python -m btmri.preprocessing.zero_background --config configs/preprocess.yaml --stage safety   # P2-PRE-006 -> p2_zeroing.json safety_after_fixing
 
 Why: P2.5 showed that the black frame of a processed image still carries the source (no-tumor frames are exact zeros,
 tumor-class frames keep 3-10 grey levels of JPEG noise): background statistics alone reached 0.89 balanced accuracy.
@@ -11,9 +11,12 @@ The rule uses the IMAGE ONLY (threshold 20, 5 px elliptical open+close, largest 
 app can apply it unchanged to an upload; the mask is used here only to CHECK that no tumor pixel is zeroed. ``zero_background``
 is also what ``standardize.standardize_one`` calls behind the ``standardize.zero_background.enabled`` flag.
 
-Choice of d (A9 range 5-15, candidates 5/10/15): the SMALLEST candidate that zeroes 0 tumor pixels in EVERY image (brief rule,
-all 4,793 masks, like the P2.2 mask-loss check). Disclosure: this reads test-role masks (L1); the JSON also reports the d that the
-train-side masks alone would allow, and says so when a test mask made the difference.
+Choice of d (A12 item 5 + CLAUDE.md L1): **d = 10 px is FIXED in configs/preprocess.yaml**. No code path chooses d from masks any more.
+History: in P2.5b d was picked with a rule that looked at the masks of every role (incl. one internal-test mask), which is the L1
+protocol deviation recorded in p2_zeroing.json -> ``protocol_deviation``. ``rule_d_report`` (the old selection rule) survives
+only as a REPORT of what that rule would say; nothing reads its output. The ``safety`` stage checks AFTER the choice is fixed that
+no tumor pixel is zeroed, per role, reported separately (L1: "when a safety property must hold for all images, report the
+test-side check separately, after the choice is fixed").
 """
 from __future__ import annotations
 
@@ -31,6 +34,9 @@ from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 CLASSES = ("gl", "me", "pi", "no")
 RUN_ID = "P2-PRE-005"
+SAFETY_RUN_ID = "P2-PRE-006"
+FIXED_D = 10                                    # A12 item 5; configs/preprocess.yaml must say the same (asserted in apply/safety)
+SAFETY_ROLES = ("dev", "internal_test", "official_test", "excluded", "dropped_duplicate")
 NEW_COLS = ["processed_z_path", "zeroed_px_frac"]
 TEST_ROLES = ("internal_test", "official_test")
 
@@ -123,8 +129,8 @@ def candidate_table(scan: pd.DataFrame, meta: pd.DataFrame, cands: list[int]) ->
     return out
 
 
-def choose_d(table: dict, cands: list[int]) -> tuple[int | None, dict]:
-    """Brief rule: the SMALLEST candidate with 0 tumor pixels zeroed in EVERY image (all 4,793 masks).
+def rule_d_report(table: dict, cands: list[int]) -> tuple[int | None, dict]:
+    """REPORT ONLY (A12 item 5: d is fixed at 10, nothing calls this to choose d). The P2.5b rule: the SMALLEST candidate with 0 tumor pixels zeroed in EVERY image (all 4,793 masks).
 
     Disclosure (CLAUDE.md L1): that rule reads test-role masks. ``smallest_d_zero_loss_selection_roles`` shows what the
     train-side masks alone would give; when it differs from the chosen d, a test mask decided between the two (a safety
@@ -169,61 +175,124 @@ def mask_loss_check(meta: pd.DataFrame, cfg: dict) -> dict:
     return {"tumor_px_zeroed_total": lost, "images_affected": affected, "n_masks_checked": int(meta["mask_path"].notna().sum())}
 
 
+PROTOCOL_DEVIATION = {
+    "what_happened": ("In P2.5b the dilation d was chosen with the brief's rule 'smallest d in {5, 10, 15} with 0 tumor pixels zeroed in every image', "
+                      "evaluated on the masks of ALL roles. That read one internal-test mask (train_00687_gl_co): at d = 5 it loses 124 tumor pixels, so d = 10 "
+                      "was chosen instead of 5 (the train-side masks alone would have allowed d = 5). CLAUDE.md L1 (as tightened in A12) forbids choosing or "
+                      "checking any parameter with internal-test or official-test masks."),
+    "decision": "A12 item 5/6: d = 10 px is kept (the more conservative value) and is now FIXED in configs/preprocess.yaml; no code path chooses d from masks.",
+    "impact": ("nil on fitted objects and scores: nothing was fitted, scored or selected on any internal-test image or label; d is a safety margin that can only "
+               "keep more of the image, and no model had been trained when it was chosen. The only test-role information used was the single fact "
+               "'d = 5 would clip one image'."),
+    "recorded_in": ["docs/02_DECISIONS.md D-004 A12 item 6", "docs/phases/PHASE_2_LOG.md (P2.5b DISCLOSURE, P2.5c)", "this file"],
+}
+
+
+def _role_check(args: tuple) -> tuple[str, int, int, int]:
+    """One mask: (role, tumor px zeroed in the written image, tumor px outside the dilated head, 1)."""
+    root, role, img_rel, z_rel, mask_rel, d, thr, ker = args
+    a = cv2.imread(str(Path(root) / img_rel), cv2.IMREAD_GRAYSCALE)
+    b = cv2.imread(str(Path(root) / z_rel), cv2.IMREAD_GRAYSCALE)
+    m = cv2.imread(str(Path(root) / mask_rel), cv2.IMREAD_GRAYSCALE) > 127
+    return role, int((m & (a > 0) & (b == 0)).sum()), int((m & ~keep_region(a, d, thr, ker)).sum()), 1
+
+
+def safety_by_role(meta: pd.DataFrame, cfg: dict) -> dict:
+    """Tumor pixels lost at the FIXED d, per role, reported separately (A12 item 5, L1).
+
+    Two measures per role, both must be 0: (a) pixels of the processed tumor mask that are non-zero in the unzeroed image and 0 in the
+    WRITTEN zeroed image; (b) mask pixels outside the dilated head mask (the geometric rule, recomputed from the unzeroed image).
+    'excluded' is the D-019 role; 'dropped_duplicate' (D-019 item 3) is listed too so every metadata role is covered."""
+    s = cfg["standardize"]
+    d = s["zero_background"]["dilation_px"]
+    root = str(repo_path(""))
+    rows = meta[meta["mask_path"].notna()]
+    work = [(root, r.role, r.processed_path, r.processed_z_path, r.mask_path, d, s["threshold"], s["morph_kernel"]) for r in rows.itertuples()]
+    with ProcessPoolExecutor(s["workers"]) as ex:
+        res = list(ex.map(_role_check, work, chunksize=32))
+    df = pd.DataFrame(res, columns=["role", "zeroed", "outside", "n"])
+    out = {}
+    for role in SAFETY_ROLES:
+        g = df[df["role"] == role]
+        out[role] = {"n_masks_checked": int(g["n"].sum()), "tumor_px_zeroed_written_images": int(g["zeroed"].sum()), "images_affected_zeroed": int((g["zeroed"] > 0).sum()),
+                     "tumor_px_outside_dilated_head": int(g["outside"].sum()), "images_affected_outside": int((g["outside"] > 0).sum())}
+    assert sum(v["n_masks_checked"] for v in out.values()) == len(rows), "a metadata role is missing from SAFETY_ROLES"
+    return out
+
+
+def _provenance(cfg: dict) -> dict:
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from btmri.utils.run_meta import git_state
+    h, dirty = git_state()
+    return {"run_id": SAFETY_RUN_ID, "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"), "git_hash": h, "git_dirty": dirty}
+
+
+def run_safety(cfg: dict, meta: pd.DataFrame, out_json: Path) -> dict:
+    """P2-PRE-006: write ``metrics.safety_after_fixing`` and ``metrics.protocol_deviation`` into p2_zeroing.json (merged in place;
+    the P2-PRE-005 content keeps its own provenance)."""
+    import json
+
+    from btmri.utils.metrics_io import json_safe
+    d = cfg["standardize"]["zero_background"]["dilation_px"]
+    assert d == FIXED_D, f"A12 item 5: dilation_px must be {FIXED_D}, config says {d}"
+    per_role = safety_by_role(meta, cfg)
+    total_z = sum(v["tumor_px_zeroed_written_images"] for v in per_role.values())
+    total_o = sum(v["tumor_px_outside_dilated_head"] for v in per_role.values())
+    block = {**_provenance(cfg), "fixed_dilation_px": d, "fixed_by": "A12 item 5 (configs/preprocess.yaml standardize.zero_background.dilation_px)",
+             "per_role": per_role, "total_tumor_px_zeroed": total_z, "total_tumor_px_outside_dilated_head": total_o, "expected": 0, "pass": bool(total_z == 0 and total_o == 0),
+             "l1_note": "internal_test / official_test rows are masks read AFTER d was fixed, only to verify a safety property; reported separately; nothing depends on them"}
+    rec = json.loads(out_json.read_text())
+    rec["metrics"]["safety_after_fixing"] = json_safe(block)
+    rec["metrics"]["protocol_deviation"] = json_safe(PROTOCOL_DEVIATION)
+    rec["metrics"]["selection_status"] = ("HISTORICAL (P2.5b): `chosen_dilation_px`, `selection` and `table` record how d = 10 was found; superseded by A12 item 5 "
+                                          "(d fixed at 10, see `safety_after_fixing`). No code path chooses d from masks.")
+    out_json.write_text(json.dumps(rec, indent=2, default=str, ensure_ascii=False) + "\n")
+    return block
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/preprocess.yaml")
-    ap.add_argument("--stage", choices=["choose", "apply"], required=True)
+    ap.add_argument("--stage", choices=["apply", "safety"], required=True)
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     z = cfg["standardize"]["zero_background"]
+    assert z["dilation_px"] == FIXED_D and z["enabled"], f"A12 item 5: zero_background must be enabled with dilation_px = {FIXED_D}"
     meta_path = repo_path(cfg["paths"]["metadata_parquet"])
     meta = pd.read_parquet(meta_path)
     out_json = repo_path(cfg["paths"]["metrics_dir"]) / "p2_zeroing.json"
-    t0 = time.time()
-    if a.stage == "choose":
-        cands = z["candidates"]
-        scan = scan_candidates(meta, cfg)
-        table = candidate_table(scan, meta, cands)
-        d, info = choose_d(table, cands)
-        for c in cands:
-            t = table[str(c)]
-            print(f"d={c:2d}: tumor px outside all {t['all_images']['tumor_px_outside']} ({t['all_images']['n_images_affected']} images) | selection roles "
-                  f"{t['selection_roles_(dev,excluded,dropped)']['tumor_px_outside']} | test roles {t['verification_roles_(internal_test,official_test)']['tumor_px_outside']} | zeroed {t['mean_zeroed_fraction_all']:.3f}")
-        if d is None:
-            off = {c: table[str(c)]["offending_images"][:10] for c in cands}
-            print(f"===== QUESTION =====\nTASK: P2.5b\nBLOCKER: no candidate d gives 0 tumor pixels zeroed: {off}\n====================")
+    if a.stage == "safety":
+        b = run_safety(cfg, meta, out_json)
+        for role, v in b["per_role"].items():
+            print(f"{role:18s} masks {v['n_masks_checked']:5d} | tumor px zeroed {v['tumor_px_zeroed_written_images']} | outside dilated head {v['tumor_px_outside_dilated_head']}")
+        print(f"d = {b['fixed_dilation_px']} fixed; total zeroed {b['total_tumor_px_zeroed']}, outside {b['total_tumor_px_outside_dilated_head']} -> {'PASS' if b['pass'] else 'FAIL'}")
+        if not b["pass"]:
             sys.exit(2)
-        metrics = {"candidates": cands, "table": table, "chosen_dilation_px": d, "selection": info,
-                   "rule": "smallest candidate with 0 tumor pixels outside the dilated head mask in every image (all 4,793 masks)",
-                   "n_masks": int(meta["mask_path"].notna().sum()), "head_mask": "threshold 20, kernel 5 elliptical open+close, largest contour filled",
-                   "runtime_s": round(time.time() - t0, 1)}
-        write_metrics_json(out_json, run_id=RUN_ID, phase=2, task="PRE", cfg=cfg, metrics=metrics, split="all_6000 (selection on official-train roles)",
-                           artifacts=["data/processed/metadata.parquet", cfg["standardize"]["out_masks"]])
-        print(f"chosen d = {d} px -> set standardize.zero_background.dilation_px in configs/preprocess.yaml, then --stage apply")
-    else:
-        import json
-        d_cfg = z["dilation_px"]
-        rec = json.loads(out_json.read_text())["metrics"]
-        assert d_cfg == rec["chosen_dilation_px"] and z["enabled"], "config dilation_px / enabled must match p2_zeroing.json"
-        newc = apply_zeroing(meta, cfg)
-        meta = meta.drop(columns=[c for c in NEW_COLS if c in meta.columns])
-        meta = pd.concat([meta.reset_index(drop=True), newc], axis=1)
-        chk = mask_loss_check(meta, cfg)
-        if chk["tumor_px_zeroed_total"] != 0:
-            print(f"===== QUESTION =====\nTASK: P2.5b\nBLOCKER: written zeroed images lose tumor pixels: {chk}\n====================")
-            sys.exit(2)
-        meta.to_parquet(meta_path, index=False)
-        # idempotence on a seeded sample: zeroing a zeroed image changes nothing
-        idx = np.random.default_rng(cfg["seed"]).choice(len(meta), 20, replace=False)
-        idem = all(np.array_equal(zero_background(g := cv2.imread(str(repo_path("") / meta["processed_z_path"].iat[i]), cv2.IMREAD_GRAYSCALE), d_cfg), g) for i in idx)
-        rec2 = dict(rec, applied={"dilation_px": d_cfg, "n_written": len(meta), "tumor_px_zeroed_check_on_written_images": chk, "idempotent_on_sample_of_20": bool(idem),
-                                  "mean_zeroed_px_frac_per_class": {c: float(meta.loc[meta["class_code"] == c, "zeroed_px_frac"].mean()) for c in CLASSES},
-                                  "max_zeroed_px_frac": float(meta["zeroed_px_frac"].max()), "out_images": z["out_images"], "image_variant_default": cfg["data"]["image_variant"]})
-        write_metrics_json(out_json, run_id=RUN_ID, phase=2, task="PRE", cfg=cfg, metrics=rec2, split="all_6000",
-                           artifacts=["data/processed/metadata.parquet", z["out_images"], "reports/figures/p2_zeroing_review.png"])
-        from btmri.preprocessing.zeroing_figure import make_figure
-        make_figure(meta, cfg)
-        print(f"wrote {len(meta)} zeroed images to {z['out_images']}; tumor px zeroed {chk['tumor_px_zeroed_total']}; idempotent {idem}")
+        return
+    import json
+    d_cfg = z["dilation_px"]
+    rec = json.loads(out_json.read_text())["metrics"]
+    newc = apply_zeroing(meta, cfg)
+    meta = meta.drop(columns=[c for c in NEW_COLS if c in meta.columns])
+    meta = pd.concat([meta.reset_index(drop=True), newc], axis=1)
+    chk = mask_loss_check(meta, cfg)
+    if chk["tumor_px_zeroed_total"] != 0:
+        print(f"===== QUESTION =====\nTASK: P2.5b\nBLOCKER: written zeroed images lose tumor pixels: {chk}\n====================")
+        sys.exit(2)
+    meta.to_parquet(meta_path, index=False)
+    # idempotence on a seeded sample: zeroing a zeroed image changes nothing
+    idx = np.random.default_rng(cfg["seed"]).choice(len(meta), 20, replace=False)
+    idem = all(np.array_equal(zero_background(g := cv2.imread(str(repo_path("") / meta["processed_z_path"].iat[i]), cv2.IMREAD_GRAYSCALE), d_cfg), g) for i in idx)
+    rec2 = dict(rec, applied={"dilation_px": d_cfg, "n_written": len(meta), "tumor_px_zeroed_check_on_written_images": chk, "idempotent_on_sample_of_20": bool(idem),
+                              "mean_zeroed_px_frac_per_class": {c: float(meta.loc[meta["class_code"] == c, "zeroed_px_frac"].mean()) for c in CLASSES},
+                              "max_zeroed_px_frac": float(meta["zeroed_px_frac"].max()), "out_images": z["out_images"], "image_variant_default": cfg["data"]["image_variant"]})
+    write_metrics_json(out_json, run_id=RUN_ID, phase=2, task="PRE", cfg=cfg, metrics=rec2, split="all_6000",
+                       artifacts=["data/processed/metadata.parquet", z["out_images"], "reports/figures/p2_zeroing_review.png"])
+    from btmri.preprocessing.zeroing_figure import make_figure
+    make_figure(meta, cfg)
+    print(f"wrote {len(meta)} zeroed images to {z['out_images']}; tumor px zeroed {chk['tumor_px_zeroed_total']}; idempotent {idem}")
 
 
 if __name__ == "__main__":

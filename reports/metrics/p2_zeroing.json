@@ -225,7 +225,68 @@
       "max_zeroed_px_frac": 0.62188720703125,
       "out_images": "data/processed/crops_z/images",
       "image_variant_default": "zeroed"
-    }
+    },
+    "safety_after_fixing": {
+      "run_id": "P2-PRE-006",
+      "timestamp": "2026-11-25T19:38:39+02:00",
+      "git_hash": "6c1c3e1",
+      "git_dirty": true,
+      "fixed_dilation_px": 10,
+      "fixed_by": "A12 item 5 (configs/preprocess.yaml standardize.zero_background.dilation_px)",
+      "per_role": {
+        "dev": {
+          "n_masks_checked": 3118,
+          "tumor_px_zeroed_written_images": 0,
+          "images_affected_zeroed": 0,
+          "tumor_px_outside_dilated_head": 0,
+          "images_affected_outside": 0
+        },
+        "internal_test": {
+          "n_masks_checked": 779,
+          "tumor_px_zeroed_written_images": 0,
+          "images_affected_zeroed": 0,
+          "tumor_px_outside_dilated_head": 0,
+          "images_affected_outside": 0
+        },
+        "official_test": {
+          "n_masks_checked": 860,
+          "tumor_px_zeroed_written_images": 0,
+          "images_affected_zeroed": 0,
+          "tumor_px_outside_dilated_head": 0,
+          "images_affected_outside": 0
+        },
+        "excluded": {
+          "n_masks_checked": 7,
+          "tumor_px_zeroed_written_images": 0,
+          "images_affected_zeroed": 0,
+          "tumor_px_outside_dilated_head": 0,
+          "images_affected_outside": 0
+        },
+        "dropped_duplicate": {
+          "n_masks_checked": 29,
+          "tumor_px_zeroed_written_images": 0,
+          "images_affected_zeroed": 0,
+          "tumor_px_outside_dilated_head": 0,
+          "images_affected_outside": 0
+        }
+      },
+      "total_tumor_px_zeroed": 0,
+      "total_tumor_px_outside_dilated_head": 0,
+      "expected": 0,
+      "pass": true,
+      "l1_note": "internal_test / official_test rows are masks read AFTER d was fixed, only to verify a safety property; reported separately; nothing depends on them"
+    },
+    "protocol_deviation": {
+      "what_happened": "In P2.5b the dilation d was chosen with the brief's rule 'smallest d in {5, 10, 15} with 0 tumor pixels zeroed in every image', evaluated on the masks of ALL roles. That read one internal-test mask (train_00687_gl_co): at d = 5 it loses 124 tumor pixels, so d = 10 was chosen instead of 5 (the train-side masks alone would have allowed d = 5). CLAUDE.md L1 (as tightened in A12) forbids choosing or checking any parameter with internal-test or official-test masks.",
+      "decision": "A12 item 5/6: d = 10 px is kept (the more conservative value) and is now FIXED in configs/preprocess.yaml; no code path chooses d from masks.",
+      "impact": "nil on fitted objects and scores: nothing was fitted, scored or selected on any internal-test image or label; d is a safety margin that can only keep more of the image, and no model had been trained when it was chosen. The only test-role information used was the single fact 'd = 5 would clip one image'.",
+      "recorded_in": [
+        "docs/02_DECISIONS.md D-004 A12 item 6",
+        "docs/phases/PHASE_2_LOG.md (P2.5b DISCLOSURE, P2.5c)",
+        "this file"
+      ]
+    },
+    "selection_status": "HISTORICAL (P2.5b): `chosen_dilation_px`, `selection` and `table` record how d = 10 was found; superseded by A12 item 5 (d fixed at 10, see `safety_after_fixing`). No code path chooses d from masks."
   },
   "artifacts": [
     "data/processed/metadata.parquet",

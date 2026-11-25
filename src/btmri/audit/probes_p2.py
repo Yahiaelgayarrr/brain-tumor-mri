@@ -2,7 +2,9 @@
 
     python -m btmri.audit.probes_p2 --stage features                              # dev + official features (never internal-test)
     python -m btmri.audit.probes_p2 --stage cv                                    # P2-PRB-001 -> p2_probe_cv.json (+ criterion verdict)
-    python -m btmri.audit.probes_p2 --stage test --official-test-audit            # P2-PRB-002-xx (only if the criterion passed)
+    python -m btmri.audit.probes_p2 --stage cv_a12                                # P2-PRB-007: A12 criterion (ii*) + residual-shortcut record
+    python -m btmri.audit.probes_p2 --stage test --official-test-audit            # P2-PRB-006-01..24 (only if criterion_a12 passed, once)
+    python -m btmri.audit.probes_p2 --stage test_dry                              # same code on dev fold 0 (no official image is read)
     python -m btmri.audit.probes_p2 --stage traces                                # P2-PRB-003 -> p2_jpeg_traces.json + figure
     python -m btmri.audit.probes_p2 --stage compare                               # P2-PRB-004 -> p2_probe_comparison.json + figure
 
@@ -13,7 +15,8 @@ model fitted on the training folds only, L4) with the SAME recipe as the P1 prob
 
 Leakage handling: features exist only for dev + official-test rows (``features_p2.feature_rows``); the internal-test is never
 opened. The official test is scored once per configuration (E2-type audit): the stage refuses to run without
-``--official-test-audit``, without a passing criterion in ``p2_probe_cv.json``, or over an existing audit file. Every
+``--official-test-audit``, without a passing A12 criterion (``criterion_a12`` in ``p2_probe_cv.json``), or over an existing audit file
+(there is no override flag: a second scoring of the same configuration needs the Director, CLAUDE.md L5). Every
 sub-table (990 / clean-t1 / clean-t2, per class, per JPEG subsampling) is computed from the SAME predictions (no re-fit).
 """
 from __future__ import annotations
@@ -22,6 +25,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -35,7 +39,15 @@ from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 TASKS = ("binary", "4class")
 SEED = 42
-CV_RUN_ID, TEST_RUN_PREFIX, TRACES_RUN_ID, COMPARE_RUN_ID = "P2-PRB-001", "P2-PRB-002", "P2-PRB-003", "P2-PRB-004"
+CV_RUN_ID, TRACES_RUN_ID, COMPARE_RUN_ID = "P2-PRB-001", "P2-PRB-003", "P2-PRB-004"
+A12_RUN_ID = "P2-PRB-007"                  # local choice: A12 criterion + residual-shortcut CV blocks (P2-PRB-005/006 were used in P2.5b)
+# Audit ids follow the Director's P2.5c text (P2-PRB-006-xx). NB: P2.5b already used P2-PRB-006 for its blur diagnostics (own block in p2_probe_cv.json).
+TEST_RUN_PREFIX = "P2-PRB-006"
+AUDIT_PROBES = ("i", "ii_a12", "ii", "iii", "iv", "ref_scale")    # P2.5c: metadata, A12 criterion, full A9 set (diagnostic), thumbnail, texture, scale-only
+RESIDUAL_PROBES = ("ref_scale", "res_logside", "res_projgrid")    # A12 item 2: documented residual shortcut
+RES_EXTRA = {"res_logside": "log10 of the original crop side in px (monotone in the resize scale; LR sees it linearly)"}
+A12_DEFINITION = ("(ii*) = background features (outside the 10-px-dilated head) + 8-px-grid blockiness features measured at the processed image's own grid; "
+                  "every projected-grid feature (blk_proj_*) removed (D-004 amendment A12 item 1). Dev grouped CV balanced accuracy <= 0.65 binary and <= 0.40 4-class for BOTH LR and HGB.")
 P1_REF = {"P1a": "a", "P1b": "b", "P1c": "c"}                       # P1 feature sets recomputed on dev, evaluated on the P2 folds
 P1_TO_P2 = {"i": "a", "ii": "b", "iii": "c"}                        # mapping used in the comparison ((b) is NOT identical to (ii))
 SUBSAMPLING = {-1: "grayscale (n/a)", 0: "4:4:4", 1: "4:2:2", 2: "4:2:0"}
@@ -91,6 +103,8 @@ def feature_frame(probe: str, ft: pd.DataFrame, meta_by_name: pd.DataFrame | Non
     if probe in F.FEATURE_SETS:
         return ft[F.FEATURE_SETS[probe]].astype(float).reset_index(drop=True)
     m = meta_by_name.loc[ft["basename"]].reset_index(drop=True)
+    if probe == "res_logside":
+        return pd.DataFrame({"log10_crop_side": np.log10(np.maximum(m["crop_x1"] - m["crop_x0"], m["crop_y1"] - m["crop_y0"]).astype(float))})
     if probe in REF_PROBES:
         cols = {}
         if "plane" in probe:
@@ -109,6 +123,8 @@ def feature_frame(probe: str, ft: pd.DataFrame, meta_by_name: pd.DataFrame | Non
 
 
 def probe_label(probe: str) -> str:
+    if probe in RES_EXTRA:
+        return f"documented residual shortcut (A12), not a criterion: {RES_EXTRA[probe]}"
     if probe in REF_PROBES:
         return f"diagnostic reference, not a criterion: {REF_PROBES[probe]}"
     return F.PROBE_NAMES.get(probe, f"P1 {P1_REF.get(probe, '?')} on P2 folds (raw images)")
@@ -207,14 +223,17 @@ def class_summary(df: pd.DataFrame, cols: list[str]) -> dict:
     return out
 
 
-def criterion_verdict(cv_cfgs: dict, lim: dict) -> dict:
-    """A9 criterion: (ii) balanced accuracy (dev CV mean) <= 0.65 binary AND <= 0.40 4-class for BOTH models."""
+def criterion_verdict(cv_cfgs: dict, lim: dict, probe: str = "ii") -> dict:
+    """Criterion: ``probe`` balanced accuracy (dev CV mean) <= limit (0.65 binary, 0.40 4-class) for BOTH models.
+
+    ``probe="ii"`` is the A9 original (history, superseded); ``probe="ii_a12"`` is the A12 criterion (ii*)."""
     def part(task: str, limit: float) -> dict:
-        v = {m: cv_cfgs[config_key("ii", task, m)]["mean"]["balanced_accuracy"] for m in MODELS}
+        v = {m: cv_cfgs[config_key(probe, task, m)]["mean"]["balanced_accuracy"] for m in MODELS}
         return {**v, "max": max(v.values()), "limit": limit, "pass": bool(max(v.values()) <= limit)}
     b, f = part("binary", lim["binary"]), part("4class", lim["four_class"])
-    return {"binary": b, "four_class": f, "pass": bool(b["pass"] and f["pass"]),
-            "rule": "probe (ii) dev-CV balanced accuracy <= 0.65 binary and <= 0.40 4-class for both LR and HGB (D-004 amendment A9)"}
+    rule = ("probe (ii) dev-CV balanced accuracy <= 0.65 binary and <= 0.40 4-class for both LR and HGB (D-004 amendment A9)" if probe == "ii"
+            else A12_DEFINITION)
+    return {"probe": probe, "binary": b, "four_class": f, "pass": bool(b["pass"] and f["pass"]), "rule": rule}
 
 
 def run_cv(cfg: dict, variant: str = "unzeroed") -> tuple[dict, pd.DataFrame]:
@@ -270,19 +289,22 @@ def test_run_id(i: int) -> str:
 
 
 def test_configs() -> list[tuple[str, str, str]]:
-    return [(p, t, m) for p in F.MAIN_PROBES for t in TASKS for m in MODELS]
+    """The 24 audit configurations in a fixed order (6 probes x {binary, 4class} x {lr, hgb}); run ids P2-PRB-006-01..24 follow it."""
+    return [(p, t, m) for p in AUDIT_PROBES for t in TASKS for m in MODELS]
 
 
 def subset_masks(off: pd.DataFrame) -> dict[str, np.ndarray]:
-    return {"all_1000": np.ones(len(off), bool), "non_excluded_990": ~off["is_excluded"].to_numpy(), "clean_t1": off["clean_t1"].to_numpy(),
-            "clean_t2": off["clean_t2"].to_numpy()}
+    """Row masks of the reported subsets (all computed from the SAME predictions). Empty subsets are dropped (only the dev dry run has any)."""
+    cand = {"all_1000": np.ones(len(off), bool), "non_excluded_990": ~off["is_excluded"].fillna(False).astype(bool).to_numpy(),
+            "clean_t1": off["clean_t1"].fillna(False).astype(bool).to_numpy(), "clean_t2": off["clean_t2"].fillna(False).astype(bool).to_numpy()}
+    return {k: v for k, v in cand.items() if v.any()}
 
 
 def breakdowns(off: pd.DataFrame, y: np.ndarray, pred: np.ndarray) -> dict:
     """Per source class recall and error table by class x raw JPEG chroma subsampling (same predictions)."""
     sub = off["jpeg_subsampling"].fillna(-1).astype(int).map(SUBSAMPLING).to_numpy()
     cls = off["class_code"].to_numpy()
-    by_class = {c: {"n": int((cls == c).sum()), "recall": float((pred[cls == c] == y[cls == c]).mean())} for c in CLASSES}
+    by_class = {c: {"n": int((cls == c).sum()), "recall": float((pred[cls == c] == y[cls == c]).mean())} for c in CLASSES if (cls == c).any()}
     tab = {}
     for c in CLASSES:
         tab[c] = {}
@@ -293,42 +315,86 @@ def breakdowns(off: pd.DataFrame, y: np.ndarray, pred: np.ndarray) -> dict:
     return {"per_source_class": by_class, "error_by_class_and_jpeg_subsampling": tab}
 
 
-def run_test_audit(cfg: dict, variant: str = "zeroed") -> tuple[dict, pd.DataFrame]:
-    """One fit on all dev + one scoring of the official test per configuration, on the ZEROED images (the variant that passed)."""
-    p = cfg["probes_p2"]
-    ft = load_table(cfg, variant)
-    dev, off = dev_table(ft, cfg), official_table(ft)
-    meta = load_meta().set_index("basename")
-    ydev, yoff = labels(dev), labels(off)
-    ids = off[["basename", "class_code", "is_excluded", "clean_t1", "clean_t2", "jpeg_subsampling"]]
-    masks = subset_masks(off)
+def meningioma_444_answer(pred_df: pd.DataFrame, p1_ref: dict | None) -> dict:
+    """P1's question image by image: are the official-test meningioma with raw JPEG chroma 4:4:4 the ones the BINARY probes call 'no tumor'?
+
+    Uses only the saved per-image predictions (no new scoring). 'called no tumor' = binary y_pred == 0. ``jpeg_subsampling`` is the RAW file's header
+    field: it is NOT a feature of any P2 probe (processed PNGs carry none), so a high error rate here would mean the pixels still carry the setting."""
+    b = pred_df[(pred_df["task"] == "binary") & (pred_df["class_code"] == "me")].copy()
+    b["is444"] = b["jpeg_subsampling"].fillna(-1).astype(int).eq(0)
+    per_cfg, wrong_sets = {}, {}
+    for cfg_key, g in b.groupby("config", sort=False):
+        w = g["y_pred"] == 0
+        a, o = g[g["is444"]], g[~g["is444"]]
+        per_cfg[cfg_key] = {"run_id": g["run_id"].iat[0], "n_meningioma": int(len(g)), "n_444": int(len(a)), "n_444_called_no_tumor": int((a["y_pred"] == 0).sum()),
+                            "rate_444_called_no_tumor": float((a["y_pred"] == 0).mean()), "n_other_called_no_tumor": int((o["y_pred"] == 0).sum()),
+                            "n_other": int(len(o)), "rate_other_called_no_tumor": float((o["y_pred"] == 0).mean())}
+        wrong_sets[cfg_key] = set(g.loc[w & g["is444"], "basename"])
+    n444 = int(next(iter(per_cfg.values()))["n_444"])
+    both = set.intersection(*wrong_sets.values()) if wrong_sets else set()
+    any_ = set.union(*wrong_sets.values()) if wrong_sets else set()
+    return {"question": "P1 found 115 official-test meningioma with 4:4:4 and 115 binary errors; are they the same images? (answered here per image, same predictions)",
+            "p1_reference": p1_ref, "n_official_meningioma_444": n444, "per_binary_config": per_cfg,
+            "images_444_called_no_tumor_by_ALL_binary_configs": len(both), "images_444_called_no_tumor_by_ANY_binary_config": len(any_),
+            "note": "jpeg_subsampling is raw-header information used only to label rows AFTER prediction; no P2 probe sees it"}
+
+
+def run_audit(train: pd.DataFrame, target: pd.DataFrame, meta: pd.DataFrame, *, dry: bool = False) -> tuple[dict, pd.DataFrame]:
+    """One fit on ``train`` (all dev) + ONE scoring of ``target`` per configuration; every subset / breakdown from the same predictions.
+
+    ``dry=True`` (stage ``test_dry``): ``train`` = dev folds 1-4, ``target`` = dev fold 0, so the whole path (fit, score, subsets, breakdowns, answer)
+    is exercised without a single official image. The real audit passes dev (3,920) and the official table (1,000)."""
+    ytr, yte = labels(train), labels(target)
+    ids = target[["basename", "class_code", "is_excluded", "clean_t1", "clean_t2", "jpeg_subsampling"]]
+    masks = subset_masks(target)
     runs, preds = [], []
     for i, (probe, task, m) in enumerate(test_configs()):
-        Xd, Xo = feature_frame(probe, dev, meta), feature_frame(probe, off, meta)
-        pipe = make_probe(m, Xd).fit(Xd, ydev[task])                      # fitted on ALL dev (L4); the official test labels fit nothing
-        proba = pipe.predict_proba(Xo)                                    # the ONE official-test scoring of this configuration
+        Xd, Xo = feature_frame(probe, train, meta), feature_frame(probe, target, meta)
+        pipe = make_probe(m, Xd).fit(Xd, ytr[task])                       # fitted on ALL dev (L4); target labels fit nothing
+        proba = pipe.predict_proba(Xo)                                    # the ONE scoring of this configuration
         pred = _predict_from_proba(proba, pipe.classes_)
         key, rid = config_key(probe, task, m), test_run_id(i)
-        met = {name: task_metrics(yoff[task][mk], proba[mk], pipe.classes_, task) for name, mk in masks.items()}
-        runs.append({"run_id": rid, "config": key, "probe": probe, "probe_name": probe_label(probe), "task": task, "model": m, "n_fit": int(len(dev)),
-                     "n_test": int(len(off)), "split": "official test", "label": "audit probe, not a model; paper-comparable, leakage-affected",
-                     "reason": "shortcut audit (E2-type), D-004 amendment A9", "metrics": met, **breakdowns(off, yoff[task], pred),
+        met = {name: task_metrics(yte[task][mk], proba[mk], pipe.classes_, task) for name, mk in masks.items()}
+        runs.append({"run_id": rid, "config": key, "probe": probe, "probe_name": probe_label(probe), "task": task, "model": m, "n_fit": int(len(train)),
+                     "n_test": int(len(target)), "split": "official test" if not dry else "DRY RUN (dev fold 0)",
+                     "label": "audit probe, not a model; paper-comparable, leakage-affected", "n_features": int(Xd.shape[1]),
+                     "reason": "shortcut audit (E2-type), D-004 amendment A12", "metrics": met, **breakdowns(target, yte[task], pred),
                      "confusion_matrix": {"labels": ["no", "tumor"] if task == "binary" else list(CLASSES),
-                                          "rows_true_cols_pred": pd.crosstab(yoff[task], pred).reindex(index=list(pipe.classes_), columns=list(pipe.classes_), fill_value=0).to_numpy().tolist()}})
-        pr = pred_rows(ids, key, probe, task, m, yoff[task], proba, pipe.classes_)
+                                          "rows_true_cols_pred": pd.crosstab(yte[task], pred).reindex(index=list(pipe.classes_), columns=list(pipe.classes_), fill_value=0).to_numpy().tolist()}})
+        pr = pred_rows(ids, key, probe, task, m, yte[task], proba, pipe.classes_)
         pr.insert(0, "run_id", rid)
         preds.append(pr)
-        print(f"{rid} {key:16s} bal-acc all {met['all_1000']['balanced_accuracy']:.3f} | 990 {met['non_excluded_990']['balanced_accuracy']:.3f} | "
-              f"t1 {met['clean_t1']['balanced_accuracy']:.3f} | t2 {met['clean_t2']['balanced_accuracy']:.3f}", flush=True)
+        first = next(iter(met))
+        print(f"{rid} {key:18s} bal-acc " + " | ".join(f"{k} {v['balanced_accuracy']:.3f}" for k, v in met.items()) + f"  (first subset {first})", flush=True)
     pred_df = pd.concat(preds, ignore_index=True)
-    me = off[off["class_code"] == "me"]
-    metrics = {"design": {"fit": "all dev (3,920) -> official test (1,000) once per configuration", "n_configs": len(runs), "image_variant": variant,
-                          "subsets": {"all_1000": "as released", "non_excluded_990": "10 excluded rows removed", "clean_t1": int(masks["clean_t1"].sum()),
-                                      "clean_t2": int(masks["clean_t2"].sum())},
-                          "meningioma_jpeg_subsampling_official": me["jpeg_subsampling"].fillna(-1).astype(int).map(SUBSAMPLING).value_counts().to_dict()},
-               "run_ids": [r["run_id"] for r in runs], "runs": runs,
+    me = target[target["class_code"] == "me"]
+    p1 = None
+    p1p = repo_path("reports/metrics/p1_probe_error_analysis.json")
+    if p1p.exists():
+        e = json.loads(p1p.read_text())["metrics"]
+        p1 = {"file": "reports/metrics/p1_probe_error_analysis.json", "with_444": e["test_meningioma"]["with_444"], "n_meningioma": e["test_meningioma"]["n"],
+              "tumor_called_no_tumor_counts": e.get("tumor_called_no_tumor_counts_distinct"), "all_errors_are_meningioma": e.get("all_errors_are_meningioma")}
+    metrics = {"design": {"fit": "all dev (3,920) -> official test (1,000) once per configuration", "n_configs": len(runs), "image_variant": "zeroed",
+                          "probes": {k: probe_label(k) for k in AUDIT_PROBES},
+                          "subsets": {"all_1000": "as released", "non_excluded_990": "10 excluded rows removed", **{k: int(v.sum()) for k, v in masks.items() if k.startswith("clean")}},
+                          "meningioma_jpeg_subsampling_official": me["jpeg_subsampling"].fillna(-1).astype(int).map(SUBSAMPLING).value_counts().to_dict(),
+                          "dry_run": dry},
+               "run_ids": [r["run_id"] for r in runs], "runs": runs, "meningioma_444": meningioma_444_answer(pred_df, p1),
                "note": "ONE fit-on-dev / score-on-official per configuration; every subset and breakdown comes from the same predictions"}
     return metrics, pred_df
+
+
+def official_audit(cfg: dict) -> tuple[dict, pd.DataFrame]:
+    """The real audit: all dev rows fit, the 1,000 official rows scored once per configuration (zeroed images)."""
+    ft = load_table(cfg, "zeroed")
+    return run_audit(dev_table(ft, cfg), official_table(ft), load_meta().set_index("basename"))
+
+
+def dry_audit(cfg: dict) -> tuple[dict, pd.DataFrame]:
+    """Dry run on dev only: fit on folds 1-4, 'score' fold 0. Reads NO official row (the table is filtered to dev before anything else)."""
+    dev = dev_table(load_table(cfg, "zeroed"), cfg)
+    assert (dev["role"] == "dev").all()
+    return run_audit(dev[dev["fold"] != 0].reset_index(drop=True), dev[dev["fold"] == 0].reset_index(drop=True), load_meta().set_index("basename"), dry=True)
 
 
 # ------------------------------------------------------------------ gating + logs
@@ -338,19 +404,27 @@ def require_audit_flag(stage: str, flag: bool) -> None:
         raise SystemExit(2)
 
 
+def require_fresh_audit(out_json: Path, out_pred: Path) -> None:
+    """One scoring per configuration (L5): refuse when the audit JSON or the predictions already exist. There is no override flag."""
+    for f in (out_json, out_pred):
+        if f.exists():
+            print(f"{STOP_FILE_NOTE}: {f.name} exists; each configuration is scored once on the official test (L5). Re-scoring needs the Director.", file=sys.stderr)
+            raise SystemExit(2)
+
+
 def require_criterion_pass(cfg: dict) -> dict:
-    """The official audit runs only after a finished CV stage on the ZEROED images whose criterion passed (P2.5 step 4, P2.5b step 6)."""
+    """The official audit runs only after a finished A12 CV stage whose criterion (ii*) passed (A12 item 1)."""
     path = repo_path(cfg["paths"]["metrics_dir"]) / cfg["probes_p2"]["cv_json"]
     if not path.exists():
         print(f"{STOP_FILE_NOTE}: run --stage cv first ({path.name} missing).", file=sys.stderr)
         raise SystemExit(2)
-    crit = json.loads(path.read_text())["metrics"].get("criterion_zeroed")
+    crit = json.loads(path.read_text())["metrics"].get("criterion_a12")
     if crit is None:
-        print(f"{STOP_FILE_NOTE}: run --stage cv_z first (criterion_zeroed missing in {path.name}).", file=sys.stderr)
+        print(f"{STOP_FILE_NOTE}: run --stage cv_a12 first (criterion_a12 missing in {path.name}).", file=sys.stderr)
         raise SystemExit(2)
     if not crit["pass"]:
-        print(f"{STOP_FILE_NOTE}: the source-trace criterion FAILED (binary {crit['binary']['max']:.3f}, 4-class {crit['four_class']['max']:.3f}); "
-              "the official audit is skipped until the Sub-Director decides (D-004 A9).", file=sys.stderr)
+        print(f"{STOP_FILE_NOTE}: the A12 criterion (ii*) FAILED (binary {crit['binary']['max']:.3f}, 4-class {crit['four_class']['max']:.3f}); "
+              "the official audit is skipped until the Director decides.", file=sys.stderr)
         raise SystemExit(2)
     return crit
 
@@ -360,8 +434,8 @@ def log_rows(audit: dict, ts: str) -> list[str]:
     rows = []
     for r in audit["metrics"]["runs"]:
         m = r["metrics"]["all_1000"]["balanced_accuracy"]
-        rows.append(f"| {ts} | {r['run_id']} | {r['config']} ({MODEL_NAMES[r['model']]}, fit on all dev 3,920) — audit probe, not a model | official — paper-comparable, leakage-affected | "
-                    f"shortcut audit (E2-type, A9) | `reports/metrics/p2_probe_test_audit.json` → runs[{r['run_id']}]; bal-acc {m:.3f} | Brief P2 item 6 (Sub-Director P2.5) |")
+        rows.append(f"| {ts} | {r['run_id']} | {r['config']} ({MODEL_NAMES[r['model']]}, fit on all dev 3,920, zeroed images) — audit probe, not a model | official — paper-comparable, leakage-affected | "
+                    f"shortcut audit (E2-type, A12) | `reports/metrics/p2_probe_test_audit.json` → runs[{r['run_id']}]; bal-acc {m:.3f} (all 1,000) | Director, P2.5c task |")
     return rows
 
 
@@ -369,9 +443,8 @@ def log_rows(audit: dict, ts: str) -> list[str]:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/preprocess.yaml")
-    ap.add_argument("--stage", choices=["features", "features_z", "cv", "cv_z", "diag_blur", "test", "traces", "compare"], required=True)
+    ap.add_argument("--stage", choices=["features", "features_z", "cv", "cv_z", "diag_blur", "cv_a12", "test_dry", "test", "traces", "compare"], required=True)
     ap.add_argument("--official-test-audit", action="store_true", help="required for --stage test (L5, E2-type audit)")
-    ap.add_argument("--rebuild-test-audit", action="store_true", help="re-run the test stage over an existing audit file (needs the Director's OK)")
     a = ap.parse_args(argv)
     require_audit_flag(a.stage, a.official_test_audit)
     cfg = load_config(a.config)
@@ -401,16 +474,21 @@ def main(argv: list[str] | None = None) -> None:
         print("label-shuffle:", {k: round(v["mean"], 3) for k, v in metrics["label_shuffle"]["configs"].items()})
     elif a.stage == "test":
         require_criterion_pass(cfg)
-        out = mdir / p["test_json"]
-        if out.exists() and not a.rebuild_test_audit:
-            print(f"{STOP_FILE_NOTE}: {out.name} exists; each configuration is scored once on the official test (L5).", file=sys.stderr)
-            raise SystemExit(2)
-        metrics, pred_df = run_test_audit(cfg)
+        out, out_pred = mdir / p["test_json"], mdir / p["test_predictions"]
+        require_fresh_audit(out, out_pred)
+        metrics, pred_df = official_audit(cfg)
+        assert pred_df.groupby("run_id").size().eq(1000).all() and pred_df["run_id"].nunique() == len(test_configs()), "official predictions must be 1,000 rows per configuration"
         metrics["runtime_s"] = round(time.time() - t0, 1)
-        pred_df.to_parquet(mdir / p["test_predictions"], index=False)
-        write_metrics_json(out, run_id=f"{TEST_RUN_PREFIX}-01..{len(metrics['runs']):02d}", phase=2, task="PRB", cfg=cfg, metrics=metrics, split="official test (audit, E2-type)",
-                           artifacts=[p["features_parquet"], f"reports/metrics/{p['test_predictions']}"])
+        pred_df.to_parquet(out_pred, index=False)        # predictions first: if the JSON write failed, the guard still blocks a second scoring
+        write_metrics_json(out, run_id=TEST_RUN_PREFIX, phase=2, task="PRB", cfg=cfg, metrics=metrics, split="official test (audit, E2-type)",
+                           artifacts=[p["features_parquet_zeroed"], f"reports/metrics/{p['test_predictions']}"])
         print(f"wrote {out}")
+    elif a.stage == "test_dry":
+        metrics, pred_df = dry_audit(cfg)
+        print(f"dry run ok: {len(metrics['runs'])} configs, {len(pred_df)} prediction rows, subsets {list(metrics['runs'][0]['metrics'])}; nothing written")
+    elif a.stage == "cv_a12":
+        from btmri.audit import probes_p2_a12 as A
+        A.run_cv_a12(cfg)
     elif a.stage == "cv_z":
         from btmri.audit import probes_p2_zeroed as Z
         Z.run_cv_zeroed(cfg)

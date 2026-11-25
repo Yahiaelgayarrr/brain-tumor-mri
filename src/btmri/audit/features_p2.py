@@ -34,7 +34,9 @@ ALLOWED_ROLES = ("dev", "official_test")        # internal_test / excluded-train
 BG_BINS = ((1, 1), (2, 2), (3, 5), (6, 10), (11, 20))
 BG_COLS = ["bg_mean", "bg_std", "bg_zero_frac", "bg_le2_frac", *[f"bg_bin_{a}_{b}" for a, b in BG_BINS], "bg_lap_mad"]
 BLK_AXES = ("h", "v", "all")
-JPEG_COLS = [f"blk_proj_{a}" for a in BLK_AXES] + [f"blk_p8_{a}" for a in BLK_AXES]
+JPEG_PROJ_COLS = [f"blk_proj_{a}" for a in BLK_AXES]      # original 8-px grid projected into the processed image: tied to the resize scale (A12)
+JPEG_P8_COLS = [f"blk_p8_{a}" for a in BLK_AXES]          # the processed image's own 8-px grid (control, scale-free)
+JPEG_COLS = JPEG_PROJ_COLS + JPEG_P8_COLS
 RAW_BLK_COLS = [f"rawblk_{a}" for a in BLK_AXES]
 TEX_COLS = ["tex_lap_var", "tex_fft_hl", "tex_local_noise", "tex_png_bytes_per_px"]
 FILE_COLS_I = ["png_log10_bytes", "png_width", "png_height", "png_bit_depth", "png_color_type"]
@@ -48,13 +50,19 @@ EPS = 1e-3                                                                  # in
 FEATURE_SETS: dict[str, list[str]] = {
     "i": FILE_COLS_I, "i0": FILE_COLS_I0, "ii": BG_COLS + JPEG_COLS, "iii": THUMB_P_COLS, "iv": TEX_COLS,
     "ii_bg": BG_COLS, "ii_jpeg": JPEG_COLS,
+    # A12 (D-004 item 1): the criterion covers REMOVABLE traces only = background + 8-px-grid blockiness; every projected-grid feature is out
+    "ii_a12": BG_COLS + JPEG_P8_COLS,
+    # A12 item 2: the scale-locked projected-grid features alone (a documented residual shortcut, not a criterion)
+    "res_projgrid": JPEG_PROJ_COLS,
 }
 PROBE_NAMES = {
-    "i": "(i) processed-file metadata", "i0": "(i0) file metadata without PNG bytes", "ii": "(ii) source trace [CRITERION]",
+    "i": "(i) processed-file metadata", "i0": "(i0) file metadata without PNG bytes", "ii": "(ii) A9 source trace [superseded by A12; diagnostic]",
     "iii": "(iii) processed 8x8 thumbnail", "iv": "(iv) resampling/texture diagnostic", "ii_bg": "(ii-bg) background only",
     "ii_jpeg": "(ii-jpeg) blockiness only",
+    "ii_a12": "(ii*) removable source trace: background + 8-px-grid blockiness [A12 CRITERION]",
+    "res_projgrid": "(res) projected-grid blockiness only [residual shortcut]",
 }
-MAIN_PROBES = ("i", "i0", "ii", "iii", "iv")          # scored on the official test (once each per task x model)
+MAIN_PROBES = ("i", "i0", "ii", "iii", "iv")          # CV set of P2.5 / P2.5b (the P2.5c official audit uses AUDIT_PROBES in probes_p2)
 ABLATION_PROBES = ("ii_bg", "ii_jpeg")                # CV only
 
 

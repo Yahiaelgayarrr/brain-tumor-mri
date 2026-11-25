@@ -43,9 +43,9 @@ standardize:                                    # D-004 as amended (A9); determi
   figures_dir: reports/figures
   fig_dpi: 150
   zero_background:                              # P2.5b (A9): zero pixels outside the dilated head mask of the processed image
-    enabled: true                               # d chosen by `--stage choose` (p2_zeroing.json)
-    dilation_px: 10                             # smallest candidate with 0 tumor pixels zeroed in every image (5 loses 124 px in one image)
-    candidates: [5, 10, 15]
+    enabled: true
+    dilation_px: 10                             # FIXED (A12 item 5): never chosen from masks again; the code asserts 10. History (P2.5b): 5 would clip 124 tumor px in one image
+    candidates: [5, 10, 15]                     # historical P2.5b candidates, report only (rule_d_report); nothing selects d from them
     out_images: data/processed/crops_z/images
 
 probes_p2:                                      # P2.5 shortcut probes on processed images (D-004 amendment A9)

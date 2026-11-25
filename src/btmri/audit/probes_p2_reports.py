@@ -22,21 +22,27 @@ from btmri.audit import features_p2 as F  # noqa: E402
 from btmri.audit.probe_features import CLASSES, labels  # noqa: E402
 from btmri.audit.probes import CHANCE, MODEL_NAMES, MODELS  # noqa: E402
 from btmri.audit.probes_p2 import (COMPARE_RUN_ID, P1_REF, P1_TO_P2, SUBSAMPLING, TASKS, TRACES_RUN_ID, config_key, cv_one, dev_table,  # noqa: E402
-                                   fold_pairs, load_table, official_table)
+                                   fold_pairs, load_table, official_table, probe_label)
 from btmri.utils.metrics_io import repo_path, write_metrics_json  # noqa: E402
 
-OKABE = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "grey": "#7f7f7f", "sky": "#56B4E9"}
+OKABE = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "vermillion": "#D55E00", "grey": "#7f7f7f", "sky": "#56B4E9", "purple": "#CC79A7", "yellow": "#F0E442"}
 VARIANTS = {"raw_native": ("rawblk", "raw image, native 8-px JPEG grid"), "processed_projected": ("blk_proj", "processed image, projected original grid"),
             "processed_p8": ("blk_p8", "processed image, 8-px grid (control)")}
 
 
+SHORT = {"i": "(i) processed-file metadata", "ii": "(ii) A9 source trace [superseded]", "ii_a12": "(ii*) A12 criterion", "iii": "(iii) processed 8x8 thumbnail",
+         "iv": "(iv) resampling/texture", "ref_scale": "scale only [residual shortcut]"}
+COMPARE_PROBES = ("i", "ii", "ii_a12", "iii", "iv", "ref_scale")     # P2.5c: i0 left out (exactly chance by construction, not on the official audit); (ii*) and scale-only added
+SUBSETS = ("all_1000", "non_excluded_990", "clean_t1", "clean_t2")
+
+
 def _official_allowed(cfg: dict) -> bool:
-    """True only when the ZEROED-image CV criterion passed AND the official audit file exists (otherwise official rows stay untouched)."""
+    """True only when the A12 criterion (ii*, zeroed images) passed AND the official audit file exists (otherwise official rows stay untouched)."""
     mdir = repo_path(cfg["paths"]["metrics_dir"])
     cv = mdir / cfg["probes_p2"]["cv_json"]
     if not cv.exists():
         return False
-    crit = json.loads(cv.read_text())["metrics"].get("criterion_zeroed")
+    crit = json.loads(cv.read_text())["metrics"].get("criterion_a12")
     return bool(crit and crit["pass"]) and (mdir / cfg["probes_p2"]["test_json"]).exists()
 
 
@@ -225,53 +231,103 @@ def _p1(mdir) -> tuple[dict, dict]:
 
 
 def comparison_rows(cfg: dict) -> tuple[list[dict], bool]:
+    """One row per probe x task x model. Columns: P1 CV / P1 official / P1 features on P2 folds / P2 unzeroed CV / P2 zeroed CV / P2 zeroed official
+    (all 1,000, 990, clean-t1, clean-t2 from the SAME predictions). The criterion limit is attached with its definition (A9 on (ii), A12 on (ii*))."""
     mdir = repo_path(cfg["paths"]["metrics_dir"])
     p2cv = json.loads((mdir / cfg["probes_p2"]["cv_json"]).read_text())["metrics"]
     off_ok = _official_allowed(cfg)
     p2te = {r["config"]: r for r in json.loads((mdir / cfg["probes_p2"]["test_json"]).read_text())["metrics"]["runs"]} if off_ok else {}
     p1cv, p1te = _p1(mdir)
     lim = cfg["probes_p2"]["criterion"]
+    zc = {**p2cv["zeroed"]["configs"], **p2cv.get("a12", {}).get("configs", {})}
+    stat = lambda c: {"mean": c["mean"]["balanced_accuracy"], "std": c["std"]["balanced_accuracy"], "macro_f1": c["mean"]["macro_f1"], "roc_auc": c["mean"].get("roc_auc")}  # noqa: E731
     rows = []
-    for probe in F.MAIN_PROBES:
+    for probe in COMPARE_PROBES:
         for task in TASKS:
             for m in MODELS:
                 k2 = config_key(probe, task, m)
                 p1set = P1_TO_P2.get(probe)
                 k1 = f"{p1set}-{task}-{m}" if p1set else None
                 kref = config_key(f"P1{p1set}", task, m) if p1set else None
-                c2 = p2cv["configs"][k2]
-                cz = p2cv["zeroed"]["configs"][k2]
-                row = {"probe": probe, "probe_name": F.PROBE_NAMES[probe], "task": task, "model": m, "p1_equivalent": p1set,
+                c2 = p2cv["configs"].get(k2)
+                lim_v = (lim["binary"] if task == "binary" else lim["four_class"]) if probe in ("ii", "ii_a12") else None
+                row = {"probe": probe, "probe_name": F.PROBE_NAMES.get(probe, probe_label(probe)), "task": task, "model": m, "p1_equivalent": p1set,
                        "p1_cv": {"mean": p1cv[k1]["mean"]["balanced_accuracy"], "std": p1cv[k1]["std"]["balanced_accuracy"]} if k1 else None,
                        "p1_official": p1te[k1]["metrics"]["balanced_accuracy"] if k1 else None,
                        "p1_on_p2_folds_cv": {"mean": p2cv["configs"][kref]["mean"]["balanced_accuracy"], "std": p2cv["configs"][kref]["std"]["balanced_accuracy"]} if kref else None,
-                       "p2_cv": {"mean": c2["mean"]["balanced_accuracy"], "std": c2["std"]["balanced_accuracy"], "macro_f1": c2["mean"]["macro_f1"],
-                                 "roc_auc": c2["mean"].get("roc_auc")},
-                       "p2_zeroed_cv": {"mean": cz["mean"]["balanced_accuracy"], "std": cz["std"]["balanced_accuracy"], "macro_f1": cz["mean"]["macro_f1"],
-                                        "roc_auc": cz["mean"].get("roc_auc")},
+                       "p2_cv": stat(c2) if c2 else None, "p2_zeroed_cv": stat(zc[k2]),
                        "p2_zeroed_official": ({k: v["balanced_accuracy"] for k, v in p2te[k2]["metrics"].items()} if k2 in p2te else None),
-                       "chance": CHANCE[task],
-                       "criterion_limit": (lim["binary"] if task == "binary" else lim["four_class"]) if probe == "ii" else None}
-                row["delta_p2_cv_minus_p1_cv"] = row["p2_cv"]["mean"] - row["p1_cv"]["mean"] if row["p1_cv"] else None
+                       "chance": CHANCE[task], "criterion_limit": lim_v,
+                       "criterion_definition": ("A12 (ii*): removable traces only; CRITERION" if probe == "ii_a12" else
+                                                "A9 (ii) incl. projected-grid features; SUPERSEDED by A12, kept as history/diagnostic" if probe == "ii" else None),
+                       "role_in_p2": {"ref_scale": "documented residual shortcut (A12)"}.get(probe, "criterion" if probe == "ii_a12" else "diagnostic / history")}
+                row["delta_p2_cv_minus_p1_cv"] = row["p2_cv"]["mean"] - row["p1_cv"]["mean"] if (row["p1_cv"] and row["p2_cv"]) else None
                 row["delta_p2_zeroed_cv_minus_p1_cv"] = row["p2_zeroed_cv"]["mean"] - row["p1_cv"]["mean"] if row["p1_cv"] else None
-                row["delta_p2_zeroed_cv_minus_p2_unzeroed_cv"] = row["p2_zeroed_cv"]["mean"] - row["p2_cv"]["mean"]
-                row["delta_p2_cv_minus_p1_on_p2_folds"] = row["p2_cv"]["mean"] - row["p1_on_p2_folds_cv"]["mean"] if row["p1_on_p2_folds_cv"] else None
+                row["delta_p2_zeroed_cv_minus_p2_unzeroed_cv"] = row["p2_zeroed_cv"]["mean"] - row["p2_cv"]["mean"] if row["p2_cv"] else None
+                row["delta_p2_cv_minus_p1_on_p2_folds"] = row["p2_cv"]["mean"] - row["p1_on_p2_folds_cv"]["mean"] if (row["p1_on_p2_folds_cv"] and row["p2_cv"]) else None
                 row["delta_p2_zeroed_official_minus_p1_official"] = (row["p2_zeroed_official"]["all_1000"] - row["p1_official"]) if (row["p2_zeroed_official"] and row["p1_official"] is not None) else None
+                row["delta_p2_zeroed_official_minus_p2_zeroed_cv"] = (row["p2_zeroed_official"]["all_1000"] - row["p2_zeroed_cv"]["mean"]) if row["p2_zeroed_official"] else None
                 rows.append(row)
     return rows, off_ok
 
 
-def comparison_figure(rows: list[dict], official: bool, path, dpi: int) -> None:
-    probes = list(F.MAIN_PROBES)
-    fig, axes = plt.subplots(2, len(probes), figsize=(4.0 * len(probes), 8.2), sharey=True, squeeze=False)
+def criterion_panel(cfg: dict, official: bool) -> dict:
+    """Numbers of the A12 criterion panel, copied from the JSONs: (ii) A9 zeroed [superseded], (ii*) A12 CV and official, residual probes (CV)."""
+    mdir = repo_path(cfg["paths"]["metrics_dir"])
+    cv = json.loads((mdir / cfg["probes_p2"]["cv_json"]).read_text())["metrics"]
+    az = {**cv["zeroed"]["configs"], **cv["a12"]["configs"]}
+    te = {r["config"]: r for r in json.loads((mdir / cfg["probes_p2"]["test_json"]).read_text())["metrics"]["runs"]} if official else {}
+    out = {}
+    for task in TASKS:
+        g = lambda probe, src: {m: src[config_key(probe, task, m)]["mean"]["balanced_accuracy"] for m in MODELS}  # noqa: E731
+        out[task] = {"a9_ii_zeroed_cv_superseded": g("ii", az), "a12_ii_star_zeroed_cv": g("ii_a12", az),
+                     "a12_ii_star_official_all_1000": {m: te[config_key("ii_a12", task, m)]["metrics"]["all_1000"]["balanced_accuracy"] for m in MODELS} if te else None,
+                     "residual_scale_only_cv": g("ref_scale", az), "residual_projected_grid_only_cv": g("res_projgrid", az),
+                     "limit": cfg["probes_p2"]["criterion"]["binary" if task == "binary" else "four_class"], "chance": CHANCE[task]}
+    return out
+
+
+def comparison_figure(rows: list[dict], panel: dict, official: bool, path, dpi: int) -> None:
+    """Top: the A12 criterion panel (binary | 4-class). Below: every probe x task, P1 raw -> P2 unzeroed -> P2 zeroed (CV) -> P2 zeroed official (all 1,000).
+    One y-axis per panel (balanced accuracy 0-1), Okabe-Ito colours, hatches as a second encoding, chance and limit lines."""
+    probes = list(COMPARE_PROBES)
+    fig = plt.figure(figsize=(3.3 * len(probes), 14.0))
+    gs = fig.add_gridspec(3, len(probes), height_ratios=[1.15, 1, 1])
+    # ---- criterion panel: two wide axes
+    half = len(probes) // 2
+    crit_series = [("(ii) A9, zeroed CV  [superseded]", OKABE["grey"], "//", "a9_ii_zeroed_cv_superseded"),
+                   ("(ii*) A12 criterion, zeroed CV", OKABE["green"], "", "a12_ii_star_zeroed_cv"),
+                   ("(ii*) A12, official test (all 1,000)", OKABE["vermillion"], "xx", "a12_ii_star_official_all_1000"),
+                   ("residual: scale only, CV", OKABE["purple"], "..", "residual_scale_only_cv"),
+                   ("residual: projected grid only, CV", OKABE["yellow"], "\\\\", "residual_projected_grid_only_cv")]
+    w = 0.16
+    for ti, task in enumerate(TASKS):
+        ax = fig.add_subplot(gs[0, ti * half:(ti + 1) * half if ti == 0 else len(probes)])
+        pn = panel[task]
+        for si, (lab, col, hatch, key) in enumerate(crit_series):
+            if pn[key] is None:
+                continue
+            for mi, m in enumerate(MODELS):
+                v = pn[key][m]
+                ax.bar(mi + (si - 2) * w, v, w * 0.95, color=col, hatch=hatch, edgecolor="black", linewidth=0.5, label=lab if mi == 0 else None)
+                ax.text(mi + (si - 2) * w, v + 0.012, f"{v:.2f}", ha="center", fontsize=7)
+        ax.axhline(pn["chance"], color="black", ls="--", lw=1, label="chance")
+        ax.axhline(pn["limit"], color=OKABE["vermillion"], ls=":", lw=2, label="criterion limit (chance + 15 pp)")
+        ax.set_xticks(range(len(MODELS)), [MODEL_NAMES[m] for m in MODELS])
+        ax.set_ylim(0, 1.25)
+        ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.set_ylabel("balanced accuracy (0-1)")
+        ax.set_title(f"A12 criterion panel, {task}: (ii*) passes, the scale fingerprint remains", fontsize=10)
+        ax.grid(axis="y", alpha=0.25)
+        ax.legend(fontsize=7, loc="upper right", ncol=2)
+    # ---- probe grid
     series = [("P1 CV (raw, P1 folds)", OKABE["grey"], "//", lambda r: r["p1_cv"]), ("P1 features on P2 folds (CV)", OKABE["sky"], "..", lambda r: r["p1_on_p2_folds_cv"]),
               ("P2 processed, unzeroed (CV)", OKABE["blue"], "", lambda r: r["p2_cv"]),
               ("P2 zeroed, d = 10 px (CV)", OKABE["green"], "\\\\", lambda r: r["p2_zeroed_cv"]),
-              ("P2 zeroed (official test)", OKABE["vermillion"], "xx", lambda r: {"mean": r["p2_zeroed_official"]["all_1000"], "std": 0} if r["p2_zeroed_official"] else None)]
-    w = 0.16
+              ("P2 zeroed (official test, all 1,000)", OKABE["vermillion"], "xx", lambda r: {"mean": r["p2_zeroed_official"]["all_1000"], "std": 0} if r["p2_zeroed_official"] else None)]
     for ti, task in enumerate(TASKS):
         for pi, probe in enumerate(probes):
-            ax = axes[ti][pi]
+            ax = fig.add_subplot(gs[1 + ti, pi])
             for si, (lab, col, hatch, get) in enumerate(series):
                 for mi, m in enumerate(MODELS):
                     r = next(x for x in rows if x["probe"] == probe and x["task"] == task and x["model"] == m)
@@ -280,26 +336,30 @@ def comparison_figure(rows: list[dict], official: bool, path, dpi: int) -> None:
                         continue
                     ax.bar(mi + (si - 2) * w, v["mean"], w * 0.95, yerr=v["std"] or None, color=col, hatch=hatch, edgecolor="black", linewidth=0.5,
                            label=lab if mi == 0 else None, capsize=2)
-            ch = CHANCE[task]
-            ax.axhline(ch, color="black", ls="--", lw=1, label="chance" if (ti == 0 and pi == 0) else None)
+            ax.axhline(CHANCE[task], color="black", ls="--", lw=1)
             lim = next(x["criterion_limit"] for x in rows if x["probe"] == probe and x["task"] == task)
             if lim:
-                ax.axhline(lim, color=OKABE["vermillion"], ls=":", lw=2, label="criterion limit (chance + 15 pp)")
+                ax.axhline(lim, color=OKABE["vermillion"], ls=":", lw=2)
             ax.set_xticks(range(len(MODELS)), [MODEL_NAMES[m] for m in MODELS], fontsize=8)
             ax.set_ylim(0, 1.05)
-            ax.set_title(f"{F.PROBE_NAMES[probe]}\n{task}", fontsize=9)
+            ax.set_title(f"{SHORT.get(probe, probe)}\n{task}", fontsize=8)
+            ax.grid(axis="y", alpha=0.25)
             if pi == 0:
                 ax.set_ylabel("balanced accuracy (0-1)")
     h, l = [], []
-    for ax in axes.ravel():
+    for ax in fig.axes[2:]:                                  # grid axes only: the criterion panel keeps its own legend (its colours mean something else)
         for hh, ll in zip(*ax.get_legend_handles_labels()):
             if ll not in l:
                 h.append(hh)
                 l.append(ll)
-    fig.legend(h, l, loc="lower center", ncol=3, fontsize=9)
-    ttl = "Shortcut probes: P1 (raw) vs P2 unzeroed vs P2 zeroed - balanced accuracy"
-    fig.suptitle(ttl + ("" if official else " (official-test bars absent: criterion failed, no official audit run)"), fontsize=12)
-    fig.tight_layout(rect=(0, 0.07, 1, 0.96))
+    h.append(plt.Line2D([], [], color="black", ls="--"))
+    l.append("chance")
+    h.append(plt.Line2D([], [], color=OKABE["vermillion"], ls=":", lw=2))
+    l.append("criterion limit (probes (ii) and (ii*) only)")
+    fig.legend(h, l, loc="lower center", ncol=4, fontsize=8)
+    ttl = "Shortcut probes after P2 (zeroed images, d = 10 px): A12 criterion (ii*) passes; scale fingerprint is a documented residual shortcut"
+    fig.suptitle(ttl + ("" if official else " (official bars absent: no audit run)"), fontsize=11)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.97))
     fig.savefig(path, dpi=dpi)
     plt.close(fig)
 
@@ -307,18 +367,21 @@ def comparison_figure(rows: list[dict], official: bool, path, dpi: int) -> None:
 def run_compare(cfg: dict) -> None:
     rows, official = comparison_rows(cfg)
     lim = cfg["probes_p2"]["criterion"]
-    metrics = {"rows": rows, "n_rows": len(rows), "official_included": official,
-               "official_note": None if official else "p2_zeroed_official is empty: the source-trace criterion (zeroed images) did not pass, so the official audit was not run",
+    panel = criterion_panel(cfg, official)
+    metrics = {"rows": rows, "n_rows": len(rows), "official_included": official, "criterion_panel": panel,
+               "official_note": None if official else "p2_zeroed_official is empty: the official audit was not run",
                "mapping": {"P1 (a) raw file metadata": "(i) processed-file metadata", "P1 (b) metadata + intensity": "(ii) source trace — NOT identical: (ii) uses background statistics and blockiness, not header fields",
                            "P1 (c) raw 8x8 thumbnail": "(iii) processed 8x8 thumbnail", "(i0), (iv)": "no P1 counterpart"},
                "columns": {"p1_cv": "p1_probe_cv.json (E1 folds on official train, 4,994 images)", "p1_official": "p1_probe_test_audit.json (official test, 1,000)",
                            "p1_on_p2_folds_cv": "P1 feature sets recomputed for dev images, evaluated on the P2 folds (separates 'standardization + exclusions' from 'new folds')",
-                           "p2_cv": "P2.5, unzeroed processed images, dev grouped CV", "p2_zeroed_cv": "P2.5b, zeroed images (d from p2_zeroing.json), dev grouped CV",
-                           "p2_zeroed_official": "P2.5b audit: fit on all dev (zeroed), official test once: all 1,000 / 990 non-excluded / clean-t1 / clean-t2"},
-               "criterion_line": {"binary_max": lim["binary"], "four_class_max": lim["four_class"], "applies_to": "probe (ii), both models"},
+                           "p2_cv": "P2.5, unzeroed processed images, dev grouped CV", "p2_zeroed_cv": "P2.5b / P2.5c, zeroed images (d = 10 fixed, A12), dev grouped CV",
+                           "p2_zeroed_official": "P2.5c audit (P2-PRB-006-xx): fit on all dev (zeroed), official test once: all 1,000 / 990 non-excluded / clean-t1 / clean-t2 (same predictions)"},
+               "criterion_line": {"binary_max": lim["binary"], "four_class_max": lim["four_class"], "applies_to": "A12: probe (ii*), both models; the A9 definition on (ii) is shown as superseded history",
+                                  "a9_definition": "(ii) = background + projected-grid + 8-px-grid blockiness (SUPERSEDED)", "a12_definition": "(ii*) = background + 8-px-grid blockiness; projected-grid features removed"},
+               "residual_shortcut_rows": "probe ref_scale (scale-only) is the documented residual shortcut (A12); in P3 it is a baseline row",
                "chance": CHANCE}
     path = repo_path(cfg["standardize"]["figures_dir"]) / "p2_probe_comparison.png"
-    comparison_figure(rows, official, path, cfg["standardize"]["fig_dpi"])
+    comparison_figure(rows, panel, official, path, cfg["standardize"]["fig_dpi"])
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p2_probe_comparison.json", run_id=COMPARE_RUN_ID, phase=2, task="PRB", cfg=cfg, metrics=metrics,
                        split="dev CV" + (" + official test" if official else " only"),
                        artifacts=["reports/metrics/p1_probe_cv.json", "reports/metrics/p1_probe_test_audit.json", "reports/metrics/p2_probe_cv.json", "reports/figures/p2_probe_comparison.png"])
