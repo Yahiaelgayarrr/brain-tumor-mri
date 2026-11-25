@@ -83,4 +83,4 @@ not a pipeline action.
 
 P1.7 additions (not rubric rows): `p1_probe_error_analysis.json` (why the header probes miss part of the test meningioma) and `p1_reproducibility_check.json` (P1 chain rebuilt from `data/raw`, metrics identical) — produced in P1.7.
 
-P2.5c additions (not rubric rows; shortcut-probe evidence): `p2_probe_cv.json` (A12 criterion `criterion_a12`, `residual_shortcut`), `p2_probe_test_audit.json` + `p2_probe_predictions_official.parquet` (official audit, 24 audit probes, logged in 03_EXPERIMENTS), `p2_probe_comparison.json` + `p2_probe_comparison.png` (P1 vs P2, official columns), `p2_zeroing.json` (`safety_after_fixing`, `protocol_deviation`) — Done (P2.5c, commit hash recorded after the commit).
+P2.5c additions (not rubric rows; shortcut-probe evidence): `p2_probe_cv.json` (A12 criterion `criterion_a12`, `residual_shortcut`), `p2_probe_test_audit.json` + `p2_probe_predictions_official.parquet` (official audit, 24 audit probes, logged in 03_EXPERIMENTS), `p2_probe_comparison.json` + `p2_probe_comparison.png` (P1 vs P2, official columns), `p2_zeroing.json` (`safety_after_fixing`, `protocol_deviation`) — Done (P2.5c 68914a9).
