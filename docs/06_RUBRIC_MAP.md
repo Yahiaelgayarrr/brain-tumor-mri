@@ -35,8 +35,8 @@ not a pipeline action.
 | IQR (1.5×IQR) | Same features | `p1_outliers.json` | P1 | Done (P1.4 d2fac4a) |
 | Isolation Forest | Multivariate on same features | `p1_outliers.json`; `p1_outlier_scatter_iforest.png` | P1 | Done (P1.4 d2fac4a) |
 | Boxplots / scatter | Per feature by class | `p1_outlier_boxplots.png`; `p1_outlier_gallery.png` (flagged images viewed) | P1 | Done (P1.4 d2fac4a) |
-| Remove / cap / transform | Transform via standardization (D-004); remove only corrupt/non-brain images | `p2_outliers_after.json`; `p2_outliers_before_after.png` | P2 | Planned (P2.2 progress: crop/pad/resize done, `p2_preprocess.json`; stays Planned until P2.6) |
-| Retain < 5% outliers | Flagged share after preprocessing < 5% (or justified) | `p2_outliers_after.json` | P2 | Planned |
+| Remove / cap / transform | Transform via standardization (D-004); remove only corrupt/non-brain images | `p2_outliers_after.json`; `p2_outliers_before_after.png` | P2 | Done (P2.6 97ad768) |
+| Retain < 5% outliers | Flagged share after preprocessing < 5% (or justified) | `p2_outliers_after.json` | P2 | Done (P2.6 97ad768; justified, not < 5%: ≥ 2-methods share in `p2_outliers_after.json`) |
 | (Image-specific) extreme mask areas | Tiny/huge masks per class | `p1_mask_area_hist.png` | P1 | Done (P1.4 d2fac4a) |
 
 ## Step 5 — Visualizations (≥ 7 required; 10 planned)
