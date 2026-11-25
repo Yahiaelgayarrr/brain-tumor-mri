@@ -70,3 +70,16 @@ probes_p2:                                      # P2.5 shortcut probes on proces
 
 data:
   image_variant: zeroed                         # P2.6 loaders and later phases read processed_z_path (the unzeroed processed_path stays for traceability)
+  # P2.6 loaders (D-008, D-010, D-013, D-014). Orders are fixed here so a label index means the same thing in every phase.
+  variants: {zeroed: processed_z_path, processed: processed_path}   # image_variant -> metadata column (a new variant = one line + files)
+  class_order: ["gl", "me", "pi", "no"]   # quoted: bare `no` is YAML false
+  plane_order: [ax, co, sa]
+  imagenet: {mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225]}
+  augmentation:                                 # train only (L6); local choice: every random op p = 0.5 except the flip (p = 0.5 as specified)
+    hflip_p: 0.5
+    affine: {rotate: [-15, 15], scale: [0.9, 1.1], p: 0.5}        # border constant 0, mask nearest
+    brightness_contrast: {brightness: 0.2, contrast: 0.2, p: 0.5}
+    extra: []                                   # config-only additions, applied after the affine, e.g.
+                                                #   - {name: Downscale, scale_range: [0.5, 1.0], p: 0.4}   (D-010 A12)
+                                                #   - {name: GaussianBlur, sigma_limit: [0.3, 0.7], p: 0.5}
+  loader: {num_workers: 4, pin_memory: true, persistent_workers: true}

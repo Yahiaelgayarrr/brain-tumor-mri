@@ -1,0 +1,940 @@
+{
+  "run_id": "P2-AUD-005",
+  "phase": 2,
+  "task": "AUD",
+  "timestamp": "2026-11-25T19:26:58+02:00",
+  "git_hash": "8f88fc3",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
+      "expected": {
+        "total": 73,
+        "train": 63,
+        "test": 10,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 59,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 8
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "probes_p2": {
+      "seed": 42,
+      "dilate_px": 10,
+      "fft_low": 0.125,
+      "fft_high": 0.25,
+      "workers": 8,
+      "n_splits": 5,
+      "features_parquet": "data/processed/probe_features_p2.parquet",
+      "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+      "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+      "blur_sigmas": [
+        0.5,
+        1.0
+      ],
+      "criterion": {
+        "binary": 0.65,
+        "four_class": 0.4
+      },
+      "label_shuffle_repeats": 5,
+      "traces": {
+        "no_if_gain_le": 0.02,
+        "yes_if_retained_ge": 0.5,
+        "scale_bins": [
+          0.0,
+          0.6,
+          0.8,
+          9.0
+        ]
+      },
+      "cv_json": "p2_probe_cv.json",
+      "test_json": "p2_probe_test_audit.json",
+      "cv_predictions": "p2_probe_predictions_cv.parquet",
+      "test_predictions": "p2_probe_predictions_official.parquet"
+    },
+    "data": {
+      "image_variant": "zeroed"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev",
+  "metrics": {
+    "limits_fitted_on": "dev only (folds.csv, 3,920 images); no internal-test / official-test image read (L1)",
+    "image_variant": "zeroed",
+    "n_images": 3920,
+    "features_varying": [
+      "int_mean",
+      "int_std",
+      "int_p1",
+      "int_p99",
+      "head_area_frac",
+      "png_bytes",
+      "mask_area_pct"
+    ],
+    "features_constant": [
+      "width",
+      "height",
+      "aspect",
+      "n_channels"
+    ],
+    "p1_features_without_p2_counterpart": {
+      "near_black_frac": "meaningless after zeroing (the frame is exactly 0 by construction)",
+      "mask_n_components": "not re-measured (mask is resized with nearest neighbour; components not part of the brief list)"
+    },
+    "per_feature": {
+      "int_mean": {
+        "population": "all dev images",
+        "zscore": {
+          "limits_from_dev": [
+            34.06136354095396,
+            118.43093349639771
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 61,
+          "population": 3920,
+          "pct": 1.5561224489795917,
+          "per_class": {
+            "gl": {
+              "n_flagged": 0,
+              "population": 918,
+              "pct": 0.0
+            },
+            "me": {
+              "n_flagged": 24,
+              "population": 1046,
+              "pct": 2.294455066921606
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 1154,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 37,
+              "population": 802,
+              "pct": 4.613466334164588
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            42.83994656267887,
+            107.28936276288036
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 147,
+          "population": 3920,
+          "pct": 3.75,
+          "per_class": {
+            "gl": {
+              "n_flagged": 8,
+              "population": 918,
+              "pct": 0.8714596949891068
+            },
+            "me": {
+              "n_flagged": 69,
+              "population": 1046,
+              "pct": 6.596558317399618
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 1154,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 70,
+              "population": 802,
+              "pct": 8.728179551122194
+            }
+          }
+        }
+      },
+      "int_std": {
+        "population": "all dev images",
+        "zscore": {
+          "limits_from_dev": [
+            14.412738564105076,
+            56.447310661144435
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 87,
+          "population": 3920,
+          "pct": 2.2193877551020407,
+          "per_class": {
+            "gl": {
+              "n_flagged": 0,
+              "population": 918,
+              "pct": 0.0
+            },
+            "me": {
+              "n_flagged": 29,
+              "population": 1046,
+              "pct": 2.7724665391969405
+            },
+            "pi": {
+              "n_flagged": 1,
+              "population": 1154,
+              "pct": 0.08665511265164645
+            },
+            "no": {
+              "n_flagged": 57,
+              "population": 802,
+              "pct": 7.107231920199501
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            21.53190418721759,
+            48.07093354781783
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 248,
+          "population": 3920,
+          "pct": 6.326530612244898,
+          "per_class": {
+            "gl": {
+              "n_flagged": 47,
+              "population": 918,
+              "pct": 5.119825708061002
+            },
+            "me": {
+              "n_flagged": 69,
+              "population": 1046,
+              "pct": 6.596558317399618
+            },
+            "pi": {
+              "n_flagged": 5,
+              "population": 1154,
+              "pct": 0.43327556325823224
+            },
+            "no": {
+              "n_flagged": 127,
+              "population": 802,
+              "pct": 15.835411471321695
+            }
+          }
+        }
+      },
+      "int_p1": {
+        "population": "all dev images",
+        "zscore": {
+          "limits_from_dev": [
+            -7.2847208812900455,
+            26.760348432310455
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 56,
+          "population": 3920,
+          "pct": 1.4285714285714286,
+          "per_class": {
+            "gl": {
+              "n_flagged": 14,
+              "population": 918,
+              "pct": 1.5250544662309369
+            },
+            "me": {
+              "n_flagged": 41,
+              "population": 1046,
+              "pct": 3.9196940726577436
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 1154,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 1,
+              "population": 802,
+              "pct": 0.12468827930174564
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            -3.0,
+            21.0
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 198,
+          "population": 3920,
+          "pct": 5.051020408163265,
+          "per_class": {
+            "gl": {
+              "n_flagged": 54,
+              "population": 918,
+              "pct": 5.882352941176471
+            },
+            "me": {
+              "n_flagged": 134,
+              "population": 1046,
+              "pct": 12.810707456978967
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 1154,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 10,
+              "population": 802,
+              "pct": 1.2468827930174564
+            }
+          }
+        }
+      },
+      "int_p99": {
+        "population": "all dev images",
+        "zscore": {
+          "limits_from_dev": [
+            106.36943657217391,
+            258.26991546864235
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 15,
+          "population": 3920,
+          "pct": 0.3826530612244898,
+          "per_class": {
+            "gl": {
+              "n_flagged": 7,
+              "population": 918,
+              "pct": 0.7625272331154684
+            },
+            "me": {
+              "n_flagged": 0,
+              "population": 1046,
+              "pct": 0.0
+            },
+            "pi": {
+              "n_flagged": 2,
+              "population": 1154,
+              "pct": 0.1733102253032929
+            },
+            "no": {
+              "n_flagged": 6,
+              "population": 802,
+              "pct": 0.7481296758104738
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            126.0,
+            238.0
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 224,
+          "population": 3920,
+          "pct": 5.714285714285714,
+          "per_class": {
+            "gl": {
+              "n_flagged": 43,
+              "population": 918,
+              "pct": 4.684095860566448
+            },
+            "me": {
+              "n_flagged": 53,
+              "population": 1046,
+              "pct": 5.066921606118547
+            },
+            "pi": {
+              "n_flagged": 6,
+              "population": 1154,
+              "pct": 0.5199306759098787
+            },
+            "no": {
+              "n_flagged": 122,
+              "population": 802,
+              "pct": 15.211970074812967
+            }
+          }
+        }
+      },
+      "head_area_frac": {
+        "population": "all dev images",
+        "zscore": {
+          "limits_from_dev": [
+            0.3750473302561098,
+            0.9457303837530778
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 51,
+          "population": 3920,
+          "pct": 1.3010204081632653,
+          "per_class": {
+            "gl": {
+              "n_flagged": 0,
+              "population": 918,
+              "pct": 0.0
+            },
+            "me": {
+              "n_flagged": 3,
+              "population": 1046,
+              "pct": 0.28680688336520077
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 1154,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 48,
+              "population": 802,
+              "pct": 5.985037406483791
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            0.4583778381347656,
+            0.8825721740722656
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 211,
+          "population": 3920,
+          "pct": 5.38265306122449,
+          "per_class": {
+            "gl": {
+              "n_flagged": 1,
+              "population": 918,
+              "pct": 0.10893246187363835
+            },
+            "me": {
+              "n_flagged": 6,
+              "population": 1046,
+              "pct": 0.5736137667304015
+            },
+            "pi": {
+              "n_flagged": 1,
+              "population": 1154,
+              "pct": 0.08665511265164645
+            },
+            "no": {
+              "n_flagged": 203,
+              "population": 802,
+              "pct": 25.311720698254366
+            }
+          }
+        }
+      },
+      "png_bytes": {
+        "population": "all dev images",
+        "zscore": {
+          "limits_from_dev": [
+            18434.801189418955,
+            44028.32176976472
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 16,
+          "population": 3920,
+          "pct": 0.40816326530612246,
+          "per_class": {
+            "gl": {
+              "n_flagged": 0,
+              "population": 918,
+              "pct": 0.0
+            },
+            "me": {
+              "n_flagged": 0,
+              "population": 1046,
+              "pct": 0.0
+            },
+            "pi": {
+              "n_flagged": 1,
+              "population": 1154,
+              "pct": 0.08665511265164645
+            },
+            "no": {
+              "n_flagged": 15,
+              "population": 802,
+              "pct": 1.8703241895261846
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            20070.625,
+            42775.625
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 55,
+          "population": 3920,
+          "pct": 1.403061224489796,
+          "per_class": {
+            "gl": {
+              "n_flagged": 1,
+              "population": 918,
+              "pct": 0.10893246187363835
+            },
+            "me": {
+              "n_flagged": 0,
+              "population": 1046,
+              "pct": 0.0
+            },
+            "pi": {
+              "n_flagged": 9,
+              "population": 1154,
+              "pct": 0.779896013864818
+            },
+            "no": {
+              "n_flagged": 45,
+              "population": 802,
+              "pct": 5.610972568578553
+            }
+          }
+        }
+      },
+      "mask_area_pct": {
+        "population": "dev tumor images only",
+        "zscore": {
+          "limits_from_dev": [
+            -3.368050256545142,
+            7.603147225317692
+          ],
+          "rule": "|z| > 3",
+          "n_flagged": 60,
+          "population": 3118,
+          "pct": 1.9243104554201411,
+          "per_class": {
+            "gl": {
+              "n_flagged": 23,
+              "population": 918,
+              "pct": 2.505446623093682
+            },
+            "me": {
+              "n_flagged": 37,
+              "population": 1046,
+              "pct": 3.537284894837476
+            },
+            "pi": {
+              "n_flagged": 0,
+              "population": 1154,
+              "pct": 0.0
+            },
+            "no": {
+              "n_flagged": 0,
+              "population": 0,
+              "pct": null
+            }
+          }
+        },
+        "iqr": {
+          "limits_from_dev": [
+            -1.9784927368164062,
+            5.600547790527344
+          ],
+          "rule": "outside Q1-1.5*IQR, Q3+1.5*IQR",
+          "n_flagged": 172,
+          "population": 3118,
+          "pct": 5.516356638871072,
+          "per_class": {
+            "gl": {
+              "n_flagged": 56,
+              "population": 918,
+              "pct": 6.1002178649237475
+            },
+            "me": {
+              "n_flagged": 115,
+              "population": 1046,
+              "pct": 10.994263862332696
+            },
+            "pi": {
+              "n_flagged": 1,
+              "population": 1154,
+              "pct": 0.08665511265164645
+            },
+            "no": {
+              "n_flagged": 0,
+              "population": 0,
+              "pct": null
+            }
+          }
+        }
+      },
+      "width": {
+        "population": "all dev images",
+        "constant": true,
+        "values": [
+          256.0
+        ],
+        "zscore": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "iqr": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "note": "constant by construction (256x256, one channel): flagged share is 0"
+      },
+      "height": {
+        "population": "all dev images",
+        "constant": true,
+        "values": [
+          256.0
+        ],
+        "zscore": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "iqr": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "note": "constant by construction (256x256, one channel): flagged share is 0"
+      },
+      "aspect": {
+        "population": "all dev images",
+        "constant": true,
+        "values": [
+          1.0
+        ],
+        "zscore": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "iqr": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "note": "constant by construction (256x256, one channel): flagged share is 0"
+      },
+      "n_channels": {
+        "population": "all dev images",
+        "constant": true,
+        "values": [
+          1.0
+        ],
+        "zscore": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "iqr": {
+          "pct": 0.0,
+          "n_flagged": 0
+        },
+        "note": "constant by construction (256x256, one channel): flagged share is 0"
+      }
+    },
+    "overall": {
+      "zscore_any_feature": {
+        "n_flagged": 268,
+        "population": 3920,
+        "pct": 6.836734693877551,
+        "per_class": {
+          "gl": {
+            "n_flagged": 42,
+            "population": 918,
+            "pct": 4.57516339869281
+          },
+          "me": {
+            "n_flagged": 99,
+            "population": 1046,
+            "pct": 9.464627151051625
+          },
+          "pi": {
+            "n_flagged": 4,
+            "population": 1154,
+            "pct": 0.3466204506065858
+          },
+          "no": {
+            "n_flagged": 123,
+            "population": 802,
+            "pct": 15.336658354114713
+          }
+        }
+      },
+      "iqr_any_feature": {
+        "n_flagged": 813,
+        "population": 3920,
+        "pct": 20.739795918367346,
+        "per_class": {
+          "gl": {
+            "n_flagged": 156,
+            "population": 918,
+            "pct": 16.99346405228758
+          },
+          "me": {
+            "n_flagged": 260,
+            "population": 1046,
+            "pct": 24.8565965583174
+          },
+          "pi": {
+            "n_flagged": 17,
+            "population": 1154,
+            "pct": 1.4731369150779896
+          },
+          "no": {
+            "n_flagged": 380,
+            "population": 802,
+            "pct": 47.38154613466334
+          }
+        }
+      },
+      "isolation_forest": {
+        "n_flagged": 79,
+        "population": 3920,
+        "pct": 2.0153061224489797,
+        "per_class": {
+          "gl": {
+            "n_flagged": 2,
+            "population": 918,
+            "pct": 0.2178649237472767
+          },
+          "me": {
+            "n_flagged": 27,
+            "population": 1046,
+            "pct": 2.581261950286807
+          },
+          "pi": {
+            "n_flagged": 1,
+            "population": 1154,
+            "pct": 0.08665511265164645
+          },
+          "no": {
+            "n_flagged": 49,
+            "population": 802,
+            "pct": 6.109725685785536
+          }
+        }
+      },
+      "flagged_by_ge1_method": {
+        "n_flagged": 813,
+        "population": 3920,
+        "pct": 20.739795918367346,
+        "per_class": {
+          "gl": {
+            "n_flagged": 156,
+            "population": 918,
+            "pct": 16.99346405228758
+          },
+          "me": {
+            "n_flagged": 260,
+            "population": 1046,
+            "pct": 24.8565965583174
+          },
+          "pi": {
+            "n_flagged": 17,
+            "population": 1154,
+            "pct": 1.4731369150779896
+          },
+          "no": {
+            "n_flagged": 380,
+            "population": 802,
+            "pct": 47.38154613466334
+          }
+        }
+      },
+      "flagged_by_ge2_methods": {
+        "n_flagged": 273,
+        "population": 3920,
+        "pct": 6.964285714285714,
+        "per_class": {
+          "gl": {
+            "n_flagged": 43,
+            "population": 918,
+            "pct": 4.684095860566448
+          },
+          "me": {
+            "n_flagged": 101,
+            "population": 1046,
+            "pct": 9.655831739961759
+          },
+          "pi": {
+            "n_flagged": 4,
+            "population": 1154,
+            "pct": 0.3466204506065858
+          },
+          "no": {
+            "n_flagged": 125,
+            "population": 802,
+            "pct": 15.586034912718205
+          }
+        }
+      },
+      "isolation_forest_spec": {
+        "contamination": 0.02,
+        "random_state": 42,
+        "features": [
+          "int_mean",
+          "int_std",
+          "int_p1",
+          "int_p99",
+          "head_area_frac",
+          "png_bytes"
+        ],
+        "pipeline": "StandardScaler -> IsolationForest, fitted on dev (n=3920)"
+      },
+      "method_definitions": "z/iqr 'any feature' = flagged on at least one varying feature (tumor-mask area counts for tumor images only)"
+    },
+    "p1_reference": {
+      "source": "reports/metrics/p1_outliers.json (train split, 5,000 images, raw metadata, limits from train)",
+      "per_feature": {
+        "width": {
+          "zscore_pct": 0.58,
+          "iqr_pct": 17.6
+        },
+        "height": {
+          "zscore_pct": 2.68,
+          "iqr_pct": 17.6
+        },
+        "aspect": {
+          "zscore_pct": 6.72,
+          "iqr_pct": 9.66
+        },
+        "file_bytes": {
+          "zscore_pct": 0.4,
+          "iqr_pct": 1.12
+        },
+        "int_mean": {
+          "zscore_pct": 1.52,
+          "iqr_pct": 2.28
+        },
+        "int_std": {
+          "zscore_pct": 2.1,
+          "iqr_pct": 4.98
+        },
+        "near_black_frac": {
+          "zscore_pct": 0.0,
+          "iqr_pct": 0.0
+        },
+        "brain_frac": {
+          "zscore_pct": 0.36,
+          "iqr_pct": 0.42
+        },
+        "mask_area_pct": {
+          "zscore_pct": 1.856089499110094,
+          "iqr_pct": 5.797101449275362
+        },
+        "mask_n_components": {
+          "zscore_pct": 4.907195525044496,
+          "iqr_pct": 4.907195525044496
+        }
+      },
+      "overall_pct": {
+        "zscore_any_feature": 16.12,
+        "iqr_any_feature": 27.42,
+        "isolation_forest": 2.0,
+        "flagged_by_ge1_method": 27.42,
+        "flagged_by_ge2_methods": 16.28
+      },
+      "ge2_per_class_pct": {
+        "gl": 11.072362685265912,
+        "me": 10.759969902182092,
+        "pi": 6.245710363761153,
+        "no": 42.45548266166823
+      },
+      "ge2_pct_excluding_degenerate_iqr": 5.78
+    },
+    "verdict": {
+      "threshold_pct": 5.0,
+      "overall_ge2_pct": 6.964285714285714,
+      "verdict": "needs_justification",
+      "text": "overall >= 2-methods share is 6.96% (>= 5%). Per feature (Z%, IQR%): int_std (2.2, 6.3); int_p99 (0.4, 5.7); mask_area_pct (1.9, 5.5); head_area_frac (1.3, 5.4); int_p1 (1.4, 5.1); int_mean (1.6, 3.8); png_bytes (0.4, 1.4). Per class >= 2-methods %: gl 4.7, me 9.7, pi 0.3, no 15.6. 273 images in total. Reading: the flags are not artifacts of one broken step. Four of the seven varying features are intensity statistics and one is head size; the largest per-feature rate is int_std (IQR 6.3%, Z 2.2%), driven by the no-tumor class (15.6% flagged by >= 2 methods vs 0.3% for pituitary), whose head-area and contrast legitimately vary more (framing of the original scan). The IQR rule on a union of 7 features is the loosest detector (20.7% alone); IsolationForest flags 2.0% by construction (contamination 0.02). Not an apples-to-apples drop: P1 gave 16.3% on train, but 5.8% once its degenerate IQR features (width/height/aspect) are removed; the constant P1 features (size, aspect, channels) are now 0% by construction. Action: none; flagged images are kept (they are real anatomy/framing variation, not corrupt files; the non-MRI and label-conflict images were already excluded in D-019).",
+      "features_ranked_by_max_flag_pct": [
+        [
+          "int_std",
+          2.2193877551020407,
+          6.326530612244898
+        ],
+        [
+          "int_p99",
+          0.3826530612244898,
+          5.714285714285714
+        ],
+        [
+          "mask_area_pct",
+          1.9243104554201411,
+          5.516356638871072
+        ],
+        [
+          "head_area_frac",
+          1.3010204081632653,
+          5.38265306122449
+        ],
+        [
+          "int_p1",
+          1.4285714285714286,
+          5.051020408163265
+        ],
+        [
+          "int_mean",
+          1.5561224489795917,
+          3.75
+        ],
+        [
+          "png_bytes",
+          0.40816326530612246,
+          1.403061224489796
+        ]
+      ]
+    }
+  },
+  "artifacts": [
+    "reports/figures/p2_outliers_before_after.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "fce7354ed48a111b0830f1a95cca17885574045fddb9fb342b6b28c3f24b35ee"
+}

@@ -1,7 +1,7 @@
 # Data Audit — BRISC 2025
 
 Rubric mapping and rationale: D-003, `docs/06_RUBRIC_MAP.md`. Every finding = number + JSON path + figure path.
-Status: P1 complete (§0–§8 filled in P1.7); §9–§11 are filled in P2.
+Status: P1 complete (§0–§8 filled in P1.7); §9–§12 are filled in P2.
 
 ## 0. Summary of findings
 _Phase 1 final (P1.7). Eight findings in order of importance; each has its number and its evidence path (JSON under `reports/metrics/`, figure under `reports/figures/`). Detail is in §1–§8; the rebuild from `data/raw` reproduces every P1 JSON (`reports/metrics/p1_reproducibility_check.json`)._
@@ -1242,5 +1242,57 @@ Choice: candidate fold 4 has the smallest class-share L1 distance to the pool (0
 **Figure caption — `reports/figures/p2_split_balance.png`.** (a) Class shares of the five dev folds, the internal-test hold-out and the dev set overall; the grey band is the dev share ± 2 pp allowed by D-006/D-018. (b) The same for the imaging planes (reported only; planes are not a balancing criterion, so the spread is larger). (c) Number of official-test images per class as released, in clean-t1 and in clean-t2: the clean lists keep almost all no-tumor images but few meningioma and pituitary images, which is the P1 leakage finding seen from the test side. Source: `reports/metrics/p2_splits.json`.
 <!-- p2-splits:end -->
 
-## 11. Conclusions and actions
+## 11. Outliers after preprocessing; data loaders (P2.6)
+
+<!-- P2.6 BEGIN -->
+
+### 11.1 Outliers after preprocessing (run P2-AUD-005)
+
+Measured on the **dev set only** (3920 images, `zeroed` variant; limits fitted on dev; no internal-test / official image read). Features inside the head mask of the processed image; width, height, aspect and channels are constant by construction (flagged share 0). Source: `reports/metrics/p2_outliers_after.json`; figure `reports/figures/p2_outliers_before_after.png` (caption: per-feature flagged % for Z and IQR, P1 raw vs P2 processed, and overall share per method; dotted line = 5%).
+
+| Method (share of all dev images) | P1 train, raw (`p1_outliers.json`) | P2 dev, processed (`p2_outliers_after.json`) |
+|---|---|---|
+| Z > 3, any feature | 16.12% | 6.84% (268/3920) |
+| IQR 1.5×, any feature | 27.42% | 20.74% (813/3920) |
+| IsolationForest (0.02) | 2.00% | 2.02% (79/3920) |
+| ≥ 1 method | 27.42% | 20.74% (813/3920) |
+| **≥ 2 methods** | 16.28% | 6.96% (273/3920) |
+
+| ≥ 2 methods, per class | gl | me | pi | no |
+|---|---|---|---|---|
+| P1 train | 11.1% | 10.8% | 6.2% | 42.5% |
+| P2 dev | 4.7% | 9.7% | 0.3% | 15.6% |
+
+| Feature (P2) | Z % | IQR % | P1 counterpart Z % / IQR % |
+|---|---|---|---|
+| int_mean | 1.56 | 3.75 | 1.52 / 2.28 (int_mean) |
+| int_std | 2.22 | 6.33 | 2.10 / 4.98 (int_std) |
+| int_p1 | 1.43 | 5.05 | — (not in P1) |
+| int_p99 | 0.38 | 5.71 | — (not in P1) |
+| head_area_frac | 1.30 | 5.38 | 0.36 / 0.42 (brain_frac) |
+| png_bytes | 0.41 | 1.40 | 0.40 / 1.12 (file_bytes) |
+| mask_area_pct | 1.92 | 5.52 | 1.86 / 5.80 (mask_area_pct) |
+| width | 0.00 | 0.00 | 0.58 / 17.60 (width) |
+| height | 0.00 | 0.00 | 2.68 / 17.60 (height) |
+| aspect | 0.00 | 0.00 | 6.72 / 9.66 (aspect) |
+| n_channels | 0.00 | 0.00 | — (not in P1) |
+
+**Verdict: `needs_justification`** (threshold 5%, overall ≥ 2-methods share 6.96%). overall >= 2-methods share is 6.96% (>= 5%). Per feature (Z%, IQR%): int_std (2.2, 6.3); int_p99 (0.4, 5.7); mask_area_pct (1.9, 5.5); head_area_frac (1.3, 5.4); int_p1 (1.4, 5.1); int_mean (1.6, 3.8); png_bytes (0.4, 1.4). Per class >= 2-methods %: gl 4.7, me 9.7, pi 0.3, no 15.6. 273 images in total. Reading: the flags are not artifacts of one broken step. Four of the seven varying features are intensity statistics and one is head size; the largest per-feature rate is int_std (IQR 6.3%, Z 2.2%), driven by the no-tumor class (15.6% flagged by >= 2 methods vs 0.3% for pituitary), whose head-area and contrast legitimately vary more (framing of the original scan). The IQR rule on a union of 7 features is the loosest detector (20.7% alone); IsolationForest flags 2.0% by construction (contamination 0.02). Not an apples-to-apples drop: P1 gave 16.3% on train, but 5.8% once its degenerate IQR features (width/height/aspect) are removed; the constant P1 features (size, aspect, channels) are now 0% by construction. Action: none; flagged images are kept (they are real anatomy/framing variation, not corrupt files; the non-MRI and label-conflict images were already excluded in D-019).
+
+### 11.2 Data loaders (run P2-SPL-007)
+
+Code: `src/btmri/data/{datasets,transforms,sampling,smoke,aug_figure}.py`; config `data:` block of `configs/preprocess.yaml` (`image_variant`, class/plane order, augmentation parameters, optional `extra` ops such as Downscale). Datasets accept only dev rows (`PermissionError` otherwise, `final=True` is the L5 gate), return `(tensor, label|mask, basename)` and nothing else.
+Augmentation sanity figure: `reports/figures/p2_augmentation_pairs.png` (8 dev tumor images × original + 3 augmentations, mask contour overlaid; numeric alignment check in `tests/test_p2_data.py`).
+
+| Case | batch | x shape | y shape | out shape | peak VRAM (GB) | seconds |
+|---|---|---|---|---|---|---|
+| classification_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 4] | 1.83 | 2.8 |
+| segmentation_unet_resnet34_include_empty | 8 | [8, 3, 256, 256] | [8, 1, 256, 256] | [8, 1, 256, 256] | 0.58 | 0.6 |
+| plane_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 3] | 1.83 | 0.5 |
+
+All cases passed: True (bf16 autocast, forward + backward, no optimizer step; max peak VRAM 1.83 GB of 8). Source: `reports/metrics/p2_loader_smoke.json`.
+
+<!-- P2.6 END -->
+
+## 12. Conclusions and actions
 _TBD (P2 final task)._

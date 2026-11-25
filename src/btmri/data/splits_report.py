@@ -155,7 +155,7 @@ def write_doc(block: str) -> None:
     else:                                                                  # first run: replace the TBD body of section 10
         head = "## 10. Splits and clean test (P2)\n"
         i = txt.index(head)
-        j = txt.index("## 11. Conclusions and actions")
+        j = txt.index("## 12. Conclusions and actions")
         txt = txt[:i] + head + "\n" + block + "\n" + txt[j:]
     p.write_text(txt)
 

@@ -120,6 +120,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P2-PRB-006 · sigma 1.0 | 2026-11-25 | LR + HGB, ZEROED images blurred in feature extraction only (diagnostic) | dev only | (ii) binary 0.843 / 0.867 (as specified, halo artifact); halo-corrected 0.512 / 0.527 | — | — | `reports/metrics/p2_probe_cv.json` | diagnostic for the Director (images unchanged) |
 | P2-PRB-003 | 2026-11-25 | — (JPEG blockiness traces, raw vs processed; LR/HGB CV AUC) | dev only (official not summarised), seed 42 | `traces_survive` = partly; gain over scale raw 0.169, processed 0.035 | — | — | `reports/metrics/p2_jpeg_traces.json` | blockiness at native vs projected grid; scale artifact controlled |
 | P2-PRB-004 | 2026-11-25 | — (P1 vs P2 probe comparison, no new fit) | rows copied from p1_probe_cv.json and p2_probe_cv.json | 20 rows | official columns empty | — | `reports/metrics/p2_probe_comparison.json` | figure `p2_probe_comparison.png` |
+| P2-AUD-005 | 2026-11-25 | — (outlier audit, no model) | Z>3 / IQR 1.5× / IsolationForest (0.02) on features of processed dev images, limits fitted on dev | — | — | — | `reports/metrics/p2_outliers_after.json`, `reports/figures/p2_outliers_before_after.png` | ≥ 2-methods share 6.96% (273/3920); verdict needs_justification (P1 train: 16.28%) |
+| P2-SPL-007 | 2026-11-25 | timm efficientnet_b0 ×2, smp Unet-ResNet34 (1 batch, no optimizer step) | GPU smoke test of the 3 loaders, train transforms, bf16 | — | — | — | `reports/metrics/p2_loader_smoke.json` | all passed: True; max peak VRAM 1.83 GB |
 
 ## P3 — Classification and plane classifier
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
