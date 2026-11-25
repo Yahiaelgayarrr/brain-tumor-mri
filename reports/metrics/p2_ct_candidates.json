@@ -86874,9 +86874,9 @@
     },
     "closure_provenance": {
       "run_id": "P2-AUD-004",
-      "timestamp": "2026-11-25T17:24:45+02:00",
-      "git_hash": "cf3414d",
-      "git_dirty": true,
+      "timestamp": "2026-11-25T20:19:30+02:00",
+      "git_hash": "72834a9",
+      "git_dirty": false,
       "seed": 42,
       "env": {
         "python": "3.11.18",

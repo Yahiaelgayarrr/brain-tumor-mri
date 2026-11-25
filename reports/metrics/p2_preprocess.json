@@ -2,9 +2,9 @@
   "run_id": "P2-PRE-003",
   "phase": 2,
   "task": "PRE",
-  "timestamp": "2026-11-25T16:36:55+02:00",
-  "git_hash": "b197275",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:18:19+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -26,14 +26,16 @@
       ],
       "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
       "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
       "expected": {
-        "total": 10,
-        "train": 6,
-        "test": 4,
+        "total": 73,
+        "train": 63,
+        "test": 10,
         "train_label_conflict": 4,
-        "train_non_mri_ct": 2,
+        "train_non_mri_ct": 59,
         "test_label_conflict": 2,
-        "test_non_mri_ct": 2
+        "test_non_mri_ct": 8
       },
       "plane_noisy_expected": {
         "pairs": 29,
@@ -60,7 +62,134 @@
       "idempotence_sample": 20,
       "low_brain_frac": 0.2,
       "figures_dir": "reports/figures",
-      "fig_dpi": 150
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "probes_p2": {
+      "seed": 42,
+      "dilate_px": 10,
+      "fft_low": 0.125,
+      "fft_high": 0.25,
+      "workers": 8,
+      "n_splits": 5,
+      "features_parquet": "data/processed/probe_features_p2.parquet",
+      "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+      "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+      "blur_sigmas": [
+        0.5,
+        1.0
+      ],
+      "criterion": {
+        "binary": 0.65,
+        "four_class": 0.4
+      },
+      "label_shuffle_repeats": 5,
+      "traces": {
+        "no_if_gain_le": 0.02,
+        "yes_if_retained_ge": 0.5,
+        "scale_bins": [
+          0.0,
+          0.6,
+          0.8,
+          9.0
+        ]
+      },
+      "cv_json": "p2_probe_cv.json",
+      "test_json": "p2_probe_test_audit.json",
+      "cv_predictions": "p2_probe_predictions_cv.parquet",
+      "test_predictions": "p2_probe_predictions_official.parquet"
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
     }
   },
   "seed": 42,
@@ -79,7 +208,7 @@
     "n_images_processed": 6000,
     "n_masks_processed": 4793,
     "n_excluded_and_dropped_also_processed": {
-      "excluded": 10,
+      "excluded": 73,
       "dedup_drop": 38
     },
     "fallback": {
@@ -811,7 +940,7 @@
         }
       ]
     },
-    "runtime_s": 8.933046579360962,
+    "runtime_s": 13.583369016647339,
     "idempotence_sample": {
       "n_sampled": 20,
       "bytes_identical": true
@@ -830,5 +959,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "92d5da48488b94c31c9b7ce1c3d4d651338049acfa58ad1477c119a3baf7f980"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

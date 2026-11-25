@@ -2,9 +2,9 @@
   "run_id": "P2-SPL-006",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T18:05:56+02:00",
-  "git_hash": "bb5fbda",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:19:47+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -1519,5 +1519,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "02b8f45d37f055e71cf8a12dd053e1ab0ebf64945dc440bc5f24abe5cc04c786"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

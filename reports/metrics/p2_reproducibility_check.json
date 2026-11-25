@@ -1,0 +1,604 @@
+{
+  "run_id": "P2-REP-001",
+  "phase": 2,
+  "task": "REP",
+  "timestamp": "2026-11-25T20:40:46+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics",
+      "figures_dir": "reports/figures"
+    },
+    "audit_config": "configs/audit.yaml",
+    "preprocess_config": "configs/preprocess.yaml",
+    "groups": {
+      "provisional": false,
+      "decision_evidence": {
+        "task": "P2.3b",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the combined (NCC 0.93 \u222a tier-2) curve: largest 34 at 0.87 vs 92 at 0.86 and 115 at 0.85; tier-2 alone 20 / 36 / 64). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "figures": [
+          "reports/figures/p2_split_pairs_review.png",
+          "reports/figures/p2_tier2_pairs_review.png",
+          "reports/figures/p2_split_threshold_sweep.png",
+          "reports/figures/p2_tier2_sweep.png"
+        ]
+      },
+      "limit_rule": {
+        "retry_cosines": [
+          0.88,
+          0.89,
+          0.9
+        ]
+      },
+      "tier1_threshold": 0.98,
+      "split_ncc_threshold": 0.93,
+      "split_ncc_sweep": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97
+      ],
+      "split_ncc_bands": [
+        [
+          0.93,
+          0.94
+        ],
+        [
+          0.94,
+          0.95
+        ],
+        [
+          0.95,
+          0.96
+        ],
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ]
+      ],
+      "keep_min": 0.9,
+      "tier2": {
+        "use": true,
+        "backbone": "resnet50",
+        "pretrained": true,
+        "input_size": 256,
+        "imagenet_mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "imagenet_std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "centering": "train_mean",
+        "cosine": 0.87,
+        "cosine_sweep": [
+          0.85,
+          0.86,
+          0.87,
+          0.88,
+          0.89,
+          0.9,
+          0.91,
+          0.92,
+          0.93,
+          0.94,
+          0.95,
+          0.96,
+          0.97
+        ],
+        "batch_size": 64,
+        "feats_npy": "data/processed/tier2_feats_resnet50.npy",
+        "names_txt": "data/processed/tier2_feats_resnet50.names.txt"
+      },
+      "tier2_bands": [
+        [
+          0.85,
+          0.88
+        ],
+        [
+          0.88,
+          0.91
+        ],
+        [
+          0.91,
+          0.94
+        ],
+        [
+          0.94,
+          0.97
+        ]
+      ],
+      "max_group_frac": 0.02,
+      "pool_expected": 4899,
+      "limit_expected": 97,
+      "hist_bins": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          11,
+          20
+        ],
+        [
+          21,
+          50
+        ],
+        [
+          51,
+          null
+        ]
+      ],
+      "baseline_pairs": 10000,
+      "review_pairs_per_band": 6,
+      "pairs_crop_parquet": "data/processed/dup_pairs_crop.parquet",
+      "fig_dpi": 150
+    },
+    "ct_candidates": {
+      "seed_file_indices": [
+        2560,
+        2592,
+        2628,
+        2662,
+        2691,
+        2692,
+        2731,
+        2732,
+        2744,
+        2756,
+        2788,
+        2805,
+        2807,
+        2813,
+        2828
+      ],
+      "reference_reason": "non_mri_ct",
+      "cosine_to_seed": 0.8,
+      "ring": {
+        "threshold": 20,
+        "erode_px": 12,
+        "bright": 230,
+        "top_n": 40
+      },
+      "max_tiles": 80,
+      "tile_cols": 10
+    },
+    "ct_screen": {
+      "review_file": "configs/ct_review.yaml",
+      "r1_expected": {
+        "ct": 45,
+        "ref_excluded": 4,
+        "not_ct": 5
+      },
+      "r1_expected_ct_by_split_class": {
+        "train/no": 41,
+        "train/me": 1,
+        "test/no": 2,
+        "test/me": 1
+      },
+      "round2": {
+        "min_cos_confirmed": 0.6,
+        "ring_rank_max": 150,
+        "tiles_per_figure": 80,
+        "tile_cols": 10
+      },
+      "stopping_bins": [
+        [
+          0.6,
+          0.7
+        ],
+        [
+          0.7,
+          0.8
+        ],
+        [
+          0.8,
+          1.01
+        ]
+      ],
+      "scores_parquet": "data/processed/ct_scores.parquet",
+      "round2_expected": {
+        "ct": 18,
+        "not_ct": 87,
+        "reviewed": 105
+      },
+      "round2_expected_ct_by_split_class": {
+        "train/no": 15,
+        "test/no": 3
+      },
+      "cumulative_expected_by_split_class_incl_ref": {
+        "train/no": 56,
+        "train/me": 3,
+        "test/no": 5,
+        "test/me": 3
+      },
+      "a10_limit_train_no_tumor": 53,
+      "round3": {
+        "min_cos_confirmed": 0.4,
+        "tiles_per_figure": 80,
+        "tile_cols": 10
+      },
+      "round3_bins": [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.5,
+          0.6
+        ],
+        [
+          0.6,
+          1.01
+        ]
+      ],
+      "frozen_group_hashes": {
+        "split_group": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+        "split_group_all": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290"
+      }
+    },
+    "splits": {
+      "seed": 42,
+      "n_splits": 5,
+      "balance_tol_pp": 2.0,
+      "min_class_internal_test": 150,
+      "pool_expected": 4899,
+      "pool_expected_per_class": {
+        "gl": 1147,
+        "me": 1307,
+        "pi": 1443,
+        "no": 1002
+      },
+      "official_test_non_excluded_expected": 990,
+      "fig_dpi": 150
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "compared_against": "git HEAD version of each file (`git show HEAD:<path>`), `metrics` section only",
+    "ignored_key_pattern": "(^|_)(runtime|elapsed|gpu_time|gpu_seconds|seconds|timestamp|time_s|duration)(_|$)|_s$",
+    "split_and_exclusion_files": {
+      "exclusions.csv": {
+        "before": "1e48553dcf4806aa814baa325749f1d17e74950ccd8831795fd857351457a3c9",
+        "after": "1e48553dcf4806aa814baa325749f1d17e74950ccd8831795fd857351457a3c9",
+        "identical": true
+      },
+      "folds.csv": {
+        "before": "b3f45bc080a3ac0a717268ae92d31f497406aa7f357e54e2d8ff35cdbbd5fe35",
+        "after": "b3f45bc080a3ac0a717268ae92d31f497406aa7f357e54e2d8ff35cdbbd5fe35",
+        "identical": true,
+        "committed_reference": {
+          "source": "reports/metrics/p2_splits.json metrics.output_sha256",
+          "sha256": "b3f45bc080a3ac0a717268ae92d31f497406aa7f357e54e2d8ff35cdbbd5fe35",
+          "identical": true
+        }
+      },
+      "internal_test.csv": {
+        "before": "d2c32dfaeef64a4b376b6ee23c87be604e3b8801c1b0e971e8d0584ceae91911",
+        "after": "d2c32dfaeef64a4b376b6ee23c87be604e3b8801c1b0e971e8d0584ceae91911",
+        "identical": true,
+        "committed_reference": {
+          "source": "reports/metrics/p2_splits.json metrics.output_sha256",
+          "sha256": "d2c32dfaeef64a4b376b6ee23c87be604e3b8801c1b0e971e8d0584ceae91911",
+          "identical": true
+        }
+      },
+      "clean_test_t1.csv": {
+        "before": "cbd8af7f467bd6b733598b084d332834d170b9a0d7ec3df8f106431d62224e83",
+        "after": "cbd8af7f467bd6b733598b084d332834d170b9a0d7ec3df8f106431d62224e83",
+        "identical": true,
+        "committed_reference": {
+          "source": "reports/metrics/p2_splits.json metrics.output_sha256",
+          "sha256": "cbd8af7f467bd6b733598b084d332834d170b9a0d7ec3df8f106431d62224e83",
+          "identical": true
+        }
+      },
+      "clean_test_t2.csv": {
+        "before": "2f5b9d61d4a68b79375b9986b596e4f3bbbdb34e32c5bc186614e9d453c66390",
+        "after": "2f5b9d61d4a68b79375b9986b596e4f3bbbdb34e32c5bc186614e9d453c66390",
+        "identical": true,
+        "committed_reference": {
+          "source": "reports/metrics/p2_splits.json metrics.output_sha256",
+          "sha256": "2f5b9d61d4a68b79375b9986b596e4f3bbbdb34e32c5bc186614e9d453c66390",
+          "identical": true
+        }
+      },
+      "split_group (value hash)": {
+        "before": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+        "after": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+        "identical": true,
+        "committed_reference": {
+          "source": "configs/splits.yaml ct_screen.frozen_group_hashes",
+          "sha256": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+          "identical": true
+        }
+      },
+      "split_group_all (value hash)": {
+        "before": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290",
+        "after": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290",
+        "identical": true,
+        "committed_reference": {
+          "source": "configs/splits.yaml ct_screen.frozen_group_hashes",
+          "sha256": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290",
+          "identical": true
+        }
+      }
+    },
+    "all_split_and_exclusion_files_identical": true,
+    "n_files": 17,
+    "n_compared": 16,
+    "n_identical": 11,
+    "all_compared_identical": false,
+    "current_code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e",
+    "files": {
+      "p2_counterfactual_validity.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_ct_candidates.json": {
+        "code_hash_current": false,
+        "git_dirty": true,
+        "regenerated": true,
+        "identical": false,
+        "first_differing_key": "closure_provenance.git_dirty",
+        "differing_keys": [
+          "closure_provenance.git_dirty",
+          "closure_provenance.git_hash"
+        ],
+        "n_differing_keys": 2,
+        "note": ""
+      },
+      "p2_dedup_actions.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_duplicates_tier2.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_exclusion_effect.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_jpeg_traces.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_loader_smoke.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_missing_actions.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_outliers_after.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_preprocess.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": false,
+        "first_differing_key": "n_excluded_and_dropped_also_processed.excluded",
+        "differing_keys": [
+          "n_excluded_and_dropped_also_processed.excluded"
+        ],
+        "n_differing_keys": 1,
+        "note": ""
+      },
+      "p2_probe_comparison.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_probe_cv.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": false,
+        "first_differing_key": "a12.git_dirty",
+        "differing_keys": [
+          "a12.git_dirty",
+          "a12.git_hash",
+          "configs.ii-4class-hgb.probe_name",
+          "configs.ii-4class-lr.probe_name",
+          "configs.ii-binary-hgb.probe_name",
+          "configs.ii-binary-lr.probe_name",
+          "criterion.probe (missing on one side)",
+          "criterion_zeroed.probe (missing on one side)",
+          "design.feature_columns.ii_a12 (missing on one side)",
+          "design.feature_columns.res_projgrid (missing on one side)",
+          "design.feature_sets.ii",
+          "design.image_variant (missing on one side)",
+          "zeroed.configs.ii-4class-hgb.probe_name",
+          "zeroed.configs.ii-4class-lr.probe_name",
+          "zeroed.configs.ii-binary-hgb.probe_name",
+          "zeroed.configs.ii-binary-lr.probe_name",
+          "zeroed.criterion.probe (missing on one side)",
+          "zeroed.design.feature_columns.ii_a12 (missing on one side)",
+          "zeroed.design.feature_columns.res_projgrid (missing on one side)",
+          "zeroed.design.feature_sets.ii",
+          "zeroed.diagnostics_blur.git_dirty",
+          "zeroed.diagnostics_blur.git_hash",
+          "zeroed.git_dirty",
+          "zeroed.git_hash"
+        ],
+        "n_differing_keys": 24,
+        "note": ""
+      },
+      "p2_probe_test_audit.json": {
+        "code_hash_current": false,
+        "git_dirty": true,
+        "regenerated": false,
+        "identical": null,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "note": "official-test audit: one scoring per configuration (CLAUDE.md L5); keeps its original provenance by design"
+      },
+      "p2_resolution_reference.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_split_groups.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": false,
+        "first_differing_key": "after_a11_exclusions_provenance.git_dirty",
+        "differing_keys": [
+          "after_a11_exclusions_provenance.git_dirty",
+          "after_a11_exclusions_provenance.git_hash",
+          "split_group_all_tier2_provenance.git_dirty",
+          "split_group_all_tier2_provenance.git_hash"
+        ],
+        "n_differing_keys": 4,
+        "note": ""
+      },
+      "p2_splits.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": true,
+        "first_differing_key": null,
+        "differing_keys": [],
+        "n_differing_keys": 0,
+        "note": ""
+      },
+      "p2_zeroing.json": {
+        "code_hash_current": true,
+        "git_dirty": false,
+        "regenerated": true,
+        "identical": false,
+        "first_differing_key": "safety_after_fixing.git_dirty",
+        "differing_keys": [
+          "safety_after_fixing.git_dirty",
+          "safety_after_fixing.git_hash"
+        ],
+        "n_differing_keys": 2,
+        "note": ""
+      }
+    },
+    "explanations": {
+      "p2_ct_candidates.json": "Only the embedded provenance sub-block `closure_provenance` (git_hash, git_dirty of the closure run) differs; every number is identical. Its top-level provenance (code_hash, git_hash) is that of the last interactive screen run (P2.3d): the screen rounds are not rebuilt by `p2-reproduce`, only the `closure` block is.",
+      "p2_split_groups.json": "Only the embedded provenance sub-blocks `after_a11_exclusions_provenance` and `split_group_all_tier2_provenance` (git_hash, git_dirty) differ; every number is identical.",
+      "p2_zeroing.json": "Only the embedded provenance of the safety block (`safety_after_fixing.git_hash`, `git_dirty`) differs; every number is identical.",
+      "p2_preprocess.json": "`n_excluded_and_dropped_also_processed.excluded` is 73 now and 10 in the committed file: that JSON was written in P2.2 when exclusions.csv had 10 rows; the A11 CT exclusions (73) came later. The count of processed images (6,000) is unchanged. Expected consequence of A11, not a drift.",
+      "p2_probe_cv.json": "No metric differs. The committed file was patched in three stages (P2.5, P2.5b, P2.5c); the regenerated one is produced by the final code, so it carries the final labels: probe name of (ii) now reads 'A9 source trace [superseded by A12; diagnostic]' (P2.5c local choice 5), extra descriptive keys (`criterion.probe`, `design.image_variant`, feature column lists for ii_a12 / res_projgrid), and the provenance (git_hash, git_dirty) of the sub-blocks `a12`, `zeroed`, `zeroed.diagnostics_blur`."
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p2_counterfactual_validity.json",
+    "reports/metrics/p2_ct_candidates.json",
+    "reports/metrics/p2_dedup_actions.json",
+    "reports/metrics/p2_duplicates_tier2.json",
+    "reports/metrics/p2_exclusion_effect.json",
+    "reports/metrics/p2_jpeg_traces.json",
+    "reports/metrics/p2_loader_smoke.json",
+    "reports/metrics/p2_missing_actions.json",
+    "reports/metrics/p2_outliers_after.json",
+    "reports/metrics/p2_preprocess.json",
+    "reports/metrics/p2_probe_comparison.json",
+    "reports/metrics/p2_probe_cv.json",
+    "reports/metrics/p2_probe_test_audit.json",
+    "reports/metrics/p2_resolution_reference.json",
+    "reports/metrics/p2_split_groups.json",
+    "reports/metrics/p2_splits.json",
+    "reports/metrics/p2_zeroing.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
+}

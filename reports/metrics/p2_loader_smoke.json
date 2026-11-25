@@ -2,9 +2,9 @@
   "run_id": "P2-SPL-008",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T20:09:41+02:00",
-  "git_hash": "300c06f",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:40:06+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -237,7 +237,7 @@
         "grads_finite": true,
         "n_basenames": 32,
         "peak_vram_gb": 1.8259387016296387,
-        "seconds": 3.1907198429107666
+        "seconds": 2.8112170696258545
       },
       {
         "name": "segmentation_unet_resnet34_include_empty",
@@ -278,7 +278,7 @@
         "grads_finite": true,
         "n_basenames": 8,
         "peak_vram_gb": 0.5779261589050293,
-        "seconds": 0.5564436912536621
+        "seconds": 0.5546255111694336
       },
       {
         "name": "plane_efficientnet_b0",
@@ -315,7 +315,7 @@
         "grads_finite": true,
         "n_basenames": 32,
         "peak_vram_gb": 1.8276381492614746,
-        "seconds": 0.5469813346862793
+        "seconds": 0.5490396022796631
       }
     ],
     "peak_vram_gb_max": 1.8276381492614746,
@@ -331,7 +331,7 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "e1dcb7899b43190cba93b45eea589ae4fe9f25c39cc64f81bb4c27dec576d4a3",
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e",
   "history": {
     "P2-SPL-007": {
       "run_id": "P2-SPL-007",

@@ -2,9 +2,9 @@
   "run_id": "P2-AUD-005",
   "phase": 2,
   "task": "AUD",
-  "timestamp": "2026-11-25T19:26:58+02:00",
-  "git_hash": "8f88fc3",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:39:53+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -109,7 +109,87 @@
       "test_predictions": "p2_probe_predictions_official.parquet"
     },
     "data": {
-      "image_variant": "zeroed"
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
     }
   },
   "seed": 42,
@@ -936,5 +1016,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "fce7354ed48a111b0830f1a95cca17885574045fddb9fb342b6b28c3f24b35ee"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

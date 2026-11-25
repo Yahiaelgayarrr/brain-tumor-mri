@@ -4,23 +4,31 @@
 |---|---|
 | Accuracy | Share of all predictions that are correct. |
 | ADASYN | Like SMOTE but makes more synthetic rows where the minority class is hardest to separate; used here only on tabular probe features. |
+| Annotation agreement | How closely two annotators' masks agree on the very same image (Dice 0.978 on 29 exact-duplicate pairs); an upper reference for what a segmentation model can be expected to reach, not a model result. |
 | Augmentation | Making extra training views of real images (small rotations, flips, brightness changes) so the model generalizes. |
 | Axial / coronal / sagittal | The three ways to slice the head: top-down, front-facing, side-facing. |
+| Background zeroing | Setting every pixel more than 10 px outside the head outline to exactly 0, so the black frame carries no trace of the source scanner or JPEG pipeline (and no tumor pixel is ever touched). |
 | Balanced accuracy | Average of the per-class recalls; fair when classes have different sizes. |
 | Baseline | A simple model used as a yardstick, so we can see what the complex model really adds. |
 | Bootstrap confidence interval | Re-sample the test set many times and recompute the metric, to see how much it could move by chance. |
+| Bright-bone-ring score | Share of pixels ≥ 230 in a 12-px band just inside the head outline; a CT skull is a bright closed ring (score near 1), an MRI head is not. |
 | Calibration | Whether a model's confidence matches how often it is actually right. |
 | Chroma subsampling | How much colour detail a JPEG keeps compared with brightness (4:4:4 = full, 4:2:0 = a quarter); an export setting that can identify the source of a file. |
 | Class weights | Making mistakes on rare classes cost more in the loss, so the model doesn't ignore them. |
+| Class-blind screen | Looking for CT images using only image scores (ring score, similarity to confirmed CT), never the class label, so the search cannot be steered by which class we hope to find. |
 | Clean test set | Test images with no near-copy (tier 1) or look-alike (tier 2) in the training data. |
-| Clean-t1 / clean-t2 | Reported test rows: official-test images with no tier-1 (clean-t1) or no tier-1/tier-2 (clean-t2) look-alike in training (D-007, D-018). |
+| Clean-t1 / clean-t2 | Reported rows of the official test, final definitions: clean-t1 = non-excluded official-test images whose tier-1 (NCC) cluster contains no official-train image; clean-t2 = non-excluded images whose split group over all 6,000 images (NCC plus tier-2) contains no official-train image, so clean-t2 ⊆ clean-t1 (D-007, D-018). |
+| Closure rule | The stopping rule of the CT screen (A11): keep reviewing the next highest-scoring unreviewed candidates in rounds of at least 50 until a round finds 0 new CT (rounds found 45, 18, 0). |
+| Cluster bootstrap | A bootstrap that resamples whole split groups instead of single images, because images in one group are not independent; gives honest, wider confidence intervals. |
 | Confusion matrix | Table of true class vs predicted class; shows which classes get mixed up. |
 | Contour crop | Cutting the image to the brain's outline to remove black margins and size differences. |
 | Cramér's V | A 0–1 score for how strongly two categorical variables are associated (0 = independent); we use it for file property vs class. |
 | Cross-validation (k-fold) | Split training data into k parts, train k times, each time validating on a different part. |
 | Data leakage | Information from the test data sneaking into training, making scores look better than reality. |
+| Dev folds | The 3,920 images left after the internal-test is removed, split into 5 grouped, class-stratified folds (`folds.csv`); fold 0 is the selection fold and all training and validation use them. |
 | Dice coefficient | Overlap between predicted and true mask: 2 × overlap / (size of both); 1 = perfect. |
 | Dihedral transforms | The 8 flips/rotations of a square image; used to catch mirrored or rotated duplicates. |
+| Downscale augmentation | A training-only augmentation that shrinks an image to 50–100% of its size and scales it back up (probability 0.4), so the model cannot rely on the original resolution. |
 | Duplicate cluster | A group of images that are copies or near-copies of each other. |
 | Early stopping | Stop training when validation stops improving, to avoid memorizing the training set. |
 | ECE (expected calibration error) | Average gap between confidence and actual accuracy; lower is better. |
@@ -32,7 +40,7 @@
 | Grad-CAM | A heatmap showing which image regions most influenced a CNN's decision. |
 | Group k-fold | Cross-validation that keeps every group (e.g., a duplicate cluster) inside one fold. |
 | Grouped cross-validation (StratifiedGroupKFold) | Cross-validation that keeps every group (e.g. a duplicate cluster) in one fold while keeping class shares similar across folds. |
-| Internal-test | The hold-out carved from official train, grouped so no copy or neighbouring slice crosses it; the headline test set (D-018). |
+| Internal-test | The hold-out carved from official train (979 images, one grouped fold), grouped so no copy or neighbouring slice crosses it; the headline test set, never read for any fitting or probing (D-018). |
 | IoU (Intersection over Union) | Overlap ÷ union of predicted and true masks; stricter than Dice. |
 | IQR rule | Flag values below Q1 − 1.5·IQR or above Q3 + 1.5·IQR as outliers. |
 | Isolation Forest | An outlier detector that isolates unusual rows with random splits; rare rows isolate fast. |
@@ -53,22 +61,29 @@
 | Quantization table | The table of numbers a JPEG encoder uses to decide how much detail to discard; different software writes different tables. |
 | Radiological convention | In displayed MRI, the image's left side is the patient's right side. |
 | Recall / sensitivity | Of all real class-X cases, the share the model found. For tumors: how many we catch. |
+| Residual shortcut | A shortcut we measured and could not remove without damaging the pixels (the resolution fingerprint); it is reported, given a baseline row and a counterfactual test, not hidden. |
+| Resolution counterfactual (A1 / A2) | A test that re-renders a tumor image as if its original crop had been as small as the typical no-tumor crop (344 px; variant A1, A2 = plus a JPEG round trip) and checks whether the model's prediction moves toward "no tumor". |
+| Resolution fingerprint | The original size of an image leaves a trace after resizing to 256² (the resize scale), and no-tumor images were originally smaller; a scale-only probe reaches 0.80 balanced accuracy on tumor vs no-tumor. |
 | ROC-AUC | Probability the model ranks a random positive above a random negative; 0.5 = chance. |
 | Seed | A fixed starting number for randomness so runs can be repeated exactly. |
 | Segmentation mask | A pixel-by-pixel map marking which pixels are tumor. |
 | Shortcut learning | A model using an irrelevant clue (image size, source) instead of the real signal. |
 | Shortcut probe | A model given only non-anatomical features; if it scores well, the data contains a shortcut. |
 | SMOTE / ADASYN | Create synthetic minority samples by interpolating between neighbours; valid for tabular data. |
+| Source-trace probe (A12) | The probe that decides whether the processed images still reveal their source: a simple model sees only the black background and the 8-px JPEG block grid at the image's own resolution; criterion (A12) ≤ 0.65 binary and ≤ 0.40 four-class balanced accuracy. |
 | Specificity | Of all real no-tumor cases, the share correctly called no-tumor. |
-| Split group | A set of images that must stay on the same side of every split because they are copies or neighbouring slices (union-find over similarity links). |
+| Split group | A set of images that must stay on the same side of every split because they are copies or neighbouring slices (union-find over similarity links); `split_group` is built on the official-train graph and used for splitting, `split_group_all` on all 6,000 images and used only to define clean-t2. Groups are cautious clusters, not patients. |
 | Stratification | Keeping class proportions the same in every split. |
 | T1-CE | T1-weighted MRI with contrast agent; tumors with broken blood–brain barrier light up. |
 | Temperature scaling | Dividing logits by one number T (fitted on validation) to fix over- or under-confidence. |
 | Test isolation | The test set is used once, at the end, for nothing but measuring. |
 | Threshold (decision) | The probability cut-off above which we say "tumor". |
-| Tier-1 / tier-2 cluster | Tier 1 = pixel-level near-duplicate groups (NCC on 64×64); tier 2 = look-alikes found with CNN embeddings (done in P2). |
+| Tier-1 / tier-2 cluster | Tier 1 = pixel-level near-duplicate groups (NCC on 64×64); tier 2 = look-alikes found with frozen ResNet50 embeddings (centered cosine ≥ 0.87), added to the split groups in P2. |
+| Tier-2 centered cosine | Cosine similarity of frozen ResNet50 image embeddings after subtracting the official-train mean embedding; centering removes the shared "is an MRI" component so only real look-alikes score high. |
 | Transfer learning | Starting from a model trained on another task (ImageNet) instead of from scratch. |
 | U-Net | An encoder–decoder network with skip connections, standard for medical segmentation. |
-| Union-find | A simple algorithm to merge pairwise "same" links into groups (clusters). |
+| Union-find | A simple algorithm to merge pairwise "same" links into groups (clusters); see also *union-find bridge*. |
+| Union-find bridge | An excluded or dropped image that stays in the similarity graph so it can still link two images that would otherwise land in different groups. |
 | Weight decay (L2) | A penalty on large weights that discourages overfitting. |
 | Z-score | How many standard deviations a value is from the mean; > 3 is unusual. |
+| Zero-preserving augmentation | Brightness and contrast changes (and the downscale) are undone on pixels that were exactly 0 after the geometric step, so the zeroed background stays exactly 0 and cannot become a new cue. |

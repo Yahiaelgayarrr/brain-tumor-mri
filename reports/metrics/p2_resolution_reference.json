@@ -2,9 +2,9 @@
   "run_id": "P2-PRE-007",
   "phase": 2,
   "task": "PRE",
-  "timestamp": "2026-11-25T20:06:20+02:00",
-  "git_hash": "300c06f",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:40:09+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -171,6 +171,18 @@
           456,
           487
         ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
         "provenance": "reports/metrics/p2_resolution_reference.json"
       },
       "loader": {
@@ -300,5 +312,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "c322b55a2443e0e7e729cfbe8ddae9b396e56a9ea0a700bc4fd69347ffd78045"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

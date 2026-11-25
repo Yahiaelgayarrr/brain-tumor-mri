@@ -2,9 +2,9 @@
   "run_id": "P2-PRE-005",
   "phase": 2,
   "task": "PRE",
-  "timestamp": "2026-11-25T18:58:54+02:00",
-  "git_hash": "f806bf2",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:18:36+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -82,6 +82,12 @@
       "workers": 8,
       "n_splits": 5,
       "features_parquet": "data/processed/probe_features_p2.parquet",
+      "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+      "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+      "blur_sigmas": [
+        0.5,
+        1.0
+      ],
       "criterion": {
         "binary": 0.65,
         "four_class": 0.4
@@ -103,7 +109,87 @@
       "test_predictions": "p2_probe_predictions_official.parquet"
     },
     "data": {
-      "image_variant": "zeroed"
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
     }
   },
   "seed": 42,
@@ -228,9 +314,9 @@
     },
     "safety_after_fixing": {
       "run_id": "P2-PRE-006",
-      "timestamp": "2026-11-25T19:38:39+02:00",
-      "git_hash": "6c1c3e1",
-      "git_dirty": true,
+      "timestamp": "2026-11-25T20:18:43+02:00",
+      "git_hash": "72834a9",
+      "git_dirty": false,
       "fixed_dilation_px": 10,
       "fixed_by": "A12 item 5 (configs/preprocess.yaml standardize.zero_background.dilation_px)",
       "per_role": {
@@ -299,5 +385,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "74e1c94474917dc39f9303287cafe2c0b23ef40ed99be2ac785062785ede4eb5"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

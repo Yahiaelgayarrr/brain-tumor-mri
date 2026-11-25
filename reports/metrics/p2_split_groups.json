@@ -2,9 +2,9 @@
   "run_id": "P2-SPL-003",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T17:29:28+02:00",
-  "git_hash": "cf3414d",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:19:20+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -262,6 +262,21 @@
         "split_group": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
         "split_group_all": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290"
       }
+    },
+    "splits": {
+      "seed": 42,
+      "n_splits": 5,
+      "balance_tol_pp": 2.0,
+      "min_class_internal_test": 150,
+      "pool_expected": 4899,
+      "pool_expected_per_class": {
+        "gl": 1147,
+        "me": 1307,
+        "pi": 1443,
+        "no": 1002
+      },
+      "official_test_non_excluded_expected": 990,
+      "fig_dpi": 150
     }
   },
   "seed": 42,
@@ -2260,9 +2275,9 @@
     },
     "split_group_all_tier2_provenance": {
       "run_id": "P2-SPL-004",
-      "timestamp": "2026-11-25T17:29:35+02:00",
-      "git_hash": "cf3414d",
-      "git_dirty": true,
+      "timestamp": "2026-11-25T20:19:28+02:00",
+      "git_hash": "72834a9",
+      "git_dirty": false,
       "seed": 42,
       "env": {
         "python": "3.11.18",
@@ -2370,9 +2385,9 @@
     },
     "after_a11_exclusions_provenance": {
       "run_id": "P2-SPL-005",
-      "timestamp": "2026-11-25T17:29:37+02:00",
-      "git_hash": "cf3414d",
-      "git_dirty": true,
+      "timestamp": "2026-11-25T20:19:39+02:00",
+      "git_hash": "72834a9",
+      "git_dirty": false,
       "seed": 42,
       "env": {
         "python": "3.11.18",
@@ -2399,5 +2414,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "0dc99b729db9407640684a0a54f48739615652f3b20d076cc06150f68c6e05a3"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

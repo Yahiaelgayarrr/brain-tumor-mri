@@ -2,9 +2,9 @@
   "run_id": "P2-PRB-008",
   "phase": 2,
   "task": "PRB",
-  "timestamp": "2026-11-25T20:08:33+02:00",
-  "git_hash": "300c06f",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:40:37+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -884,5 +884,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "40158cdc3664b434621f473137e3d81e88d7bf99c4f007a44971e4f42eb537f1"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }

@@ -263,7 +263,7 @@ def section7(cv: dict, tr: dict, test: dict | None = None) -> str:
         off = (f" Official-test audit (P2.5c, run {test['run_id']}-01..24, audit probes, not models; leakage-affected): (ii*) all 1,000 binary LR {r['ii_a12-binary-lr']:.3f}, HGB {r['ii_a12-binary-hgb']:.3f}; "
                f"4-class LR {r['ii_a12-4class-lr']:.3f}, HGB {r['ii_a12-4class-hgb']:.3f}; scale-only binary LR {r['ref_scale-binary-lr']:.3f}, HGB {r['ref_scale-binary-hgb']:.3f} (`{TEST_P}`).")
     return f"""{B7}
-**After standardization (P2.5 / P2.5b / P2.5c, runs P2-PRB-001/003/004/005/006/007; details in §9.4).**{a12}{off} The file-metadata probe (i) fell from P1 and (i0) is exactly at chance; JPEG traces survive: **{tr['metrics']['traces_survive']}**. Evidence: `{CV_P}`, `{TR_P}`, `{TEST_P}`, `reports/figures/p2_probe_comparison.png`. The internal-test is untouched by every probe (no feature, fit or prediction). (The original placeholder said `p2_probe_internal_test.json`; the brief and A9 forbid any probe on the internal-test, so none exists.)
+**After standardization (P2.5 / P2.5b / P2.5c, runs P2-PRB-001/003/004/005/006/007; details in §9.4).**{a12}{off} The file-metadata probe (i) fell from P1 and (i0) is exactly at chance; JPEG traces survive: **{tr['metrics']['traces_survive']}**. Evidence: `{CV_P}`, `{TR_P}`, `{TEST_P}`, `reports/figures/p2_probe_comparison.png`. The internal-test is untouched by every probe (no feature, fit or prediction). (The original placeholder named a probe JSON for the internal-test; the brief and A9 forbid any probe on the internal-test, so none exists.)
 {E7}"""
 
 

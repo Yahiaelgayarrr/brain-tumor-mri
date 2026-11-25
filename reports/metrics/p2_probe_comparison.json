@@ -2,9 +2,9 @@
   "run_id": "P2-PRB-004",
   "phase": 2,
   "task": "PRB",
-  "timestamp": "2026-11-25T19:50:08+02:00",
-  "git_hash": "6c1c3e1",
-  "git_dirty": true,
+  "timestamp": "2026-11-25T20:39:45+02:00",
+  "git_hash": "72834a9",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
@@ -156,6 +156,34 @@
           "p": 0.5
         },
         "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
       },
       "loader": {
         "num_workers": 4,
@@ -1226,5 +1254,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "25465440ec2812246f914800752f9b508795b98fca69d8d5a7cb8dde4cf3fff9"
+  "code_hash": "0c70904a3fcee75cff167af42de7c80de95f5167f52c608bb7a389b4ff01dc8e"
 }
