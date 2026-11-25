@@ -10,21 +10,34 @@ paths:
 audit_config: configs/audit.yaml                # duplicates.size/interpolation/keep_min/allow_tf32/chunk_rows are reused unchanged
 preprocess_config: configs/preprocess.yaml      # standardize.out_images (processed 256x256 PNGs)
 
-groups:                                         # D-005 + D-018 (A9). PROVISIONAL values: the Sub-Director fixes the final ones in P2.3b
+groups:                                         # D-005 + D-018 (A9). FINAL values fixed by the Sub-Director in P2.3b (see decision_evidence)
+  provisional: false
+  decision_evidence:
+    task: P2.3b
+    verdict: >-
+      Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs
+      (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs
+      74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range
+      0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT
+      changed in P2.3b (a Director escalation about CT images is pending).
+    figures: [reports/figures/p2_split_pairs_review.png, reports/figures/p2_tier2_pairs_review.png,
+              reports/figures/p2_split_threshold_sweep.png, reports/figures/p2_tier2_sweep.png]
+  limit_rule:                                   # P2.3b: if the train-only largest group > limit -> retry these cosines in order, then tier-2 off, else STOP
+    retry_cosines: [0.88, 0.89, 0.90]
   tier1_threshold: 0.98                         # locked in P1 (raw and cropped NCC)
-  split_ncc_threshold: 0.95                     # PROVISIONAL, range 0.93-0.97
+  split_ncc_threshold: 0.93                     # FINAL (range 0.93-0.97)
   split_ncc_sweep: [0.93, 0.94, 0.95, 0.96, 0.97]
   split_ncc_bands: [[0.93, 0.94], [0.94, 0.95], [0.95, 0.96], [0.96, 0.97], [0.97, 0.98]]
   keep_min: 0.90                                # pairs stored in dup_pairs_crop.parquet (same as P1)
   tier2:
-    use: false                                  # PROVISIONAL: off until the visual review
+    use: true                                   # FINAL (P2.3b): tier-2 edges are part of split_group
     backbone: resnet50                          # timm, ImageNet-pretrained, frozen, num_classes=0 -> global average pool, 2048-d
     pretrained: true
     input_size: 256
     imagenet_mean: [0.485, 0.456, 0.406]
     imagenet_std: [0.229, 0.224, 0.225]
     centering: train_mean                       # mean over official-train NON-excluded images only; then L2-normalise
-    cosine: 0.90                                # used only when `use: true` (placeholder inside the 0.85-0.97 range)
+    cosine: 0.87                                # FINAL, centered cosine (range 0.85-0.97); used only when `use: true`
     cosine_sweep: [0.85, 0.86, 0.87, 0.88, 0.89, 0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97]
     batch_size: 64
     feats_npy: data/processed/tier2_feats_resnet50.npy
@@ -38,3 +51,11 @@ groups:                                         # D-005 + D-018 (A9). PROVISIONA
   review_pairs_per_band: 6
   pairs_crop_parquet: data/processed/dup_pairs_crop.parquet
   fig_dpi: 150
+
+ct_candidates:                                  # P2.3b evidence gallery for the pending Director decision on CT-like images (NO exclusion is made here)
+  seed_file_indices: [2560, 2592, 2628, 2662, 2691, 2692, 2731, 2732, 2744, 2756, 2788, 2805, 2807, 2813, 2828]   # official-train no-tumor axial files
+  reference_reason: non_mri_ct                  # the 4 c00260 images in exclusions.csv = known-CT references (REF)
+  cosine_to_seed: 0.80                          # rule (a): centered tier-2 cosine to any seed
+  ring: {threshold: 20, erode_px: 12, bright: 230, top_n: 40}   # rule (c): bright-bone-ring score on the processed image
+  max_tiles: 80
+  tile_cols: 10

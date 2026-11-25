@@ -1,6 +1,10 @@
 PY := .venv/bin/python
 
-.PHONY: groups preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: groups ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+ct-candidates: groups
+	$(PY) -m btmri.preprocessing.ct_candidates --config configs/splits.yaml
+
+splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -60,7 +64,7 @@ exclusions:
 preprocess: exclusions
 	$(PY) -m btmri.preprocessing.standardize --config configs/preprocess.yaml
 
-# P2.3: cropped tier-1 NCC, tier-2 CNN features, split-grouping + tier-2 sweeps, PROVISIONAL split groups (depends on preprocess)
+# P2.3/P2.3b: cropped tier-1 NCC, tier-2 CNN features, split-grouping + tier-2 sweeps, FINAL split groups (NCC 0.93 + tier-2 cosine 0.87; depends on preprocess)
 groups: preprocess
 	$(PY) -m btmri.preprocessing.ncc_crop --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.tier2 --config configs/splits.yaml

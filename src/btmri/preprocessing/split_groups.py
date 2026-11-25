@@ -1,4 +1,4 @@
-"""P2.3 split groups (D-005, D-018 item 1): graph construction, threshold sweeps, tier-2 sweep, provisional group assignment.
+"""P2.3 / P2.3b split groups (D-005, D-018 item 1): graph construction, threshold sweeps, tier-2 sweep, final group assignment.
 
 ``python -m btmri.preprocessing.split_groups --config configs/splits.yaml``  (after ``ncc_crop`` and ``tier2``)
 
@@ -33,7 +33,7 @@ from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 CLASSES = ("gl", "me", "pi", "no")
 NEW_COLS = ["split_group", "split_group_all", "dup_cluster_t1u"]
-RUN_T2, RUN_SPLIT = "P2-SPL-001", "P2-SPL-002"
+RUN_T2, RUN_SPLIT = "P2-SPL-001", "P2-SPL-003"   # P2-SPL-002 was the provisional P2.3 grouping; P2.3b (final values) is P2-SPL-003
 
 
 # ======================================================================================================== inputs
@@ -283,7 +283,7 @@ def sweep_tier2(ctx: Ctx, cfg: dict, mats: dict, base: dict) -> dict:
     prov = g["split_ncc_threshold"]
     ia0, ib0 = graph_edges(ctx, prov, ctx.is_train)
     out = {"ncc_links_reference": f"pool-pool pairs with max(raw, crop) NCC >= {lo}", "n_ncc_links_pool_pool": int((L & pp).sum().item()),
-           "provisional_split_ncc_threshold": prov, "rows": {}}
+           "split_ncc_threshold": prov, "rows": {}}
     for mode in ("centered", "raw"):
         rows = []
         for c in g["tier2"]["cosine_sweep"]:
@@ -310,19 +310,74 @@ def sweep_tier2(ctx: Ctx, cfg: dict, mats: dict, base: dict) -> dict:
 
 
 # ======================================================================================================== step 5: assignment
-def assign_groups(ctx: Ctx, cfg: dict, feats: np.ndarray | None = None) -> dict[str, np.ndarray]:
-    """split_group (official-train only), split_group_all (all 6,000), dup_cluster_t1u. Honest to ``tier2.use`` (off in P2.3)."""
+def assign_groups(ctx: Ctx, cfg: dict, feats: np.ndarray | None = None, tier2_cosine: float | None | str = "cfg") -> dict[str, np.ndarray]:
+    """split_group (official-train only), split_group_all (all 6,000), by the configured edges.
+
+    Edges = exact ∪ raw NCC >= t ∪ cropped NCC >= t ∪ (train-train tier-2 centered cosine >= c, when tier-2 is on). ``tier2_cosine``
+    overrides the configured cosine (``None`` = tier-2 off) so the P2.3b limit rule can try the fallbacks with the same code that
+    writes the final column. Excluded and dropped train images are bridges (C2). Tier-2 edges join ``split_group`` only: the
+    all-6,000 graph never gets CNN edges, so a test image can never be pulled into a train group by an embedding.
+    """
     g = cfg["groups"]
     n = len(ctx.meta)
+    c = (g["tier2"]["cosine"] if g["tier2"]["use"] else None) if tier2_cosine == "cfg" else tier2_cosine
     extra = None
-    if g["tier2"]["use"]:
-        mats = cosine_mats(feats, ctx)
-        extra = tier2_edges(ctx, mats, g["tier2"]["cosine"], "centered")
+    if c is not None:
+        if feats is None:
+            feats = np.load(repo_path(g["tier2"]["feats_npy"]))
+        extra = tier2_edges(ctx, cosine_mats(feats, ctx), c, "centered")
     out = {}
     for col, nodes in (("split_group", ctx.is_train), ("split_group_all", np.ones(n, bool))):
         ia, ib = graph_edges(ctx, g["split_ncc_threshold"], nodes, extra if col == "split_group" else None)
         out[col] = canonical_ids(components(n, ia, ib), nodes, ctx.sortkey)
     return out
+
+
+def pool_group_sizes(ctx: Ctx, ids: np.ndarray) -> pd.Series:
+    """Effective size (pool images) of every train group id; excluded/dropped images are bridges and not counted."""
+    return pd.Series(ids[ctx.pool]).value_counts()
+
+
+def apply_limit_rule(ctx: Ctx, cfg: dict, feats: np.ndarray, limit: int) -> dict:
+    """P2.3b deterministic limit rule; returns the winning branch and the trace of every attempt.
+
+    1. configured tier-2 cosine; 2. if the train-only largest pool group > ``limit``, retry ``limit_rule.retry_cosines`` in order;
+    3. if still above, tier-2 off at the configured NCC; 4. if still above -> ``branch = "STOP"`` (the caller raises: QUESTION).
+    A fallback is a decision about the final values, so it must be written back to the config by hand; main() refuses to continue
+    when the winning cosine differs from the config.
+    """
+    g = cfg["groups"]
+    mats = cosine_mats(feats, ctx)
+    cand = [("configured_cosine", g["tier2"]["cosine"])] if g["tier2"]["use"] else []
+    cand += [(f"retry_cosine_{c}", c) for c in g["limit_rule"]["retry_cosines"] if not g["tier2"]["use"] or c > g["tier2"]["cosine"]]
+    cand += [("tier2_off", None)]
+    trace = []
+    for name, c in cand:
+        extra = tier2_edges(ctx, mats, c, "centered") if c is not None else None
+        ia, ib = graph_edges(ctx, g["split_ncc_threshold"], ctx.is_train, extra)
+        ids = canonical_ids(components(len(ctx.meta), ia, ib), ctx.is_train, ctx.sortkey)
+        big = int(pool_group_sizes(ctx, ids).max())
+        trace.append({"branch": name, "tier2_cosine": c, "largest_group_pool_images": big, "within_limit": bool(big <= limit)})
+        print(f"  limit rule: {name:20s} cosine {c}  largest train-only pool group {big} (limit {limit})", flush=True)
+        if big <= limit:
+            return {"branch": name, "tier2_use": c is not None, "tier2_cosine": c, "trace": trace}
+    return {"branch": "STOP", "tier2_use": False, "tier2_cosine": None, "trace": trace}
+
+
+def largest_groups(ctx: Ctx, col: pd.Series, k: int = 5) -> list[dict]:
+    """The k largest groups by pool size: size, class and plane composition, and the number of excluded/dropped bridges inside."""
+    meta = ctx.meta
+    sizes = col[ctx.pool].value_counts()
+    rows = []
+    for gid, size in sizes.head(k).items():
+        members = (col == gid).fillna(False).to_numpy(dtype=bool)
+        pool_m = members & ctx.pool
+        rows.append({"split_group": gid, "pool_images": int(size), "members_incl_bridges": int(members.sum()),
+                     "classes": {c: int((pool_m & (ctx.cls == c)).sum()) for c in CLASSES},
+                     "planes": {pl: int((pool_m & (ctx.plane == pl)).sum()) for pl in ("ax", "co", "sa")},
+                     "min_file_index": int(meta["index"].to_numpy()[pool_m].min()), "max_file_index": int(meta["index"].to_numpy()[pool_m].max()),
+                     "n_distinct_classes": int(sum(1 for c in CLASSES if (pool_m & (ctx.cls == c)).any()))})
+    return rows
 
 
 def write_columns(meta_path, ids: dict[str, np.ndarray], t1u: np.ndarray) -> pd.DataFrame:
@@ -362,27 +417,63 @@ def main() -> None:
     mats = cosine_mats(feats, ctx)
     sweep_t2 = sweep_tier2(ctx, cfg, mats, base)
     review = figs.sample_pairs(ctx, cfg, mats, seed=int(cfg["seed"]))
-    ids = assign_groups(ctx, cfg, feats)
+
+    # ---- P2.3b limit rule (deterministic) and the final assignment
+    rule = apply_limit_rule(ctx, cfg, feats, limit)
+    if rule["branch"] == "STOP":
+        raise SystemExit(f"STOP -> QUESTION: train-only largest group > {limit} even with tier-2 off at NCC {g['split_ncc_threshold']}: {rule['trace']}")
+    cfg_c = g["tier2"]["cosine"] if g["tier2"]["use"] else None
+    if rule["tier2_cosine"] != cfg_c:
+        raise SystemExit(f"limit rule fired '{rule['branch']}' (cosine {rule['tier2_cosine']}) but configs/splits.yaml says {cfg_c}: "
+                         f"update tier2.use/cosine in the config (a decision to report) and re-run. trace={rule['trace']}")
+    ids = assign_groups(ctx, cfg, feats, tier2_cosine=rule["tier2_cosine"])
     meta = write_columns(repo_path(cfg["paths"]["metadata_parquet"]), ids, t1u)
     ctx.meta = meta
 
-    # ---- provisional group statistics (from the column just written, so the JSON describes the saved data)
+    # ---- final group statistics (from the column just written, so the JSON describes the saved data)
     sg, sga = meta["split_group"], meta["split_group_all"]
     n = len(meta)
     lab_tr = pd.factorize(sg.fillna("~"))[0]
-    prov_tr = group_stats(ctx, lab_tr, ctx.is_train, ctx.pool, g["hist_bins"], n_pool)
-    prov_all = group_stats(ctx, pd.factorize(sga)[0], np.ones(n, bool), ctx.pool | ctx.is_test, g["hist_bins"], n_pool)
-    prov_all["test_images_linked_to_train"] = test_linked_to_train(ctx, pd.factorize(sga)[0])
+    fin_tr = group_stats(ctx, lab_tr, ctx.is_train, ctx.pool, g["hist_bins"], n_pool)
+    lab_all = pd.factorize(sga)[0]
+    fin_all = group_stats(ctx, lab_all, np.ones(n, bool), ctx.pool | ctx.is_test, g["hist_bins"], n_pool)
+    fin_all["test_images_linked_to_train"] = test_linked_to_train(ctx, lab_all)
+    top = largest_groups(ctx, sg)
     sizes = sg.dropna().value_counts()
-    checks = {"largest_group_pool_images": prov_tr["largest_group_pool_images"], "limit": limit,
-              "within_limit": bool(prov_tr["largest_group_pool_images"] <= limit),
+    ncc_only_ids = assign_groups(ctx, cfg, feats, tier2_cosine=None)["split_group"]
+    nc = pd.DataFrame({"g": sg[ctx.pool].to_numpy(), "c": ctx.cls[ctx.pool]}).groupby("g")["c"].nunique()
+    mixed = {"n_groups_with_more_than_one_class": int((nc > 1).sum()), "pool_images_in_them": int(sg[ctx.pool].isin(nc[nc > 1].index).sum()),
+             "note": "classes mix only through cross-class NCC links (<= 2.1% of linked pairs, see bands); tier-2-added pairs are 0% cross-class",
+             "n_mixed_groups_ncc_only": int((pd.DataFrame({"g": ncc_only_ids[ctx.pool], "c": ctx.cls[ctx.pool]}).groupby("g")["c"].nunique() > 1).sum())}
+    ncc_only = assign_groups(ctx, cfg, feats, tier2_cosine=None)["split_group"]           # same NCC edges, tier-2 off: what tier-2 adds
+    ncc_only_stats = group_stats(ctx, pd.factorize(pd.Series(ncc_only).replace("", "~"))[0], ctx.is_train, ctx.pool, g["hist_bins"], n_pool)
+    row_t2 = next(r for r in sweep_t2["rows"]["centered"] if abs(r["cosine"] - rule["tier2_cosine"]) < 1e-9) if rule["tier2_use"] else None
+    checks = {"largest_group_pool_images": fin_tr["largest_group_pool_images"], "limit": limit,
+              "within_limit": bool(fin_tr["largest_group_pool_images"] <= limit),
               "sweep_monotone_train_only": all(sweep[i]["train_only"]["largest_group_images"] >= sweep[i + 1]["train_only"]["largest_group_images"]
                                                for i in range(len(sweep) - 1)),
               "sweep_monotone_all_6000": all(sweep[i]["all_6000"]["largest_group_images"] >= sweep[i + 1]["all_6000"]["largest_group_images"]
                                              for i in range(len(sweep) - 1)),
               "p1_raw_pairs_1210_58_616": t1_block["p1_raw_pairs_match_expected_1210_58_616"],
-              "official_test_split_group_null": bool(sg[ctx.is_test].isna().all()), "split_group_all_non_null": bool(sga.notna().all()),
-              "n_train_split_groups_incl_excluded_and_dropped": int(sizes.size)}
+              "official_test_split_group_null": bool(sg[ctx.is_test].isna().all()),
+              "official_train_split_group_non_null": bool(sg[ctx.is_train].notna().all()), "n_official_train_rows": int(ctx.is_train.sum()),
+              "split_group_all_non_null": bool(sga.notna().all()),
+              "train_only_graph_has_no_test_node": bool(ctx.is_train[graph_edges(ctx, g["split_ncc_threshold"], ctx.is_train)[0]].all()),
+              "centering_rows": int(len(mats["centering_rows"])), "centering_rows_are_official_train_non_excluded": bool(
+                  (meta["split"].to_numpy()[mats["centering_rows"]] == "train").all() and not meta["is_excluded"].to_numpy()[mats["centering_rows"]].any()),
+              "n_train_split_groups_incl_excluded_and_dropped": int(sizes.size), "provisional": bool(g["provisional"])}
+    assert checks["official_test_split_group_null"] and checks["official_train_split_group_non_null"] and checks["train_only_graph_has_no_test_node"]
+    assert checks["centering_rows"] == 4994 and checks["centering_rows_are_official_train_non_excluded"] and checks["within_limit"]
+    final_choice = {"split_ncc_threshold": g["split_ncc_threshold"], "tier2_included": bool(rule["tier2_use"]), "tier2_cosine": rule["tier2_cosine"],
+                    "tier2_centering": g["tier2"]["centering"], "tier2_centering_rows": int(len(mats["centering_rows"])),
+                    "limit_rule_branch_fired": rule["branch"], "limit_rule_trace": rule["trace"],
+                    "n_tier2_edges_train_train": int(len(tier2_edges(ctx, mats, rule["tier2_cosine"], "centered")[0])) if rule["tier2_use"] else 0,
+                    "n_tier2_pairs_added_pool_pool_beyond_ncc_0.93": row_t2["n_pairs_added_beyond_ncc_0.93"] if row_t2 else 0,
+                    "added_cross_class_share": row_t2["added_cross_class_share"] if row_t2 else None,
+                    "added_cross_plane_share": row_t2["added_cross_plane_share"] if row_t2 else None,
+                    "largest_group_ncc_only_pool_images": ncc_only_stats["largest_group_pool_images"],
+                    "largest_group_final_pool_images": fin_tr["largest_group_pool_images"],
+                    "decision_evidence": g["decision_evidence"]}
     arts = ["data/processed/dup_pairs_crop.parquet", g["tier2"]["feats_npy"], g["tier2"]["names_txt"], str(repo_path(g["tier2"]["feats_npy"]).with_suffix(".info.json").relative_to(repo_path("."))), "data/processed/metadata.parquet",
             "reports/figures/p2_split_threshold_sweep.png", "reports/figures/p2_split_pairs_review.png", "reports/figures/p2_tier2_sweep.png",
             "reports/figures/p2_tier2_pairs_review.png"]
@@ -393,24 +484,26 @@ def main() -> None:
                           "rows": "official-train images with is_excluded == False (includes the 38 exact duplicates, excludes test and the 6 excluded)",
                           "mean_vector_l2_norm": mats["mean_norm"], "applied_to": "all 6,000 images, then L2-normalised"},
             "sweep": sweep_t2, "cropped_tier1": t1_block, "review_pairs": {"seed": review["seed"], "bands": review["tier2_band_sizes"], "pairs": review["tier2"]},
-            "tier2_use_in_provisional_groups": g["tier2"]["use"], "pool": {"n": n_pool, "limit_2pct": limit}}
+            "final_choice": final_choice, "pool": {"n": n_pool, "limit_2pct": limit}}
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p2_duplicates_tier2.json", run_id=RUN_T2, phase=2, task="SPL", cfg=cfg,
                        split="official_train_pool+all_6000", artifacts=arts, metrics=m_t2)
-    m_sp = {"provisional": True, "note": "PROVISIONAL (NCC 0.95, tier-2 off); the Sub-Director fixes the final values after visual review (P2.3b)",
+    m_sp = {"provisional": False, "final_set_by": "P2.3b (run P2-SPL-003); supersedes the provisional P2-SPL-002 values (NCC 0.95, tier-2 off)",
             "pool": {"n": n_pool, "limit_2pct": limit, "definition": "official train - 6 excluded - 38 exact duplicates dropped"},
             "ncc_sweep": sweep, "bands": bands, "baseline_random_pairs": base, "review_pairs": {"seed": review["seed"], "pairs": review["split"]},
-            "provisional_choice": {"split_ncc_threshold": g["split_ncc_threshold"], "tier2_use": g["tier2"]["use"], "provisional": True,
-                                   "edges": "exact ∪ (raw NCC >= t) ∪ (cropped NCC >= t); t <= 0.98 contains the tier-1 union (raw/crop >= 0.98)"},
-            "final_group_stats": {"split_group_official_train": {"threshold": g["split_ncc_threshold"], **prov_tr},
-                                  "split_group_all_6000": {"threshold": g["split_ncc_threshold"], **prov_all}},
+            "final_choice": final_choice,
+            "edges": "exact ∪ (raw NCC >= t) ∪ (cropped NCC >= t) ∪ (centered tier-2 cosine >= c, train-train, split_group only); t <= 0.98 contains the tier-1 union",
+            "final_group_stats": {"split_group_official_train": {"threshold": g["split_ncc_threshold"], "tier2_cosine": rule["tier2_cosine"], **fin_tr},
+                                  "split_group_all_6000": {"threshold": g["split_ncc_threshold"], "tier2": "not used in the all-6,000 graph (NCC edges only)", **fin_all},
+                                  "split_group_official_train_ncc_only_for_comparison": {"threshold": g["split_ncc_threshold"], "tier2_cosine": None, **ncc_only_stats}},
+            "largest_group": top[0], "five_largest_groups": top, "mixed_class_groups": mixed,
             "limit_check": checks,
             "definitions": {"group_size": "effective members: pool images (+ official-test images for the all-6000 graph); excluded and dropped "
                                           "train images are bridges only", "ids": "g + 1-based rank of the group by its minimum sortkey "
                                           "(train: `index`; test: 5000 + `index`)"}}
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p2_split_groups.json", run_id=RUN_SPLIT, phase=2, task="SPL", cfg=cfg,
                        split="official_train_pool+all_6000", artifacts=arts, metrics=m_sp)
-    figs.make_all(ctx, cfg, review, sweep, bands, base, sweep_t2)
-    print(f"done in {time.time() - t0:.0f}s | provisional largest group {prov_tr['largest_group_pool_images']} (limit {limit}) | checks {checks}")
+    figs.make_all(ctx, cfg, review, sweep, bands, base, sweep_t2, final_choice)
+    print(f"done in {time.time() - t0:.0f}s | final largest group {fin_tr['largest_group_pool_images']} (limit {limit}) | branch {rule['branch']} | checks {checks}")
 
 
 if __name__ == "__main__":

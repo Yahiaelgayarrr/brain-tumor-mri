@@ -113,7 +113,8 @@ def test_official_test_has_no_split_group_and_all_have_split_group_all(ctx):
 
 @real
 def test_group_ids_are_deterministic_and_match_saved_column(ctx):
-    a, b = sg.assign_groups(ctx, CFG), sg.assign_groups(ctx, CFG)
+    feats = np.load(repo_path(G["tier2"]["feats_npy"]))
+    a, b = sg.assign_groups(ctx, CFG, feats), sg.assign_groups(ctx, CFG, feats)
     for col in ("split_group", "split_group_all"):
         assert a[col].tolist() == b[col].tolist()
     saved = ctx.meta["split_group"].astype(object).where(ctx.meta["split_group"].notna(), "")
@@ -128,6 +129,57 @@ def test_test_images_never_reshape_train_groups(ctx):
 
 
 @real
-def test_provisional_largest_group_within_limit(ctx):
+def test_final_largest_group_within_limit_and_config_is_final(ctx):
     sizes = ctx.meta.loc[ctx.pool, "split_group"].value_counts()
     assert sizes.max() <= G["limit_expected"] and int(ctx.pool.sum()) == G["pool_expected"]
+    assert G["provisional"] is False
+    assert (G["split_ncc_threshold"], G["tier2"]["use"], G["tier2"]["cosine"]) == (0.93, True, 0.87)
+
+
+@real
+def test_every_pool_pool_link_shares_a_split_group(ctx):
+    """NCC >= 0.93 (raw or crop) or centered cosine >= 0.87 between two pool images => same split_group (cosine recomputed on CPU in numpy)."""
+    m, pr = ctx.meta, ctx.pairs
+    pp = pr[ctx.pool[pr["idx_a"].to_numpy()] & ctx.pool[pr["idx_b"].to_numpy()]]
+    lk = pp[(pp["ncc_raw"] >= 0.93) | (pp["ncc_crop"] >= 0.93)]
+    assert len(lk) > 1000 and _same(m, "split_group", lk["idx_a"].to_numpy(), lk["idx_b"].to_numpy())
+    feats = np.load(repo_path(G["tier2"]["feats_npy"]))
+    E = t2.center_and_normalise(feats, t2.fit_mean(feats, t2.centering_index(m)))
+    rows = np.flatnonzero(ctx.pool)
+    S = E[rows] @ E[rows].T
+    ii, jj = np.nonzero(np.triu(S >= G["tier2"]["cosine"] + 1e-4, k=1))      # +1e-4: CPU/GPU float32 rounding at the boundary
+    assert len(ii) > 300 and _same(m, "split_group", rows[ii], rows[jj])
+
+
+@real
+def test_split_group_is_train_only_and_centering_mean_from_4994_rows(ctx):
+    m = ctx.meta
+    assert m.loc[m["split"] == "train", "split_group"].notna().sum() == 5000 and m.loc[m["split"] == "test", "split_group"].isna().all()
+    assert not (set(m.loc[m["split"] == "test", "basename"]) & set(m.loc[m["split_group"].notna(), "basename"]))
+    assert len(t2.centering_index(m)) == 4994
+
+
+@real
+def test_final_json_records_the_limit_rule_branch():
+    import json
+    j = json.loads(repo_path("reports/metrics/p2_split_groups.json").read_text())["metrics"]
+    fc = j["final_choice"]
+    assert j["provisional"] is False and fc["tier2_cosine"] == G["tier2"]["cosine"] and fc["limit_rule_branch_fired"] == "configured_cosine"
+    assert j["limit_check"]["within_limit"] and j["limit_check"]["largest_group_pool_images"] <= G["limit_expected"]
+
+
+def _head(bright: int, ring: int, inner: int = 100) -> np.ndarray:
+    """Synthetic 256² 'head': disc of grey 100 with an outer rim of ``ring`` px (>12) at value ``bright``."""
+    yy, xx = np.mgrid[:256, :256]
+    r = np.hypot(yy - 128, xx - 128)
+    img = np.zeros((256, 256), np.uint8)
+    img[r < 100] = bright
+    img[r < 100 - ring] = inner
+    return img
+
+
+def test_ring_score_high_for_bright_bone_ring_and_zero_for_dark_ring():
+    from btmri.preprocessing.ct_candidates import ring_score
+    assert ring_score(_head(bright=250, ring=15)) > 0.9          # CT-like: bright closed ring
+    assert ring_score(_head(bright=60, ring=15)) == pytest.approx(0.0, abs=1e-6)   # same shape, dark rim (>20 so still in the mask)
+    assert ring_score(np.zeros((256, 256), np.uint8)) == 0.0     # empty image: no mask, no crash

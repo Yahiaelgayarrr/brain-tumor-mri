@@ -2,8 +2,8 @@
   "run_id": "P2-SPL-001",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T16:37:32+02:00",
-  "git_hash": "b197275",
+  "timestamp": "2026-11-25T16:49:05+02:00",
+  "git_hash": "d11ec4a",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -18,8 +18,26 @@
     "audit_config": "configs/audit.yaml",
     "preprocess_config": "configs/preprocess.yaml",
     "groups": {
+      "provisional": false,
+      "decision_evidence": {
+        "task": "P2.3b",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "figures": [
+          "reports/figures/p2_split_pairs_review.png",
+          "reports/figures/p2_tier2_pairs_review.png",
+          "reports/figures/p2_split_threshold_sweep.png",
+          "reports/figures/p2_tier2_sweep.png"
+        ]
+      },
+      "limit_rule": {
+        "retry_cosines": [
+          0.88,
+          0.89,
+          0.9
+        ]
+      },
       "tier1_threshold": 0.98,
-      "split_ncc_threshold": 0.95,
+      "split_ncc_threshold": 0.93,
       "split_ncc_sweep": [
         0.93,
         0.94,
@@ -51,7 +69,7 @@
       ],
       "keep_min": 0.9,
       "tier2": {
-        "use": false,
+        "use": true,
         "backbone": "resnet50",
         "pretrained": true,
         "input_size": 256,
@@ -66,7 +84,7 @@
           0.225
         ],
         "centering": "train_mean",
-        "cosine": 0.9,
+        "cosine": 0.87,
         "cosine_sweep": [
           0.85,
           0.86,
@@ -182,7 +200,7 @@
     "sweep": {
       "ncc_links_reference": "pool-pool pairs with max(raw, crop) NCC >= 0.93",
       "n_ncc_links_pool_pool": 2917,
-      "provisional_split_ncc_threshold": 0.95,
+      "split_ncc_threshold": 0.93,
       "rows": {
         "centered": [
           {
@@ -234,47 +252,47 @@
               "pool_pct_in_non_singleton_groups": 33.57546408393866
             },
             "combined_with_ncc": {
-              "n_groups": 3249,
-              "n_non_singleton_groups": 1178,
-              "largest_group_images": 71,
-              "largest_group_pct_of_pool": 1.4326069410815174,
-              "largest_group_pool_images": 71,
+              "n_groups": 2780,
+              "n_non_singleton_groups": 1017,
+              "largest_group_images": 115,
+              "largest_group_pct_of_pool": 2.3204196933010492,
+              "largest_group_pool_images": 115,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 71,
+              "largest_group_all_members_incl_bridges": 116,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2071,
-                  "n_images": 2071
+                  "n_groups": 1763,
+                  "n_images": 1763
                 },
                 "2": {
-                  "n_groups": 1018,
-                  "n_images": 2036
+                  "n_groups": 726,
+                  "n_images": 1452
                 },
                 "3-5": {
-                  "n_groups": 112,
-                  "n_images": 412
+                  "n_groups": 171,
+                  "n_images": 659
                 },
                 "6-10": {
-                  "n_groups": 42,
-                  "n_images": 291
+                  "n_groups": 101,
+                  "n_images": 727
                 },
                 "11-20": {
-                  "n_groups": 5,
-                  "n_images": 75
+                  "n_groups": 17,
+                  "n_images": 215
                 },
                 "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 1,
+                  "n_images": 25
                 },
                 ">50": {
                   "n_groups": 1,
-                  "n_images": 71
+                  "n_images": 115
                 }
               },
-              "pool_images_in_non_singleton_groups": 2885,
-              "pool_pct_in_non_singleton_groups": 58.21226795803067
+              "pool_images_in_non_singleton_groups": 3193,
+              "pool_pct_in_non_singleton_groups": 64.4269572235674
             },
-            "combined_within_limit": true
+            "combined_within_limit": false
           },
           {
             "cosine": 0.86,
@@ -325,45 +343,45 @@
               "pool_pct_in_non_singleton_groups": 28.087167070217916
             },
             "combined_with_ncc": {
-              "n_groups": 3286,
-              "n_non_singleton_groups": 1185,
-              "largest_group_images": 50,
-              "largest_group_pct_of_pool": 1.0088781275221954,
-              "largest_group_pool_images": 50,
+              "n_groups": 2808,
+              "n_non_singleton_groups": 1021,
+              "largest_group_images": 92,
+              "largest_group_pct_of_pool": 1.8563357546408394,
+              "largest_group_pool_images": 92,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 50,
+              "largest_group_all_members_incl_bridges": 93,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2101,
-                  "n_images": 2101
+                  "n_groups": 1787,
+                  "n_images": 1787
                 },
                 "2": {
-                  "n_groups": 1025,
-                  "n_images": 2050
+                  "n_groups": 727,
+                  "n_images": 1454
                 },
                 "3-5": {
-                  "n_groups": 113,
-                  "n_images": 413
+                  "n_groups": 175,
+                  "n_images": 674
                 },
                 "6-10": {
-                  "n_groups": 44,
-                  "n_images": 308
+                  "n_groups": 102,
+                  "n_images": 734
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 15,
+                  "n_images": 192
                 },
                 "21-50": {
                   "n_groups": 1,
-                  "n_images": 50
+                  "n_images": 23
                 },
                 ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 1,
+                  "n_images": 92
                 }
               },
-              "pool_images_in_non_singleton_groups": 2855,
-              "pool_pct_in_non_singleton_groups": 57.606941081517355
+              "pool_images_in_non_singleton_groups": 3169,
+              "pool_pct_in_non_singleton_groups": 63.94269572235674
             },
             "combined_within_limit": true
           },
@@ -416,45 +434,45 @@
               "pool_pct_in_non_singleton_groups": 22.477804681194513
             },
             "combined_with_ncc": {
-              "n_groups": 3318,
-              "n_non_singleton_groups": 1184,
-              "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
-              "largest_group_pool_images": 20,
+              "n_groups": 2837,
+              "n_non_singleton_groups": 1023,
+              "largest_group_images": 34,
+              "largest_group_pct_of_pool": 0.6860371267150929,
+              "largest_group_pool_images": 34,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 20,
+              "largest_group_all_members_incl_bridges": 34,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2134,
-                  "n_images": 2134
+                  "n_groups": 1814,
+                  "n_images": 1814
                 },
                 "2": {
-                  "n_groups": 1027,
-                  "n_images": 2054
+                  "n_groups": 729,
+                  "n_images": 1458
                 },
                 "3-5": {
-                  "n_groups": 108,
-                  "n_images": 396
+                  "n_groups": 174,
+                  "n_images": 669
                 },
                 "6-10": {
-                  "n_groups": 46,
-                  "n_images": 318
+                  "n_groups": 101,
+                  "n_images": 728
                 },
                 "11-20": {
-                  "n_groups": 3,
-                  "n_images": 54
+                  "n_groups": 17,
+                  "n_images": 228
                 },
                 "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 2,
+                  "n_images": 59
                 },
                 ">50": {
                   "n_groups": 0,
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2822,
-              "pool_pct_in_non_singleton_groups": 56.94108151735271
+              "pool_images_in_non_singleton_groups": 3142,
+              "pool_pct_in_non_singleton_groups": 63.39790153349475
             },
             "combined_within_limit": true
           },
@@ -507,45 +525,45 @@
               "pool_pct_in_non_singleton_groups": 18.099273607748184
             },
             "combined_with_ncc": {
-              "n_groups": 3343,
-              "n_non_singleton_groups": 1177,
-              "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
-              "largest_group_pool_images": 20,
+              "n_groups": 2860,
+              "n_non_singleton_groups": 1019,
+              "largest_group_images": 25,
+              "largest_group_pct_of_pool": 0.5044390637610977,
+              "largest_group_pool_images": 25,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 20,
+              "largest_group_all_members_incl_bridges": 25,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2166,
-                  "n_images": 2166
+                  "n_groups": 1841,
+                  "n_images": 1841
                 },
                 "2": {
-                  "n_groups": 1021,
-                  "n_images": 2042
+                  "n_groups": 726,
+                  "n_images": 1452
                 },
                 "3-5": {
-                  "n_groups": 106,
-                  "n_images": 388
+                  "n_groups": 172,
+                  "n_images": 661
                 },
                 "6-10": {
-                  "n_groups": 48,
-                  "n_images": 326
+                  "n_groups": 102,
+                  "n_images": 731
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 18,
+                  "n_images": 246
                 },
                 "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 1,
+                  "n_images": 25
                 },
                 ">50": {
                   "n_groups": 0,
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2790,
-              "pool_pct_in_non_singleton_groups": 56.2953995157385
+              "pool_images_in_non_singleton_groups": 3115,
+              "pool_pct_in_non_singleton_groups": 62.85310734463277
             },
             "combined_within_limit": true
           },
@@ -598,8 +616,8 @@
               "pool_pct_in_non_singleton_groups": 13.680387409200968
             },
             "combined_with_ncc": {
-              "n_groups": 3377,
-              "n_non_singleton_groups": 1175,
+              "n_groups": 2887,
+              "n_non_singleton_groups": 1019,
               "largest_group_images": 20,
               "largest_group_pct_of_pool": 0.4035512510088781,
               "largest_group_pool_images": 20,
@@ -607,24 +625,24 @@
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2202,
-                  "n_images": 2202
+                  "n_groups": 1868,
+                  "n_images": 1868
                 },
                 "2": {
-                  "n_groups": 1022,
-                  "n_images": 2044
+                  "n_groups": 725,
+                  "n_images": 1450
                 },
                 "3-5": {
-                  "n_groups": 110,
-                  "n_images": 403
+                  "n_groups": 176,
+                  "n_images": 675
                 },
                 "6-10": {
-                  "n_groups": 41,
-                  "n_images": 273
+                  "n_groups": 99,
+                  "n_images": 703
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 19,
+                  "n_images": 260
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -635,8 +653,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2754,
-              "pool_pct_in_non_singleton_groups": 55.569007263922515
+              "pool_images_in_non_singleton_groups": 3088,
+              "pool_pct_in_non_singleton_groups": 62.30831315577078
             },
             "combined_within_limit": true
           },
@@ -689,33 +707,33 @@
               "pool_pct_in_non_singleton_groups": 10.512510088781275
             },
             "combined_with_ncc": {
-              "n_groups": 3414,
-              "n_non_singleton_groups": 1176,
-              "largest_group_images": 15,
-              "largest_group_pct_of_pool": 0.3026634382566586,
-              "largest_group_pool_images": 15,
+              "n_groups": 2916,
+              "n_non_singleton_groups": 1022,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 15,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2238,
-                  "n_images": 2238
+                  "n_groups": 1894,
+                  "n_images": 1894
                 },
                 "2": {
-                  "n_groups": 1033,
-                  "n_images": 2066
+                  "n_groups": 732,
+                  "n_images": 1464
                 },
                 "3-5": {
-                  "n_groups": 107,
-                  "n_images": 394
+                  "n_groups": 177,
+                  "n_images": 680
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 229
+                  "n_groups": 95,
+                  "n_images": 679
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 29
+                  "n_groups": 18,
+                  "n_images": 239
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -726,8 +744,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2718,
-              "pool_pct_in_non_singleton_groups": 54.842615012106535
+              "pool_images_in_non_singleton_groups": 3062,
+              "pool_pct_in_non_singleton_groups": 61.78369652945924
             },
             "combined_within_limit": true
           },
@@ -780,33 +798,33 @@
               "pool_pct_in_non_singleton_groups": 7.768361581920904
             },
             "combined_with_ncc": {
-              "n_groups": 3442,
-              "n_non_singleton_groups": 1168,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 2938,
+              "n_non_singleton_groups": 1014,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2274,
-                  "n_images": 2274
+                  "n_groups": 1924,
+                  "n_images": 1924
                 },
                 "2": {
-                  "n_groups": 1033,
-                  "n_images": 2066
+                  "n_groups": 729,
+                  "n_images": 1458
                 },
                 "3-5": {
-                  "n_groups": 99,
-                  "n_images": 360
+                  "n_groups": 173,
+                  "n_images": 664
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 229
+                  "n_groups": 94,
+                  "n_images": 673
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 27
+                  "n_groups": 18,
+                  "n_images": 237
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -817,8 +835,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2682,
-              "pool_pct_in_non_singleton_groups": 54.116222760290555
+              "pool_images_in_non_singleton_groups": 3032,
+              "pool_pct_in_non_singleton_groups": 61.178369652945925
             },
             "combined_within_limit": true
           },
@@ -871,33 +889,33 @@
               "pool_pct_in_non_singleton_groups": 5.73042776432607
             },
             "combined_with_ncc": {
-              "n_groups": 3473,
-              "n_non_singleton_groups": 1159,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 2968,
+              "n_non_singleton_groups": 1007,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2314,
-                  "n_images": 2314
+                  "n_groups": 1961,
+                  "n_images": 1961
                 },
                 "2": {
-                  "n_groups": 1031,
-                  "n_images": 2062
+                  "n_groups": 728,
+                  "n_images": 1456
                 },
                 "3-5": {
-                  "n_groups": 93,
-                  "n_images": 337
+                  "n_groups": 168,
+                  "n_images": 642
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 229
+                  "n_groups": 94,
+                  "n_images": 673
                 },
                 "11-20": {
-                  "n_groups": 1,
-                  "n_images": 14
+                  "n_groups": 17,
+                  "n_images": 224
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -908,8 +926,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2642,
-              "pool_pct_in_non_singleton_groups": 53.3091202582728
+              "pool_images_in_non_singleton_groups": 2995,
+              "pool_pct_in_non_singleton_groups": 60.4317998385795
             },
             "combined_within_limit": true
           },
@@ -962,33 +980,33 @@
               "pool_pct_in_non_singleton_groups": 3.5512510088781277
             },
             "combined_with_ncc": {
-              "n_groups": 3494,
-              "n_non_singleton_groups": 1141,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 2988,
+              "n_non_singleton_groups": 994,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2353,
-                  "n_images": 2353
+                  "n_groups": 1994,
+                  "n_images": 1994
                 },
                 "2": {
-                  "n_groups": 1016,
-                  "n_images": 2032
+                  "n_groups": 720,
+                  "n_images": 1440
                 },
                 "3-5": {
-                  "n_groups": 90,
-                  "n_images": 328
+                  "n_groups": 163,
+                  "n_images": 625
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 229
+                  "n_groups": 94,
+                  "n_images": 673
                 },
                 "11-20": {
-                  "n_groups": 1,
-                  "n_images": 14
+                  "n_groups": 17,
+                  "n_images": 224
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -999,8 +1017,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2603,
-              "pool_pct_in_non_singleton_groups": 52.52219531880549
+              "pool_images_in_non_singleton_groups": 2962,
+              "pool_pct_in_non_singleton_groups": 59.76594027441485
             },
             "combined_within_limit": true
           },
@@ -1053,33 +1071,33 @@
               "pool_pct_in_non_singleton_groups": 2.4414850686037126
             },
             "combined_with_ncc": {
-              "n_groups": 3502,
-              "n_non_singleton_groups": 1138,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 2995,
+              "n_non_singleton_groups": 991,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2364,
-                  "n_images": 2364
+                  "n_groups": 2004,
+                  "n_images": 2004
                 },
                 "2": {
-                  "n_groups": 1016,
-                  "n_images": 2032
+                  "n_groups": 719,
+                  "n_images": 1438
                 },
                 "3-5": {
-                  "n_groups": 87,
-                  "n_images": 318
+                  "n_groups": 161,
+                  "n_images": 618
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 228
+                  "n_groups": 94,
+                  "n_images": 672
                 },
                 "11-20": {
-                  "n_groups": 1,
-                  "n_images": 14
+                  "n_groups": 17,
+                  "n_images": 224
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -1090,8 +1108,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2592,
-              "pool_pct_in_non_singleton_groups": 52.300242130750604
+              "pool_images_in_non_singleton_groups": 2952,
+              "pool_pct_in_non_singleton_groups": 59.56416464891041
             },
             "combined_within_limit": true
           },
@@ -1144,33 +1162,33 @@
               "pool_pct_in_non_singleton_groups": 1.3518966908797416
             },
             "combined_with_ncc": {
-              "n_groups": 3511,
-              "n_non_singleton_groups": 1137,
-              "largest_group_images": 10,
-              "largest_group_pct_of_pool": 0.20177562550443906,
-              "largest_group_pool_images": 10,
+              "n_groups": 3003,
+              "n_non_singleton_groups": 991,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 10,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2374,
-                  "n_images": 2374
+                  "n_groups": 2012,
+                  "n_images": 2012
                 },
                 "2": {
-                  "n_groups": 1014,
-                  "n_images": 2028
+                  "n_groups": 718,
+                  "n_images": 1436
                 },
                 "3-5": {
-                  "n_groups": 89,
-                  "n_images": 325
+                  "n_groups": 163,
+                  "n_images": 625
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 229
+                  "n_groups": 94,
+                  "n_images": 673
                 },
                 "11-20": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 16,
+                  "n_images": 210
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -1181,8 +1199,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2582,
-              "pool_pct_in_non_singleton_groups": 52.098466505246165
+              "pool_images_in_non_singleton_groups": 2944,
+              "pool_pct_in_non_singleton_groups": 59.40274414850686
             },
             "combined_within_limit": true
           },
@@ -1235,33 +1253,33 @@
               "pool_pct_in_non_singleton_groups": 0.8071025020177562
             },
             "combined_with_ncc": {
-              "n_groups": 3515,
-              "n_non_singleton_groups": 1135,
-              "largest_group_images": 10,
-              "largest_group_pct_of_pool": 0.20177562550443906,
-              "largest_group_pool_images": 10,
+              "n_groups": 3007,
+              "n_non_singleton_groups": 989,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 10,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2380,
-                  "n_images": 2380
+                  "n_groups": 2018,
+                  "n_images": 2018
                 },
                 "2": {
-                  "n_groups": 1013,
-                  "n_images": 2026
+                  "n_groups": 717,
+                  "n_images": 1434
                 },
                 "3-5": {
-                  "n_groups": 88,
-                  "n_images": 322
+                  "n_groups": 162,
+                  "n_images": 622
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 228
+                  "n_groups": 94,
+                  "n_images": 672
                 },
                 "11-20": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 16,
+                  "n_images": 210
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -1272,8 +1290,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2576,
-              "pool_pct_in_non_singleton_groups": 51.9774011299435
+              "pool_images_in_non_singleton_groups": 2938,
+              "pool_pct_in_non_singleton_groups": 59.2816787732042
             },
             "combined_within_limit": true
           },
@@ -1326,33 +1344,33 @@
               "pool_pct_in_non_singleton_groups": 0.3228410008071025
             },
             "combined_with_ncc": {
-              "n_groups": 3524,
-              "n_non_singleton_groups": 1135,
-              "largest_group_images": 10,
-              "largest_group_pct_of_pool": 0.20177562550443906,
-              "largest_group_pool_images": 10,
+              "n_groups": 3013,
+              "n_non_singleton_groups": 989,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 10,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2389,
-                  "n_images": 2389
+                  "n_groups": 2024,
+                  "n_images": 2024
                 },
                 "2": {
-                  "n_groups": 1016,
-                  "n_images": 2032
+                  "n_groups": 718,
+                  "n_images": 1436
                 },
                 "3-5": {
-                  "n_groups": 86,
-                  "n_images": 314
+                  "n_groups": 162,
+                  "n_images": 621
                 },
                 "6-10": {
-                  "n_groups": 33,
-                  "n_images": 221
+                  "n_groups": 93,
+                  "n_images": 665
                 },
                 "11-20": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 16,
+                  "n_images": 210
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -1363,8 +1381,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2567,
-              "pool_pct_in_non_singleton_groups": 51.79580306698951
+              "pool_images_in_non_singleton_groups": 2932,
+              "pool_pct_in_non_singleton_groups": 59.160613397901535
             },
             "combined_within_limit": true
           }
@@ -1510,7 +1528,7 @@
               "pool_pct_in_non_singleton_groups": 95.94430992736078
             },
             "combined_with_ncc": {
-              "n_groups": 297,
+              "n_groups": 296,
               "n_non_singleton_groups": 97,
               "largest_group_images": 4162,
               "largest_group_pct_of_pool": 83.97901533494753,
@@ -1519,8 +1537,8 @@
               "largest_group_all_members_incl_bridges": 4200,
               "size_histogram": {
                 "1": {
-                  "n_groups": 200,
-                  "n_images": 200
+                  "n_groups": 199,
+                  "n_images": 199
                 },
                 "2": {
                   "n_groups": 64,
@@ -1544,11 +1562,11 @@
                 },
                 ">50": {
                   "n_groups": 2,
-                  "n_images": 4469
+                  "n_images": 4470
                 }
               },
-              "pool_images_in_non_singleton_groups": 4756,
-              "pool_pct_in_non_singleton_groups": 95.96448748991122
+              "pool_images_in_non_singleton_groups": 4757,
+              "pool_pct_in_non_singleton_groups": 95.98466505246166
             },
             "combined_within_limit": false
           },
@@ -1601,29 +1619,29 @@
               "pool_pct_in_non_singleton_groups": 93.11945117029863
             },
             "combined_with_ncc": {
-              "n_groups": 514,
-              "n_non_singleton_groups": 175,
-              "largest_group_images": 2285,
-              "largest_group_pct_of_pool": 46.10573042776433,
-              "largest_group_pool_images": 2285,
+              "n_groups": 507,
+              "n_non_singleton_groups": 174,
+              "largest_group_images": 2286,
+              "largest_group_pct_of_pool": 46.12590799031477,
+              "largest_group_pool_images": 2286,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 2303,
+              "largest_group_all_members_incl_bridges": 2304,
               "size_histogram": {
                 "1": {
-                  "n_groups": 339,
-                  "n_images": 339
+                  "n_groups": 333,
+                  "n_images": 333
                 },
                 "2": {
-                  "n_groups": 116,
-                  "n_images": 232
+                  "n_groups": 115,
+                  "n_images": 230
                 },
                 "3-5": {
                   "n_groups": 49,
-                  "n_images": 186
+                  "n_images": 187
                 },
                 "6-10": {
                   "n_groups": 5,
-                  "n_images": 34
+                  "n_images": 36
                 },
                 "11-20": {
                   "n_groups": 1,
@@ -1635,11 +1653,11 @@
                 },
                 ">50": {
                   "n_groups": 3,
-                  "n_images": 4126
+                  "n_images": 4131
                 }
               },
-              "pool_images_in_non_singleton_groups": 4617,
-              "pool_pct_in_non_singleton_groups": 93.15980629539952
+              "pool_images_in_non_singleton_groups": 4623,
+              "pool_pct_in_non_singleton_groups": 93.28087167070218
             },
             "combined_within_limit": false
           },
@@ -1692,29 +1710,29 @@
               "pool_pct_in_non_singleton_groups": 88.76109765940275
             },
             "combined_with_ncc": {
-              "n_groups": 852,
-              "n_non_singleton_groups": 301,
-              "largest_group_images": 1242,
-              "largest_group_pct_of_pool": 25.06053268765133,
-              "largest_group_pool_images": 1242,
+              "n_groups": 829,
+              "n_non_singleton_groups": 298,
+              "largest_group_images": 1252,
+              "largest_group_pct_of_pool": 25.26230831315577,
+              "largest_group_pool_images": 1252,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 1256,
+              "largest_group_all_members_incl_bridges": 1268,
               "size_histogram": {
                 "1": {
-                  "n_groups": 551,
-                  "n_images": 551
+                  "n_groups": 531,
+                  "n_images": 531
                 },
                 "2": {
-                  "n_groups": 190,
-                  "n_images": 380
+                  "n_groups": 191,
+                  "n_images": 382
                 },
                 "3-5": {
-                  "n_groups": 85,
-                  "n_images": 295
+                  "n_groups": 81,
+                  "n_images": 283
                 },
                 "6-10": {
                   "n_groups": 17,
-                  "n_images": 125
+                  "n_images": 126
                 },
                 "11-20": {
                   "n_groups": 2,
@@ -1726,11 +1744,11 @@
                 },
                 ">50": {
                   "n_groups": 5,
-                  "n_images": 3532
+                  "n_images": 3561
                 }
               },
-              "pool_images_in_non_singleton_groups": 4405,
-              "pool_pct_in_non_singleton_groups": 88.88216303470541
+              "pool_images_in_non_singleton_groups": 4425,
+              "pool_pct_in_non_singleton_groups": 89.28571428571429
             },
             "combined_within_limit": false
           },
@@ -1783,33 +1801,33 @@
               "pool_pct_in_non_singleton_groups": 82.18321226795803
             },
             "combined_with_ncc": {
-              "n_groups": 1359,
-              "n_non_singleton_groups": 488,
-              "largest_group_images": 1102,
-              "largest_group_pct_of_pool": 22.235673930589186,
-              "largest_group_pool_images": 1102,
+              "n_groups": 1304,
+              "n_non_singleton_groups": 475,
+              "largest_group_images": 1132,
+              "largest_group_pct_of_pool": 22.841000807102503,
+              "largest_group_pool_images": 1132,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 1110,
+              "largest_group_all_members_incl_bridges": 1143,
               "size_histogram": {
                 "1": {
-                  "n_groups": 871,
-                  "n_images": 871
+                  "n_groups": 829,
+                  "n_images": 829
                 },
                 "2": {
-                  "n_groups": 328,
-                  "n_images": 656
+                  "n_groups": 315,
+                  "n_images": 630
                 },
                 "3-5": {
-                  "n_groups": 121,
-                  "n_images": 434
+                  "n_groups": 117,
+                  "n_images": 416
                 },
                 "6-10": {
-                  "n_groups": 19,
-                  "n_images": 144
+                  "n_groups": 22,
+                  "n_images": 166
                 },
                 "11-20": {
-                  "n_groups": 12,
-                  "n_images": 166
+                  "n_groups": 13,
+                  "n_images": 182
                 },
                 "21-50": {
                   "n_groups": 4,
@@ -1817,11 +1835,11 @@
                 },
                 ">50": {
                   "n_groups": 4,
-                  "n_images": 2563
+                  "n_images": 2611
                 }
               },
-              "pool_images_in_non_singleton_groups": 4085,
-              "pool_pct_in_non_singleton_groups": 82.42534301856335
+              "pool_images_in_non_singleton_groups": 4127,
+              "pool_pct_in_non_singleton_groups": 83.272800645682
             },
             "combined_within_limit": false
           },
@@ -1874,45 +1892,45 @@
               "pool_pct_in_non_singleton_groups": 75.68603712671509
             },
             "combined_with_ncc": {
-              "n_groups": 1922,
-              "n_non_singleton_groups": 742,
-              "largest_group_images": 325,
-              "largest_group_pct_of_pool": 6.557707828894269,
-              "largest_group_pool_images": 325,
+              "n_groups": 1802,
+              "n_non_singleton_groups": 698,
+              "largest_group_images": 607,
+              "largest_group_pct_of_pool": 12.247780468119451,
+              "largest_group_pool_images": 607,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 330,
+              "largest_group_all_members_incl_bridges": 615,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1180,
-                  "n_images": 1180
+                  "n_groups": 1104,
+                  "n_images": 1104
                 },
                 "2": {
-                  "n_groups": 494,
-                  "n_images": 988
+                  "n_groups": 451,
+                  "n_images": 902
                 },
                 "3-5": {
-                  "n_groups": 173,
-                  "n_images": 623
+                  "n_groups": 168,
+                  "n_images": 606
                 },
                 "6-10": {
-                  "n_groups": 48,
-                  "n_images": 348
+                  "n_groups": 55,
+                  "n_images": 405
                 },
                 "11-20": {
-                  "n_groups": 15,
-                  "n_images": 203
+                  "n_groups": 14,
+                  "n_images": 187
                 },
                 "21-50": {
                   "n_groups": 2,
-                  "n_images": 59
+                  "n_images": 60
                 },
                 ">50": {
-                  "n_groups": 10,
-                  "n_images": 1555
+                  "n_groups": 8,
+                  "n_images": 1692
                 }
               },
-              "pool_images_in_non_singleton_groups": 3776,
-              "pool_pct_in_non_singleton_groups": 76.19047619047619
+              "pool_images_in_non_singleton_groups": 3852,
+              "pool_pct_in_non_singleton_groups": 77.72397094430993
             },
             "combined_within_limit": false
           },
@@ -1965,45 +1983,45 @@
               "pool_pct_in_non_singleton_groups": 68.60371267150929
             },
             "combined_with_ncc": {
-              "n_groups": 2459,
-              "n_non_singleton_groups": 955,
-              "largest_group_images": 214,
-              "largest_group_pct_of_pool": 4.317998385794996,
-              "largest_group_pool_images": 214,
+              "n_groups": 2250,
+              "n_non_singleton_groups": 885,
+              "largest_group_images": 403,
+              "largest_group_pct_of_pool": 8.131557707828895,
+              "largest_group_pool_images": 403,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 214,
+              "largest_group_all_members_incl_bridges": 409,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1504,
-                  "n_images": 1504
+                  "n_groups": 1365,
+                  "n_images": 1365
                 },
                 "2": {
-                  "n_groups": 681,
-                  "n_images": 1362
+                  "n_groups": 594,
+                  "n_images": 1188
                 },
                 "3-5": {
-                  "n_groups": 176,
-                  "n_images": 641
+                  "n_groups": 172,
+                  "n_images": 635
                 },
                 "6-10": {
-                  "n_groups": 73,
-                  "n_images": 523
+                  "n_groups": 86,
+                  "n_images": 614
                 },
                 "11-20": {
-                  "n_groups": 17,
-                  "n_images": 235
+                  "n_groups": 24,
+                  "n_images": 315
                 },
                 "21-50": {
-                  "n_groups": 3,
-                  "n_images": 72
+                  "n_groups": 4,
+                  "n_images": 114
                 },
                 ">50": {
                   "n_groups": 5,
-                  "n_images": 619
+                  "n_images": 725
                 }
               },
-              "pool_images_in_non_singleton_groups": 3452,
-              "pool_pct_in_non_singleton_groups": 69.65294592413237
+              "pool_images_in_non_singleton_groups": 3591,
+              "pool_pct_in_non_singleton_groups": 72.45762711864407
             },
             "combined_within_limit": false
           },
@@ -2056,45 +2074,45 @@
               "pool_pct_in_non_singleton_groups": 62.167070217917676
             },
             "combined_with_ncc": {
-              "n_groups": 2869,
-              "n_non_singleton_groups": 1080,
-              "largest_group_images": 166,
-              "largest_group_pct_of_pool": 3.3494753833736883,
-              "largest_group_pool_images": 166,
+              "n_groups": 2550,
+              "n_non_singleton_groups": 966,
+              "largest_group_images": 302,
+              "largest_group_pct_of_pool": 6.09362389023406,
+              "largest_group_pool_images": 302,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 166,
+              "largest_group_all_members_incl_bridges": 303,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1789,
-                  "n_images": 1789
+                  "n_groups": 1584,
+                  "n_images": 1584
                 },
                 "2": {
-                  "n_groups": 812,
-                  "n_images": 1624
+                  "n_groups": 656,
+                  "n_images": 1312
                 },
                 "3-5": {
-                  "n_groups": 193,
-                  "n_images": 708
+                  "n_groups": 186,
+                  "n_images": 697
                 },
                 "6-10": {
-                  "n_groups": 64,
-                  "n_images": 471
+                  "n_groups": 99,
+                  "n_images": 720
                 },
                 "11-20": {
-                  "n_groups": 9,
-                  "n_images": 134
+                  "n_groups": 22,
+                  "n_images": 296
                 },
                 "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 2,
+                  "n_images": 45
                 },
                 ">50": {
-                  "n_groups": 2,
-                  "n_images": 230
+                  "n_groups": 1,
+                  "n_images": 302
                 }
               },
-              "pool_images_in_non_singleton_groups": 3167,
-              "pool_pct_in_non_singleton_groups": 63.90234059725585
+              "pool_images_in_non_singleton_groups": 3372,
+              "pool_pct_in_non_singleton_groups": 68.03874092009686
             },
             "combined_within_limit": false
           },
@@ -2147,45 +2165,45 @@
               "pool_pct_in_non_singleton_groups": 57.10250201775626
             },
             "combined_with_ncc": {
-              "n_groups": 3119,
-              "n_non_singleton_groups": 1153,
-              "largest_group_images": 53,
-              "largest_group_pct_of_pool": 1.069410815173527,
-              "largest_group_pool_images": 53,
+              "n_groups": 2713,
+              "n_non_singleton_groups": 1009,
+              "largest_group_images": 74,
+              "largest_group_pct_of_pool": 1.4931396287328491,
+              "largest_group_pool_images": 74,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 53,
+              "largest_group_all_members_incl_bridges": 75,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1966,
-                  "n_images": 1966
+                  "n_groups": 1704,
+                  "n_images": 1704
                 },
                 "2": {
-                  "n_groups": 921,
-                  "n_images": 1842
+                  "n_groups": 695,
+                  "n_images": 1390
                 },
                 "3-5": {
-                  "n_groups": 172,
-                  "n_images": 632
+                  "n_groups": 189,
+                  "n_images": 720
                 },
                 "6-10": {
-                  "n_groups": 53,
-                  "n_images": 360
+                  "n_groups": 100,
+                  "n_images": 713
                 },
                 "11-20": {
-                  "n_groups": 4,
-                  "n_images": 58
+                  "n_groups": 21,
+                  "n_images": 276
                 },
                 "21-50": {
-                  "n_groups": 2,
-                  "n_images": 45
+                  "n_groups": 3,
+                  "n_images": 79
                 },
                 ">50": {
                   "n_groups": 1,
-                  "n_images": 53
+                  "n_images": 74
                 }
               },
-              "pool_images_in_non_singleton_groups": 2990,
-              "pool_pct_in_non_singleton_groups": 60.33091202582728
+              "pool_images_in_non_singleton_groups": 3252,
+              "pool_pct_in_non_singleton_groups": 65.61743341404359
             },
             "combined_within_limit": true
           },
@@ -2238,45 +2256,45 @@
               "pool_pct_in_non_singleton_groups": 51.12994350282486
             },
             "combined_with_ncc": {
-              "n_groups": 3274,
-              "n_non_singleton_groups": 1191,
-              "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
-              "largest_group_pool_images": 20,
+              "n_groups": 2804,
+              "n_non_singleton_groups": 1036,
+              "largest_group_images": 21,
+              "largest_group_pct_of_pool": 0.423728813559322,
+              "largest_group_pool_images": 21,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 20,
+              "largest_group_all_members_incl_bridges": 21,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2083,
-                  "n_images": 2083
+                  "n_groups": 1768,
+                  "n_images": 1768
                 },
                 "2": {
-                  "n_groups": 1008,
-                  "n_images": 2016
+                  "n_groups": 732,
+                  "n_images": 1464
                 },
                 "3-5": {
-                  "n_groups": 137,
-                  "n_images": 504
+                  "n_groups": 180,
+                  "n_images": 691
                 },
                 "6-10": {
-                  "n_groups": 41,
-                  "n_images": 282
+                  "n_groups": 103,
+                  "n_images": 740
                 },
                 "11-20": {
-                  "n_groups": 5,
-                  "n_images": 71
+                  "n_groups": 20,
+                  "n_images": 272
                 },
                 "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 1,
+                  "n_images": 21
                 },
                 ">50": {
                   "n_groups": 0,
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2873,
-              "pool_pct_in_non_singleton_groups": 57.970137207425346
+              "pool_images_in_non_singleton_groups": 3188,
+              "pool_pct_in_non_singleton_groups": 64.32606941081518
             },
             "combined_within_limit": true
           },
@@ -2329,8 +2347,8 @@
               "pool_pct_in_non_singleton_groups": 40.899919289749796
             },
             "combined_with_ncc": {
-              "n_groups": 3345,
-              "n_non_singleton_groups": 1189,
+              "n_groups": 2853,
+              "n_non_singleton_groups": 1035,
               "largest_group_images": 20,
               "largest_group_pct_of_pool": 0.4035512510088781,
               "largest_group_pool_images": 20,
@@ -2338,24 +2356,24 @@
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2156,
-                  "n_images": 2156
+                  "n_groups": 1818,
+                  "n_images": 1818
                 },
                 "2": {
-                  "n_groups": 1037,
-                  "n_images": 2074
+                  "n_groups": 738,
+                  "n_images": 1476
                 },
                 "3-5": {
-                  "n_groups": 108,
-                  "n_images": 398
+                  "n_groups": 177,
+                  "n_images": 682
                 },
                 "6-10": {
-                  "n_groups": 42,
-                  "n_images": 294
+                  "n_groups": 102,
+                  "n_images": 733
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 18,
+                  "n_images": 247
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2366,8 +2384,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2800,
-              "pool_pct_in_non_singleton_groups": 56.49717514124294
+              "pool_images_in_non_singleton_groups": 3138,
+              "pool_pct_in_non_singleton_groups": 63.31719128329298
             },
             "combined_within_limit": true
           },
@@ -2420,33 +2438,33 @@
               "pool_pct_in_non_singleton_groups": 21.872477804681193
             },
             "combined_with_ncc": {
-              "n_groups": 3421,
-              "n_non_singleton_groups": 1168,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 2918,
+              "n_non_singleton_groups": 1015,
+              "largest_group_images": 20,
+              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2253,
-                  "n_images": 2253
+                  "n_groups": 1903,
+                  "n_images": 1903
                 },
                 "2": {
-                  "n_groups": 1026,
-                  "n_images": 2052
+                  "n_groups": 725,
+                  "n_images": 1450
                 },
                 "3-5": {
-                  "n_groups": 103,
-                  "n_images": 377
+                  "n_groups": 175,
+                  "n_images": 672
                 },
                 "6-10": {
-                  "n_groups": 37,
-                  "n_images": 248
+                  "n_groups": 97,
+                  "n_images": 692
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 26
+                  "n_groups": 18,
+                  "n_images": 239
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2457,8 +2475,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2703,
-              "pool_pct_in_non_singleton_groups": 54.539951573849876
+              "pool_images_in_non_singleton_groups": 3053,
+              "pool_pct_in_non_singleton_groups": 61.60209846650525
             },
             "combined_within_limit": true
           },
@@ -2511,33 +2529,33 @@
               "pool_pct_in_non_singleton_groups": 5.306698950766747
             },
             "combined_with_ncc": {
-              "n_groups": 3493,
-              "n_non_singleton_groups": 1148,
-              "largest_group_images": 10,
-              "largest_group_pct_of_pool": 0.20177562550443906,
-              "largest_group_pool_images": 10,
+              "n_groups": 2986,
+              "n_non_singleton_groups": 1001,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 10,
+              "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2345,
-                  "n_images": 2345
+                  "n_groups": 1985,
+                  "n_images": 1985
                 },
                 "2": {
-                  "n_groups": 1021,
-                  "n_images": 2042
+                  "n_groups": 724,
+                  "n_images": 1448
                 },
                 "3-5": {
-                  "n_groups": 93,
-                  "n_images": 339
+                  "n_groups": 167,
+                  "n_images": 639
                 },
                 "6-10": {
-                  "n_groups": 34,
-                  "n_images": 230
+                  "n_groups": 94,
+                  "n_images": 674
                 },
                 "11-20": {
-                  "n_groups": 0,
-                  "n_images": 0
+                  "n_groups": 16,
+                  "n_images": 210
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2548,14 +2566,14 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2611,
-              "pool_pct_in_non_singleton_groups": 52.68361581920904
+              "pool_images_in_non_singleton_groups": 2971,
+              "pool_pct_in_non_singleton_groups": 59.94753833736885
             },
             "combined_within_limit": true
           }
         ]
       },
-      "lowest_cosine_combined_within_limit_centered": 0.85,
+      "lowest_cosine_combined_within_limit_centered": 0.86,
       "lowest_cosine_combined_within_limit_raw": 0.93,
       "baseline_random_pairs": {
         "n_pairs": 10000,
@@ -3358,7 +3376,38 @@
         }
       ]
     },
-    "tier2_use_in_provisional_groups": false,
+    "final_choice": {
+      "split_ncc_threshold": 0.93,
+      "tier2_included": true,
+      "tier2_cosine": 0.87,
+      "tier2_centering": "train_mean",
+      "tier2_centering_rows": 4994,
+      "limit_rule_branch_fired": "configured_cosine",
+      "limit_rule_trace": [
+        {
+          "branch": "configured_cosine",
+          "tier2_cosine": 0.87,
+          "largest_group_pool_images": 34,
+          "within_limit": true
+        }
+      ],
+      "n_tier2_edges_train_train": 946,
+      "n_tier2_pairs_added_pool_pool_beyond_ncc_0.93": 424,
+      "added_cross_class_share": 0.0,
+      "added_cross_plane_share": 0.0,
+      "largest_group_ncc_only_pool_images": 19,
+      "largest_group_final_pool_images": 34,
+      "decision_evidence": {
+        "task": "P2.3b",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "figures": [
+          "reports/figures/p2_split_pairs_review.png",
+          "reports/figures/p2_tier2_pairs_review.png",
+          "reports/figures/p2_split_threshold_sweep.png",
+          "reports/figures/p2_tier2_sweep.png"
+        ]
+      }
+    },
     "pool": {
       "n": 4956,
       "limit_2pct": 99
@@ -3381,5 +3430,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "92d5da48488b94c31c9b7ce1c3d4d651338049acfa58ad1477c119a3baf7f980"
+  "code_hash": "68ff7f688cfd10ea2579ef320c9d05b576e5b0a6549bc456cae7bfeb6daa525d"
 }

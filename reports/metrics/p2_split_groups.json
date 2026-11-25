@@ -1,9 +1,9 @@
 {
-  "run_id": "P2-SPL-002",
+  "run_id": "P2-SPL-003",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T16:37:32+02:00",
-  "git_hash": "b197275",
+  "timestamp": "2026-11-25T16:49:05+02:00",
+  "git_hash": "d11ec4a",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -18,8 +18,26 @@
     "audit_config": "configs/audit.yaml",
     "preprocess_config": "configs/preprocess.yaml",
     "groups": {
+      "provisional": false,
+      "decision_evidence": {
+        "task": "P2.3b",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "figures": [
+          "reports/figures/p2_split_pairs_review.png",
+          "reports/figures/p2_tier2_pairs_review.png",
+          "reports/figures/p2_split_threshold_sweep.png",
+          "reports/figures/p2_tier2_sweep.png"
+        ]
+      },
+      "limit_rule": {
+        "retry_cosines": [
+          0.88,
+          0.89,
+          0.9
+        ]
+      },
       "tier1_threshold": 0.98,
-      "split_ncc_threshold": 0.95,
+      "split_ncc_threshold": 0.93,
       "split_ncc_sweep": [
         0.93,
         0.94,
@@ -51,7 +69,7 @@
       ],
       "keep_min": 0.9,
       "tier2": {
-        "use": false,
+        "use": true,
         "backbone": "resnet50",
         "pretrained": true,
         "input_size": 256,
@@ -66,7 +84,7 @@
           0.225
         ],
         "centering": "train_mean",
-        "cosine": 0.9,
+        "cosine": 0.87,
         "cosine_sweep": [
           0.85,
           0.86,
@@ -147,8 +165,8 @@
   "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
   "split": "official_train_pool+all_6000",
   "metrics": {
-    "provisional": true,
-    "note": "PROVISIONAL (NCC 0.95, tier-2 off); the Sub-Director fixes the final values after visual review (P2.3b)",
+    "provisional": false,
+    "final_set_by": "P2.3b (run P2-SPL-003); supersedes the provisional P2-SPL-002 values (NCC 0.95, tier-2 off)",
     "pool": {
       "n": 4956,
       "limit_2pct": 99,
@@ -1710,135 +1728,335 @@
         }
       ]
     },
-    "provisional_choice": {
-      "split_ncc_threshold": 0.95,
-      "tier2_use": false,
-      "provisional": true,
-      "edges": "exact ∪ (raw NCC >= t) ∪ (cropped NCC >= t); t <= 0.98 contains the tier-1 union (raw/crop >= 0.98)"
+    "final_choice": {
+      "split_ncc_threshold": 0.93,
+      "tier2_included": true,
+      "tier2_cosine": 0.87,
+      "tier2_centering": "train_mean",
+      "tier2_centering_rows": 4994,
+      "limit_rule_branch_fired": "configured_cosine",
+      "limit_rule_trace": [
+        {
+          "branch": "configured_cosine",
+          "tier2_cosine": 0.87,
+          "largest_group_pool_images": 34,
+          "within_limit": true
+        }
+      ],
+      "n_tier2_edges_train_train": 946,
+      "n_tier2_pairs_added_pool_pool_beyond_ncc_0.93": 424,
+      "added_cross_class_share": 0.0,
+      "added_cross_plane_share": 0.0,
+      "largest_group_ncc_only_pool_images": 19,
+      "largest_group_final_pool_images": 34,
+      "decision_evidence": {
+        "task": "P2.3b",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "figures": [
+          "reports/figures/p2_split_pairs_review.png",
+          "reports/figures/p2_tier2_pairs_review.png",
+          "reports/figures/p2_split_threshold_sweep.png",
+          "reports/figures/p2_tier2_sweep.png"
+        ]
+      }
     },
+    "edges": "exact ∪ (raw NCC >= t) ∪ (cropped NCC >= t) ∪ (centered tier-2 cosine >= c, train-train, split_group only); t <= 0.98 contains the tier-1 union",
     "final_group_stats": {
       "split_group_official_train": {
-        "threshold": 0.95,
-        "n_groups": 3524,
-        "n_non_singleton_groups": 1135,
-        "largest_group_images": 10,
-        "largest_group_pct_of_pool": 0.20177562550443906,
-        "largest_group_pool_images": 10,
+        "threshold": 0.93,
+        "tier2_cosine": 0.87,
+        "n_groups": 2837,
+        "n_non_singleton_groups": 1023,
+        "largest_group_images": 34,
+        "largest_group_pct_of_pool": 0.6860371267150929,
+        "largest_group_pool_images": 34,
         "largest_group_test_images": 0,
-        "largest_group_all_members_incl_bridges": 10,
+        "largest_group_all_members_incl_bridges": 34,
         "size_histogram": {
           "1": {
-            "n_groups": 2389,
-            "n_images": 2389
+            "n_groups": 1814,
+            "n_images": 1814
           },
           "2": {
-            "n_groups": 1016,
-            "n_images": 2032
+            "n_groups": 729,
+            "n_images": 1458
           },
           "3-5": {
-            "n_groups": 86,
-            "n_images": 314
+            "n_groups": 174,
+            "n_images": 669
           },
           "6-10": {
-            "n_groups": 33,
-            "n_images": 221
+            "n_groups": 101,
+            "n_images": 728
           },
           "11-20": {
-            "n_groups": 0,
-            "n_images": 0
+            "n_groups": 17,
+            "n_images": 228
           },
           "21-50": {
-            "n_groups": 0,
-            "n_images": 0
+            "n_groups": 2,
+            "n_images": 59
           },
           ">50": {
             "n_groups": 0,
             "n_images": 0
           }
         },
-        "pool_images_in_non_singleton_groups": 2567,
-        "pool_pct_in_non_singleton_groups": 51.79580306698951
+        "pool_images_in_non_singleton_groups": 3142,
+        "pool_pct_in_non_singleton_groups": 63.39790153349475
       },
       "split_group_all_6000": {
-        "threshold": 0.95,
-        "n_groups": 3853,
-        "n_non_singleton_groups": 1612,
-        "largest_group_images": 14,
-        "largest_group_pct_of_pool": 0.2824858757062147,
-        "largest_group_pool_images": 12,
-        "largest_group_test_images": 2,
-        "largest_group_all_members_incl_bridges": 14,
+        "threshold": 0.93,
+        "tier2": "not used in the all-6,000 graph (NCC edges only)",
+        "n_groups": 3269,
+        "n_non_singleton_groups": 1310,
+        "largest_group_images": 22,
+        "largest_group_pct_of_pool": 0.44390637610976597,
+        "largest_group_pool_images": 19,
+        "largest_group_test_images": 3,
+        "largest_group_all_members_incl_bridges": 22,
         "size_histogram": {
           "1": {
-            "n_groups": 2241,
-            "n_images": 2241
+            "n_groups": 1959,
+            "n_images": 1959
           },
           "2": {
-            "n_groups": 1451,
-            "n_images": 2902
+            "n_groups": 1002,
+            "n_images": 2004
           },
           "3-5": {
-            "n_groups": 110,
-            "n_images": 424
+            "n_groups": 142,
+            "n_images": 543
           },
           "6-10": {
-            "n_groups": 48,
-            "n_images": 353
+            "n_groups": 131,
+            "n_images": 967
           },
           "11-20": {
-            "n_groups": 3,
-            "n_images": 36
+            "n_groups": 32,
+            "n_images": 419
           },
           "21-50": {
-            "n_groups": 0,
-            "n_images": 0
+            "n_groups": 3,
+            "n_images": 64
           },
           ">50": {
             "n_groups": 0,
             "n_images": 0
           }
         },
-        "pool_images_in_non_singleton_groups": 3032,
-        "pool_pct_in_non_singleton_groups": 61.178369652945925,
+        "pool_images_in_non_singleton_groups": 3264,
+        "pool_pct_in_non_singleton_groups": 65.85956416464892,
         "test_images_linked_to_train": {
-          "n": 627,
+          "n": 687,
           "denominator": 1000,
-          "pct": 62.7,
+          "pct": 68.7,
           "per_class": {
             "gl": {
-              "n": 86,
+              "n": 107,
               "denominator": 254,
-              "pct": 33.85826771653543
+              "pct": 42.125984251968504
             },
             "me": {
-              "n": 281,
+              "n": 282,
               "denominator": 306,
-              "pct": 91.83006535947712
+              "pct": 92.15686274509804
             },
             "pi": {
-              "n": 253,
+              "n": 279,
               "denominator": 300,
-              "pct": 84.33333333333333
+              "pct": 93.0
             },
             "no": {
-              "n": 7,
+              "n": 19,
               "denominator": 140,
-              "pct": 5.0
+              "pct": 13.571428571428571
             }
           }
         }
+      },
+      "split_group_official_train_ncc_only_for_comparison": {
+        "threshold": 0.93,
+        "tier2_cosine": null,
+        "n_groups": 3013,
+        "n_non_singleton_groups": 989,
+        "largest_group_images": 19,
+        "largest_group_pct_of_pool": 0.3833736884584342,
+        "largest_group_pool_images": 19,
+        "largest_group_test_images": 0,
+        "largest_group_all_members_incl_bridges": 19,
+        "size_histogram": {
+          "1": {
+            "n_groups": 2024,
+            "n_images": 2024
+          },
+          "2": {
+            "n_groups": 718,
+            "n_images": 1436
+          },
+          "3-5": {
+            "n_groups": 162,
+            "n_images": 621
+          },
+          "6-10": {
+            "n_groups": 93,
+            "n_images": 665
+          },
+          "11-20": {
+            "n_groups": 16,
+            "n_images": 210
+          },
+          "21-50": {
+            "n_groups": 0,
+            "n_images": 0
+          },
+          ">50": {
+            "n_groups": 0,
+            "n_images": 0
+          }
+        },
+        "pool_images_in_non_singleton_groups": 2932,
+        "pool_pct_in_non_singleton_groups": 59.160613397901535
       }
     },
+    "largest_group": {
+      "split_group": "g00007",
+      "pool_images": 34,
+      "members_incl_bridges": 34,
+      "classes": {
+        "gl": 34,
+        "me": 0,
+        "pi": 0,
+        "no": 0
+      },
+      "planes": {
+        "ax": 34,
+        "co": 0,
+        "sa": 0
+      },
+      "min_file_index": 8,
+      "max_file_index": 378,
+      "n_distinct_classes": 1
+    },
+    "five_largest_groups": [
+      {
+        "split_group": "g00007",
+        "pool_images": 34,
+        "members_incl_bridges": 34,
+        "classes": {
+          "gl": 34,
+          "me": 0,
+          "pi": 0,
+          "no": 0
+        },
+        "planes": {
+          "ax": 34,
+          "co": 0,
+          "sa": 0
+        },
+        "min_file_index": 8,
+        "max_file_index": 378,
+        "n_distinct_classes": 1
+      },
+      {
+        "split_group": "g00029",
+        "pool_images": 25,
+        "members_incl_bridges": 25,
+        "classes": {
+          "gl": 7,
+          "me": 18,
+          "pi": 0,
+          "no": 0
+        },
+        "planes": {
+          "ax": 25,
+          "co": 0,
+          "sa": 0
+        },
+        "min_file_index": 36,
+        "max_file_index": 1564,
+        "n_distinct_classes": 2
+      },
+      {
+        "split_group": "g01580",
+        "pool_images": 20,
+        "members_incl_bridges": 20,
+        "classes": {
+          "gl": 0,
+          "me": 0,
+          "pi": 0,
+          "no": 20
+        },
+        "planes": {
+          "ax": 20,
+          "co": 0,
+          "sa": 0
+        },
+        "min_file_index": 2569,
+        "max_file_index": 2820,
+        "n_distinct_classes": 1
+      },
+      {
+        "split_group": "g00062",
+        "pool_images": 19,
+        "members_incl_bridges": 19,
+        "classes": {
+          "gl": 2,
+          "me": 17,
+          "pi": 0,
+          "no": 0
+        },
+        "planes": {
+          "ax": 19,
+          "co": 0,
+          "sa": 0
+        },
+        "min_file_index": 144,
+        "max_file_index": 1567,
+        "n_distinct_classes": 2
+      },
+      {
+        "split_group": "g02678",
+        "pool_images": 19,
+        "members_incl_bridges": 19,
+        "classes": {
+          "gl": 0,
+          "me": 0,
+          "pi": 19,
+          "no": 0
+        },
+        "planes": {
+          "ax": 0,
+          "co": 0,
+          "sa": 19
+        },
+        "min_file_index": 4581,
+        "max_file_index": 4991,
+        "n_distinct_classes": 1
+      }
+    ],
+    "mixed_class_groups": {
+      "n_groups_with_more_than_one_class": 4,
+      "pool_images_in_them": 64,
+      "note": "classes mix only through cross-class NCC links (<= 2.1% of linked pairs, see bands); tier-2-added pairs are 0% cross-class",
+      "n_mixed_groups_ncc_only": 4
+    },
     "limit_check": {
-      "largest_group_pool_images": 10,
+      "largest_group_pool_images": 34,
       "limit": 99,
       "within_limit": true,
       "sweep_monotone_train_only": true,
       "sweep_monotone_all_6000": true,
       "p1_raw_pairs_1210_58_616": true,
       "official_test_split_group_null": true,
+      "official_train_split_group_non_null": true,
+      "n_official_train_rows": 5000,
       "split_group_all_non_null": true,
-      "n_train_split_groups_incl_excluded_and_dropped": 3527
+      "train_only_graph_has_no_test_node": true,
+      "centering_rows": 4994,
+      "centering_rows_are_official_train_non_excluded": true,
+      "n_train_split_groups_incl_excluded_and_dropped": 2839,
+      "provisional": false
     },
     "definitions": {
       "group_size": "effective members: pool images (+ official-test images for the all-6000 graph); excluded and dropped train images are bridges only",
@@ -1862,5 +2080,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "92d5da48488b94c31c9b7ce1c3d4d651338049acfa58ad1477c119a3baf7f980"
+  "code_hash": "68ff7f688cfd10ea2579ef320c9d05b576e5b0a6549bc456cae7bfeb6daa525d"
 }

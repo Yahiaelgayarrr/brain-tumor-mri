@@ -113,13 +113,15 @@ def pairs_figure(entries: list[dict], bands: list, prefix_title: str, path, fmt,
 
 
 # ------------------------------------------------------------------------------------------------ the four figures
-def fig_split_sweep(sweep: list[dict], bands: list[dict], base: dict, limit: int, path, dpi: int) -> None:
+def fig_split_sweep(sweep: list[dict], bands: list[dict], base: dict, limit: int, t_final: float, path, dpi: int) -> None:
     ts = [r["threshold"] for r in sweep]
     fig, ax = plt.subplots(1, 3, figsize=(17, 5.2))
     for key, col, lab, mk in (("train_only", BLUE, "official-train graph (split_group)", "o"), ("all_6000", ORANGE, "all-6,000 graph (split_group_all)", "s")):
         ax[0].plot(ts, [r[key]["largest_group_images"] for r in sweep], marker=mk, color=col, lw=2, label=lab)
         ax[1].plot(ts, [r[key]["pool_pct_in_non_singleton_groups"] for r in sweep], marker=mk, color=col, lw=2, label=lab)
     ax[0].axhline(limit, color=RED, ls="--", lw=1.8, label=f"2% limit = {limit} images")
+    for a in ax[:2]:
+        a.axvline(t_final, color=GREEN, ls="-.", lw=2.2, label=f"chosen NCC = {t_final}")
     ax[0].set_title("(a) Largest group vs NCC threshold"); ax[0].set_ylabel("images in the largest group"); ax[0].legend(loc="center right")
     ax[1].set_title("(b) Pool images in non-singleton groups"); ax[1].set_ylabel("% of the 4,956 pool images"); ax[1].legend(loc="lower right")
     for a in ax[:2]:
@@ -134,11 +136,12 @@ def fig_split_sweep(sweep: list[dict], bands: list[dict], base: dict, limit: int
     ax[2].set_xticks(x); ax[2].set_xticklabels(labs); ax[2].set_ylim(0, 100)
     ax[2].set_xlabel("NCC band (max of raw, cropped; pairs below 0.98)"); ax[2].set_ylabel("share of pairs with different tumor class (%)")
     ax[2].set_title("(c) Cross-class share per band vs random"); ax[2].legend(loc="upper left", fontsize=9)
-    fig.suptitle("P2.3 split-grouping sweep (provisional): lower threshold = larger groups; true same-subject links are rarely cross-class", fontsize=13, fontweight="bold")
+    fig.suptitle(f"P2.3b split-grouping sweep (final choice NCC = {t_final}): lower threshold = larger groups; true same-subject links are rarely cross-class",
+                 fontsize=13, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.94)); fig.savefig(path, dpi=dpi); plt.close(fig)
 
 
-def fig_tier2_sweep(sw: dict, limit: int, path, dpi: int) -> None:
+def fig_tier2_sweep(sw: dict, limit: int, final: dict, path, dpi: int) -> None:
     fig, ax = plt.subplots(1, 2, figsize=(14, 5.4))
     st = {"centered": ("-", "o"), "raw": ("--", "s")}
     for mode, (ls, mk) in st.items():
@@ -146,10 +149,13 @@ def fig_tier2_sweep(sw: dict, limit: int, path, dpi: int) -> None:
         cs = [r["cosine"] for r in rows]
         ax[0].plot(cs, [r["tier2_alone"]["largest_group_pool_images"] for r in rows], ls=ls, marker=mk, color=ORANGE, lw=2, label=f"tier-2 alone ({mode})")
         ax[0].plot(cs, [r["combined_with_ncc"]["largest_group_pool_images"] for r in rows], ls=ls, marker=mk, color=BLUE, lw=2,
-                   label=f"NCC {sw['provisional_split_ncc_threshold']} ∪ tier-2 ({mode})")
+                   label=f"NCC {sw['split_ncc_threshold']} ∪ tier-2 ({mode})")
         v = [100 * r["added_cross_class_share"] if r["added_cross_class_share"] is not None else np.nan for r in rows]
         ax[1].plot(cs, v, ls=ls, marker=mk, color=GREEN if mode == "centered" else PURPLE, lw=2, label=f"tier-2-added pairs ({mode})")
     ax[0].axhline(limit, color=RED, ls=":", lw=2, label=f"2% limit = {limit}")
+    if final["tier2_included"]:
+        for a in ax:
+            a.axvline(final["tier2_cosine"], color=GREEN, ls="-.", lw=2.2, label=f"chosen centered cosine = {final['tier2_cosine']}")
     ax[0].set_yscale("log"); ax[0].set_xlabel("cosine threshold"); ax[0].set_ylabel("images in the largest group (log scale)")
     ax[0].set_title("(a) Chaining: largest group vs cosine"); ax[0].legend(fontsize=8.5, loc="upper right")
     ax[1].axhline(100 * sw["baseline_random_pairs"]["cross_class_share"], color=RED, ls=":", lw=2,
@@ -158,16 +164,16 @@ def fig_tier2_sweep(sw: dict, limit: int, path, dpi: int) -> None:
     ax[1].set_title("(b) Pairs tier-2 adds beyond NCC ≥ 0.93: cross-class share"); ax[1].legend(fontsize=9, loc="center right")
     for a in ax:
         a.invert_xaxis()
-    fig.suptitle("P2.3 tier-2 sweep (ResNet50 a1_in1k, GAP, official-train pool): centered vs raw cosine", fontsize=13, fontweight="bold")
+    fig.suptitle("P2.3b tier-2 sweep (ResNet50 a1_in1k, GAP, official-train pool): centered vs raw cosine; final choice marked", fontsize=13, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.94)); fig.savefig(path, dpi=dpi); plt.close(fig)
 
 
-def make_all(ctx, cfg: dict, review: dict, sweep: list[dict], bands: list[dict], base: dict, sweep_t2: dict) -> None:
+def make_all(ctx, cfg: dict, review: dict, sweep: list[dict], bands: list[dict], base: dict, sweep_t2: dict, final: dict) -> None:
     g = cfg["groups"]
     out = repo_path(cfg["paths"]["figures_dir"])
     dpi, limit = g["fig_dpi"], g["limit_expected"]
-    fig_split_sweep(sweep, bands, base, limit, out / "p2_split_threshold_sweep.png", dpi)
-    fig_tier2_sweep(sweep_t2, limit, out / "p2_tier2_sweep.png", dpi)
+    fig_split_sweep(sweep, bands, base, limit, g["split_ncc_threshold"], out / "p2_split_threshold_sweep.png", dpi)
+    fig_tier2_sweep(sweep_t2, limit, final, out / "p2_tier2_sweep.png", dpi)
     fmt_b = lambda e: f"{e['label']}  NCC {e['ncc']:.3f}  src {e['source']}" + ("  CROSS-CLASS" if e["cross_class"] else "")  # noqa: E731
     pairs_figure(review["split"], g["split_ncc_bands"], lambda b: f"NCC {b[0]:.2f}-{b[1]:.2f}", out / "p2_split_pairs_review.png", fmt_b, 6, dpi,
                  "P2.3 split-grouping review: 6 RANDOM official-train pairs per NCC band (seed 42), processed 256² images, A | B",
