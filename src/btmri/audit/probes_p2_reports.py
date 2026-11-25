@@ -31,10 +31,13 @@ VARIANTS = {"raw_native": ("rawblk", "raw image, native 8-px JPEG grid"), "proce
 
 
 def _official_allowed(cfg: dict) -> bool:
-    """True only when the CV criterion passed AND the official audit file exists (otherwise official rows stay untouched)."""
+    """True only when the ZEROED-image CV criterion passed AND the official audit file exists (otherwise official rows stay untouched)."""
     mdir = repo_path(cfg["paths"]["metrics_dir"])
     cv = mdir / cfg["probes_p2"]["cv_json"]
-    return cv.exists() and bool(json.loads(cv.read_text())["metrics"]["criterion"]["pass"]) and (mdir / cfg["probes_p2"]["test_json"]).exists()
+    if not cv.exists():
+        return False
+    crit = json.loads(cv.read_text())["metrics"].get("criterion_zeroed")
+    return bool(crit and crit["pass"]) and (mdir / cfg["probes_p2"]["test_json"]).exists()
 
 
 # ------------------------------------------------------------------ traces
@@ -134,6 +137,23 @@ def traces_verdict(auc: dict, rule: dict) -> dict:
             "rule_text": "gain = CV AUC(scale + blockiness) - CV AUC(scale only), best of LR/HGB. no: gain_processed <= no_if_gain_le; yes: gain_processed/gain_raw >= yes_if_retained_ge; else partly"}
 
 
+def zeroed_check(cfg: dict, dev: pd.DataFrame, y_bin: np.ndarray, pairs: list, auc: dict) -> dict:
+    """P2.5b step 8: blockiness is measured INSIDE the brain, so background zeroing (outside the dilated head) must not change it.
+    Compares the zeroed and unzeroed dev feature tables over ALL dev rows (limit 1e-6) and gives the zeroed variant's CV AUC."""
+    zd = dev_table(load_table(cfg, "zeroed"), cfg)
+    assert (zd["basename"].to_numpy() == dev["basename"].to_numpy()).all()
+    cols = [f"blk_proj_{a}" for a in F.BLK_AXES] + [f"blk_p8_{a}" for a in F.BLK_AXES] + ["n_brain_px"]
+    diff = {c: float(np.nanmax(np.abs(zd[c].to_numpy(float) - dev[c].to_numpy(float)))) for c in cols}
+    assert max(diff.values()) <= 1e-6, f"zeroing changed inside-brain blockiness: {diff}"
+    X = zd[[f"blk_proj_{a}" for a in F.BLK_AXES]].astype(float).reset_index(drop=True)
+    sc = dev[["scale"]].astype(float).reset_index(drop=True)
+    alone, with_scale = cv_auc(X, y_bin, pairs), cv_auc(pd.concat([sc, X], axis=1), y_bin, pairs)
+    gain = max(with_scale[m]["roc_auc_mean"] - auc["scale_only"][m]["roc_auc_mean"] for m in MODELS)
+    return {"statement": "blockiness is measured inside the brain mask, which zeroing never touches: identical to the unzeroed values (max abs difference over all dev rows <= 1e-6, asserted)",
+            "max_abs_diff_dev_all_rows": diff, "n_dev_rows_compared": int(len(zd)), "cv_auc_alone_processed_zeroed_projected": alone,
+            "cv_auc_with_scale_processed_zeroed_projected": with_scale, "gain_over_scale_processed_zeroed_projected": gain}
+
+
 def traces_figure(frames: dict[str, pd.DataFrame], path, dpi: int) -> None:
     """Boxplots of the pooled blockiness ratio per class: raw native grid vs processed projected grid vs processed 8-px control."""
     cols = list(VARIANTS)
@@ -178,6 +198,7 @@ def run_traces(cfg: dict) -> None:
         frames["official test (1,000, as released)"] = off
     auc = blockiness_auc(dev, ydev["binary"], pairs)
     verdict = traces_verdict(auc, p["traces"])
+    zchk = zeroed_check(cfg, dev, ydev["binary"], pairs, auc) if repo_path(p["features_parquet_zeroed"]).exists() else None
     sc = scale_control(dev, ydev["binary"], p["traces"]["scale_bins"])
     d = {s: {v: tables[s][v]["cohens_d_no_tumor_minus_tumor"]["all"] for v in VARIANTS} for s in tables}
     metrics = {"design": {"raw": "blockiness of the RAW image at its native 8-px grid, brain pixels (threshold + P2.2 morphology, largest contour filled) inside the crop box",
@@ -186,7 +207,7 @@ def run_traces(cfg: dict) -> None:
                           "ratio": "mean |first difference| on grid lines / off grid lines (EPS = 1e-3), rows and columns pooled for 'all'",
                           "splits": list(tables), "official_included": official,
                           "official_note": None if official else "official rows NOT summarised: the criterion failed and no official audit was run (L1/L5)"},
-               "tables": tables, "cohens_d_all_no_tumor_minus_tumor": d, "cv_auc_blockiness_dev": auc, "scale_control_dev": sc, **verdict, "internal_test_used": False}
+               "tables": tables, "cohens_d_all_no_tumor_minus_tumor": d, "cv_auc_blockiness_dev": auc, "scale_control_dev": sc, "zeroed_variant_dev": zchk, **verdict, "internal_test_used": False}
     fig = repo_path(cfg["standardize"]["figures_dir"]) / "p2_jpeg_traces.png"
     traces_figure(frames, fig, cfg["standardize"]["fig_dpi"])
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p2_jpeg_traces.json", run_id=TRACES_RUN_ID, phase=2, task="PRB", cfg=cfg, metrics=metrics,
@@ -219,18 +240,23 @@ def comparison_rows(cfg: dict) -> tuple[list[dict], bool]:
                 k1 = f"{p1set}-{task}-{m}" if p1set else None
                 kref = config_key(f"P1{p1set}", task, m) if p1set else None
                 c2 = p2cv["configs"][k2]
+                cz = p2cv["zeroed"]["configs"][k2]
                 row = {"probe": probe, "probe_name": F.PROBE_NAMES[probe], "task": task, "model": m, "p1_equivalent": p1set,
                        "p1_cv": {"mean": p1cv[k1]["mean"]["balanced_accuracy"], "std": p1cv[k1]["std"]["balanced_accuracy"]} if k1 else None,
                        "p1_official": p1te[k1]["metrics"]["balanced_accuracy"] if k1 else None,
                        "p1_on_p2_folds_cv": {"mean": p2cv["configs"][kref]["mean"]["balanced_accuracy"], "std": p2cv["configs"][kref]["std"]["balanced_accuracy"]} if kref else None,
                        "p2_cv": {"mean": c2["mean"]["balanced_accuracy"], "std": c2["std"]["balanced_accuracy"], "macro_f1": c2["mean"]["macro_f1"],
                                  "roc_auc": c2["mean"].get("roc_auc")},
-                       "p2_official": ({k: v["balanced_accuracy"] for k, v in p2te[k2]["metrics"].items()} if k2 in p2te else None),
+                       "p2_zeroed_cv": {"mean": cz["mean"]["balanced_accuracy"], "std": cz["std"]["balanced_accuracy"], "macro_f1": cz["mean"]["macro_f1"],
+                                        "roc_auc": cz["mean"].get("roc_auc")},
+                       "p2_zeroed_official": ({k: v["balanced_accuracy"] for k, v in p2te[k2]["metrics"].items()} if k2 in p2te else None),
                        "chance": CHANCE[task],
                        "criterion_limit": (lim["binary"] if task == "binary" else lim["four_class"]) if probe == "ii" else None}
                 row["delta_p2_cv_minus_p1_cv"] = row["p2_cv"]["mean"] - row["p1_cv"]["mean"] if row["p1_cv"] else None
+                row["delta_p2_zeroed_cv_minus_p1_cv"] = row["p2_zeroed_cv"]["mean"] - row["p1_cv"]["mean"] if row["p1_cv"] else None
+                row["delta_p2_zeroed_cv_minus_p2_unzeroed_cv"] = row["p2_zeroed_cv"]["mean"] - row["p2_cv"]["mean"]
                 row["delta_p2_cv_minus_p1_on_p2_folds"] = row["p2_cv"]["mean"] - row["p1_on_p2_folds_cv"]["mean"] if row["p1_on_p2_folds_cv"] else None
-                row["delta_p2_official_minus_p1_official"] = (row["p2_official"]["all_1000"] - row["p1_official"]) if (row["p2_official"] and row["p1_official"] is not None) else None
+                row["delta_p2_zeroed_official_minus_p1_official"] = (row["p2_zeroed_official"]["all_1000"] - row["p1_official"]) if (row["p2_zeroed_official"] and row["p1_official"] is not None) else None
                 rows.append(row)
     return rows, off_ok
 
@@ -239,8 +265,10 @@ def comparison_figure(rows: list[dict], official: bool, path, dpi: int) -> None:
     probes = list(F.MAIN_PROBES)
     fig, axes = plt.subplots(2, len(probes), figsize=(4.0 * len(probes), 8.2), sharey=True, squeeze=False)
     series = [("P1 CV (raw, P1 folds)", OKABE["grey"], "//", lambda r: r["p1_cv"]), ("P1 features on P2 folds (CV)", OKABE["sky"], "..", lambda r: r["p1_on_p2_folds_cv"]),
-              ("P2 processed (CV)", OKABE["blue"], "", lambda r: r["p2_cv"]), ("P2 processed (official test)", OKABE["vermillion"], "xx", lambda r: {"mean": r["p2_official"]["all_1000"], "std": 0} if r["p2_official"] else None)]
-    w = 0.2
+              ("P2 processed, unzeroed (CV)", OKABE["blue"], "", lambda r: r["p2_cv"]),
+              ("P2 zeroed, d = 10 px (CV)", OKABE["green"], "\\\\", lambda r: r["p2_zeroed_cv"]),
+              ("P2 zeroed (official test)", OKABE["vermillion"], "xx", lambda r: {"mean": r["p2_zeroed_official"]["all_1000"], "std": 0} if r["p2_zeroed_official"] else None)]
+    w = 0.16
     for ti, task in enumerate(TASKS):
         for pi, probe in enumerate(probes):
             ax = axes[ti][pi]
@@ -250,7 +278,7 @@ def comparison_figure(rows: list[dict], official: bool, path, dpi: int) -> None:
                     v = get(r)
                     if v is None:
                         continue
-                    ax.bar(mi + (si - 1.5) * w, v["mean"], w * 0.95, yerr=v["std"] or None, color=col, hatch=hatch, edgecolor="black", linewidth=0.5,
+                    ax.bar(mi + (si - 2) * w, v["mean"], w * 0.95, yerr=v["std"] or None, color=col, hatch=hatch, edgecolor="black", linewidth=0.5,
                            label=lab if mi == 0 else None, capsize=2)
             ch = CHANCE[task]
             ax.axhline(ch, color="black", ls="--", lw=1, label="chance" if (ti == 0 and pi == 0) else None)
@@ -269,7 +297,7 @@ def comparison_figure(rows: list[dict], official: bool, path, dpi: int) -> None:
                 h.append(hh)
                 l.append(ll)
     fig.legend(h, l, loc="lower center", ncol=3, fontsize=9)
-    ttl = "P2.5 shortcut probes: P1 (raw) vs P2 (processed) - balanced accuracy"
+    ttl = "Shortcut probes: P1 (raw) vs P2 unzeroed vs P2 zeroed - balanced accuracy"
     fig.suptitle(ttl + ("" if official else " (official-test bars absent: criterion failed, no official audit run)"), fontsize=12)
     fig.tight_layout(rect=(0, 0.07, 1, 0.96))
     fig.savefig(path, dpi=dpi)
@@ -280,12 +308,13 @@ def run_compare(cfg: dict) -> None:
     rows, official = comparison_rows(cfg)
     lim = cfg["probes_p2"]["criterion"]
     metrics = {"rows": rows, "n_rows": len(rows), "official_included": official,
-               "official_note": None if official else "P2 official columns are empty: the source-trace criterion failed on dev CV, so the official audit was not run (task P2.5 step 4)",
+               "official_note": None if official else "p2_zeroed_official is empty: the source-trace criterion (zeroed images) did not pass, so the official audit was not run",
                "mapping": {"P1 (a) raw file metadata": "(i) processed-file metadata", "P1 (b) metadata + intensity": "(ii) source trace — NOT identical: (ii) uses background statistics and blockiness, not header fields",
                            "P1 (c) raw 8x8 thumbnail": "(iii) processed 8x8 thumbnail", "(i0), (iv)": "no P1 counterpart"},
                "columns": {"p1_cv": "p1_probe_cv.json (E1 folds on official train, 4,994 images)", "p1_official": "p1_probe_test_audit.json (official test, 1,000)",
                            "p1_on_p2_folds_cv": "P1 feature sets recomputed for dev images, evaluated on the P2 folds (separates 'standardization + exclusions' from 'new folds')",
-                           "p2_cv": "this task, dev grouped CV", "p2_official": "this task, fit on all dev, official test: all 1,000 / 990 non-excluded / clean-t1 / clean-t2"},
+                           "p2_cv": "P2.5, unzeroed processed images, dev grouped CV", "p2_zeroed_cv": "P2.5b, zeroed images (d from p2_zeroing.json), dev grouped CV",
+                           "p2_zeroed_official": "P2.5b audit: fit on all dev (zeroed), official test once: all 1,000 / 990 non-excluded / clean-t1 / clean-t2"},
                "criterion_line": {"binary_max": lim["binary"], "four_class_max": lim["four_class"], "applies_to": "probe (ii), both models"},
                "chance": CHANCE}
     path = repo_path(cfg["standardize"]["figures_dir"]) / "p2_probe_comparison.png"

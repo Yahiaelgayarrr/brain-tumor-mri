@@ -1,0 +1,242 @@
+{
+  "run_id": "P2-PRE-005",
+  "phase": 2,
+  "task": "PRE",
+  "timestamp": "2026-11-25T18:58:54+02:00",
+  "git_hash": "f806bf2",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
+      "expected": {
+        "total": 73,
+        "train": 63,
+        "test": 10,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 59,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 8
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "probes_p2": {
+      "seed": 42,
+      "dilate_px": 10,
+      "fft_low": 0.125,
+      "fft_high": 0.25,
+      "workers": 8,
+      "n_splits": 5,
+      "features_parquet": "data/processed/probe_features_p2.parquet",
+      "criterion": {
+        "binary": 0.65,
+        "four_class": 0.4
+      },
+      "label_shuffle_repeats": 5,
+      "traces": {
+        "no_if_gain_le": 0.02,
+        "yes_if_retained_ge": 0.5,
+        "scale_bins": [
+          0.0,
+          0.6,
+          0.8,
+          9.0
+        ]
+      },
+      "cv_json": "p2_probe_cv.json",
+      "test_json": "p2_probe_test_audit.json",
+      "cv_predictions": "p2_probe_predictions_cv.parquet",
+      "test_predictions": "p2_probe_predictions_official.parquet"
+    },
+    "data": {
+      "image_variant": "zeroed"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "all_6000",
+  "metrics": {
+    "candidates": [
+      5,
+      10,
+      15
+    ],
+    "table": {
+      "5": {
+        "all_images": {
+          "n_images": 6000,
+          "n_tumor_images": 4793,
+          "tumor_px_outside": 124,
+          "n_images_affected": 1
+        },
+        "selection_roles_(dev,excluded,dropped)": {
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "verification_roles_(internal_test,official_test)": {
+          "tumor_px_outside": 124,
+          "n_images_affected": 1
+        },
+        "mean_zeroed_fraction_per_class": {
+          "gl": 0.3001451948385082,
+          "me": 0.2755419343254253,
+          "pi": 0.2227676730299783,
+          "no": 0.3517966535136832
+        },
+        "mean_zeroed_fraction_all": 0.2811726404825846,
+        "offending_images": [
+          {
+            "basename": "brisc2025_train_00687_gl_co_t1.jpg",
+            "role": "internal_test",
+            "tumor_px_outside": 124
+          }
+        ]
+      },
+      "10": {
+        "all_images": {
+          "n_images": 6000,
+          "n_tumor_images": 4793,
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "selection_roles_(dev,excluded,dropped)": {
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "verification_roles_(internal_test,official_test)": {
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "mean_zeroed_fraction_per_class": {
+          "gl": 0.2492597472403919,
+          "me": 0.2263810277349723,
+          "pi": 0.1749326720045043,
+          "no": 0.30285995976433044
+        },
+        "mean_zeroed_fraction_all": 0.23204242706298828,
+        "offending_images": []
+      },
+      "15": {
+        "all_images": {
+          "n_images": 6000,
+          "n_tumor_images": 4793,
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "selection_roles_(dev,excluded,dropped)": {
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "verification_roles_(internal_test,official_test)": {
+          "tumor_px_outside": 0,
+          "n_images_affected": 0
+        },
+        "mean_zeroed_fraction_per_class": {
+          "gl": 0.2032704431614137,
+          "me": 0.18247506144579032,
+          "pi": 0.1349274532728461,
+          "no": 0.25935538227931465
+        },
+        "mean_zeroed_fraction_all": 0.18887301635742187,
+        "offending_images": []
+      }
+    },
+    "chosen_dilation_px": 10,
+    "selection": {
+      "chosen_rule": "smallest d with 0 tumor pixels outside in every image (brief P2.5b step 2)",
+      "smallest_d_zero_loss_selection_roles": 5,
+      "smallest_d_zero_loss_all_images": 10,
+      "agree": false,
+      "disclosure": "a test-role mask forced d above what the train-side masks alone allow (safety constraint, not performance)"
+    },
+    "rule": "smallest candidate with 0 tumor pixels outside the dilated head mask in every image (all 4,793 masks)",
+    "n_masks": 4793,
+    "head_mask": "threshold 20, kernel 5 elliptical open+close, largest contour filled",
+    "runtime_s": 2.8,
+    "applied": {
+      "dilation_px": 10,
+      "n_written": 6000,
+      "tumor_px_zeroed_check_on_written_images": {
+        "tumor_px_zeroed_total": 0,
+        "images_affected": 0,
+        "n_masks_checked": 4793
+      },
+      "idempotent_on_sample_of_20": true,
+      "mean_zeroed_px_frac_per_class": {
+        "gl": 0.2492597472403919,
+        "me": 0.2263810277349723,
+        "pi": 0.1749326720045043,
+        "no": 0.30285995976433044
+      },
+      "max_zeroed_px_frac": 0.62188720703125,
+      "out_images": "data/processed/crops_z/images",
+      "image_variant_default": "zeroed"
+    }
+  },
+  "artifacts": [
+    "data/processed/metadata.parquet",
+    "data/processed/crops_z/images",
+    "reports/figures/p2_zeroing_review.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "74e1c94474917dc39f9303287cafe2c0b23ef40ed99be2ac785062785ede4eb5"
+}

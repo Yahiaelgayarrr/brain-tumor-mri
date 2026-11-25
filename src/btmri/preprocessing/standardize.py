@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
+from btmri.preprocessing.zero_background import zero_background
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 CLASSES = ("gl", "me", "pi", "no")
@@ -119,6 +120,9 @@ def standardize_one(gray: np.ndarray, mask: np.ndarray | None, p: dict) -> dict:
            "contour_area_frac": bb["contour_area_frac"], "fg_outside_crop_frac": bb["fg_outside_crop_frac"],
            "crop_is_noop": bool((box[2] - box[0]) * (box[3] - box[1]) > p["noop_box_frac"] * h * w),
            "mask_px_raw": 0, "mask_px_outside_crop": 0, "mask_px_processed": 0}
+    zb = p.get("zero_background") or {}
+    if zb.get("enabled"):      # P2.5b (A9): image-only background zeroing as the last step of the single entry point
+        out["image_z"] = zero_background(img, int(zb["dilation_px"]), p["threshold"], p["morph_kernel"])
     if mask is not None:
         mm, _ = crop_pad_resize(mask.astype(np.uint8) * 255, box, pad, p["out_size"], nearest=True)
         mm = ((mm > p["mask_binarize"]) * 255).astype(np.uint8)
@@ -167,6 +171,11 @@ def _work(args: tuple) -> dict:
     r = standardize_one(gray, mask, p)
     ip = Path(out_img) / f"{stem}.png"
     cv2.imwrite(str(ip), r.pop("image"), [cv2.IMWRITE_PNG_COMPRESSION, 6])
+    iz = r.pop("image_z", None)
+    if iz is not None:         # zeroed variant (P2.5b); metadata columns for it are owned by btmri.preprocessing.zero_background
+        zdir = Path(p["zero_background"]["out_images"])
+        (repo_path(zdir) if not zdir.is_absolute() else zdir).mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str((repo_path(zdir) if not zdir.is_absolute() else zdir) / f"{stem}.png"), iz, [cv2.IMWRITE_PNG_COMPRESSION, 6])
     mm = r.pop("mask")
     r["processed_path"] = str(Path(p["out_images_rel"]) / f"{stem}.png")
     r["mask_path"] = None

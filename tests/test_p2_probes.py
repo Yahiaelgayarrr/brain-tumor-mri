@@ -159,14 +159,15 @@ def test_cv_one_covers_every_row_exactly_once_and_constant_features_give_chance(
 
 # ------------------------------------------------------------------ gates (L5)
 def test_official_stage_refuses_without_flag_or_failed_criterion(tmp_path, capsys):
+    """The gate reads ``criterion_zeroed`` (the audit runs on the zeroed images, P2.5b)."""
     with pytest.raises(SystemExit):
         P.require_audit_flag("test", False)
     P.require_audit_flag("cv", False)                                     # other stages need no flag
     fake = {"paths": {"metrics_dir": str(tmp_path)}, "probes_p2": {"cv_json": "cv.json"}}
-    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion": {"pass": False, "binary": {"max": 0.9}, "four_class": {"max": 0.7}}}}))
+    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion": {"pass": True}, "criterion_zeroed": {"pass": False, "binary": {"max": 0.9}, "four_class": {"max": 0.7}}}}))
     with pytest.raises(SystemExit):
         P.require_criterion_pass(fake)
-    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion": {"pass": True, "binary": {"max": 0.5}, "four_class": {"max": 0.3}}}}))
+    (tmp_path / "cv.json").write_text(json.dumps({"metrics": {"criterion_zeroed": {"pass": True, "binary": {"max": 0.5}, "four_class": {"max": 0.3}}}}))
     assert P.require_criterion_pass(fake)["pass"] is True
 
 
@@ -254,7 +255,9 @@ def test_comparison_copies_p1_numbers_exactly():
 # ------------------------------------------------------------------ L5: the official test is scored once per configuration
 @real_cv
 def test_official_audit_is_gated_by_the_criterion_and_logged_once_per_config():
-    crit = json.loads(CV_JSON.read_text())["metrics"]["criterion"]
+    crit = json.loads(CV_JSON.read_text())["metrics"].get("criterion_zeroed")
+    if crit is None:
+        pytest.skip("zeroed CV not run")
     log = (repo_path("docs/03_EXPERIMENTS.md")).read_text()
     ids = re.findall(r"\|\s*(P2-PRB-002-\d\d)\s*\|", log)
     if not crit["pass"]:

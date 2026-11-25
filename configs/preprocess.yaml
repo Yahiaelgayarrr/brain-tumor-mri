@@ -42,6 +42,11 @@ standardize:                                    # D-004 as amended (A9); determi
   low_brain_frac: 0.20
   figures_dir: reports/figures
   fig_dpi: 150
+  zero_background:                              # P2.5b (A9): zero pixels outside the dilated head mask of the processed image
+    enabled: true                               # d chosen by `--stage choose` (p2_zeroing.json)
+    dilation_px: 10                             # smallest candidate with 0 tumor pixels zeroed in every image (5 loses 124 px in one image)
+    candidates: [5, 10, 15]
+    out_images: data/processed/crops_z/images
 
 probes_p2:                                      # P2.5 shortcut probes on processed images (D-004 amendment A9)
   seed: 42
@@ -51,6 +56,9 @@ probes_p2:                                      # P2.5 shortcut probes on proces
   workers: 8
   n_splits: 5
   features_parquet: data/processed/probe_features_p2.parquet     # dev + official test ONLY (never internal-test); git-ignored
+  features_parquet_zeroed: data/processed/probe_features_p2_zeroed.parquet   # same rows, features read from crops_z (P2.5b)
+  cv_predictions_zeroed: p2_probe_predictions_cv_zeroed.parquet
+  blur_sigmas: [0.5, 1.0]                      # P2.5b step 7 diagnostics only (blur in feature extraction, images unchanged)
   criterion: {binary: 0.65, four_class: 0.40}   # source-trace probe, balanced accuracy, dev CV mean, BOTH models (A9)
   label_shuffle_repeats: 5
   # traces_survive rule (local choice, stated in p2_jpeg_traces.json): gain in dev-CV binary AUC over the scale-only baseline when blockiness is added
@@ -59,3 +67,6 @@ probes_p2:                                      # P2.5 shortcut probes on proces
   test_json: p2_probe_test_audit.json
   cv_predictions: p2_probe_predictions_cv.parquet
   test_predictions: p2_probe_predictions_official.parquet
+
+data:
+  image_variant: zeroed                         # P2.6 loaders and later phases read processed_z_path (the unzeroed processed_path stays for traceability)

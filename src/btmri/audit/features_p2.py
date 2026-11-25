@@ -27,6 +27,7 @@ import pandas as pd
 
 from btmri.audit.probe_features import THUMB_SIZE, thumbnail
 from btmri.preprocessing.standardize import load_gray
+from btmri.preprocessing.zero_background import dilate, head_mask
 from btmri.utils.metrics_io import repo_path
 
 ALLOWED_ROLES = ("dev", "official_test")        # internal_test / excluded-train / dropped rows are never featurised
@@ -59,24 +60,13 @@ ABLATION_PROBES = ("ii_bg", "ii_jpeg")                # CV only
 
 # ------------------------------------------------------------------ masks
 def brain_mask(gray: np.ndarray, threshold: int, kernel: int) -> np.ndarray:
-    """Brain mask = threshold + the P2.2 morphology (elliptical open then close) + largest external contour, FILLED.
-
-    The same recipe as ``standardize.brain_box`` (which keeps only the bounding box); filling the contour also covers dark
-    ventricles/holes inside the head. Returns an all-False mask when no contour exists."""
-    fg = (gray > threshold).astype(np.uint8)
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel, kernel))
-    m = cv2.morphologyEx(cv2.morphologyEx(fg, cv2.MORPH_OPEN, k), cv2.MORPH_CLOSE, k)
-    cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    out = np.zeros(gray.shape, np.uint8)
-    if cnts:
-        cv2.drawContours(out, [max(cnts, key=cv2.contourArea)], -1, 1, thickness=-1)
-    return out.astype(bool)
+    """Brain mask = the P2.2 rule + largest contour FILLED; one definition shared with background zeroing (P2.5b)."""
+    return head_mask(gray, threshold, kernel)
 
 
 def dilate_mask(mask: np.ndarray, px: int) -> np.ndarray:
     """Dilate by ``px`` pixels with an elliptical structuring element of diameter 2*px+1."""
-    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * px + 1, 2 * px + 1))
-    return cv2.dilate(mask.astype(np.uint8), k).astype(bool)
+    return dilate(mask, px)
 
 
 # ------------------------------------------------------------------ background (outside the dilated brain)
@@ -213,15 +203,26 @@ def png_header(path: str | Path) -> dict[str, float]:
 
 
 # ------------------------------------------------------------------ one image / the whole table
-def image_features(row: dict, cfg: dict) -> dict:
-    """All P2.5 feature columns for one image (dict from a metadata row). Runs in a worker process."""
+VARIANT_COL = {"unzeroed": "processed_path", "zeroed": "processed_z_path"}
+
+
+def image_features(row: dict, cfg: dict, variant: str = "unzeroed", blur: float = 0.0, halo_corrected: bool = False) -> dict:
+    """All P2.5 feature columns for one image (dict from a metadata row). Runs in a worker process.
+
+    ``variant``: which processed image is read (unzeroed crops/ or zeroed crops_z/). ``blur`` (> 0): Gaussian sigma in px applied
+    to the pixels used for the features only (P2.5b diagnostics; the brain mask still comes from the unblurred image).
+    ``halo_corrected``: with a blur, widen the "outside" margin by ceil(3 sigma) px, because the blur spills the kept 10-px frame
+    ring into the outside zone (diagnostic only)."""
     s, p = cfg["standardize"], cfg["probes_p2"]
     root = repo_path(".")
-    proc = root / row["processed_path"]
+    proc = root / row[VARIANT_COL[variant]]
     gray = cv2.imread(str(proc), cv2.IMREAD_GRAYSCALE)
     assert gray is not None and gray.shape == (s["out_size"], s["out_size"]), f"bad processed image {proc}"
     brain = brain_mask(gray, s["threshold"], s["morph_kernel"])
-    dil = dilate_mask(brain, p["dilate_px"]) if brain.any() else brain
+    if blur > 0:
+        gray = cv2.GaussianBlur(gray, (0, 0), blur)
+    margin = p["dilate_px"] + (int(np.ceil(3 * blur)) if (halo_corrected and blur > 0) else 0)
+    dil = dilate_mask(brain, margin) if brain.any() else brain
     hdr = png_header(proc)
     png_bytes = hdr.pop("_png_bytes")
     raw_path = repo_path(cfg["paths"]["raw_dir"]) / row["rel_path"]
@@ -244,18 +245,23 @@ def feature_rows(meta: pd.DataFrame) -> pd.DataFrame:
 
 
 def _work(args: tuple) -> dict:
-    row, cfg = args
+    row, cfg, variant, blur, halo = args
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
-        return image_features(row, cfg)
+        return image_features(row, cfg, variant, blur, halo)
 
 
-def build_feature_table(meta: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Feature table for dev + official-test rows in metadata order (parallel). Identification columns come from metadata."""
+def build_feature_table(meta: pd.DataFrame, cfg: dict, variant: str = "unzeroed", blur: float = 0.0, roles: tuple[str, ...] = ALLOWED_ROLES,
+                        halo_corrected: bool = False) -> pd.DataFrame:
+    """Feature table for dev + official-test rows (or a subset of ``roles``) in metadata order (parallel).
+
+    Identification columns come from metadata."""
+    assert set(roles) <= set(ALLOWED_ROLES)
     rows = feature_rows(meta)
+    rows = rows[rows["role"].isin(roles)]
     recs = rows.to_dict("records")
     with ProcessPoolExecutor(cfg["probes_p2"]["workers"]) as ex:
-        feats = list(ex.map(_work, [(r, cfg) for r in recs], chunksize=32))
+        feats = list(ex.map(_work, [(r, cfg, variant, blur, halo_corrected) for r in recs], chunksize=32))
     ft = pd.DataFrame(feats)
     assert (ft["basename"].to_numpy() == rows["basename"].to_numpy()).all()
     ids = rows[["basename", "role", "split", "class_code", "plane_code", "fold", "is_excluded", "clean_t1", "clean_t2", "jpeg_subsampling"]].reset_index(drop=True)

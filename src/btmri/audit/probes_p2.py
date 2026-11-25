@@ -41,6 +41,7 @@ P1_TO_P2 = {"i": "a", "ii": "b", "iii": "c"}                        # mapping us
 SUBSAMPLING = {-1: "grayscale (n/a)", 0: "4:4:4", 1: "4:2:2", 2: "4:2:0"}
 REF_PROBES = {"ref_plane": "plane code only (filename, one-hot)", "ref_scale": "crop/resize scale only (metadata)", "ref_plane_scale": "plane code + scale"}
 CV_PROBES = (*F.MAIN_PROBES, *F.ABLATION_PROBES, *P1_REF, *REF_PROBES)
+Z_PROBES = (*F.MAIN_PROBES, *F.ABLATION_PROBES, *REF_PROBES)          # zeroed variant (P2.5b)
 STOP_FILE_NOTE = "REFUSED"
 
 
@@ -49,9 +50,13 @@ def load_meta() -> pd.DataFrame:
     return pd.read_parquet(repo_path("data/processed/metadata.parquet")).reset_index(drop=True)
 
 
-def load_table(cfg: dict) -> pd.DataFrame:
+def features_path(cfg: dict, variant: str = "unzeroed") -> str:
+    return cfg["probes_p2"]["features_parquet" if variant == "unzeroed" else "features_parquet_zeroed"]
+
+
+def load_table(cfg: dict, variant: str = "unzeroed") -> pd.DataFrame:
     """The cached feature table (dev + official test only). Re-asserts the L1 guard every time it is read."""
-    ft = pd.read_parquet(repo_path(cfg["probes_p2"]["features_parquet"])).reset_index(drop=True)
+    ft = pd.read_parquet(repo_path(features_path(cfg, variant))).reset_index(drop=True)
     assert set(ft["role"].unique()) <= set(F.ALLOWED_ROLES), "feature table contains a role other than dev / official_test"
     return ft
 
@@ -212,16 +217,17 @@ def criterion_verdict(cv_cfgs: dict, lim: dict) -> dict:
             "rule": "probe (ii) dev-CV balanced accuracy <= 0.65 binary and <= 0.40 4-class for both LR and HGB (D-004 amendment A9)"}
 
 
-def run_cv(cfg: dict) -> tuple[dict, pd.DataFrame]:
+def run_cv(cfg: dict, variant: str = "unzeroed") -> tuple[dict, pd.DataFrame]:
+    """CV of every probe on one image variant. The zeroed variant skips the P1 reference sets (they use raw files: unchanged)."""
     p = cfg["probes_p2"]
-    ft = load_table(cfg)
+    ft = load_table(cfg, variant)
     dev = dev_table(ft, cfg)
     meta = load_meta().set_index("basename")
     y = labels(dev)
     pairs = fold_pairs(dev["fold"].to_numpy(), p["n_splits"])
     ids = dev[["basename", "fold", "class_code"]]
     results, preds = {}, []
-    for probe in CV_PROBES:
+    for probe in (CV_PROBES if variant == "unzeroed" else Z_PROBES):
         X = feature_frame(probe, dev, meta)
         for task in TASKS:
             for m in MODELS:
@@ -243,7 +249,7 @@ def run_cv(cfg: dict) -> tuple[dict, pd.DataFrame]:
                    "p1_reference_sets": {k: f"P1 feature set ({v}) recomputed for dev images, evaluated on the P2 folds" for k, v in P1_REF.items()},
                    "feature_columns": {k: v for k, v in F.FEATURE_SETS.items()}, "class_weight": "balanced (both models)",
                    "brain_mask": "threshold + P2.2 morphology + largest contour filled; outside = not within dilate_px of it",
-                   "dilate_px": p["dilate_px"], "chance_balanced_accuracy": CHANCE, "internal_test_used": False,
+                   "dilate_px": p["dilate_px"], "chance_balanced_accuracy": CHANCE, "internal_test_used": False, "image_variant": variant,
                    "internal_test_rows_in_feature_table": int((ft["role"] == "internal_test").sum())},
         "metric_note": "std = population std (ddof=0) over the 5 folds",
         "configs": results, "dummies": dummy_rows(y, pairs), "label_shuffle": shuffle, "criterion": crit,
@@ -287,9 +293,10 @@ def breakdowns(off: pd.DataFrame, y: np.ndarray, pred: np.ndarray) -> dict:
     return {"per_source_class": by_class, "error_by_class_and_jpeg_subsampling": tab}
 
 
-def run_test_audit(cfg: dict) -> tuple[dict, pd.DataFrame]:
+def run_test_audit(cfg: dict, variant: str = "zeroed") -> tuple[dict, pd.DataFrame]:
+    """One fit on all dev + one scoring of the official test per configuration, on the ZEROED images (the variant that passed)."""
     p = cfg["probes_p2"]
-    ft = load_table(cfg)
+    ft = load_table(cfg, variant)
     dev, off = dev_table(ft, cfg), official_table(ft)
     meta = load_meta().set_index("basename")
     ydev, yoff = labels(dev), labels(off)
@@ -315,7 +322,7 @@ def run_test_audit(cfg: dict) -> tuple[dict, pd.DataFrame]:
               f"t1 {met['clean_t1']['balanced_accuracy']:.3f} | t2 {met['clean_t2']['balanced_accuracy']:.3f}", flush=True)
     pred_df = pd.concat(preds, ignore_index=True)
     me = off[off["class_code"] == "me"]
-    metrics = {"design": {"fit": "all dev (3,920) -> official test (1,000) once per configuration", "n_configs": len(runs),
+    metrics = {"design": {"fit": "all dev (3,920) -> official test (1,000) once per configuration", "n_configs": len(runs), "image_variant": variant,
                           "subsets": {"all_1000": "as released", "non_excluded_990": "10 excluded rows removed", "clean_t1": int(masks["clean_t1"].sum()),
                                       "clean_t2": int(masks["clean_t2"].sum())},
                           "meningioma_jpeg_subsampling_official": me["jpeg_subsampling"].fillna(-1).astype(int).map(SUBSAMPLING).value_counts().to_dict()},
@@ -332,12 +339,15 @@ def require_audit_flag(stage: str, flag: bool) -> None:
 
 
 def require_criterion_pass(cfg: dict) -> dict:
-    """The official audit runs only after a finished CV stage whose criterion passed (task P2.5 step 4)."""
+    """The official audit runs only after a finished CV stage on the ZEROED images whose criterion passed (P2.5 step 4, P2.5b step 6)."""
     path = repo_path(cfg["paths"]["metrics_dir"]) / cfg["probes_p2"]["cv_json"]
     if not path.exists():
         print(f"{STOP_FILE_NOTE}: run --stage cv first ({path.name} missing).", file=sys.stderr)
         raise SystemExit(2)
-    crit = json.loads(path.read_text())["metrics"]["criterion"]
+    crit = json.loads(path.read_text())["metrics"].get("criterion_zeroed")
+    if crit is None:
+        print(f"{STOP_FILE_NOTE}: run --stage cv_z first (criterion_zeroed missing in {path.name}).", file=sys.stderr)
+        raise SystemExit(2)
     if not crit["pass"]:
         print(f"{STOP_FILE_NOTE}: the source-trace criterion FAILED (binary {crit['binary']['max']:.3f}, 4-class {crit['four_class']['max']:.3f}); "
               "the official audit is skipped until the Sub-Director decides (D-004 A9).", file=sys.stderr)
@@ -359,7 +369,7 @@ def log_rows(audit: dict, ts: str) -> list[str]:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/preprocess.yaml")
-    ap.add_argument("--stage", choices=["features", "cv", "test", "traces", "compare"], required=True)
+    ap.add_argument("--stage", choices=["features", "features_z", "cv", "cv_z", "diag_blur", "test", "traces", "compare"], required=True)
     ap.add_argument("--official-test-audit", action="store_true", help="required for --stage test (L5, E2-type audit)")
     ap.add_argument("--rebuild-test-audit", action="store_true", help="re-run the test stage over an existing audit file (needs the Director's OK)")
     a = ap.parse_args(argv)
@@ -368,11 +378,12 @@ def main(argv: list[str] | None = None) -> None:
     p = cfg["probes_p2"]
     mdir = repo_path(cfg["paths"]["metrics_dir"])
     t0 = time.time()
-    if a.stage == "features":
+    if a.stage in ("features", "features_z"):
+        variant = "unzeroed" if a.stage == "features" else "zeroed"
         meta = load_meta()
-        ft = F.build_feature_table(meta, cfg)
+        ft = F.build_feature_table(meta, cfg, variant)
         assert not ft["basename"].isin(meta.loc[meta["role"] == "internal_test", "basename"]).any()
-        out = repo_path(p["features_parquet"])
+        out = repo_path(features_path(cfg, variant))
         out.parent.mkdir(parents=True, exist_ok=True)
         ft.to_parquet(out, index=False)
         print(f"wrote {out} {ft.shape} in {time.time() - t0:.0f}s; roles {ft['role'].value_counts().to_dict()}")
@@ -400,6 +411,12 @@ def main(argv: list[str] | None = None) -> None:
         write_metrics_json(out, run_id=f"{TEST_RUN_PREFIX}-01..{len(metrics['runs']):02d}", phase=2, task="PRB", cfg=cfg, metrics=metrics, split="official test (audit, E2-type)",
                            artifacts=[p["features_parquet"], f"reports/metrics/{p['test_predictions']}"])
         print(f"wrote {out}")
+    elif a.stage == "cv_z":
+        from btmri.audit import probes_p2_zeroed as Z
+        Z.run_cv_zeroed(cfg)
+    elif a.stage == "diag_blur":
+        from btmri.audit import probes_p2_zeroed as Z
+        Z.run_blur_diagnostics(cfg)
     else:
         from btmri.audit import probes_p2_reports as R
         (R.run_traces if a.stage == "traces" else R.run_compare)(cfg)

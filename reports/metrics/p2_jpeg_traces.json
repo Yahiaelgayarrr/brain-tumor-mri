@@ -2,8 +2,8 @@
   "run_id": "P2-PRB-003",
   "phase": 2,
   "task": "PRB",
-  "timestamp": "2026-11-25T18:41:08+02:00",
-  "git_hash": "c051bb5",
+  "timestamp": "2026-11-25T19:14:05+02:00",
+  "git_hash": "f806bf2",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -62,7 +62,17 @@
       "idempotence_sample": 20,
       "low_brain_frac": 0.2,
       "figures_dir": "reports/figures",
-      "fig_dpi": 150
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
     },
     "probes_p2": {
       "seed": 42,
@@ -72,6 +82,12 @@
       "workers": 8,
       "n_splits": 5,
       "features_parquet": "data/processed/probe_features_p2.parquet",
+      "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+      "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+      "blur_sigmas": [
+        0.5,
+        1.0
+      ],
       "criterion": {
         "binary": 0.65,
         "four_class": 0.4
@@ -91,6 +107,9 @@
       "test_json": "p2_probe_test_audit.json",
       "cv_predictions": "p2_probe_predictions_cv.parquet",
       "test_predictions": "p2_probe_predictions_official.parquet"
+    },
+    "data": {
+      "image_variant": "zeroed"
     }
   },
   "seed": 42,
@@ -669,6 +688,40 @@
         }
       }
     },
+    "zeroed_variant_dev": {
+      "statement": "blockiness is measured inside the brain mask, which zeroing never touches: identical to the unzeroed values (max abs difference over all dev rows <= 1e-6, asserted)",
+      "max_abs_diff_dev_all_rows": {
+        "blk_proj_h": 0.0,
+        "blk_proj_v": 0.0,
+        "blk_proj_all": 0.0,
+        "blk_p8_h": 0.0,
+        "blk_p8_v": 0.0,
+        "blk_p8_all": 0.0,
+        "n_brain_px": 0.0
+      },
+      "n_dev_rows_compared": 3920,
+      "cv_auc_alone_processed_zeroed_projected": {
+        "lr": {
+          "roc_auc_mean": 0.7785821817065764,
+          "roc_auc_std": 0.014487126561998055
+        },
+        "hgb": {
+          "roc_auc_mean": 0.7617111987017477,
+          "roc_auc_std": 0.01884553667134254
+        }
+      },
+      "cv_auc_with_scale_processed_zeroed_projected": {
+        "lr": {
+          "roc_auc_mean": 0.8324830554885045,
+          "roc_auc_std": 0.030585488325695766
+        },
+        "hgb": {
+          "roc_auc_mean": 0.8582988975595451,
+          "roc_auc_std": 0.01571473471647164
+        }
+      },
+      "gain_over_scale_processed_zeroed_projected": 0.03481403569739783
+    },
     "traces_survive": "partly",
     "auc_scale_only": 0.8234848618621473,
     "gain_over_scale_raw_native": 0.16904628169355185,
@@ -701,5 +754,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "6da1984a9fe784794b95716899d3fcdfd4a27435ab80f66b8f77417f6eb076e0"
+  "code_hash": "86c446dbfa2941b71065d47a462e6f1dc1aa2c35e6f7cf96b7515c51be3ea4d6"
 }
