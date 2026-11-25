@@ -137,6 +137,27 @@ the shortcut probe proves it by dropping towards chance.
 - *If it fails:* the Sub-Director may enable **background zeroing outside the dilated brain mask** [dilation 5–15 px] (must
   zero 0 tumor pixels) and re-run. If it still fails, escalate.
 - Per-image probe predictions are saved.
+**Amendment (2026-11-25, A12, P2 escalation).** After background zeroing (dilation d = 10 px, 0 tumor pixels zeroed) the
+background signal is gone (binary 0.500, 4-class 0.250), 4-class passes (0.375 / 0.356 ≤ 0.40), but binary is 0.709 / 0.702.
+The residual is the **original-resolution fingerprint**: resize-grid blockiness tracks the resize scale (corr 0.66) and is
+unrelated to raw JPEG blockiness (corr 0.017). Scale alone gives 0.781 / 0.804 binary, because the no-tumor source has a
+smaller resolution. This is intrinsic to the pixels, not a removable trace. Decision:
+1. **Criterion redefined:** the source-trace criterion covers removable traces only, i.e. background features plus 8-px
+   JPEG-grid features (passes: 0.500 / ≤ 0.537). The scale-locked projected-grid features are moved out of the criterion.
+2. **Residual shortcut documented:** the original-resolution fingerprint is reported as a known residual shortcut, quantified
+   by a **scale-only probe** (0.781 / 0.804 binary) that becomes a baseline row in P3.
+3. **Measured on the model in P3 (mandatory):**
+   - a **resolution counterfactual test** on internal-test tumor images: downscale each crop to the no-tumor median original
+     crop size, upsample back, re-predict; report the flip rate to "no tumor" and the mean change in P(no tumor), with
+     bootstrap CIs (inference only);
+   - per-class results by original-scale bin where bins are populated.
+4. **Mitigation:** resolution-randomizing training augmentation (D-010 amendment).
+5. **Background zeroing stays in the pipeline** (d = 10 px, same at inference). Gaussian blur is **not** added; a blur
+   ablation is an optional P8 extra.
+6. **Protocol deviation (L1), recorded:** d was chosen with a rule that looked at masks of all roles, including one
+   internal-test mask (train_00687_gl_co), which is why d = 10 rather than 5. Nothing was fitted or scored on internal-test
+   images, and d is a safety margin that cannot raise any score; d = 10 is kept as the more conservative value.
+   The rule is tightened in CLAUDE.md L1.
 
 ### D-005 Duplicate and near-duplicate detection   (accepted)
 **Context.** Duplicates across train/test inflate scores; BRISC deduplicated, but flips/rotations and
@@ -265,6 +286,9 @@ deep model adds.
 **Consequences.** The winner gets 5-fold CV; the loser stays at fold 0 only (cut list item 4).
 Note (D-018): horizontal flip stays — it is valid for the internal test because split groups keep copies on one side; on
 the official test it makes mirrored train↔test copies effectively "seen", which is documented, not fixed.
+Amendment (2026-11-25, A12): add a **resolution-randomizing augmentation**: downscale-then-upscale (e.g., albumentations
+`Downscale`), scale [range 0.5–1.0], p [range 0.3–0.5], train only. It weakens "sharpness ⇒ tumor"; its effect is checked by the
+D-004/A12 counterfactual test.
 **Defense explanation.** We compare a light model and a classic heavy one under identical conditions, so any
 difference is due to the architecture. The baseline ladder shows how much each step of complexity really buys.
 **Revisit if.** Both backbones underfit (train macro-F1 < 95%) → consider a larger model.
@@ -308,6 +332,8 @@ difference is due to the architecture. The baseline ladder shows how much each s
 - **Every test metric:** internal-test (headline, D-018) / official / clean-t1 / clean-t2 × per-plane; stratified bootstrap
   95% CI (1,000 resamples). The official row is always labelled "paper-comparable, leakage-affected".
 - Baseline-vs-final table. Red flag: any classification accuracy ≥ 99% needs a written leakage check.
+- (A12) Classification also reports: the scale-only probe as a baseline row; the resolution counterfactual test (flip rate to
+  "no tumor", ΔP(no tumor), CIs) on internal-test tumor images; per-class results by original-scale bin where populated.
 **Consequences.** More numbers → all generated from JSON into tables; nothing hand-typed.
 **Defense explanation.** Accuracy alone hides which classes fail. Macro-F1 weighs each class equally, sensitivity
 tells how many tumors we miss, and confidence intervals tell how much a number could move with a different

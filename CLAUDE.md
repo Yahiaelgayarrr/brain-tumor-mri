@@ -101,6 +101,9 @@ docs/, docs/phases/ documentation
   hyper-parameters, normalization statistics, temperature, thresholds or post-processing. Audits *may read* test images to
   measure overlap with train; nothing fitted may depend on them. Images in `exclusions.csv` (D-019: label conflicts +
   non-MRI) are excluded from training, dev folds, internal-test and clean sets; they appear only in the official-test row.
+  **No parameter, threshold or rule** (including preprocessing parameters such as crop margins or zeroing dilation) may be
+  chosen or checked using images, labels or masks of the internal-test or official test. Choose on dev data only; when a
+  safety property must hold for all images, report the test-side check separately, after the choice is fixed.
 - **L2 One split.** All training/validation uses `data/processed/folds.csv` (dev set only, D-006 as amended by D-018). Never
   re-split ad hoc. Fold 0 = selection fold.
 - **L3 Groups.** No duplicate cluster may span folds; a pytest asserts it. Segmentation and plane tasks reuse the same folds by basename.

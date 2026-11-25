@@ -74,6 +74,7 @@ A phase is **done** only when the Director gives ACCEPT.
 - [ ] Temperature scaling fitted on validation only; ECE before/after; reliability diagram
 - [ ] Tumor threshold chosen on validation for the target sensitivity (D-011)
 - [ ] Final evaluation on internal-test (headline) + official (paper-comparable, leakage-affected) + official clean-t1/t2: every metric in Charter §9a, per class, per plane; confusion matrices; ROC curves; binary metrics derived from the 4-class output
+- [ ] Shortcut checks (A12): scale-only probe baseline row; resolution counterfactual test on internal-test tumor images (flip rate, ΔP(no tumor), CIs); per-class results by original-scale bin where populated
 - [ ] Model C (plane classifier): test accuracy + confusion matrix
 - [ ] Any result ≥ 99% has a written leakage check in the phase report
 - [ ] Every run logged in `03_EXPERIMENTS.md`

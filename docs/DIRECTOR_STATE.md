@@ -84,6 +84,12 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   class; screen closes when a round of ≥ 50 top unreviewed candidates yields 0 new CT; no batch/filename rule; CT finding
   (≈ 67 images, 1–2 batches) is a headline data-quality result; FLAIR check moved up in P8.
 
+- **A12** (2026-11-25 ~19:35): binary source-trace probe 0.709/0.702 after zeroing; residual = original-resolution fingerprint
+  (scale-only 0.781/0.804). Criterion redefined to removable traces (bg + 8-px JPEG grid: pass); background zeroing d = 10 kept;
+  no blur; P3 must report the scale-only probe row, a resolution counterfactual test on internal-test tumor images and
+  per-scale bins; D-010 adds Downscale aug (scale 0.5–1.0, p 0.3–0.5); L1 protocol deviation (d chosen with one internal-test
+  mask) recorded, d = 10 kept; CLAUDE.md L1 tightened (no parameter chosen or checked on test images).
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
