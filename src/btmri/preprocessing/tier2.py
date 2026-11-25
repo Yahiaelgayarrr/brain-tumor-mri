@@ -25,8 +25,19 @@ from btmri.utils.seed import set_seed
 
 
 def centering_index(meta: pd.DataFrame) -> np.ndarray:
-    """Positional rows used for the centering mean: official-train images that are NOT excluded (D-019). Never a test row."""
-    idx = np.flatnonzero(((meta["split"] == "train") & ~meta["is_excluded"]).to_numpy())
+    """Positional rows used for the centering mean: official-train images not excluded by the ORIGINAL P2.1 list (D-019). Never a test row.
+
+    The mean is frozen at the 4,994 rows of P2.3: the 59 CT images excluded later (A10/A11, P2.1b) stay in the centering set
+    (they are official-train, so there is no leakage), because the tier-2 cosines, the split groups and the CT scores were all
+    computed with that mean and must not move when the exclusion list grows. Those later rows are the ``non_mri_ct`` exclusions
+    whose ``dup_cluster_t1`` is not c00260 (the original CT cluster). Without the extra columns (unit tests) it is plain
+    ``~is_excluded``.
+    """
+    ex = meta["is_excluded"].to_numpy().astype(bool)
+    if "exclusion_reason" in meta.columns and "dup_cluster_t1" in meta.columns:
+        later = ex & (meta["exclusion_reason"] == "non_mri_ct").to_numpy() & (meta["dup_cluster_t1"] != "c00260").to_numpy()
+        ex = ex & ~later
+    idx = np.flatnonzero(((meta["split"] == "train").to_numpy()) & ~ex)
     assert (meta["split"].to_numpy()[idx] == "train").all()
     return idx
 

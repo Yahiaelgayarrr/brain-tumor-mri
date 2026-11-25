@@ -15,7 +15,10 @@ exclusions:                                     # D-019 option (b)
   ct_prefixes: [train_01303, train_01384, test_00261, test_00314]
   ct_evidence: reports/metrics/p1_outlier_gallery.json
   ct_expected_cluster: c00260
-  expected: {total: 10, train: 6, test: 4, train_label_conflict: 4, train_non_mri_ct: 2, test_label_conflict: 2, test_non_mri_ct: 2}
+  # P2.1b (A10/A11): + the 63 visually confirmed CT images of configs/ct_review.yaml (verdict ct); no filename-range rule
+  ct_review_file: configs/ct_review.yaml
+  ct_scores_parquet: data/processed/ct_scores.parquet     # evidence numbers (ring, cosine, nearest), built by `make ct-screen ct-screen-r3`
+  expected: {total: 73, train: 63, test: 10, train_label_conflict: 4, train_non_mri_ct: 59, test_label_conflict: 2, test_non_mri_ct: 8}
   plane_noisy_expected: {pairs: 29, images: 43}
   # exact duplicates (D-019 item 3, local interpretation C1): official-train pool only, keep smallest `index`
   dedup:

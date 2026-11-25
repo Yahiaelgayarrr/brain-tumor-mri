@@ -5,7 +5,7 @@
 Vocabulary, in one sentence each:
 * *edge*: two images that we declare "the same subject/slice stack" (exact copy, NCC above a threshold, or CNN-feature cosine above a threshold);
 * *group*: a connected component of the edge graph (A~B and B~C put A, B, C together), found with union-find / connected components;
-* *pool*: the 4,956 official-train images that can actually enter dev folds (official train minus 6 excluded minus 38 exact duplicates);
+* *pool*: the official-train images that can actually enter dev folds (official train minus excluded minus exact-duplicate drops: 4,899 after the A10/A11 CT exclusions, 4,956 before);
 * *effective size* of a group: how many pool images (and, for the all-6,000 graph, test images) it holds. Excluded and dropped
   images still take part in the graph as **bridges**, so they cannot hide a link, but they are not counted.
 
@@ -420,6 +420,7 @@ def main() -> None:
     t0 = time.time()
     ctx = build_ctx(cfg)
     n_pool = int(ctx.pool.sum())
+    meta_ex = ctx.meta["is_excluded"].to_numpy().astype(bool)
     assert n_pool == g["pool_expected"], (n_pool, g["pool_expected"])
     limit = int(np.floor(g["max_group_frac"] * n_pool))
     assert limit == g["limit_expected"]
@@ -479,7 +480,8 @@ def main() -> None:
               "split_group_all_non_null": bool(sga.notna().all()),
               "train_only_graph_has_no_test_node": bool(ctx.is_train[graph_edges(ctx, g["split_ncc_threshold"], ctx.is_train)[0]].all()),
               "centering_rows": int(len(mats["centering_rows"])), "centering_rows_are_official_train_non_excluded": bool(
-                  (meta["split"].to_numpy()[mats["centering_rows"]] == "train").all() and not meta["is_excluded"].to_numpy()[mats["centering_rows"]].any()),
+                  (meta["split"].to_numpy()[mats["centering_rows"]] == "train").all()
+                  and not (meta["exclusion_reason"] == "label_conflict").to_numpy()[mats["centering_rows"]].any()),
               "n_train_split_groups_incl_excluded_and_dropped": int(sizes.size), "provisional": bool(g["provisional"])}
     assert checks["official_test_split_group_null"] and checks["official_train_split_group_non_null"] and checks["train_only_graph_has_no_test_node"]
     assert checks["centering_rows"] == 4994 and checks["centering_rows_are_official_train_non_excluded"] and checks["within_limit"]
@@ -500,14 +502,15 @@ def main() -> None:
     m_t2 = {"backbone": info, "input": {"size": g["tier2"]["input_size"], "channels": "grayscale replicated to 3", "normalisation": "ImageNet mean/std",
                                         "precision": "float32, TF32 off, eval mode, no grad"},
             "centering": {"mode": g["tier2"]["centering"], "n_rows": int(len(mats["centering_rows"])),
-                          "rows": "official-train images with is_excluded == False (includes the 38 exact duplicates, excludes test and the 6 excluded)",
+                          "rows": "official-train images not excluded by the ORIGINAL P2.1 list (frozen 4,994: includes the 38 exact duplicates and the 59 CT images excluded later by A10/A11; excludes test, the 4 label-conflict and the 2 c00260 train images)",
                           "mean_vector_l2_norm": mats["mean_norm"], "applied_to": "all 6,000 images, then L2-normalised"},
             "sweep": sweep_t2, "cropped_tier1": t1_block, "review_pairs": {"seed": review["seed"], "bands": review["tier2_band_sizes"], "pairs": review["tier2"]},
             "final_choice": final_choice, "pool": {"n": n_pool, "limit_2pct": limit}}
     write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p2_duplicates_tier2.json", run_id=RUN_T2, phase=2, task="SPL", cfg=cfg,
                        split="official_train_pool+all_6000", artifacts=arts, metrics=m_t2)
     m_sp = {"provisional": False, "final_set_by": "P2.3b (run P2-SPL-003); supersedes the provisional P2-SPL-002 values (NCC 0.95, tier-2 off)",
-            "pool": {"n": n_pool, "limit_2pct": limit, "definition": "official train - 6 excluded - 38 exact duplicates dropped"},
+            "pool": {"n": n_pool, "limit_2pct": limit, "n_excluded_train": int((ctx.is_train & meta_ex).sum()), "n_dedup_dropped": int((ctx.is_train & ctx.meta["dedup_drop"].to_numpy()).sum()),
+                     "definition": "official train - excluded (D-019 + A10/A11 CT) - exact duplicates dropped"},
             "ncc_sweep": sweep, "bands": bands, "baseline_random_pairs": base, "review_pairs": {"seed": review["seed"], "pairs": review["split"]},
             "final_choice": final_choice,
             "edges": "exact ∪ (raw NCC >= t) ∪ (cropped NCC >= t) ∪ (centered tier-2 cosine >= c, train-train, split_group only); t <= 0.98 contains the tier-1 union",

@@ -2,8 +2,8 @@
   "run_id": "P2-PRE-002",
   "phase": 2,
   "task": "PRE",
-  "timestamp": "2026-11-25T16:36:41+02:00",
-  "git_hash": "b197275",
+  "timestamp": "2026-11-25T17:25:31+02:00",
+  "git_hash": "cf3414d",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -26,14 +26,16 @@
       ],
       "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
       "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
       "expected": {
-        "total": 10,
-        "train": 6,
-        "test": 4,
+        "total": 73,
+        "train": 63,
+        "test": 10,
         "train_label_conflict": 4,
-        "train_non_mri_ct": 2,
+        "train_non_mri_ct": 59,
         "test_label_conflict": 2,
-        "test_non_mri_ct": 2
+        "test_non_mri_ct": 8
       },
       "plane_noisy_expected": {
         "pairs": 29,
@@ -477,8 +479,22 @@
         }
       }
     ],
+    "exclusion_categories": {
+      "label_conflict": {
+        "test/me": 1,
+        "test/pi": 1,
+        "train/me": 2,
+        "train/pi": 2
+      },
+      "non_mri_ct": {
+        "test/me": 3,
+        "test/no": 5,
+        "train/me": 3,
+        "train/no": 56
+      }
+    },
     "rows_removed_by_missing_value_handling_beyond_exclusions": 0,
-    "statement": "Nothing is dropped for missing or corrupt data beyond the 10 D-019 exclusions (label conflicts and non-MRI CT); unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json).",
+    "statement": "Nothing is dropped for missing or corrupt data beyond the 73 D-019 exclusions (6 label conflicts, 67 non-MRI CT incl. A10/A11); unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json).",
     "total_true_missing_cells_p1": 0
   },
   "artifacts": [
@@ -491,5 +507,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "92d5da48488b94c31c9b7ce1c3d4d651338049acfa58ad1477c119a3baf7f980"
+  "code_hash": "0cafbb390731636cbcedc5d31f46b7e7585865ed68881bc1ecdd593da48b9128"
 }

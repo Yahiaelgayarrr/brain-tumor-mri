@@ -21,14 +21,44 @@ def excl():
     return pd.read_csv(PROC / "exclusions.csv")
 
 
-def test_exclusions_ten_unique_valid_rows(meta, excl):
-    assert len(excl) == 10 and excl["basename"].is_unique
+def test_exclusions_73_unique_valid_rows(meta, excl):
+    assert len(excl) == 73 and excl["basename"].is_unique
     assert set(excl["reason"]) <= {"label_conflict", "non_mri_ct"}
     assert excl["basename"].isin(meta["basename"]).all()
-    assert (excl["split"] == "train").sum() == 6 and (excl["split"] == "test").sum() == 4
-    assert excl.groupby(["split", "reason"]).size().to_dict() == {("test", "label_conflict"): 2, ("test", "non_mri_ct"): 2,
-                                                                  ("train", "label_conflict"): 4, ("train", "non_mri_ct"): 2}
+    assert (excl["split"] == "train").sum() == 63 and (excl["split"] == "test").sum() == 10
+    assert excl.groupby(["split", "reason"]).size().to_dict() == {("test", "label_conflict"): 2, ("test", "non_mri_ct"): 8,
+                                                                  ("train", "label_conflict"): 4, ("train", "non_mri_ct"): 59}
     assert excl["evidence"].str.len().gt(0).all()
+
+
+def test_every_ct_verdict_is_excluded_and_nothing_else(meta, excl):
+    import yaml
+    rev = pd.DataFrame(yaml.safe_load(repo_path(CFG["exclusions"]["ct_review_file"]).read_text())["reviews"])
+    ct = set(rev.loc[rev["verdict"] == "ct", "basename"])
+    ref = set(rev.loc[rev["verdict"] == "ref_excluded", "basename"])
+    ct_rows = set(excl.loc[excl["reason"] == "non_mri_ct", "basename"])
+    assert len(ct) == 63 and ct_rows == ct | ref and len(ref) == 4
+    new = excl[excl["basename"].isin(ct)]
+    assert new["evidence"].str.contains(r"configs/ct_review.yaml; round=[12]; tile=[CD]\d+; figure=p2_ct_candidates.*\.png; ring=\d\.\d\d; cos_confirmed=\d\.\d\d; nearest=brisc2025_").all()
+    assert not rev.loc[rev["verdict"] == "not_ct", "basename"].isin(excl["basename"]).any()   # a not_ct verdict is never excluded
+
+
+def test_no_dedup_keeper_is_excluded(meta):
+    keepers = meta[meta["dedup_group"].notna() & ~meta["dedup_drop"]]
+    assert len(keepers) > 0 and not keepers["is_excluded"].any()
+    assert not meta.loc[meta["dedup_drop"], "dedup_kept_basename"].isin(meta.loc[meta["is_excluded"], "basename"]).any()
+
+
+def test_exclusion_rule_does_not_use_filename_indices():
+    import inspect
+    src = inspect.getsource(ex.ct_review_rows)
+    assert not any(k in src for k in ("\"index\"", "file_index", "range(", ".between("))   # A11 condition 3: no filename-range rule
+
+
+def test_split_group_hashes_unchanged_by_exclusions(meta):
+    from btmri.preprocessing.split_groups_all import col_hash
+    frozen = load_config("configs/splits.yaml")["ct_screen"]["frozen_group_hashes"]
+    assert col_hash(meta["split_group"]) == frozen["split_group"] and col_hash(meta["split_group_all"]) == frozen["split_group_all"]
 
 
 def test_metadata_columns_and_flags(meta, excl):

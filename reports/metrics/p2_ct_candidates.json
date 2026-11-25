@@ -86591,6 +86591,299 @@
           }
         ]
       }
+    },
+    "closure": {
+      "run_id": "P2-AUD-004",
+      "task": "P2.1b",
+      "closed": true,
+      "rule": "A11 closure rule: review rounds of the next >= 50 highest-scoring unreviewed candidates (class-blind) until a round yields 0 new confirmed CT; per-round yield reported; no filename-range rule (A11 condition 3).",
+      "yield_table": [
+        {
+          "round": 1,
+          "n_reviewed": 54,
+          "n_new_ct": 45,
+          "ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07",
+            "C08",
+            "C09",
+            "C10",
+            "C11",
+            "C12",
+            "C13",
+            "C14",
+            "C15",
+            "C20",
+            "C21",
+            "C22",
+            "C23",
+            "C24",
+            "C25",
+            "C26",
+            "C27",
+            "C28",
+            "C29",
+            "C30",
+            "C31",
+            "C32",
+            "C33",
+            "C34",
+            "C35",
+            "C36",
+            "C37",
+            "C38",
+            "C39",
+            "C41",
+            "C42",
+            "C43",
+            "C44",
+            "C45",
+            "C46",
+            "C51",
+            "C52",
+            "C53",
+            "C54"
+          ],
+          "verdicts": {
+            "ct": 45,
+            "not_ct": 5,
+            "ref_excluded": 4
+          },
+          "basenames_new_ct": [
+            "brisc2025_train_02560_no_ax_t1.jpg",
+            "brisc2025_train_02592_no_ax_t1.jpg",
+            "brisc2025_train_02628_no_ax_t1.jpg",
+            "brisc2025_train_02662_no_ax_t1.jpg",
+            "brisc2025_train_02691_no_ax_t1.jpg",
+            "brisc2025_train_02692_no_ax_t1.jpg",
+            "brisc2025_train_02731_no_ax_t1.jpg",
+            "brisc2025_train_02732_no_ax_t1.jpg",
+            "brisc2025_train_02744_no_ax_t1.jpg",
+            "brisc2025_train_02756_no_ax_t1.jpg",
+            "brisc2025_train_02788_no_ax_t1.jpg",
+            "brisc2025_train_02805_no_ax_t1.jpg",
+            "brisc2025_train_02807_no_ax_t1.jpg",
+            "brisc2025_train_02813_no_ax_t1.jpg",
+            "brisc2025_train_02828_no_ax_t1.jpg",
+            "brisc2025_train_02802_no_ax_t1.jpg",
+            "brisc2025_train_02568_no_ax_t1.jpg",
+            "brisc2025_test_00596_no_ax_t1.jpg",
+            "brisc2025_train_02812_no_ax_t1.jpg",
+            "brisc2025_train_02780_no_ax_t1.jpg",
+            "brisc2025_train_02769_no_ax_t1.jpg",
+            "brisc2025_train_02782_no_ax_t1.jpg",
+            "brisc2025_train_02763_no_ax_t1.jpg",
+            "brisc2025_train_02652_no_ax_t1.jpg",
+            "brisc2025_train_02570_no_ax_t1.jpg",
+            "brisc2025_test_00266_me_ax_t1.jpg",
+            "brisc2025_train_01252_me_ax_t1.jpg",
+            "brisc2025_train_02571_no_ax_t1.jpg",
+            "brisc2025_train_02753_no_ax_t1.jpg",
+            "brisc2025_train_02717_no_ax_t1.jpg",
+            "brisc2025_train_02670_no_ax_t1.jpg",
+            "brisc2025_train_02711_no_ax_t1.jpg",
+            "brisc2025_train_02758_no_ax_t1.jpg",
+            "brisc2025_train_02545_no_ax_t1.jpg",
+            "brisc2025_test_00605_no_ax_t1.jpg",
+            "brisc2025_train_02787_no_ax_t1.jpg",
+            "brisc2025_train_02773_no_ax_t1.jpg",
+            "brisc2025_train_02660_no_ax_t1.jpg",
+            "brisc2025_train_02733_no_ax_t1.jpg",
+            "brisc2025_train_02817_no_ax_t1.jpg",
+            "brisc2025_train_02740_no_ax_t1.jpg",
+            "brisc2025_train_02811_no_ax_t1.jpg",
+            "brisc2025_train_02694_no_ax_t1.jpg",
+            "brisc2025_train_02673_no_ax_t1.jpg",
+            "brisc2025_train_02640_no_ax_t1.jpg"
+          ]
+        },
+        {
+          "round": 2,
+          "n_reviewed": 105,
+          "n_new_ct": 18,
+          "ids": [
+            "D01",
+            "D02",
+            "D03",
+            "D04",
+            "D05",
+            "D06",
+            "D07",
+            "D08",
+            "D09",
+            "D10",
+            "D11",
+            "D12",
+            "D13",
+            "D15",
+            "D23",
+            "D24",
+            "D25",
+            "D38"
+          ],
+          "verdicts": {
+            "not_ct": 87,
+            "ct": 18
+          },
+          "basenames_new_ct": [
+            "brisc2025_train_02800_no_ax_t1.jpg",
+            "brisc2025_train_02702_no_ax_t1.jpg",
+            "brisc2025_train_02643_no_ax_t1.jpg",
+            "brisc2025_train_02651_no_ax_t1.jpg",
+            "brisc2025_train_02655_no_ax_t1.jpg",
+            "brisc2025_train_02683_no_ax_t1.jpg",
+            "brisc2025_train_02548_no_ax_t1.jpg",
+            "brisc2025_train_02690_no_ax_t1.jpg",
+            "brisc2025_train_02682_no_ax_t1.jpg",
+            "brisc2025_test_00604_no_ax_t1.jpg",
+            "brisc2025_test_00602_no_ax_t1.jpg",
+            "brisc2025_train_02645_no_ax_t1.jpg",
+            "brisc2025_train_02818_no_ax_t1.jpg",
+            "brisc2025_train_02636_no_ax_t1.jpg",
+            "brisc2025_train_02627_no_ax_t1.jpg",
+            "brisc2025_train_02776_no_ax_t1.jpg",
+            "brisc2025_test_00601_no_ax_t1.jpg",
+            "brisc2025_train_02559_no_ax_t1.jpg"
+          ]
+        },
+        {
+          "round": 3,
+          "n_reviewed": 160,
+          "n_new_ct": 0,
+          "ids": [],
+          "verdicts": {
+            "not_ct": 160
+          },
+          "basenames_new_ct": []
+        }
+      ],
+      "unreviewed_round3_candidates": 562,
+      "final_counts_by_split_class_incl_c00260": {
+        "test/me": 3,
+        "test/no": 5,
+        "train/me": 3,
+        "train/no": 56
+      },
+      "n_confirmed_total": 67,
+      "n_new_ct_to_exclude": 63,
+      "a11_limit_10pct_check": [
+        {
+          "class": "gl",
+          "split": "train",
+          "n_ct": 0,
+          "population": 1147,
+          "pct": 0.0,
+          "within_10pct": true
+        },
+        {
+          "class": "me",
+          "split": "train",
+          "n_ct": 3,
+          "population": 1329,
+          "pct": 0.22573363431151242,
+          "within_10pct": true
+        },
+        {
+          "class": "pi",
+          "split": "train",
+          "n_ct": 0,
+          "population": 1457,
+          "pct": 0.0,
+          "within_10pct": true
+        },
+        {
+          "class": "no",
+          "split": "train",
+          "n_ct": 56,
+          "population": 1067,
+          "pct": 5.248359887535146,
+          "within_10pct": true
+        },
+        {
+          "class": "gl",
+          "split": "test",
+          "n_ct": 0,
+          "population": 254,
+          "pct": 0.0,
+          "within_10pct": true
+        },
+        {
+          "class": "me",
+          "split": "test",
+          "n_ct": 3,
+          "population": 306,
+          "pct": 0.9803921568627451,
+          "within_10pct": true
+        },
+        {
+          "class": "pi",
+          "split": "test",
+          "n_ct": 0,
+          "population": 300,
+          "pct": 0.0,
+          "within_10pct": true
+        },
+        {
+          "class": "no",
+          "split": "test",
+          "n_ct": 5,
+          "population": 140,
+          "pct": 3.5714285714285716,
+          "within_10pct": true
+        },
+        {
+          "class": "gl",
+          "split": "all",
+          "n_ct": 0,
+          "population": 1401,
+          "pct": 0.0,
+          "within_10pct": true
+        },
+        {
+          "class": "me",
+          "split": "all",
+          "n_ct": 6,
+          "population": 1635,
+          "pct": 0.3669724770642202,
+          "within_10pct": true
+        },
+        {
+          "class": "pi",
+          "split": "all",
+          "n_ct": 0,
+          "population": 1757,
+          "pct": 0.0,
+          "within_10pct": true
+        },
+        {
+          "class": "no",
+          "split": "all",
+          "n_ct": 61,
+          "population": 1207,
+          "pct": 5.0538525269262635,
+          "within_10pct": true
+        }
+      ],
+      "a11_limit_pct": 10.0,
+      "closure_statement": "round 3 (160 highest-cosine unreviewed candidates, all classes) yielded 0 new CT, so the screen is closed; 562 lower-scoring round-3 candidates (cosine < 0.54) stay unreviewed"
+    },
+    "closure_provenance": {
+      "run_id": "P2-AUD-004",
+      "timestamp": "2026-11-25T17:24:45+02:00",
+      "git_hash": "cf3414d",
+      "git_dirty": true,
+      "seed": 42,
+      "env": {
+        "python": "3.11.18",
+        "torch": "2.15.0+cu132",
+        "cuda": "13.2",
+        "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+      }
     }
   },
   "artifacts": [

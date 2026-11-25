@@ -1,4 +1,4 @@
-"""P2.1 (D-019, D-005, D-018): exclusions list, plane_label_noisy flag, exact-duplicate drop flags, missing-value actions.
+"""P2.1 / P2.1b (D-019 + A10/A11, D-005, D-018): exclusions list, plane_label_noisy flag, exact-duplicate drop flags, missing-value actions.
 
 ``python -m btmri.preprocessing.exclusions --config configs/preprocess.yaml``
 
@@ -20,6 +20,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import yaml
 from PIL import Image
 
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
@@ -59,6 +60,7 @@ def build_exclusions(meta: pd.DataFrame, cfg: dict) -> pd.DataFrame:
         r = mi.loc[b]
         rows.append(dict(basename=b, split=r["split"], class_code=r["class_code"], plane_code=r["plane_code"], reason="non_mri_ct",
                          evidence=f"{ex['ct_evidence']}; cluster={cl}"))
+    rows += ct_review_rows(meta, cfg, {r["basename"] for r in rows})
     df = pd.DataFrame(rows, columns=EXCL_COLS).sort_values(["split", "reason", "basename"], ascending=[False, True, True]).reset_index(drop=True)
     e = ex["expected"]
     got = {"total": len(df), "train": int((df.split == "train").sum()), "test": int((df.split == "test").sum())}
@@ -68,6 +70,44 @@ def build_exclusions(meta: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     if not df["basename"].is_unique or any(got[k] != v for k, v in e.items()):
         raise Stop(f"exclusion counts {got} != expected {e}")
     return df
+
+
+def review_figure(round_: int, tile: str) -> str:
+    """Gallery figure that shows a reviewed tile: C -> p2_ct_candidates.png, D01-D80 -> _r2, D81+ -> _r2b, E01-E80 -> _r3, E81+ -> _r3b."""
+    if round_ == 1:
+        return "p2_ct_candidates.png"
+    k = int(tile[1:])
+    return f"p2_ct_candidates_r{round_}{'' if k <= 80 else 'b'}.png"
+
+
+def ct_review_rows(meta: pd.DataFrame, cfg: dict, already: set[str]) -> list[dict]:
+    """A10/A11: every image with verdict `ct` in configs/ct_review.yaml -> reason non_mri_ct, with per-image evidence.
+
+    Selection is only the visual verdict (no filename-range rule, A11 condition 3). The numbers in the evidence string come from
+    ct_scores.parquet (class-blind scores); a basename that is already excluded (c00260, label conflict) is a STOP.
+    """
+    ex = cfg["exclusions"]
+    rev = pd.DataFrame(yaml.safe_load(repo_path(ex["ct_review_file"]).read_text())["reviews"])
+    if not rev["basename"].is_unique:
+        raise Stop("duplicate basename in ct_review.yaml")
+    ct = rev[rev["verdict"] == "ct"]
+    miss = set(ct["basename"]) - set(meta["basename"])
+    both = set(ct["basename"]) & already
+    if miss or both:
+        raise Stop(f"ct verdicts not in metadata: {sorted(miss)}; already excluded (c00260/label conflict): {sorted(both)}")
+    sc_path = repo_path(ex["ct_scores_parquet"])
+    if not sc_path.exists():
+        raise Stop(f"{ex['ct_scores_parquet']} missing: run `make ct-screen ct-screen-r3` first (evidence source)")
+    sc = pd.read_parquet(sc_path).set_index("basename")
+    mi = meta.set_index("basename")
+    rows = []
+    for r in ct.itertuples():
+        s = sc.loc[r.basename]
+        rows.append(dict(basename=r.basename, split=mi.at[r.basename, "split"], class_code=mi.at[r.basename, "class_code"], plane_code=mi.at[r.basename, "plane_code"],
+                         reason="non_mri_ct",
+                         evidence=f"{ex['ct_review_file']}; round={r.round}; tile={r.tile}; figure={review_figure(int(r.round), r.tile)}; "
+                                  f"ring={s['ring']:.2f}; cos_confirmed={s['max_cos_confirmed']:.2f}; nearest={s['nearest_confirmed']}"))
+    return rows
 
 
 # ---------------------------------------------------------------- plane_label_noisy
@@ -189,6 +229,30 @@ def dedup_flags(meta: pd.DataFrame, pix: list[str], excluded: pd.Series, cfg: di
     return pd.concat([m[["basename"]], out], axis=1).set_index("basename"), {"info": info, "dropped": dropped}
 
 
+def dedup_resolution(old: pd.DataFrame, new: pd.DataFrame) -> list[dict]:
+    """Exact-duplicate groups of the previous run that contain a newly excluded image, and how the new run resolved them.
+
+    Rule (P2.1b): exclusion wins; the remaining non-excluded members form the group and the smallest `index` is the keeper. A group
+    left with a single member is no longer a duplicate group (nothing to drop).
+    """
+    if "dedup_group" not in old.columns:
+        return []
+    out = []
+    now_ex = set(new.loc[new["is_excluded"], "basename"])
+    o = old[old["dedup_group"].notna()]
+    for gid, g in o.groupby("dedup_group"):
+        hit = sorted(set(g["basename"]) & now_ex)
+        if not hit:
+            continue
+        rest = g[~g["basename"].isin(now_ex)]
+        nw = new.set_index("basename").loc[rest["basename"]]
+        out.append({"old_group": gid, "members": g["basename"].tolist(), "newly_excluded": hit, "old_keeper": g.loc[~g["dedup_drop"], "basename"].tolist(),
+                    "remaining_members": rest["basename"].tolist(), "new_groups": sorted(set(nw["dedup_group"].dropna())),
+                    "new_keeper": nw.index[~nw["dedup_drop"] & nw["dedup_group"].notna()].tolist(),
+                    "resolution": "exclusion wins; group dissolved (single member left)" if len(rest) < 2 else "exclusion wins; remaining members regrouped, keeper = min index"})
+    return out
+
+
 # ---------------------------------------------------------------- missing-value actions
 ACTIONS = {
     "label_conflict_same_picture_two_labels": ("excluded (exclusions.csv)", "label_conflict"),
@@ -219,8 +283,11 @@ def missing_actions(cfg: dict, excl: pd.DataFrame, meta: pd.DataFrame) -> dict:
                                                   "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
                                                   if pct < 5.0 else ">= 5%: rubric forbids deletion; action above")}})
     n_removed = len(excl)
-    return {"categories": rows, "rows_removed_by_missing_value_handling_beyond_exclusions": 0,
-            "statement": f"Nothing is dropped for missing or corrupt data beyond the {n_removed} D-019 exclusions (label conflicts and non-MRI CT); "
+    ct = excl[excl["reason"] == "non_mri_ct"]
+    return {"categories": rows,
+            "exclusion_categories": {"label_conflict": {f"{s}/{c}": int(v) for (s, c), v in excl[excl["reason"] == "label_conflict"].groupby(["split", "class_code"]).size().items()},
+                                     "non_mri_ct": {f"{s}/{c}": int(v) for (s, c), v in ct.groupby(["split", "class_code"]).size().items()}}, "rows_removed_by_missing_value_handling_beyond_exclusions": 0,
+            "statement": f"Nothing is dropped for missing or corrupt data beyond the {n_removed} D-019 exclusions ({len(excl) - len(ct)} label conflicts, {len(ct)} non-MRI CT incl. A10/A11); "
                          "unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json).",
             "total_true_missing_cells_p1": p1["total_true_missing_cells"]}
 
@@ -235,6 +302,7 @@ def load_json(p: Path) -> dict:
 def run(cfg: dict) -> dict:
     meta_path = repo_path(cfg["paths"]["metadata_parquet"])
     meta = pd.read_parquet(meta_path)
+    old_meta = meta[["basename", "dedup_group", "dedup_drop"]].copy() if "dedup_group" in meta.columns else pd.DataFrame()
     later = meta[[c for c in meta.columns[N_P1_COLS:] if c not in NEW_COLS]]   # columns added by later P2 tasks stay in place after ours
     meta = meta.iloc[:, :N_P1_COLS]                                          # idempotent: our six columns are rebuilt below
     if meta.shape != (6000, N_P1_COLS) or any(c in NEW_COLS for c in meta.columns):
@@ -258,7 +326,10 @@ def run(cfg: dict) -> dict:
     out.to_parquet(meta_path, index=False)
     chk = pd.read_parquet(meta_path)
     assert len(chk) == 6000 and list(chk.columns[N_P1_COLS:N_P1_COLS + len(NEW_COLS)]) == NEW_COLS
-    return {"meta": chk, "excl": excl, "noisy": noisy_rep, "dedup": dres, "pix_n_unique": len(set(pix))}
+    res = dedup_resolution(old_meta, chk) if len(old_meta) else []
+    pool_hash = chk.assign(_p=pix).groupby("_p")["basename"].apply(list)
+    twins = [{"excluded": b, "same_pixels_as": [o for o in pool_hash[pix[i]] if o != b]} for i, b in enumerate(chk["basename"]) if chk["is_excluded"].iat[i] and len(pool_hash[pix[i]]) > 1]
+    return {"meta": chk, "excl": excl, "noisy": noisy_rep, "dedup": dres, "pix_n_unique": len(set(pix)), "dedup_resolution": res, "excluded_with_pixel_twin": twins}
 
 
 def arithmetic(meta: pd.DataFrame) -> dict:
@@ -280,7 +351,7 @@ def main() -> None:
     try:
         r = run(cfg)
     except Stop as e:
-        print(f"===== QUESTION =====\nTASK: P2.1\nBLOCKER: {e}\n====================")
+        print(f"===== QUESTION =====\nTASK: P2.1b\nBLOCKER: {e}\n====================")
         sys.exit(2)
     meta, dres = r["meta"], r["dedup"]
     ar = arithmetic(meta)
@@ -297,7 +368,10 @@ def main() -> None:
         **dres["info"], "n_dropped": len(d), "dropped_per_class_plane": per, "dropped_pairs": d.to_dict("records"), "arithmetic": ar,
         "plane_label_noisy_overlap_with_dropped": int(meta.loc[meta["dedup_drop"], "plane_label_noisy"].sum()),
         "exclusions": {"n": len(r["excl"]), "per_split_reason": {f"{s}/{k}": int(v) for (s, k), v in r["excl"].groupby(["split", "reason"]).size().items()}},
-        "plane_label_noisy": r["noisy"]})
+        "plane_label_noisy": r["noisy"],
+        "p2_1b_exclusion_change": {"groups_touching_a_newly_excluded_image": r["dedup_resolution"], "n_groups_touching": len(r["dedup_resolution"]),
+                                   "excluded_images_with_an_exact_pixel_twin_anywhere": r["excluded_with_pixel_twin"],
+                                   "rule": "exclusion wins; remaining members regroup, keeper = smallest index"}})
     write_metrics_json(mdir / "p2_missing_actions.json", run_id="P2-PRE-002", phase=2, task="PRE", cfg=cfg, split="all", artifacts=arts,
                        metrics=missing_actions(cfg, r["excl"], meta))
     print("exclusions:", len(r["excl"]), "| plane_label_noisy:", int(meta["plane_label_noisy"].sum()))

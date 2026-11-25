@@ -35,7 +35,7 @@ def render() -> str:
       f"limit-rule branch fired: **{fc['limit_rule_branch_fired']}**. Chosen by the Sub-Director after visual review of `p2_split_pairs_review.png` and "
       f"`p2_tier2_pairs_review.png` (verdict text stored in `configs/splits.yaml` → `groups.decision_evidence`). All numbers below are generated from "
       f"`{J_T2}` and `{J_SP}` by `btmri.preprocessing.split_groups_docs`.")
-    w(f"Pool for the 2% limit: {s['pool']['n']} images (official train − 6 excluded − 38 exact duplicates) → limit **{s['pool']['limit_2pct']}** images. "
+    w(f"Pool for the 2% limit: {s['pool']['n']} images (official train − {s['pool']['n_excluded_train']} excluded − {s['pool']['n_dedup_dropped']} exact duplicates) → limit **{s['pool']['limit_2pct']}** images. "
       "Group size = pool images in the group (+ official-test images in the all-6,000 graph); excluded and dropped images only act as bridges. "
       "`split_group` uses official-train images only (C2); `split_group_all` uses all 6,000 and serves clean-t2 and the official-test cluster bootstrap only. "
       "A split-grouping pair at threshold t is raw NCC ≥ t **or** cropped NCC ≥ t (C4).\n")
@@ -92,6 +92,15 @@ def render() -> str:
             lk = r["test_images_linked_to_train"]
             w(f"| {lab} | {r['largest_group_images']} | {lk['n']}/{lk['denominator']} ({lk['pct']:.1f}%) | " + " | ".join(f"{lk['per_class'][c]['n']}/{lk['per_class'][c]['denominator']}" for c in ("gl", "me", "pi", "no")) + " |")
         w(f"\nOfficial-test images with no train image in their `split_group_all` (clean-t2 basis, before the CT exclusions): {t3['clean_t2_test_images_before']} → {t3['clean_t2_test_images_after']} (per class after: {t3['clean_t2_per_class_after']}).\n")
+    t5 = s.get("after_a11_exclusions")
+    if t5:
+        b5, a5 = t5["before_exclusions"], t5["after_exclusions"]
+        w(f"**P2.1b: pool after the A10/A11 CT exclusions** (run {t5['run_id']}, `{J_SP}` → `metrics.after_a11_exclusions`). Edges unchanged, `split_group` / `split_group_all` byte-identical to P2.3c "
+          f"(sha256 `{t5['split_group_sha256'][:12]}…` / `{t5['split_group_all_sha256'][:12]}…`; excluded images stay bridges).\n")
+        w("| Pool | images | 2% limit | largest group | % pool non-singleton | within limit |\n|---|---|---|---|---|---|")
+        for lab, r in (("before (10 exclusions)", b5), ("after (73 exclusions)", a5)):
+            w(f"| {lab} | {r['pool']} | {r['limit_2pct']} | {r['largest_group_pool_images']} ({r['largest_group_pct_of_pool']:.2f}%) | {r['pool_pct_in_non_singleton_groups']:.2f}% | {r['within_limit']} |")
+        w("")
     mx = s["mixed_class_groups"]
     w(f"Groups that contain more than one tumor class: {mx['n_groups_with_more_than_one_class']} ({mx['pool_images_in_them']} pool images; {mx['n_mixed_groups_ncc_only']} without tier-2): they arise from the few cross-class NCC links, never from tier-2.\n")
     w("**The 5 largest `split_group`s** (`p2_split_groups.json` → `metrics.five_largest_groups`; pool images):\n")
@@ -102,7 +111,7 @@ def render() -> str:
     lg = s["largest_group"]
     w(f"\nLargest group {lg['split_group']}: {lg['pool_images']} images, classes {lg['classes']}, planes {lg['planes']}.\n")
     w("**Tier-2** (timm `resnet50`, weight tag `" + str(t["backbone"]["weight_tag"]) + "`, frozen, GAP 2048-d, 256² input, grayscale ×3, ImageNet mean/std; "
-      f"centering mean over {t['centering']['n_rows']} official-train non-excluded images, then L2-normalised). Centered cosine, `{J_T2}` → `metrics.sweep.rows.centered`:\n")
+      f"centering mean over {t['centering']['n_rows']} official-train images (frozen set, see `tier2.centering_index`), then L2-normalised). Centered cosine, `{J_T2}` → `metrics.sweep.rows.centered`:\n")
     w(f"| cosine c | pool-pool pairs | added beyond NCC ≥ 0.93 | added cross-class | added cross-plane | largest group, tier-2 alone | largest group, NCC {fc['split_ncc_threshold']} ∪ tier-2 |\n|---|---|---|---|---|---|---|")
     for r in t["sweep"]["rows"]["centered"]:
         w(f"| {r['cosine']:.2f} | {r['n_pairs_pool_pool']} | {r['n_pairs_added_beyond_ncc_0.93']} | {pct(r['added_cross_class_share'])} | {pct(r['added_cross_plane_share'])} | "
@@ -126,34 +135,70 @@ def render() -> str:
 
 
 def render_ct() -> str:
-    """Section 9.3b from p2_ct_candidates.json: run P2-AUD-003 (current) with the P2-AUD-002 history kept inside. Evidence only; no exclusion."""
+    """Section 9.3b from p2_ct_candidates.json: run P2-AUD-004 closure block (final), with P2-AUD-003/002 history inside."""
     d = json.loads(repo_path(J_CT).read_text())
     c, h = d["metrics"], d["metrics"]["history_P2-AUD-002"]["metrics"]["summary"]
-    sm = c["summary"]
-    a10 = sm["a10_five_percent_stop"]
-    L = [BEGIN_CT, "### 9.3b Class-blind CT screen (D-019 A10): rounds 1-2 done, round 3 evidence, Director escalation pending",
-         f"Runs P2-AUD-002 (round 1 → round-2 gallery) and {d['run_id']} (round 2 verdicts → round-3 gallery), `{J_CT}`, verdicts in `configs/ct_review.yaml`, scores in "
-         f"`data/processed/ct_scores.parquet` (all {sm['n_images']:,} images, every class, train and test; full table in `metrics.all_images`). **Nothing is excluded** "
-         f"(`exclusions.csv` unchanged, {sm['exclusions_rows']} rows).\n",
-         f"**Round 1** (Sub-Director, `p2_ct_candidates.png`, 54 tiles): {h['round1_verdicts']}; confirmed CT by split / class {h['confirmed_ct_by_split_class']}. "
-         f"**Round 2** (Sub-Director, `p2_ct_candidates_r2.png` / `_r2b.png`, {h['n_round2_candidates']} tiles D01…): {sm['round2_verdicts']}; confirmed CT by split / class {sm['round2_ct_by_split_class']}.\n",
-         "| Cumulative confirmed CT incl. the 4 c00260 images | n |\n|---|---|"]
-    for k, v in sorted(sm["cumulative_confirmed_by_split_class_incl_c00260"].items()):
+    sm, cl = c["summary"], c["closure"]
+    ef = _load(J_EF)
+    L = [BEGIN_CT, "### 9.3b Class-blind CT screen (D-019 A10/A11): closed, 73 exclusions applied",
+         f"Runs P2-AUD-002 (round 1), P2-AUD-003 (rounds 2-3), {cl['run_id']} (closure), `{J_CT}`; verdicts in `configs/ct_review.yaml`, scores in `data/processed/ct_scores.parquet` "
+         f"(all {sm['n_images']:,} images, every class, train and test; full table in `metrics.all_images`). Selection is by per-image visual verdict only; no filename-range rule (A11 condition 3). "
+         "Exclusions were applied in P2.1b (`exclusions.csv`, reason `non_mri_ct`, per-image evidence = round, tile, figure, ring score, cosine, nearest confirmed).\n",
+         f"**Closure table.** {cl['rule']}\n", "| Round | reviewed | new CT | ids of new CT |\n|---|---|---|---|"]
+    for t in cl["yield_table"]:
+        ids = ", ".join(t["ids"]) if len(t["ids"]) < 20 else f"{t['ids'][0]}…{t['ids'][-1]} ({len(t['ids'])} tiles)"
+        L.append(f"| {t['round']} | {t['n_reviewed']} | {t['n_new_ct']} | {ids or '—'} |")
+    L.append(f"\n{cl['closure_statement']}.\n")
+    L.append("| Confirmed CT incl. the 4 c00260 images | n |\n|---|---|")
+    for k, v in sorted(cl["final_counts_by_split_class_incl_c00260"].items()):
         L.append(f"| {k} | {v} |")
-    L.append(f"\n**A10 5% stop:** train no-tumor CT = {a10['train_no_tumor_ct_confirmed']} vs limit {a10['limit_train_no_tumor']} → exceeded = **{a10['limit_exceeded']}**; {a10['action']}.\n")
-    L.append(f"**Round 3** (not an exclusion step). Cosine = centered tier-2 cosine to the nearest of the {sm['confirmed_used_for_cosine']} confirmed images (self excluded; centering rows {sm['centering_rows']}). "
-             f"Rule: {sm['round3_rule']}: {sm['n_round3_candidates']} candidates, {sm['n_round3_shown']} shown in `p2_ct_candidates_r3.png` (E01–E80) and `_r3b.png`, {sm['n_round3_unshown']} unshown. "
-             f"By split / class: {sm['round3_by_split_class']}.\n")
-    L.append("| Round-3 cosine bin | candidates |\n|---|---|")
-    for k, v in sm["round3_cos_bins"].items():
-        L.append(f"| {k} | {v} |")
-    L.append("\n| Confirmed CT (67) filename indices, for transparency only | n | min | max |\n|---|---|---|---|")
-    for k, v in sm["confirmed_ct_filename_index_ranges_incl_c00260"].items():
-        L.append(f"| {k} | {v['n']} | {v['min']} | {v['max']} |")
-    L.append("\nThe full sorted index lists are in the JSON (`summary.confirmed_ct_filename_index_ranges_incl_c00260`).\n")
-    L.append("**Captions.** `p2_ct_candidates_r2.png` / `_r2b.png` — round-2 candidates D01…, sorted by cosine to the round-1 confirmed set. `p2_ct_candidates_r3.png` / `_r3b.png` — round-3 candidates E01…, sorted by cosine "
-             "to all 67 confirmed CT; red title = official-test, line under tile = cosine. `p2_largest_groups.png` — members of g00007 and g00029.")
+    L.append(f"| **total** | **{cl['n_confirmed_total']}** |")
+    L.append(f"\n**A11 limit (≤ {cl['a11_limit_pct']:.0f}% of any class):** " + "; ".join(f"{r['split']}/{r['class']} {r['n_ct']}/{r['population']} = {r['pct']:.2f}%" for r in cl["a11_limit_10pct_check"] if r["n_ct"]) +
+             f" — all within limit = {all(r['within_10pct'] for r in cl['a11_limit_10pct_check'])}.\n")
+    L.append(f"**Class-share effect** (`{J_EF}`): no-tumor share of the train side {ef['before_all_official_train']['per_class']['no']['pct']:.2f}% → {ef['after_pool']['per_class']['no']['pct']:.2f}% "
+             f"(pool {ef['after_pool']['n']} images); projected internal-test min {ef['projected_internal_test_per_class']['min_per_class']:.1f} per class.\n")
+    L.append("**Observation only (not a selection rule).** The confirmed CT images lie in contiguous filename ranges, consistent with one or two CT batches in the release: " +
+             "; ".join(f"{k}: {v['n']} images, indices {v['min']}–{v['max']}" for k, v in sm["confirmed_ct_filename_index_ranges_incl_c00260"].items()) + ". Full sorted lists in the JSON.\n")
+    L.append(f"**Round 1** (`p2_ct_candidates.png`): {h['round1_verdicts']}. **Round 2** (`p2_ct_candidates_r2.png` / `_r2b.png`, {h['n_round2_candidates']} tiles): {sm['round2_verdicts']}. "
+             f"**Round 3** (`p2_ct_candidates_r3.png` / `_r3b.png`, tiles E01–E160 of {sm['n_round3_candidates']} candidates with cosine ≥ 0.40): 0 CT; cosine bins {sm['round3_cos_bins']}; {sm['n_round3_unshown']} lower-scoring candidates unreviewed.\n")
+    L.append("**Captions.** `p2_ct_candidates*.png` — numbered tiles of the processed 256² images with class-plane, ring score and cosine to the nearest confirmed CT (C = round 1, D = round 2, E = round 3); red title = official-test. "
+             "`p2_largest_groups.png` — members of g00007 and g00029.")
     L.append(END_CT)
+    return "\n".join(L) + "\n"
+
+
+J_DD, J_MS, J_EF = "reports/metrics/p2_dedup_actions.json", "reports/metrics/p2_missing_actions.json", "reports/metrics/p2_exclusion_effect.json"
+BEGIN_91, END_91 = "<!-- p2-91:begin (generated by btmri.preprocessing.split_groups_docs) -->", "<!-- p2-91:end -->"
+
+
+def render_91() -> str:
+    """Section 9.1 from p2_dedup_actions.json / p2_missing_actions.json / p2_exclusion_effect.json (P2.1 + P2.1b numbers)."""
+    d, ms, ef = _load(J_DD), _load(J_MS), _load(J_EF)
+    ar, pn, ch = d["arithmetic"], d["plane_label_noisy"], d["p2_1b_exclusion_change"]
+    dp = d["dropped_per_class_plane"]
+    drops = "; ".join(f"{c}: " + ", ".join(f"{p} {n}" for p, n in v.items() if n) for c, v in dp.items() if any(v.values()))
+    mc = d["mask_comparison_dropped_vs_kept"]
+    ex = d["exclusions"]["per_split_reason"]
+    L = [BEGIN_91, "### 9.1 Exclusions, plane flags and exact-duplicate drop (P2.1 + P2.1b, runs P2-PRE-001/002/004)",
+         "Nothing is deleted: `data/processed/exclusions.csv` lists images, and six metadata columns carry flags (`is_excluded`, `exclusion_reason`, `plane_label_noisy`, `dedup_group`, `dedup_drop`, `dedup_kept_basename`).",
+         f"- **Exclusions (D-019 + A10/A11):** {d['exclusions']['n']} images; per split/reason {ex} — `data/processed/exclusions.csv`, `p2_dedup_actions.json` → `metrics.exclusions`. "
+         "The 4 original CT-like images are the members of cluster c00260; the other CT images were confirmed one by one in the class-blind screen (`configs/ct_review.yaml`, §9.3b), never by filename range.",
+         f"- **plane_label_noisy:** {pn['n_images']} images in {pn['n_pairs']} cross-plane pairs at NCC ≥ {pn['ncc_threshold']}; per split {pn['per_split']} (unchanged by P2.1b). Kept for the tumor tasks, excluded from plane training/evaluation (D-019 item 2).",
+         f"- **Exact duplicates (D-019 item 3, interpretation C1):** pool = official train, not excluded ({d['pool_size']} images). Groups: sha256 {d['n_groups_sha256']}, pixel-identical {d['n_groups_pixel']}, union {d['n_groups_union']}; "
+         f"pixel-identity adds {d['n_pixel_groups_beyond_sha256']} groups beyond sha256 and {d['n_pixel_groups_beyond_p1_pixel_hash']} beyond P1's pixel_hash groups ({d['p1_pixel_hash_groups']} over all 6,000 images). "
+         f"Keep smallest `index`: **{d['n_dropped']} images flagged `dedup_drop`** ({drops}). Evidence: `{J_DD}`.",
+         f"- **Effect of the A11 CT exclusions on the duplicate groups:** {ch['n_groups_touching']} exact groups contained a newly excluded image, so nothing changed (rule if one had: exclusion wins, remaining members regroup, keeper = smallest index). "
+         f"The {len(ch['excluded_images_with_an_exact_pixel_twin_anywhere'])} excluded images that have an exact pixel twin form train↔test pairs of which every member is excluded (checked in `p2_dedup_actions.json` → `metrics.p2_1b_exclusion_change`).",
+         f"- **Counts:** official train {ar['official_train']} = {ar['excluded']} excluded + {ar['dedup_dropped']} dropped + {ar['remaining']} remaining; official test {ar['official_test']} untouched "
+         f"({ar['official_test_dropped']} dropped; {ar['official_test_excluded_rows_kept_as_released']} excluded rows stay as released).",
+         f"- **Masks of dropped vs kept tumor images (binarized at 127):** {mc['n_identical']} identical, {mc['n_different']} different (the kept copy's mask is used), {mc['n_not_applicable_no_tumor']} no-tumor (no mask).",
+         f"- **Record only:** exact groups inside the official test: {d['official_test_exact_groups_kept']['n_groups']} (kept as released); train↔test exact groups: {d['train_test_exact']['n_groups']} covering {d['train_test_exact']['n_test_images']} test images (handled by clean lists, P2.4).",
+         f"- **Missing values (rubric step 3):** {ms['statement']} Exclusions by reason × split × class: {ms['exclusion_categories']}. Table: `{J_MS}`.",
+         f"- **Class-share effect (P2-PRE-004, `{J_EF}`):** train per-class counts before → pool: " +
+         ", ".join(f"{c} {ef['before_all_official_train']['per_class'][c]['n']} → {ef['after_pool']['per_class'][c]['n']} ({ef['before_all_official_train']['per_class'][c]['pct']:.2f}% → {ef['after_pool']['per_class'][c]['pct']:.2f}%)" for c in ("gl", "me", "pi", "no")) +
+         f"; binary no-tumor share {ef['before_all_official_train']['binary']['no_tumor']['pct']:.2f}% → {ef['after_pool']['binary']['no_tumor']['pct']:.2f}%. Projected internal-test (pool / 5): "
+         f"min {ef['projected_internal_test_per_class']['min_per_class']:.1f} per class (≥ 150: {ef['projected_internal_test_per_class']['all_at_least_150']}).",
+         END_91]
     return "\n".join(L) + "\n"
 
 
@@ -166,9 +211,17 @@ def _replace(txt: str, begin: str, end: str, block: str, anchor: str) -> str:
     return txt.replace(anchor, block + "\n" + anchor, 1)
 
 
+def _replace_old_91(txt: str) -> str:
+    """First run only: replace the hand-written 9.1 block (up to the 9.2 heading) with the generated one."""
+    a, b = txt.index("### 9.1 Exclusions"), txt.index("### 9.2 Standardization")
+    return txt[:a] + render_91() + "\n" + txt[b:]
+
+
 def main() -> None:
     p = repo_path("docs/04_DATA_AUDIT.md")
     txt = _replace(p.read_text(), BEGIN, END, render(), "## 10. Splits and clean test (P2)")
+    if repo_path(J_EF).exists():
+        txt = _replace(txt, BEGIN_91, END_91, render_91(), "### 9.2 Standardization (P2.2, run P2-PRE-003)") if BEGIN_91 in txt else _replace_old_91(txt)
     if repo_path(J_CT).exists():
         txt = _replace(txt, BEGIN_CT, END_CT, render_ct(), "## 10. Splits and clean test (P2)")
     p.write_text(txt)

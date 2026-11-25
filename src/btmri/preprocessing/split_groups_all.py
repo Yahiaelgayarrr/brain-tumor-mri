@@ -70,7 +70,7 @@ def main() -> None:
     clean_t2 = ctx.is_test & ~np.isin(v, np.unique(v[ctx.is_train]))
     clean_t2_before = ctx.is_test & ~np.isin(before["split_group_all"], np.unique(before["split_group_all"][ctx.is_train]))
     m = {"run_id": RUN_ID, "task": "P2.3c", "edges_added": f"centered tier-2 cosine >= {cfg['groups']['tier2']['cosine']} over all 6,000 images (train-train, train-test, test-test)",
-         "split_group_unchanged": True, "split_group_sha256": h_new, "n_tier2_edges_all": int(len(ia)), "n_tier2_edges_train_test": n_pt,
+         "split_group_unchanged": True, "split_group_sha256": h_new, "split_group_all_sha256": col_hash(meta["split_group_all"]), "n_tier2_edges_all": int(len(ia)), "n_tier2_edges_train_test": n_pt,
          "all_tier2_edges_share_group": ok, "before": s_before, "after": s_after,
          "clean_t2_test_images_before": int(clean_t2_before.sum()), "clean_t2_test_images_after": int(clean_t2.sum()),
          "clean_t2_per_class_after": {c: int((clean_t2 & (ctx.cls == c)).sum()) for c in sg.CLASSES},

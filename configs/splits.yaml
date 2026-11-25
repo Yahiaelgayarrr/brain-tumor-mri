@@ -44,8 +44,8 @@ groups:                                         # D-005 + D-018 (A9). FINAL valu
     names_txt: data/processed/tier2_feats_resnet50.names.txt
   tier2_bands: [[0.85, 0.88], [0.88, 0.91], [0.91, 0.94], [0.94, 0.97]]
   max_group_frac: 0.02                          # D-018 revisit trigger
-  pool_expected: 4956                           # official train - excluded (6) - exact duplicates dropped (38)
-  limit_expected: 99                            # floor(0.02 * 4956)
+  pool_expected: 4899                           # P2.1b (A11): official train - excluded (63) - exact duplicates dropped (38); was 4956 before the CT exclusions
+  limit_expected: 97                            # floor(0.02 * 4899); was 99
   hist_bins: [[1, 1], [2, 2], [3, 5], [6, 10], [11, 20], [21, 50], [51, null]]
   baseline_pairs: 10000                         # random train-train pairs for the "chance" cross-class / cross-plane share
   review_pairs_per_band: 6
@@ -73,3 +73,6 @@ ct_screen:                                      # P2.3c (D-019 A10): class-blind
   a10_limit_train_no_tumor: 53                  # 5% of 1,060 train no-tumor (D-019 A10 item 4); exceeded -> Director escalation, NO exclusion in P2.3d
   round3: {min_cos_confirmed: 0.40, tiles_per_figure: 80, tile_cols: 10}
   round3_bins: [[0.40, 0.50], [0.50, 0.60], [0.60, 1.01]]
+  frozen_group_hashes:                          # P2.1b: split_group / split_group_all must be byte-identical after the CT exclusions (edges unchanged)
+    split_group: e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd
+    split_group_all: eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290

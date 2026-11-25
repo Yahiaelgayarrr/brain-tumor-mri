@@ -22,7 +22,8 @@ def test_review_file_unique_and_counts():
     r1, r2 = rev[rev["round"] == 1], rev[rev["round"] == 2]
     assert r1["verdict"].value_counts().to_dict() == CFG["ct_screen"]["r1_expected"]
     assert len(r2) == 105 and r2["verdict"].value_counts().to_dict() == {"not_ct": 87, "ct": 18}
-    assert set(rev["round"]) == {1, 2} and r2["tile"].is_unique
+    r3 = rev[rev["round"] == 3]
+    assert len(r3) == 160 and (r3["verdict"] == "not_ct").all() and set(rev["round"]) == {1, 2, 3} and r2["tile"].is_unique and r3["tile"].is_unique
 
 
 @real
@@ -35,7 +36,7 @@ def test_cumulative_counts_and_scores_match_reviews():
     got = {f"{s}/{c}": int(v) for (s, c), v in m.groupby(["split", "class_code"]).size().items()}
     assert got == CFG["ct_screen"]["cumulative_expected_by_split_class_incl_ref"]
     sc = pd.read_parquet(repo_path(CFG["ct_screen"]["scores_parquet"]))
-    assert sc["reviewed_round"].notna().sum() == 54 + 105 and sc["verdict"].eq("ct").sum() == 63
+    assert sc["reviewed_round"].notna().sum() == 54 + 105 + 0 and sc["verdict"].eq("ct").sum() == 63
 
 
 @real
@@ -47,9 +48,10 @@ def test_review_basenames_in_metadata():
 @real
 def test_all_images_table_has_6000_rows():
     m = json.loads(JCT.read_text())
-    assert len(m["metrics"]["all_images"]) == 6000 and m["run_id"] == "P2-AUD-003" and "history_P2-AUD-002" in m["metrics"]
+    assert len(m["metrics"]["all_images"]) == 6000 and m["run_id"] == "P2-AUD-003" and "history_P2-AUD-002" in m["metrics"] and m["metrics"]["closure"]["run_id"] == "P2-AUD-004"
+    assert m["metrics"]["closure"]["closed"] and [t["n_new_ct"] for t in m["metrics"]["closure"]["yield_table"]] == [45, 18, 0]
     assert len(pd.read_parquet(repo_path(CFG["ct_screen"]["scores_parquet"]))) == 6000
-    assert len(pd.read_csv(repo_path("data/processed/exclusions.csv"))) == 10
+    assert len(pd.read_csv(repo_path("data/processed/exclusions.csv"))) == 73
 
 
 @real

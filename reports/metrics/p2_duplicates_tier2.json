@@ -2,8 +2,8 @@
   "run_id": "P2-SPL-001",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T16:49:05+02:00",
-  "git_hash": "d11ec4a",
+  "timestamp": "2026-11-25T17:29:28+02:00",
+  "git_hash": "cf3414d",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -21,7 +21,7 @@
       "provisional": false,
       "decision_evidence": {
         "task": "P2.3b",
-        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the combined (NCC 0.93 ∪ tier-2) curve: largest 34 at 0.87 vs 92 at 0.86 and 115 at 0.85; tier-2 alone 20 / 36 / 64). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
         "figures": [
           "reports/figures/p2_split_pairs_review.png",
           "reports/figures/p2_tier2_pairs_review.png",
@@ -123,8 +123,8 @@
         ]
       ],
       "max_group_frac": 0.02,
-      "pool_expected": 4956,
-      "limit_expected": 99,
+      "pool_expected": 4899,
+      "limit_expected": 97,
       "hist_bins": [
         [
           1,
@@ -159,6 +159,109 @@
       "review_pairs_per_band": 6,
       "pairs_crop_parquet": "data/processed/dup_pairs_crop.parquet",
       "fig_dpi": 150
+    },
+    "ct_candidates": {
+      "seed_file_indices": [
+        2560,
+        2592,
+        2628,
+        2662,
+        2691,
+        2692,
+        2731,
+        2732,
+        2744,
+        2756,
+        2788,
+        2805,
+        2807,
+        2813,
+        2828
+      ],
+      "reference_reason": "non_mri_ct",
+      "cosine_to_seed": 0.8,
+      "ring": {
+        "threshold": 20,
+        "erode_px": 12,
+        "bright": 230,
+        "top_n": 40
+      },
+      "max_tiles": 80,
+      "tile_cols": 10
+    },
+    "ct_screen": {
+      "review_file": "configs/ct_review.yaml",
+      "r1_expected": {
+        "ct": 45,
+        "ref_excluded": 4,
+        "not_ct": 5
+      },
+      "r1_expected_ct_by_split_class": {
+        "train/no": 41,
+        "train/me": 1,
+        "test/no": 2,
+        "test/me": 1
+      },
+      "round2": {
+        "min_cos_confirmed": 0.6,
+        "ring_rank_max": 150,
+        "tiles_per_figure": 80,
+        "tile_cols": 10
+      },
+      "stopping_bins": [
+        [
+          0.6,
+          0.7
+        ],
+        [
+          0.7,
+          0.8
+        ],
+        [
+          0.8,
+          1.01
+        ]
+      ],
+      "scores_parquet": "data/processed/ct_scores.parquet",
+      "round2_expected": {
+        "ct": 18,
+        "not_ct": 87,
+        "reviewed": 105
+      },
+      "round2_expected_ct_by_split_class": {
+        "train/no": 15,
+        "test/no": 3
+      },
+      "cumulative_expected_by_split_class_incl_ref": {
+        "train/no": 56,
+        "train/me": 3,
+        "test/no": 5,
+        "test/me": 3
+      },
+      "a10_limit_train_no_tumor": 53,
+      "round3": {
+        "min_cos_confirmed": 0.4,
+        "tiles_per_figure": 80,
+        "tile_cols": 10
+      },
+      "round3_bins": [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.5,
+          0.6
+        ],
+        [
+          0.6,
+          1.01
+        ]
+      ],
+      "frozen_group_hashes": {
+        "split_group": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+        "split_group_all": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290"
+      }
     }
   },
   "seed": 42,
@@ -193,51 +296,51 @@
     "centering": {
       "mode": "train_mean",
       "n_rows": 4994,
-      "rows": "official-train images with is_excluded == False (includes the 38 exact duplicates, excludes test and the 6 excluded)",
+      "rows": "official-train images not excluded by the ORIGINAL P2.1 list (frozen 4,994: includes the 38 exact duplicates and the 59 CT images excluded later by A10/A11; excludes test, the 4 label-conflict and the 2 c00260 train images)",
       "mean_vector_l2_norm": 4.575414289931919,
       "applied_to": "all 6,000 images, then L2-normalised"
     },
     "sweep": {
       "ncc_links_reference": "pool-pool pairs with max(raw, crop) NCC >= 0.93",
-      "n_ncc_links_pool_pool": 2917,
+      "n_ncc_links_pool_pool": 2907,
       "split_ncc_threshold": 0.93,
       "rows": {
         "centered": [
           {
             "cosine": 0.85,
-            "n_pairs_pool_pool": 1343,
-            "n_pairs_added_beyond_ncc_0.93": 617,
+            "n_pairs_pool_pool": 1194,
+            "n_pairs_added_beyond_ncc_0.93": 478,
             "n_edges_train_graph": 1400,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4003,
-              "n_non_singleton_groups": 711,
+              "n_groups": 3983,
+              "n_non_singleton_groups": 701,
               "largest_group_images": 64,
-              "largest_group_pct_of_pool": 1.29136400322841,
+              "largest_group_pct_of_pool": 1.306389058991631,
               "largest_group_pool_images": 64,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 64,
               "size_histogram": {
                 "1": {
-                  "n_groups": 3292,
-                  "n_images": 3292
+                  "n_groups": 3282,
+                  "n_images": 3282
                 },
                 "2": {
-                  "n_groups": 656,
-                  "n_images": 1312
+                  "n_groups": 652,
+                  "n_images": 1304
                 },
                 "3-5": {
-                  "n_groups": 39,
-                  "n_images": 140
+                  "n_groups": 35,
+                  "n_images": 123
                 },
                 "6-10": {
-                  "n_groups": 10,
-                  "n_images": 74
+                  "n_groups": 9,
+                  "n_images": 66
                 },
                 "11-20": {
-                  "n_groups": 5,
-                  "n_images": 74
+                  "n_groups": 4,
+                  "n_images": 60
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -248,37 +351,37 @@
                   "n_images": 64
                 }
               },
-              "pool_images_in_non_singleton_groups": 1664,
-              "pool_pct_in_non_singleton_groups": 33.57546408393866
+              "pool_images_in_non_singleton_groups": 1617,
+              "pool_pct_in_non_singleton_groups": 33.006736068585425
             },
             "combined_with_ncc": {
-              "n_groups": 2780,
-              "n_non_singleton_groups": 1017,
+              "n_groups": 2760,
+              "n_non_singleton_groups": 1007,
               "largest_group_images": 115,
-              "largest_group_pct_of_pool": 2.3204196933010492,
+              "largest_group_pct_of_pool": 2.347417840375587,
               "largest_group_pool_images": 115,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 116,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1763,
-                  "n_images": 1763
+                  "n_groups": 1753,
+                  "n_images": 1753
                 },
                 "2": {
-                  "n_groups": 726,
-                  "n_images": 1452
+                  "n_groups": 722,
+                  "n_images": 1444
                 },
                 "3-5": {
-                  "n_groups": 171,
-                  "n_images": 659
+                  "n_groups": 167,
+                  "n_images": 642
                 },
                 "6-10": {
-                  "n_groups": 101,
-                  "n_images": 727
+                  "n_groups": 100,
+                  "n_images": 719
                 },
                 "11-20": {
-                  "n_groups": 17,
-                  "n_images": 215
+                  "n_groups": 16,
+                  "n_images": 201
                 },
                 "21-50": {
                   "n_groups": 1,
@@ -289,46 +392,46 @@
                   "n_images": 115
                 }
               },
-              "pool_images_in_non_singleton_groups": 3193,
-              "pool_pct_in_non_singleton_groups": 64.4269572235674
+              "pool_images_in_non_singleton_groups": 3146,
+              "pool_pct_in_non_singleton_groups": 64.21718718105735
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.86,
-            "n_pairs_pool_pool": 1098,
-            "n_pairs_added_beyond_ncc_0.93": 503,
+            "n_pairs_pool_pool": 951,
+            "n_pairs_added_beyond_ncc_0.93": 366,
             "n_edges_train_graph": 1153,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4165,
-              "n_non_singleton_groups": 601,
+              "n_groups": 4144,
+              "n_non_singleton_groups": 592,
               "largest_group_images": 36,
-              "largest_group_pct_of_pool": 0.7263922518159807,
+              "largest_group_pct_of_pool": 0.7348438456827924,
               "largest_group_pool_images": 36,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 36,
               "size_histogram": {
                 "1": {
-                  "n_groups": 3564,
-                  "n_images": 3564
+                  "n_groups": 3552,
+                  "n_images": 3552
                 },
                 "2": {
-                  "n_groups": 545,
-                  "n_images": 1090
+                  "n_groups": 542,
+                  "n_images": 1084
                 },
                 "3-5": {
-                  "n_groups": 42,
-                  "n_images": 148
+                  "n_groups": 38,
+                  "n_images": 131
                 },
                 "6-10": {
-                  "n_groups": 11,
-                  "n_images": 84
+                  "n_groups": 10,
+                  "n_images": 76
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 1,
+                  "n_images": 20
                 },
                 "21-50": {
                   "n_groups": 1,
@@ -339,37 +442,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 1392,
-              "pool_pct_in_non_singleton_groups": 28.087167070217916
+              "pool_images_in_non_singleton_groups": 1347,
+              "pool_pct_in_non_singleton_groups": 27.49540722596448
             },
             "combined_with_ncc": {
-              "n_groups": 2808,
-              "n_non_singleton_groups": 1021,
+              "n_groups": 2787,
+              "n_non_singleton_groups": 1012,
               "largest_group_images": 92,
-              "largest_group_pct_of_pool": 1.8563357546408394,
+              "largest_group_pct_of_pool": 1.8779342723004695,
               "largest_group_pool_images": 92,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 93,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1787,
-                  "n_images": 1787
+                  "n_groups": 1775,
+                  "n_images": 1775
                 },
                 "2": {
-                  "n_groups": 727,
-                  "n_images": 1454
+                  "n_groups": 724,
+                  "n_images": 1448
                 },
                 "3-5": {
-                  "n_groups": 175,
-                  "n_images": 674
+                  "n_groups": 171,
+                  "n_images": 657
                 },
                 "6-10": {
-                  "n_groups": 102,
-                  "n_images": 734
+                  "n_groups": 101,
+                  "n_images": 726
                 },
                 "11-20": {
-                  "n_groups": 15,
-                  "n_images": 192
+                  "n_groups": 14,
+                  "n_images": 178
                 },
                 "21-50": {
                   "n_groups": 1,
@@ -380,46 +483,46 @@
                   "n_images": 92
                 }
               },
-              "pool_images_in_non_singleton_groups": 3169,
-              "pool_pct_in_non_singleton_groups": 63.94269572235674
+              "pool_images_in_non_singleton_groups": 3124,
+              "pool_pct_in_non_singleton_groups": 63.768115942028984
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.87,
-            "n_pairs_pool_pool": 895,
-            "n_pairs_added_beyond_ncc_0.93": 424,
+            "n_pairs_pool_pool": 748,
+            "n_pairs_added_beyond_ncc_0.93": 287,
             "n_edges_train_graph": 946,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4319,
-              "n_non_singleton_groups": 477,
+              "n_groups": 4298,
+              "n_non_singleton_groups": 468,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 3842,
-                  "n_images": 3842
+                  "n_groups": 3830,
+                  "n_images": 3830
                 },
                 "2": {
-                  "n_groups": 433,
-                  "n_images": 866
+                  "n_groups": 430,
+                  "n_images": 860
                 },
                 "3-5": {
-                  "n_groups": 29,
-                  "n_images": 106
+                  "n_groups": 25,
+                  "n_images": 89
                 },
                 "6-10": {
-                  "n_groups": 12,
-                  "n_images": 90
+                  "n_groups": 11,
+                  "n_images": 82
                 },
                 "11-20": {
-                  "n_groups": 3,
-                  "n_images": 52
+                  "n_groups": 2,
+                  "n_images": 38
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -430,37 +533,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 1114,
-              "pool_pct_in_non_singleton_groups": 22.477804681194513
+              "pool_images_in_non_singleton_groups": 1069,
+              "pool_pct_in_non_singleton_groups": 21.820779750969585
             },
             "combined_with_ncc": {
-              "n_groups": 2837,
-              "n_non_singleton_groups": 1023,
+              "n_groups": 2816,
+              "n_non_singleton_groups": 1014,
               "largest_group_images": 34,
-              "largest_group_pct_of_pool": 0.6860371267150929,
+              "largest_group_pct_of_pool": 0.6940191875893039,
               "largest_group_pool_images": 34,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 34,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1814,
-                  "n_images": 1814
+                  "n_groups": 1802,
+                  "n_images": 1802
                 },
                 "2": {
-                  "n_groups": 729,
-                  "n_images": 1458
+                  "n_groups": 726,
+                  "n_images": 1452
                 },
                 "3-5": {
-                  "n_groups": 174,
-                  "n_images": 669
+                  "n_groups": 170,
+                  "n_images": 652
                 },
                 "6-10": {
-                  "n_groups": 101,
-                  "n_images": 728
+                  "n_groups": 100,
+                  "n_images": 720
                 },
                 "11-20": {
-                  "n_groups": 17,
-                  "n_images": 228
+                  "n_groups": 16,
+                  "n_images": 214
                 },
                 "21-50": {
                   "n_groups": 2,
@@ -471,46 +574,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 3142,
-              "pool_pct_in_non_singleton_groups": 63.39790153349475
+              "pool_images_in_non_singleton_groups": 3097,
+              "pool_pct_in_non_singleton_groups": 63.21698305776689
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.88,
-            "n_pairs_pool_pool": 724,
-            "n_pairs_added_beyond_ncc_0.93": 353,
+            "n_pairs_pool_pool": 579,
+            "n_pairs_added_beyond_ncc_0.93": 217,
             "n_edges_train_graph": 774,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4438,
-              "n_non_singleton_groups": 379,
+              "n_groups": 4416,
+              "n_non_singleton_groups": 371,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4059,
-                  "n_images": 4059
+                  "n_groups": 4045,
+                  "n_images": 4045
                 },
                 "2": {
-                  "n_groups": 337,
-                  "n_images": 674
+                  "n_groups": 335,
+                  "n_images": 670
                 },
                 "3-5": {
-                  "n_groups": 26,
-                  "n_images": 94
+                  "n_groups": 22,
+                  "n_images": 77
                 },
                 "6-10": {
-                  "n_groups": 14,
-                  "n_images": 95
+                  "n_groups": 13,
+                  "n_images": 87
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 1,
+                  "n_images": 20
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -521,37 +624,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 897,
-              "pool_pct_in_non_singleton_groups": 18.099273607748184
+              "pool_images_in_non_singleton_groups": 854,
+              "pool_pct_in_non_singleton_groups": 17.432129005919574
             },
             "combined_with_ncc": {
-              "n_groups": 2860,
-              "n_non_singleton_groups": 1019,
+              "n_groups": 2838,
+              "n_non_singleton_groups": 1011,
               "largest_group_images": 25,
-              "largest_group_pct_of_pool": 0.5044390637610977,
+              "largest_group_pct_of_pool": 0.5103082261686058,
               "largest_group_pool_images": 25,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 25,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1841,
-                  "n_images": 1841
+                  "n_groups": 1827,
+                  "n_images": 1827
                 },
                 "2": {
-                  "n_groups": 726,
-                  "n_images": 1452
+                  "n_groups": 724,
+                  "n_images": 1448
                 },
                 "3-5": {
-                  "n_groups": 172,
-                  "n_images": 661
+                  "n_groups": 168,
+                  "n_images": 644
                 },
                 "6-10": {
-                  "n_groups": 102,
-                  "n_images": 731
+                  "n_groups": 101,
+                  "n_images": 723
                 },
                 "11-20": {
-                  "n_groups": 18,
-                  "n_images": 246
+                  "n_groups": 17,
+                  "n_images": 232
                 },
                 "21-50": {
                   "n_groups": 1,
@@ -562,137 +665,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 3115,
-              "pool_pct_in_non_singleton_groups": 62.85310734463277
+              "pool_images_in_non_singleton_groups": 3072,
+              "pool_pct_in_non_singleton_groups": 62.706674831598285
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.89,
-            "n_pairs_pool_pool": 552,
-            "n_pairs_added_beyond_ncc_0.93": 284,
+            "n_pairs_pool_pool": 411,
+            "n_pairs_added_beyond_ncc_0.93": 152,
             "n_edges_train_graph": 600,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4563,
-              "n_non_singleton_groups": 285,
+              "n_groups": 4541,
+              "n_non_singleton_groups": 277,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4278,
-                  "n_images": 4278
+                  "n_groups": 4264,
+                  "n_images": 4264
                 },
                 "2": {
-                  "n_groups": 248,
-                  "n_images": 496
-                },
-                "3-5": {
-                  "n_groups": 28,
-                  "n_images": 103
-                },
-                "6-10": {
-                  "n_groups": 7,
-                  "n_images": 45
-                },
-                "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
-                },
-                "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                }
-              },
-              "pool_images_in_non_singleton_groups": 678,
-              "pool_pct_in_non_singleton_groups": 13.680387409200968
-            },
-            "combined_with_ncc": {
-              "n_groups": 2887,
-              "n_non_singleton_groups": 1019,
-              "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
-              "largest_group_pool_images": 20,
-              "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 20,
-              "size_histogram": {
-                "1": {
-                  "n_groups": 1868,
-                  "n_images": 1868
-                },
-                "2": {
-                  "n_groups": 725,
-                  "n_images": 1450
-                },
-                "3-5": {
-                  "n_groups": 176,
-                  "n_images": 675
-                },
-                "6-10": {
-                  "n_groups": 99,
-                  "n_images": 703
-                },
-                "11-20": {
-                  "n_groups": 19,
-                  "n_images": 260
-                },
-                "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                }
-              },
-              "pool_images_in_non_singleton_groups": 3088,
-              "pool_pct_in_non_singleton_groups": 62.30831315577078
-            },
-            "combined_within_limit": true
-          },
-          {
-            "cosine": 0.9,
-            "n_pairs_pool_pool": 419,
-            "n_pairs_added_beyond_ncc_0.93": 220,
-            "n_edges_train_graph": 466,
-            "added_cross_class_share": 0.0,
-            "added_cross_plane_share": 0.0,
-            "tier2_alone": {
-              "n_groups": 4661,
-              "n_non_singleton_groups": 226,
-              "largest_group_images": 15,
-              "largest_group_pct_of_pool": 0.3026634382566586,
-              "largest_group_pool_images": 15,
-              "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 15,
-              "size_histogram": {
-                "1": {
-                  "n_groups": 4435,
-                  "n_images": 4435
-                },
-                "2": {
-                  "n_groups": 199,
-                  "n_images": 398
+                  "n_groups": 246,
+                  "n_images": 492
                 },
                 "3-5": {
                   "n_groups": 24,
                   "n_images": 86
                 },
                 "6-10": {
-                  "n_groups": 1,
-                  "n_images": 8
+                  "n_groups": 6,
+                  "n_images": 37
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 29
+                  "n_groups": 1,
+                  "n_images": 20
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -703,37 +715,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 521,
-              "pool_pct_in_non_singleton_groups": 10.512510088781275
+              "pool_images_in_non_singleton_groups": 635,
+              "pool_pct_in_non_singleton_groups": 12.961828944682589
             },
             "combined_with_ncc": {
-              "n_groups": 2916,
-              "n_non_singleton_groups": 1022,
-              "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
-              "largest_group_pool_images": 19,
+              "n_groups": 2865,
+              "n_non_singleton_groups": 1011,
+              "largest_group_images": 20,
+              "largest_group_pct_of_pool": 0.4082465809348847,
+              "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 19,
+              "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1894,
-                  "n_images": 1894
+                  "n_groups": 1854,
+                  "n_images": 1854
                 },
                 "2": {
-                  "n_groups": 732,
-                  "n_images": 1464
+                  "n_groups": 723,
+                  "n_images": 1446
                 },
                 "3-5": {
-                  "n_groups": 177,
-                  "n_images": 680
+                  "n_groups": 172,
+                  "n_images": 658
                 },
                 "6-10": {
-                  "n_groups": 95,
-                  "n_images": 679
+                  "n_groups": 98,
+                  "n_images": 695
                 },
                 "11-20": {
                   "n_groups": 18,
-                  "n_images": 239
+                  "n_images": 246
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -744,46 +756,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 3062,
-              "pool_pct_in_non_singleton_groups": 61.78369652945924
+              "pool_images_in_non_singleton_groups": 3045,
+              "pool_pct_in_non_singleton_groups": 62.15554194733619
             },
             "combined_within_limit": true
           },
           {
-            "cosine": 0.91,
-            "n_pairs_pool_pool": 327,
-            "n_pairs_added_beyond_ncc_0.93": 184,
-            "n_edges_train_graph": 372,
+            "cosine": 0.9,
+            "n_pairs_pool_pool": 281,
+            "n_pairs_added_beyond_ncc_0.93": 91,
+            "n_edges_train_graph": 466,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4739,
-              "n_non_singleton_groups": 168,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 4637,
+              "n_non_singleton_groups": 217,
+              "largest_group_images": 15,
+              "largest_group_pct_of_pool": 0.3061849357011635,
+              "largest_group_pool_images": 15,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 15,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4571,
-                  "n_images": 4571
+                  "n_groups": 4420,
+                  "n_images": 4420
                 },
                 "2": {
-                  "n_groups": 150,
-                  "n_images": 300
+                  "n_groups": 196,
+                  "n_images": 392
                 },
                 "3-5": {
-                  "n_groups": 15,
-                  "n_images": 50
+                  "n_groups": 20,
+                  "n_images": 72
                 },
                 "6-10": {
-                  "n_groups": 1,
-                  "n_images": 8
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 27
+                  "n_groups": 1,
+                  "n_images": 15
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -794,25 +806,25 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 385,
-              "pool_pct_in_non_singleton_groups": 7.768361581920904
+              "pool_images_in_non_singleton_groups": 479,
+              "pool_pct_in_non_singleton_groups": 9.777505613390488
             },
             "combined_with_ncc": {
-              "n_groups": 2938,
+              "n_groups": 2893,
               "n_non_singleton_groups": 1014,
               "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pct_of_pool": 0.3878342518881404,
               "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1924,
-                  "n_images": 1924
+                  "n_groups": 1879,
+                  "n_images": 1879
                 },
                 "2": {
-                  "n_groups": 729,
-                  "n_images": 1458
+                  "n_groups": 730,
+                  "n_images": 1460
                 },
                 "3-5": {
                   "n_groups": 173,
@@ -820,11 +832,11 @@
                 },
                 "6-10": {
                   "n_groups": 94,
-                  "n_images": 673
+                  "n_images": 671
                 },
                 "11-20": {
-                  "n_groups": 18,
-                  "n_images": 237
+                  "n_groups": 17,
+                  "n_images": 225
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -835,46 +847,137 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 3032,
-              "pool_pct_in_non_singleton_groups": 61.178369652945925
+              "pool_images_in_non_singleton_groups": 3020,
+              "pool_pct_in_non_singleton_groups": 61.645233721167585
+            },
+            "combined_within_limit": true
+          },
+          {
+            "cosine": 0.91,
+            "n_pairs_pool_pool": 195,
+            "n_pairs_added_beyond_ncc_0.93": 60,
+            "n_edges_train_graph": 372,
+            "added_cross_class_share": 0.0,
+            "added_cross_plane_share": 0.0,
+            "tier2_alone": {
+              "n_groups": 4714,
+              "n_non_singleton_groups": 159,
+              "largest_group_images": 13,
+              "largest_group_pct_of_pool": 0.26536027760767505,
+              "largest_group_pool_images": 13,
+              "largest_group_test_images": 0,
+              "largest_group_all_members_incl_bridges": 13,
+              "size_histogram": {
+                "1": {
+                  "n_groups": 4555,
+                  "n_images": 4555
+                },
+                "2": {
+                  "n_groups": 146,
+                  "n_images": 292
+                },
+                "3-5": {
+                  "n_groups": 12,
+                  "n_images": 39
+                },
+                "6-10": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                "11-20": {
+                  "n_groups": 1,
+                  "n_images": 13
+                },
+                "21-50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                ">50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                }
+              },
+              "pool_images_in_non_singleton_groups": 344,
+              "pool_pct_in_non_singleton_groups": 7.021841192080016
+            },
+            "combined_with_ncc": {
+              "n_groups": 2915,
+              "n_non_singleton_groups": 1006,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3878342518881404,
+              "largest_group_pool_images": 19,
+              "largest_group_test_images": 0,
+              "largest_group_all_members_incl_bridges": 19,
+              "size_histogram": {
+                "1": {
+                  "n_groups": 1909,
+                  "n_images": 1909
+                },
+                "2": {
+                  "n_groups": 727,
+                  "n_images": 1454
+                },
+                "3-5": {
+                  "n_groups": 169,
+                  "n_images": 648
+                },
+                "6-10": {
+                  "n_groups": 93,
+                  "n_images": 665
+                },
+                "11-20": {
+                  "n_groups": 17,
+                  "n_images": 223
+                },
+                "21-50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                ">50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                }
+              },
+              "pool_images_in_non_singleton_groups": 2990,
+              "pool_pct_in_non_singleton_groups": 61.032863849765256
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.92,
-            "n_pairs_pool_pool": 251,
-            "n_pairs_added_beyond_ncc_0.93": 139,
+            "n_pairs_pool_pool": 132,
+            "n_pairs_added_beyond_ncc_0.93": 27,
             "n_edges_train_graph": 294,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4800,
-              "n_non_singleton_groups": 128,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 4772,
+              "n_non_singleton_groups": 121,
+              "largest_group_images": 4,
+              "largest_group_pct_of_pool": 0.08164931618697693,
+              "largest_group_pool_images": 4,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 4,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4672,
-                  "n_images": 4672
+                  "n_groups": 4651,
+                  "n_images": 4651
                 },
                 "2": {
-                  "n_groups": 118,
-                  "n_images": 236
+                  "n_groups": 116,
+                  "n_images": 232
                 },
                 "3-5": {
-                  "n_groups": 8,
-                  "n_images": 26
+                  "n_groups": 5,
+                  "n_images": 16
                 },
                 "6-10": {
-                  "n_groups": 1,
-                  "n_images": 8
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "11-20": {
-                  "n_groups": 1,
-                  "n_images": 14
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -885,37 +988,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 284,
-              "pool_pct_in_non_singleton_groups": 5.73042776432607
+              "pool_images_in_non_singleton_groups": 248,
+              "pool_pct_in_non_singleton_groups": 5.0622576035925695
             },
             "combined_with_ncc": {
-              "n_groups": 2968,
-              "n_non_singleton_groups": 1007,
+              "n_groups": 2943,
+              "n_non_singleton_groups": 1000,
               "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pct_of_pool": 0.3878342518881404,
               "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1961,
-                  "n_images": 1961
+                  "n_groups": 1943,
+                  "n_images": 1943
                 },
                 "2": {
-                  "n_groups": 728,
-                  "n_images": 1456
+                  "n_groups": 727,
+                  "n_images": 1454
                 },
                 "3-5": {
-                  "n_groups": 168,
-                  "n_images": 642
+                  "n_groups": 164,
+                  "n_images": 627
                 },
                 "6-10": {
-                  "n_groups": 94,
-                  "n_images": 673
+                  "n_groups": 93,
+                  "n_images": 665
                 },
                 "11-20": {
-                  "n_groups": 17,
-                  "n_images": 224
+                  "n_groups": 16,
+                  "n_images": 210
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -926,46 +1029,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2995,
-              "pool_pct_in_non_singleton_groups": 60.4317998385795
+              "pool_images_in_non_singleton_groups": 2956,
+              "pool_pct_in_non_singleton_groups": 60.33884466217595
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.93,
-            "n_pairs_pool_pool": 166,
-            "n_pairs_added_beyond_ncc_0.93": 92,
+            "n_pairs_pool_pool": 79,
+            "n_pairs_added_beyond_ncc_0.93": 11,
             "n_edges_train_graph": 209,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4856,
-              "n_non_singleton_groups": 76,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 4823,
+              "n_non_singleton_groups": 72,
+              "largest_group_images": 4,
+              "largest_group_pct_of_pool": 0.08164931618697693,
+              "largest_group_pool_images": 4,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 4,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4780,
-                  "n_images": 4780
+                  "n_groups": 4751,
+                  "n_images": 4751
                 },
                 "2": {
-                  "n_groups": 70,
-                  "n_images": 140
+                  "n_groups": 69,
+                  "n_images": 138
                 },
                 "3-5": {
-                  "n_groups": 4,
-                  "n_images": 14
+                  "n_groups": 3,
+                  "n_images": 10
                 },
                 "6-10": {
-                  "n_groups": 1,
-                  "n_images": 8
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "11-20": {
-                  "n_groups": 1,
-                  "n_images": 14
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -976,37 +1079,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 176,
-              "pool_pct_in_non_singleton_groups": 3.5512510088781277
+              "pool_images_in_non_singleton_groups": 148,
+              "pool_pct_in_non_singleton_groups": 3.0210246989181466
             },
             "combined_with_ncc": {
-              "n_groups": 2988,
-              "n_non_singleton_groups": 994,
+              "n_groups": 2958,
+              "n_non_singleton_groups": 987,
               "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pct_of_pool": 0.3878342518881404,
               "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1994,
-                  "n_images": 1994
+                  "n_groups": 1971,
+                  "n_images": 1971
                 },
                 "2": {
-                  "n_groups": 720,
-                  "n_images": 1440
+                  "n_groups": 716,
+                  "n_images": 1432
                 },
                 "3-5": {
-                  "n_groups": 163,
-                  "n_images": 625
+                  "n_groups": 162,
+                  "n_images": 621
                 },
                 "6-10": {
-                  "n_groups": 94,
-                  "n_images": 673
+                  "n_groups": 93,
+                  "n_images": 665
                 },
                 "11-20": {
-                  "n_groups": 17,
-                  "n_images": 224
+                  "n_groups": 16,
+                  "n_images": 210
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -1017,46 +1120,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2962,
-              "pool_pct_in_non_singleton_groups": 59.76594027441485
+              "pool_images_in_non_singleton_groups": 2928,
+              "pool_pct_in_non_singleton_groups": 59.767299448867114
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.94,
-            "n_pairs_pool_pool": 98,
-            "n_pairs_added_beyond_ncc_0.93": 48,
+            "n_pairs_pool_pool": 50,
+            "n_pairs_added_beyond_ncc_0.93": 5,
             "n_edges_train_graph": 140,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4886,
-              "n_non_singleton_groups": 51,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 4850,
+              "n_non_singleton_groups": 47,
+              "largest_group_images": 4,
+              "largest_group_pct_of_pool": 0.08164931618697693,
+              "largest_group_pool_images": 4,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 4,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4835,
-                  "n_images": 4835
+                  "n_groups": 4803,
+                  "n_images": 4803
                 },
                 "2": {
-                  "n_groups": 48,
-                  "n_images": 96
+                  "n_groups": 46,
+                  "n_images": 92
                 },
                 "3-5": {
                   "n_groups": 1,
                   "n_images": 4
                 },
                 "6-10": {
-                  "n_groups": 1,
-                  "n_images": 7
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "11-20": {
-                  "n_groups": 1,
-                  "n_images": 14
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -1067,124 +1170,33 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 121,
-              "pool_pct_in_non_singleton_groups": 2.4414850686037126
+              "pool_images_in_non_singleton_groups": 96,
+              "pool_pct_in_non_singleton_groups": 1.9595835884874464
             },
             "combined_with_ncc": {
-              "n_groups": 2995,
-              "n_non_singleton_groups": 991,
+              "n_groups": 2962,
+              "n_non_singleton_groups": 984,
               "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pct_of_pool": 0.3878342518881404,
               "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2004,
-                  "n_images": 2004
+                  "n_groups": 1978,
+                  "n_images": 1978
                 },
                 "2": {
-                  "n_groups": 719,
-                  "n_images": 1438
+                  "n_groups": 714,
+                  "n_images": 1428
                 },
                 "3-5": {
                   "n_groups": 161,
                   "n_images": 618
                 },
                 "6-10": {
-                  "n_groups": 94,
-                  "n_images": 672
-                },
-                "11-20": {
-                  "n_groups": 17,
-                  "n_images": 224
-                },
-                "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                }
-              },
-              "pool_images_in_non_singleton_groups": 2952,
-              "pool_pct_in_non_singleton_groups": 59.56416464891041
-            },
-            "combined_within_limit": true
-          },
-          {
-            "cosine": 0.95,
-            "n_pairs_pool_pool": 48,
-            "n_pairs_added_beyond_ncc_0.93": 20,
-            "n_edges_train_graph": 89,
-            "added_cross_class_share": 0.0,
-            "added_cross_plane_share": 0.0,
-            "tier2_alone": {
-              "n_groups": 4918,
-              "n_non_singleton_groups": 29,
-              "largest_group_images": 8,
-              "largest_group_pct_of_pool": 0.16142050040355124,
-              "largest_group_pool_images": 8,
-              "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 8,
-              "size_histogram": {
-                "1": {
-                  "n_groups": 4889,
-                  "n_images": 4889
-                },
-                "2": {
-                  "n_groups": 26,
-                  "n_images": 52
-                },
-                "3-5": {
-                  "n_groups": 2,
-                  "n_images": 7
-                },
-                "6-10": {
-                  "n_groups": 1,
-                  "n_images": 8
-                },
-                "11-20": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                }
-              },
-              "pool_images_in_non_singleton_groups": 67,
-              "pool_pct_in_non_singleton_groups": 1.3518966908797416
-            },
-            "combined_with_ncc": {
-              "n_groups": 3003,
-              "n_non_singleton_groups": 991,
-              "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
-              "largest_group_pool_images": 19,
-              "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 19,
-              "size_histogram": {
-                "1": {
-                  "n_groups": 2012,
-                  "n_images": 2012
-                },
-                "2": {
-                  "n_groups": 718,
-                  "n_images": 1436
-                },
-                "3-5": {
-                  "n_groups": 163,
-                  "n_images": 625
-                },
-                "6-10": {
-                  "n_groups": 94,
-                  "n_images": 673
+                  "n_groups": 93,
+                  "n_images": 665
                 },
                 "11-20": {
                   "n_groups": 16,
@@ -1199,42 +1211,42 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2944,
-              "pool_pct_in_non_singleton_groups": 59.40274414850686
+              "pool_images_in_non_singleton_groups": 2921,
+              "pool_pct_in_non_singleton_groups": 59.624413145539904
             },
             "combined_within_limit": true
           },
           {
-            "cosine": 0.96,
-            "n_pairs_pool_pool": 24,
-            "n_pairs_added_beyond_ncc_0.93": 8,
-            "n_edges_train_graph": 65,
+            "cosine": 0.95,
+            "n_pairs_pool_pool": 28,
+            "n_pairs_added_beyond_ncc_0.93": 4,
+            "n_edges_train_graph": 89,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4933,
-              "n_non_singleton_groups": 17,
-              "largest_group_images": 6,
-              "largest_group_pct_of_pool": 0.12106537530266344,
-              "largest_group_pool_images": 6,
+              "n_groups": 4871,
+              "n_non_singleton_groups": 26,
+              "largest_group_images": 4,
+              "largest_group_pct_of_pool": 0.08164931618697693,
+              "largest_group_pool_images": 4,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 6,
+              "largest_group_all_members_incl_bridges": 4,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4916,
-                  "n_images": 4916
+                  "n_groups": 4845,
+                  "n_images": 4845
                 },
                 "2": {
-                  "n_groups": 15,
-                  "n_images": 30
+                  "n_groups": 25,
+                  "n_images": 50
                 },
                 "3-5": {
                   "n_groups": 1,
                   "n_images": 4
                 },
                 "6-10": {
-                  "n_groups": 1,
-                  "n_images": 6
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 "11-20": {
                   "n_groups": 0,
@@ -1249,33 +1261,33 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 40,
-              "pool_pct_in_non_singleton_groups": 0.8071025020177562
+              "pool_images_in_non_singleton_groups": 54,
+              "pool_pct_in_non_singleton_groups": 1.1022657685241886
             },
             "combined_with_ncc": {
-              "n_groups": 3007,
-              "n_non_singleton_groups": 989,
+              "n_groups": 2962,
+              "n_non_singleton_groups": 984,
               "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pct_of_pool": 0.3878342518881404,
               "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2018,
-                  "n_images": 2018
+                  "n_groups": 1978,
+                  "n_images": 1978
                 },
                 "2": {
-                  "n_groups": 717,
-                  "n_images": 1434
+                  "n_groups": 714,
+                  "n_images": 1428
                 },
                 "3-5": {
-                  "n_groups": 162,
-                  "n_images": 622
+                  "n_groups": 161,
+                  "n_images": 618
                 },
                 "6-10": {
-                  "n_groups": 94,
-                  "n_images": 672
+                  "n_groups": 93,
+                  "n_images": 665
                 },
                 "11-20": {
                   "n_groups": 16,
@@ -1290,8 +1302,99 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2938,
-              "pool_pct_in_non_singleton_groups": 59.2816787732042
+              "pool_images_in_non_singleton_groups": 2921,
+              "pool_pct_in_non_singleton_groups": 59.624413145539904
+            },
+            "combined_within_limit": true
+          },
+          {
+            "cosine": 0.96,
+            "n_pairs_pool_pool": 16,
+            "n_pairs_added_beyond_ncc_0.93": 2,
+            "n_edges_train_graph": 65,
+            "added_cross_class_share": 0.0,
+            "added_cross_plane_share": 0.0,
+            "tier2_alone": {
+              "n_groups": 4883,
+              "n_non_singleton_groups": 14,
+              "largest_group_images": 4,
+              "largest_group_pct_of_pool": 0.08164931618697693,
+              "largest_group_pool_images": 4,
+              "largest_group_test_images": 0,
+              "largest_group_all_members_incl_bridges": 4,
+              "size_histogram": {
+                "1": {
+                  "n_groups": 4869,
+                  "n_images": 4869
+                },
+                "2": {
+                  "n_groups": 13,
+                  "n_images": 26
+                },
+                "3-5": {
+                  "n_groups": 1,
+                  "n_images": 4
+                },
+                "6-10": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                "11-20": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                "21-50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                ">50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                }
+              },
+              "pool_images_in_non_singleton_groups": 30,
+              "pool_pct_in_non_singleton_groups": 0.612369871402327
+            },
+            "combined_with_ncc": {
+              "n_groups": 2964,
+              "n_non_singleton_groups": 982,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3878342518881404,
+              "largest_group_pool_images": 19,
+              "largest_group_test_images": 0,
+              "largest_group_all_members_incl_bridges": 19,
+              "size_histogram": {
+                "1": {
+                  "n_groups": 1982,
+                  "n_images": 1982
+                },
+                "2": {
+                  "n_groups": 712,
+                  "n_images": 1424
+                },
+                "3-5": {
+                  "n_groups": 161,
+                  "n_images": 618
+                },
+                "6-10": {
+                  "n_groups": 93,
+                  "n_images": 665
+                },
+                "11-20": {
+                  "n_groups": 16,
+                  "n_images": 210
+                },
+                "21-50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                ">50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                }
+              },
+              "pool_images_in_non_singleton_groups": 2917,
+              "pool_pct_in_non_singleton_groups": 59.54276382935293
             },
             "combined_within_limit": true
           },
@@ -1303,17 +1406,17 @@
             "added_cross_class_share": null,
             "added_cross_plane_share": null,
             "tier2_alone": {
-              "n_groups": 4948,
+              "n_groups": 4891,
               "n_non_singleton_groups": 8,
               "largest_group_images": 2,
-              "largest_group_pct_of_pool": 0.04035512510088781,
+              "largest_group_pct_of_pool": 0.04082465809348847,
               "largest_group_pool_images": 2,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 2,
               "size_histogram": {
                 "1": {
-                  "n_groups": 4940,
-                  "n_images": 4940
+                  "n_groups": 4883,
+                  "n_images": 4883
                 },
                 "2": {
                   "n_groups": 8,
@@ -1341,28 +1444,28 @@
                 }
               },
               "pool_images_in_non_singleton_groups": 16,
-              "pool_pct_in_non_singleton_groups": 0.3228410008071025
+              "pool_pct_in_non_singleton_groups": 0.32659726474790773
             },
             "combined_with_ncc": {
-              "n_groups": 3013,
-              "n_non_singleton_groups": 989,
+              "n_groups": 2966,
+              "n_non_singleton_groups": 982,
               "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
+              "largest_group_pct_of_pool": 0.3878342518881404,
               "largest_group_pool_images": 19,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 19,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2024,
-                  "n_images": 2024
+                  "n_groups": 1984,
+                  "n_images": 1984
                 },
                 "2": {
-                  "n_groups": 718,
-                  "n_images": 1436
+                  "n_groups": 713,
+                  "n_images": 1426
                 },
                 "3-5": {
-                  "n_groups": 162,
-                  "n_images": 621
+                  "n_groups": 160,
+                  "n_images": 614
                 },
                 "6-10": {
                   "n_groups": 93,
@@ -1381,8 +1484,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2932,
-              "pool_pct_in_non_singleton_groups": 59.160613397901535
+              "pool_images_in_non_singleton_groups": 2915,
+              "pool_pct_in_non_singleton_groups": 59.501939171259444
             },
             "combined_within_limit": true
           }
@@ -1390,31 +1493,31 @@
         "raw": [
           {
             "cosine": 0.85,
-            "n_pairs_pool_pool": 105313,
-            "n_pairs_added_beyond_ncc_0.93": 102457,
+            "n_pairs_pool_pool": 105006,
+            "n_pairs_added_beyond_ncc_0.93": 102160,
             "n_edges_train_graph": 107051,
-            "added_cross_class_share": 0.20295343412358355,
-            "added_cross_plane_share": 0.0006832134456406102,
+            "added_cross_class_share": 0.20354346123727488,
+            "added_cross_plane_share": 0.0006851996867658575,
             "tier2_alone": {
-              "n_groups": 187,
-              "n_non_singleton_groups": 57,
+              "n_groups": 174,
+              "n_non_singleton_groups": 49,
               "largest_group_images": 4336,
-              "largest_group_pct_of_pool": 87.48991121872477,
+              "largest_group_pct_of_pool": 88.507858746683,
               "largest_group_pool_images": 4336,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 4377,
               "size_histogram": {
                 "1": {
-                  "n_groups": 130,
-                  "n_images": 130
+                  "n_groups": 125,
+                  "n_images": 125
                 },
                 "2": {
-                  "n_groups": 36,
-                  "n_images": 72
+                  "n_groups": 34,
+                  "n_images": 68
                 },
                 "3-5": {
-                  "n_groups": 16,
-                  "n_images": 61
+                  "n_groups": 11,
+                  "n_images": 41
                 },
                 "6-10": {
                   "n_groups": 2,
@@ -1425,37 +1528,37 @@
                   "n_images": 0
                 },
                 "21-50": {
-                  "n_groups": 1,
-                  "n_images": 28
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 ">50": {
                   "n_groups": 2,
                   "n_images": 4652
                 }
               },
-              "pool_images_in_non_singleton_groups": 4826,
-              "pool_pct_in_non_singleton_groups": 97.3769168684423
+              "pool_images_in_non_singleton_groups": 4774,
+              "pool_pct_in_non_singleton_groups": 97.44845886915697
             },
             "combined_with_ncc": {
-              "n_groups": 186,
-              "n_non_singleton_groups": 57,
+              "n_groups": 173,
+              "n_non_singleton_groups": 49,
               "largest_group_images": 4337,
-              "largest_group_pct_of_pool": 87.51008878127523,
+              "largest_group_pct_of_pool": 88.52827107572973,
               "largest_group_pool_images": 4337,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 4378,
               "size_histogram": {
                 "1": {
-                  "n_groups": 129,
-                  "n_images": 129
+                  "n_groups": 124,
+                  "n_images": 124
                 },
                 "2": {
-                  "n_groups": 36,
-                  "n_images": 72
+                  "n_groups": 34,
+                  "n_images": 68
                 },
                 "3-5": {
-                  "n_groups": 16,
-                  "n_images": 61
+                  "n_groups": 11,
+                  "n_images": 41
                 },
                 "6-10": {
                   "n_groups": 2,
@@ -1466,46 +1569,46 @@
                   "n_images": 0
                 },
                 "21-50": {
-                  "n_groups": 1,
-                  "n_images": 28
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 ">50": {
                   "n_groups": 2,
                   "n_images": 4653
                 }
               },
-              "pool_images_in_non_singleton_groups": 4827,
-              "pool_pct_in_non_singleton_groups": 97.39709443099274
+              "pool_images_in_non_singleton_groups": 4775,
+              "pool_pct_in_non_singleton_groups": 97.46887119820371
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.86,
-            "n_pairs_pool_pool": 64057,
-            "n_pairs_added_beyond_ncc_0.93": 61240,
+            "n_pairs_pool_pool": 63785,
+            "n_pairs_added_beyond_ncc_0.93": 60978,
             "n_edges_train_graph": 65068,
-            "added_cross_class_share": 0.16614957544088832,
-            "added_cross_plane_share": 0.000310254735467015,
+            "added_cross_class_share": 0.16686345895240906,
+            "added_cross_plane_share": 0.00031158778575879825,
             "tier2_alone": {
-              "n_groups": 299,
-              "n_non_singleton_groups": 98,
+              "n_groups": 284,
+              "n_non_singleton_groups": 89,
               "largest_group_images": 4159,
-              "largest_group_pct_of_pool": 83.9184826472962,
+              "largest_group_pct_of_pool": 84.89487650540927,
               "largest_group_pool_images": 4159,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 4197,
               "size_histogram": {
                 "1": {
-                  "n_groups": 201,
-                  "n_images": 201
+                  "n_groups": 195,
+                  "n_images": 195
                 },
                 "2": {
-                  "n_groups": 65,
-                  "n_images": 130
+                  "n_groups": 61,
+                  "n_images": 122
                 },
                 "3-5": {
-                  "n_groups": 26,
-                  "n_images": 102
+                  "n_groups": 22,
+                  "n_images": 86
                 },
                 "6-10": {
                   "n_groups": 3,
@@ -1516,37 +1619,37 @@
                   "n_images": 12
                 },
                 "21-50": {
-                  "n_groups": 1,
-                  "n_images": 27
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 ">50": {
                   "n_groups": 2,
                   "n_images": 4466
                 }
               },
-              "pool_images_in_non_singleton_groups": 4755,
-              "pool_pct_in_non_singleton_groups": 95.94430992736078
+              "pool_images_in_non_singleton_groups": 4704,
+              "pool_pct_in_non_singleton_groups": 96.01959583588487
             },
             "combined_with_ncc": {
-              "n_groups": 296,
-              "n_non_singleton_groups": 97,
+              "n_groups": 281,
+              "n_non_singleton_groups": 88,
               "largest_group_images": 4162,
-              "largest_group_pct_of_pool": 83.97901533494753,
+              "largest_group_pct_of_pool": 84.9561134925495,
               "largest_group_pool_images": 4162,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 4200,
               "size_histogram": {
                 "1": {
-                  "n_groups": 199,
-                  "n_images": 199
+                  "n_groups": 193,
+                  "n_images": 193
                 },
                 "2": {
-                  "n_groups": 64,
-                  "n_images": 128
+                  "n_groups": 60,
+                  "n_images": 120
                 },
                 "3-5": {
-                  "n_groups": 26,
-                  "n_images": 102
+                  "n_groups": 22,
+                  "n_images": 86
                 },
                 "6-10": {
                   "n_groups": 3,
@@ -1557,46 +1660,46 @@
                   "n_images": 12
                 },
                 "21-50": {
-                  "n_groups": 1,
-                  "n_images": 27
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 ">50": {
                   "n_groups": 2,
                   "n_images": 4470
                 }
               },
-              "pool_images_in_non_singleton_groups": 4757,
-              "pool_pct_in_non_singleton_groups": 95.98466505246166
+              "pool_images_in_non_singleton_groups": 4706,
+              "pool_pct_in_non_singleton_groups": 96.06042049397837
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.87,
-            "n_pairs_pool_pool": 37160,
-            "n_pairs_added_beyond_ncc_0.93": 34404,
+            "n_pairs_pool_pool": 36934,
+            "n_pairs_added_beyond_ncc_0.93": 34188,
             "n_edges_train_graph": 37742,
-            "added_cross_class_share": 0.1311766073712359,
-            "added_cross_plane_share": 0.00014533193814672711,
+            "added_cross_class_share": 0.132005382005382,
+            "added_cross_plane_share": 0.00014625014625014625,
             "tier2_alone": {
-              "n_groups": 517,
-              "n_non_singleton_groups": 176,
+              "n_groups": 502,
+              "n_non_singleton_groups": 167,
               "largest_group_images": 2285,
-              "largest_group_pct_of_pool": 46.10573042776433,
+              "largest_group_pct_of_pool": 46.642171871810575,
               "largest_group_pool_images": 2285,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 2303,
               "size_histogram": {
                 "1": {
-                  "n_groups": 341,
-                  "n_images": 341
+                  "n_groups": 335,
+                  "n_images": 335
                 },
                 "2": {
-                  "n_groups": 118,
-                  "n_images": 236
+                  "n_groups": 114,
+                  "n_images": 228
                 },
                 "3-5": {
-                  "n_groups": 48,
-                  "n_images": 182
+                  "n_groups": 44,
+                  "n_images": 166
                 },
                 "6-10": {
                   "n_groups": 5,
@@ -1607,37 +1710,37 @@
                   "n_images": 12
                 },
                 "21-50": {
-                  "n_groups": 1,
-                  "n_images": 27
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 ">50": {
                   "n_groups": 3,
                   "n_images": 4125
                 }
               },
-              "pool_images_in_non_singleton_groups": 4615,
-              "pool_pct_in_non_singleton_groups": 93.11945117029863
+              "pool_images_in_non_singleton_groups": 4564,
+              "pool_pct_in_non_singleton_groups": 93.16186976934068
             },
             "combined_with_ncc": {
-              "n_groups": 507,
-              "n_non_singleton_groups": 174,
+              "n_groups": 492,
+              "n_non_singleton_groups": 165,
               "largest_group_images": 2286,
-              "largest_group_pct_of_pool": 46.12590799031477,
+              "largest_group_pct_of_pool": 46.66258420085732,
               "largest_group_pool_images": 2286,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 2304,
               "size_histogram": {
                 "1": {
-                  "n_groups": 333,
-                  "n_images": 333
+                  "n_groups": 327,
+                  "n_images": 327
                 },
                 "2": {
-                  "n_groups": 115,
-                  "n_images": 230
+                  "n_groups": 111,
+                  "n_images": 222
                 },
                 "3-5": {
-                  "n_groups": 49,
-                  "n_images": 187
+                  "n_groups": 45,
+                  "n_images": 171
                 },
                 "6-10": {
                   "n_groups": 5,
@@ -1648,46 +1751,46 @@
                   "n_images": 12
                 },
                 "21-50": {
-                  "n_groups": 1,
-                  "n_images": 27
+                  "n_groups": 0,
+                  "n_images": 0
                 },
                 ">50": {
                   "n_groups": 3,
                   "n_images": 4131
                 }
               },
-              "pool_images_in_non_singleton_groups": 4623,
-              "pool_pct_in_non_singleton_groups": 93.28087167070218
+              "pool_images_in_non_singleton_groups": 4572,
+              "pool_pct_in_non_singleton_groups": 93.32516840171463
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.88,
-            "n_pairs_pool_pool": 21001,
-            "n_pairs_added_beyond_ncc_0.93": 18367,
+            "n_pairs_pool_pool": 20812,
+            "n_pairs_added_beyond_ncc_0.93": 18188,
             "n_edges_train_graph": 21351,
-            "added_cross_class_share": 0.10301083464909892,
+            "added_cross_class_share": 0.10402463162524742,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 860,
-              "n_non_singleton_groups": 303,
+              "n_groups": 844,
+              "n_non_singleton_groups": 294,
               "largest_group_images": 1237,
-              "largest_group_pct_of_pool": 24.959644874899112,
+              "largest_group_pct_of_pool": 25.25005103082262,
               "largest_group_pool_images": 1237,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 1251,
               "size_histogram": {
                 "1": {
-                  "n_groups": 557,
-                  "n_images": 557
+                  "n_groups": 550,
+                  "n_images": 550
                 },
                 "2": {
-                  "n_groups": 194,
-                  "n_images": 388
+                  "n_groups": 190,
+                  "n_images": 380
                 },
                 "3-5": {
-                  "n_groups": 83,
-                  "n_images": 287
+                  "n_groups": 79,
+                  "n_images": 272
                 },
                 "6-10": {
                   "n_groups": 17,
@@ -1698,37 +1801,37 @@
                   "n_images": 23
                 },
                 "21-50": {
-                  "n_groups": 2,
-                  "n_images": 50
+                  "n_groups": 1,
+                  "n_images": 23
                 },
                 ">50": {
                   "n_groups": 5,
                   "n_images": 3527
                 }
               },
-              "pool_images_in_non_singleton_groups": 4399,
-              "pool_pct_in_non_singleton_groups": 88.76109765940275
+              "pool_images_in_non_singleton_groups": 4349,
+              "pool_pct_in_non_singleton_groups": 88.77321902429067
             },
             "combined_with_ncc": {
-              "n_groups": 829,
-              "n_non_singleton_groups": 298,
+              "n_groups": 813,
+              "n_non_singleton_groups": 289,
               "largest_group_images": 1252,
-              "largest_group_pct_of_pool": 25.26230831315577,
+              "largest_group_pct_of_pool": 25.55623596652378,
               "largest_group_pool_images": 1252,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 1268,
               "size_histogram": {
                 "1": {
-                  "n_groups": 531,
-                  "n_images": 531
+                  "n_groups": 524,
+                  "n_images": 524
                 },
                 "2": {
-                  "n_groups": 191,
-                  "n_images": 382
+                  "n_groups": 187,
+                  "n_images": 374
                 },
                 "3-5": {
-                  "n_groups": 81,
-                  "n_images": 283
+                  "n_groups": 77,
+                  "n_images": 268
                 },
                 "6-10": {
                   "n_groups": 17,
@@ -1739,46 +1842,46 @@
                   "n_images": 23
                 },
                 "21-50": {
-                  "n_groups": 2,
-                  "n_images": 50
+                  "n_groups": 1,
+                  "n_images": 23
                 },
                 ">50": {
                   "n_groups": 5,
                   "n_images": 3561
                 }
               },
-              "pool_images_in_non_singleton_groups": 4425,
-              "pool_pct_in_non_singleton_groups": 89.28571428571429
+              "pool_images_in_non_singleton_groups": 4375,
+              "pool_pct_in_non_singleton_groups": 89.30393957950602
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.89,
-            "n_pairs_pool_pool": 11615,
-            "n_pairs_added_beyond_ncc_0.93": 9147,
+            "n_pairs_pool_pool": 11453,
+            "n_pairs_added_beyond_ncc_0.93": 8995,
             "n_edges_train_graph": 11816,
-            "added_cross_class_share": 0.07805837979665464,
+            "added_cross_class_share": 0.07937743190661478,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 1375,
-              "n_non_singleton_groups": 492,
+              "n_groups": 1359,
+              "n_non_singleton_groups": 483,
               "largest_group_images": 1083,
-              "largest_group_pct_of_pool": 21.85230024213075,
+              "largest_group_pct_of_pool": 22.106552357624004,
               "largest_group_pool_images": 1083,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 1091,
               "size_histogram": {
                 "1": {
-                  "n_groups": 883,
-                  "n_images": 883
+                  "n_groups": 876,
+                  "n_images": 876
                 },
                 "2": {
-                  "n_groups": 332,
-                  "n_images": 664
+                  "n_groups": 328,
+                  "n_images": 656
                 },
                 "3-5": {
-                  "n_groups": 121,
-                  "n_images": 434
+                  "n_groups": 117,
+                  "n_images": 419
                 },
                 "6-10": {
                   "n_groups": 19,
@@ -1789,37 +1892,37 @@
                   "n_images": 166
                 },
                 "21-50": {
-                  "n_groups": 4,
-                  "n_images": 122
+                  "n_groups": 3,
+                  "n_images": 95
                 },
                 ">50": {
                   "n_groups": 4,
                   "n_images": 2540
                 }
               },
-              "pool_images_in_non_singleton_groups": 4073,
-              "pool_pct_in_non_singleton_groups": 82.18321226795803
+              "pool_images_in_non_singleton_groups": 4023,
+              "pool_pct_in_non_singleton_groups": 82.11879975505205
             },
             "combined_with_ncc": {
-              "n_groups": 1304,
-              "n_non_singleton_groups": 475,
+              "n_groups": 1288,
+              "n_non_singleton_groups": 466,
               "largest_group_images": 1132,
-              "largest_group_pct_of_pool": 22.841000807102503,
+              "largest_group_pct_of_pool": 23.106756480914473,
               "largest_group_pool_images": 1132,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 1143,
               "size_histogram": {
                 "1": {
-                  "n_groups": 829,
-                  "n_images": 829
+                  "n_groups": 822,
+                  "n_images": 822
                 },
                 "2": {
-                  "n_groups": 315,
-                  "n_images": 630
+                  "n_groups": 311,
+                  "n_images": 622
                 },
                 "3-5": {
-                  "n_groups": 117,
-                  "n_images": 416
+                  "n_groups": 113,
+                  "n_images": 401
                 },
                 "6-10": {
                   "n_groups": 22,
@@ -1830,54 +1933,54 @@
                   "n_images": 182
                 },
                 "21-50": {
-                  "n_groups": 4,
-                  "n_images": 122
+                  "n_groups": 3,
+                  "n_images": 95
                 },
                 ">50": {
                   "n_groups": 4,
                   "n_images": 2611
                 }
               },
-              "pool_images_in_non_singleton_groups": 4127,
-              "pool_pct_in_non_singleton_groups": 83.272800645682
+              "pool_images_in_non_singleton_groups": 4077,
+              "pool_pct_in_non_singleton_groups": 83.22106552357624
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.9,
-            "n_pairs_pool_pool": 6709,
-            "n_pairs_added_beyond_ncc_0.93": 4483,
+            "n_pairs_pool_pool": 6554,
+            "n_pairs_added_beyond_ncc_0.93": 4338,
             "n_edges_train_graph": 6831,
-            "added_cross_class_share": 0.05799687709123355,
+            "added_cross_class_share": 0.0599354541263255,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 1959,
-              "n_non_singleton_groups": 754,
+              "n_groups": 1941,
+              "n_non_singleton_groups": 743,
               "largest_group_images": 318,
-              "largest_group_pct_of_pool": 6.416464891041162,
+              "largest_group_pct_of_pool": 6.491120636864666,
               "largest_group_pool_images": 318,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 322,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1205,
-                  "n_images": 1205
+                  "n_groups": 1198,
+                  "n_images": 1198
                 },
                 "2": {
-                  "n_groups": 509,
-                  "n_images": 1018
+                  "n_groups": 505,
+                  "n_images": 1010
                 },
                 "3-5": {
-                  "n_groups": 172,
-                  "n_images": 620
+                  "n_groups": 167,
+                  "n_images": 600
                 },
                 "6-10": {
-                  "n_groups": 46,
-                  "n_images": 329
+                  "n_groups": 45,
+                  "n_images": 321
                 },
                 "11-20": {
-                  "n_groups": 15,
-                  "n_images": 203
+                  "n_groups": 14,
+                  "n_images": 189
                 },
                 "21-50": {
                   "n_groups": 2,
@@ -1888,37 +1991,37 @@
                   "n_images": 1522
                 }
               },
-              "pool_images_in_non_singleton_groups": 3751,
-              "pool_pct_in_non_singleton_groups": 75.68603712671509
+              "pool_images_in_non_singleton_groups": 3701,
+              "pool_pct_in_non_singleton_groups": 75.5460298020004
             },
             "combined_with_ncc": {
-              "n_groups": 1802,
-              "n_non_singleton_groups": 698,
+              "n_groups": 1784,
+              "n_non_singleton_groups": 687,
               "largest_group_images": 607,
-              "largest_group_pct_of_pool": 12.247780468119451,
+              "largest_group_pct_of_pool": 12.39028373137375,
               "largest_group_pool_images": 607,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 615,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1104,
-                  "n_images": 1104
+                  "n_groups": 1097,
+                  "n_images": 1097
                 },
                 "2": {
-                  "n_groups": 451,
-                  "n_images": 902
+                  "n_groups": 447,
+                  "n_images": 894
                 },
                 "3-5": {
-                  "n_groups": 168,
-                  "n_images": 606
+                  "n_groups": 163,
+                  "n_images": 586
                 },
                 "6-10": {
-                  "n_groups": 55,
-                  "n_images": 405
+                  "n_groups": 54,
+                  "n_images": 397
                 },
                 "11-20": {
-                  "n_groups": 14,
-                  "n_images": 187
+                  "n_groups": 13,
+                  "n_images": 173
                 },
                 "21-50": {
                   "n_groups": 2,
@@ -1929,46 +2032,46 @@
                   "n_images": 1692
                 }
               },
-              "pool_images_in_non_singleton_groups": 3852,
-              "pool_pct_in_non_singleton_groups": 77.72397094430993
+              "pool_images_in_non_singleton_groups": 3802,
+              "pool_pct_in_non_singleton_groups": 77.60767503572157
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.91,
-            "n_pairs_pool_pool": 4198,
-            "n_pairs_added_beyond_ncc_0.93": 2243,
+            "n_pairs_pool_pool": 4046,
+            "n_pairs_added_beyond_ncc_0.93": 2101,
             "n_edges_train_graph": 4284,
-            "added_cross_class_share": 0.04101649576460098,
+            "added_cross_class_share": 0.04378867206092337,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 2533,
-              "n_non_singleton_groups": 977,
+              "n_groups": 2513,
+              "n_non_singleton_groups": 967,
               "largest_group_images": 205,
-              "largest_group_pct_of_pool": 4.136400322841001,
+              "largest_group_pct_of_pool": 4.184527454582568,
               "largest_group_pool_images": 205,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 205,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1556,
-                  "n_images": 1556
+                  "n_groups": 1546,
+                  "n_images": 1546
                 },
                 "2": {
-                  "n_groups": 711,
-                  "n_images": 1422
+                  "n_groups": 707,
+                  "n_images": 1414
                 },
                 "3-5": {
-                  "n_groups": 175,
-                  "n_images": 638
+                  "n_groups": 171,
+                  "n_images": 621
                 },
                 "6-10": {
-                  "n_groups": 66,
-                  "n_images": 476
+                  "n_groups": 65,
+                  "n_images": 468
                 },
                 "11-20": {
-                  "n_groups": 16,
-                  "n_images": 219
+                  "n_groups": 15,
+                  "n_images": 205
                 },
                 "21-50": {
                   "n_groups": 4,
@@ -1979,37 +2082,37 @@
                   "n_images": 552
                 }
               },
-              "pool_images_in_non_singleton_groups": 3400,
-              "pool_pct_in_non_singleton_groups": 68.60371267150929
+              "pool_images_in_non_singleton_groups": 3353,
+              "pool_pct_in_non_singleton_groups": 68.44253929373342
             },
             "combined_with_ncc": {
-              "n_groups": 2250,
-              "n_non_singleton_groups": 885,
+              "n_groups": 2230,
+              "n_non_singleton_groups": 875,
               "largest_group_images": 403,
-              "largest_group_pct_of_pool": 8.131557707828895,
+              "largest_group_pct_of_pool": 8.226168605837927,
               "largest_group_pool_images": 403,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 409,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1365,
-                  "n_images": 1365
+                  "n_groups": 1355,
+                  "n_images": 1355
                 },
                 "2": {
-                  "n_groups": 594,
-                  "n_images": 1188
+                  "n_groups": 590,
+                  "n_images": 1180
                 },
                 "3-5": {
-                  "n_groups": 172,
-                  "n_images": 635
+                  "n_groups": 168,
+                  "n_images": 618
                 },
                 "6-10": {
-                  "n_groups": 86,
-                  "n_images": 614
+                  "n_groups": 85,
+                  "n_images": 606
                 },
                 "11-20": {
-                  "n_groups": 24,
-                  "n_images": 315
+                  "n_groups": 23,
+                  "n_images": 301
                 },
                 "21-50": {
                   "n_groups": 4,
@@ -2020,46 +2123,46 @@
                   "n_images": 725
                 }
               },
-              "pool_images_in_non_singleton_groups": 3591,
-              "pool_pct_in_non_singleton_groups": 72.45762711864407
+              "pool_images_in_non_singleton_groups": 3544,
+              "pool_pct_in_non_singleton_groups": 72.34129414166156
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.92,
-            "n_pairs_pool_pool": 2883,
-            "n_pairs_added_beyond_ncc_0.93": 1238,
+            "n_pairs_pool_pool": 2731,
+            "n_pairs_added_beyond_ncc_0.93": 1096,
             "n_edges_train_graph": 2957,
-            "added_cross_class_share": 0.016962843295638127,
+            "added_cross_class_share": 0.01916058394160584,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 2998,
-              "n_non_singleton_groups": 1123,
+              "n_groups": 2978,
+              "n_non_singleton_groups": 1113,
               "largest_group_images": 140,
-              "largest_group_pct_of_pool": 2.824858757062147,
+              "largest_group_pct_of_pool": 2.857726066544193,
               "largest_group_pool_images": 140,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 140,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1875,
-                  "n_images": 1875
+                  "n_groups": 1865,
+                  "n_images": 1865
                 },
                 "2": {
-                  "n_groups": 877,
-                  "n_images": 1754
+                  "n_groups": 873,
+                  "n_images": 1746
                 },
                 "3-5": {
-                  "n_groups": 191,
-                  "n_images": 703
+                  "n_groups": 187,
+                  "n_images": 686
                 },
                 "6-10": {
-                  "n_groups": 46,
-                  "n_images": 334
+                  "n_groups": 45,
+                  "n_images": 326
                 },
                 "11-20": {
-                  "n_groups": 7,
-                  "n_images": 103
+                  "n_groups": 6,
+                  "n_images": 89
                 },
                 "21-50": {
                   "n_groups": 1,
@@ -2070,37 +2173,37 @@
                   "n_images": 140
                 }
               },
-              "pool_images_in_non_singleton_groups": 3081,
-              "pool_pct_in_non_singleton_groups": 62.167070217917676
+              "pool_images_in_non_singleton_groups": 3034,
+              "pool_pct_in_non_singleton_groups": 61.931006327822004
             },
             "combined_with_ncc": {
-              "n_groups": 2550,
-              "n_non_singleton_groups": 966,
+              "n_groups": 2530,
+              "n_non_singleton_groups": 956,
               "largest_group_images": 302,
-              "largest_group_pct_of_pool": 6.09362389023406,
+              "largest_group_pct_of_pool": 6.164523372116759,
               "largest_group_pool_images": 302,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 303,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1584,
-                  "n_images": 1584
+                  "n_groups": 1574,
+                  "n_images": 1574
                 },
                 "2": {
-                  "n_groups": 656,
-                  "n_images": 1312
+                  "n_groups": 652,
+                  "n_images": 1304
                 },
                 "3-5": {
-                  "n_groups": 186,
-                  "n_images": 697
+                  "n_groups": 182,
+                  "n_images": 680
                 },
                 "6-10": {
-                  "n_groups": 99,
-                  "n_images": 720
+                  "n_groups": 98,
+                  "n_images": 712
                 },
                 "11-20": {
-                  "n_groups": 22,
-                  "n_images": 296
+                  "n_groups": 21,
+                  "n_images": 282
                 },
                 "21-50": {
                   "n_groups": 2,
@@ -2111,46 +2214,46 @@
                   "n_images": 302
                 }
               },
-              "pool_images_in_non_singleton_groups": 3372,
-              "pool_pct_in_non_singleton_groups": 68.03874092009686
+              "pool_images_in_non_singleton_groups": 3325,
+              "pool_pct_in_non_singleton_groups": 67.87099408042458
             },
             "combined_within_limit": false
           },
           {
             "cosine": 0.93,
-            "n_pairs_pool_pool": 2171,
-            "n_pairs_added_beyond_ncc_0.93": 776,
+            "n_pairs_pool_pool": 2020,
+            "n_pairs_added_beyond_ncc_0.93": 635,
             "n_edges_train_graph": 2237,
-            "added_cross_class_share": 0.003865979381443299,
+            "added_cross_class_share": 0.004724409448818898,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 3321,
-              "n_non_singleton_groups": 1195,
+              "n_groups": 3301,
+              "n_non_singleton_groups": 1185,
               "largest_group_images": 43,
-              "largest_group_pct_of_pool": 0.8676351896690879,
+              "largest_group_pct_of_pool": 0.877730149010002,
               "largest_group_pool_images": 43,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 43,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2126,
-                  "n_images": 2126
+                  "n_groups": 2116,
+                  "n_images": 2116
                 },
                 "2": {
-                  "n_groups": 1026,
-                  "n_images": 2052
+                  "n_groups": 1022,
+                  "n_images": 2044
                 },
                 "3-5": {
-                  "n_groups": 142,
-                  "n_images": 509
+                  "n_groups": 138,
+                  "n_images": 492
                 },
                 "6-10": {
-                  "n_groups": 21,
-                  "n_images": 143
+                  "n_groups": 20,
+                  "n_images": 135
                 },
                 "11-20": {
-                  "n_groups": 4,
-                  "n_images": 61
+                  "n_groups": 3,
+                  "n_images": 47
                 },
                 "21-50": {
                   "n_groups": 2,
@@ -2161,37 +2264,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2830,
-              "pool_pct_in_non_singleton_groups": 57.10250201775626
+              "pool_images_in_non_singleton_groups": 2783,
+              "pool_pct_in_non_singleton_groups": 56.8075117370892
             },
             "combined_with_ncc": {
-              "n_groups": 2713,
-              "n_non_singleton_groups": 1009,
+              "n_groups": 2693,
+              "n_non_singleton_groups": 999,
               "largest_group_images": 74,
-              "largest_group_pct_of_pool": 1.4931396287328491,
+              "largest_group_pct_of_pool": 1.5105123494590733,
               "largest_group_pool_images": 74,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 75,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1704,
-                  "n_images": 1704
+                  "n_groups": 1694,
+                  "n_images": 1694
                 },
                 "2": {
-                  "n_groups": 695,
-                  "n_images": 1390
+                  "n_groups": 691,
+                  "n_images": 1382
                 },
                 "3-5": {
-                  "n_groups": 189,
-                  "n_images": 720
+                  "n_groups": 185,
+                  "n_images": 703
                 },
                 "6-10": {
-                  "n_groups": 100,
-                  "n_images": 713
+                  "n_groups": 99,
+                  "n_images": 705
                 },
                 "11-20": {
-                  "n_groups": 21,
-                  "n_images": 276
+                  "n_groups": 20,
+                  "n_images": 262
                 },
                 "21-50": {
                   "n_groups": 3,
@@ -2202,46 +2305,46 @@
                   "n_images": 74
                 }
               },
-              "pool_images_in_non_singleton_groups": 3252,
-              "pool_pct_in_non_singleton_groups": 65.61743341404359
+              "pool_images_in_non_singleton_groups": 3205,
+              "pool_pct_in_non_singleton_groups": 65.42151459481526
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.94,
-            "n_pairs_pool_pool": 1714,
-            "n_pairs_added_beyond_ncc_0.93": 542,
+            "n_pairs_pool_pool": 1569,
+            "n_pairs_added_beyond_ncc_0.93": 407,
             "n_edges_train_graph": 1777,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 3586,
-              "n_non_singleton_groups": 1164,
+              "n_groups": 3564,
+              "n_non_singleton_groups": 1156,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2422,
-                  "n_images": 2422
+                  "n_groups": 2408,
+                  "n_images": 2408
                 },
                 "2": {
-                  "n_groups": 1080,
-                  "n_images": 2160
+                  "n_groups": 1078,
+                  "n_images": 2156
                 },
                 "3-5": {
-                  "n_groups": 72,
-                  "n_images": 260
+                  "n_groups": 68,
+                  "n_images": 243
                 },
                 "6-10": {
-                  "n_groups": 8,
-                  "n_images": 58
+                  "n_groups": 7,
+                  "n_images": 50
                 },
                 "11-20": {
-                  "n_groups": 4,
-                  "n_images": 56
+                  "n_groups": 3,
+                  "n_images": 42
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2252,37 +2355,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2534,
-              "pool_pct_in_non_singleton_groups": 51.12994350282486
+              "pool_images_in_non_singleton_groups": 2491,
+              "pool_pct_in_non_singleton_groups": 50.84711165543989
             },
             "combined_with_ncc": {
-              "n_groups": 2804,
-              "n_non_singleton_groups": 1036,
+              "n_groups": 2782,
+              "n_non_singleton_groups": 1028,
               "largest_group_images": 21,
-              "largest_group_pct_of_pool": 0.423728813559322,
+              "largest_group_pct_of_pool": 0.4286589099816289,
               "largest_group_pool_images": 21,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 21,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1768,
-                  "n_images": 1768
+                  "n_groups": 1754,
+                  "n_images": 1754
                 },
                 "2": {
-                  "n_groups": 732,
-                  "n_images": 1464
+                  "n_groups": 730,
+                  "n_images": 1460
                 },
                 "3-5": {
-                  "n_groups": 180,
-                  "n_images": 691
+                  "n_groups": 176,
+                  "n_images": 674
                 },
                 "6-10": {
-                  "n_groups": 103,
-                  "n_images": 740
+                  "n_groups": 102,
+                  "n_images": 732
                 },
                 "11-20": {
-                  "n_groups": 20,
-                  "n_images": 272
+                  "n_groups": 19,
+                  "n_images": 258
                 },
                 "21-50": {
                   "n_groups": 1,
@@ -2293,46 +2396,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 3188,
-              "pool_pct_in_non_singleton_groups": 64.32606941081518
+              "pool_images_in_non_singleton_groups": 3145,
+              "pool_pct_in_non_singleton_groups": 64.19677485201062
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.95,
-            "n_pairs_pool_pool": 1280,
-            "n_pairs_added_beyond_ncc_0.93": 363,
+            "n_pairs_pool_pool": 1146,
+            "n_pairs_added_beyond_ncc_0.93": 238,
             "n_edges_train_graph": 1339,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 3880,
-              "n_non_singleton_groups": 951,
+              "n_groups": 3856,
+              "n_non_singleton_groups": 943,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 2929,
-                  "n_images": 2929
+                  "n_groups": 2913,
+                  "n_images": 2913
                 },
                 "2": {
-                  "n_groups": 913,
-                  "n_images": 1826
+                  "n_groups": 911,
+                  "n_images": 1822
                 },
                 "3-5": {
-                  "n_groups": 28,
-                  "n_images": 105
+                  "n_groups": 24,
+                  "n_images": 90
                 },
                 "6-10": {
-                  "n_groups": 8,
-                  "n_images": 62
+                  "n_groups": 7,
+                  "n_images": 54
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 34
+                  "n_groups": 1,
+                  "n_images": 20
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2343,37 +2446,37 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2027,
-              "pool_pct_in_non_singleton_groups": 40.899919289749796
+              "pool_images_in_non_singleton_groups": 1986,
+              "pool_pct_in_non_singleton_groups": 40.53888548683405
             },
             "combined_with_ncc": {
-              "n_groups": 2853,
-              "n_non_singleton_groups": 1035,
+              "n_groups": 2830,
+              "n_non_singleton_groups": 1028,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1818,
-                  "n_images": 1818
+                  "n_groups": 1802,
+                  "n_images": 1802
                 },
                 "2": {
-                  "n_groups": 738,
-                  "n_images": 1476
+                  "n_groups": 737,
+                  "n_images": 1474
                 },
                 "3-5": {
-                  "n_groups": 177,
-                  "n_images": 682
+                  "n_groups": 173,
+                  "n_images": 665
                 },
                 "6-10": {
-                  "n_groups": 102,
-                  "n_images": 733
+                  "n_groups": 101,
+                  "n_images": 725
                 },
                 "11-20": {
-                  "n_groups": 18,
-                  "n_images": 247
+                  "n_groups": 17,
+                  "n_images": 233
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2384,46 +2487,46 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 3138,
-              "pool_pct_in_non_singleton_groups": 63.31719128329298
+              "pool_images_in_non_singleton_groups": 3097,
+              "pool_pct_in_non_singleton_groups": 63.21698305776689
             },
             "combined_within_limit": true
           },
           {
             "cosine": 0.96,
-            "n_pairs_pool_pool": 667,
-            "n_pairs_added_beyond_ncc_0.93": 185,
+            "n_pairs_pool_pool": 564,
+            "n_pairs_added_beyond_ncc_0.93": 89,
             "n_edges_train_graph": 717,
             "added_cross_class_share": 0.0,
             "added_cross_plane_share": 0.0,
             "tier2_alone": {
-              "n_groups": 4379,
-              "n_non_singleton_groups": 507,
-              "largest_group_images": 14,
-              "largest_group_pct_of_pool": 0.2824858757062147,
-              "largest_group_pool_images": 14,
+              "n_groups": 4352,
+              "n_non_singleton_groups": 500,
+              "largest_group_images": 12,
+              "largest_group_pct_of_pool": 0.2449479485609308,
+              "largest_group_pool_images": 12,
               "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 14,
+              "largest_group_all_members_incl_bridges": 12,
               "size_histogram": {
                 "1": {
-                  "n_groups": 3872,
-                  "n_images": 3872
+                  "n_groups": 3852,
+                  "n_images": 3852
                 },
                 "2": {
-                  "n_groups": 483,
-                  "n_images": 966
+                  "n_groups": 481,
+                  "n_images": 962
                 },
                 "3-5": {
-                  "n_groups": 19,
-                  "n_images": 71
+                  "n_groups": 16,
+                  "n_images": 60
                 },
                 "6-10": {
-                  "n_groups": 3,
-                  "n_images": 21
+                  "n_groups": 2,
+                  "n_images": 13
                 },
                 "11-20": {
-                  "n_groups": 2,
-                  "n_images": 26
+                  "n_groups": 1,
+                  "n_images": 12
                 },
                 "21-50": {
                   "n_groups": 0,
@@ -2434,124 +2537,124 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 1084,
-              "pool_pct_in_non_singleton_groups": 21.872477804681193
+              "pool_images_in_non_singleton_groups": 1047,
+              "pool_pct_in_non_singleton_groups": 21.37170851194121
             },
             "combined_with_ncc": {
-              "n_groups": 2918,
-              "n_non_singleton_groups": 1015,
+              "n_groups": 2893,
+              "n_non_singleton_groups": 1008,
               "largest_group_images": 20,
-              "largest_group_pct_of_pool": 0.4035512510088781,
+              "largest_group_pct_of_pool": 0.4082465809348847,
               "largest_group_pool_images": 20,
               "largest_group_test_images": 0,
               "largest_group_all_members_incl_bridges": 20,
               "size_histogram": {
                 "1": {
-                  "n_groups": 1903,
-                  "n_images": 1903
-                },
-                "2": {
-                  "n_groups": 725,
-                  "n_images": 1450
-                },
-                "3-5": {
-                  "n_groups": 175,
-                  "n_images": 672
-                },
-                "6-10": {
-                  "n_groups": 97,
-                  "n_images": 692
-                },
-                "11-20": {
-                  "n_groups": 18,
-                  "n_images": 239
-                },
-                "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                }
-              },
-              "pool_images_in_non_singleton_groups": 3053,
-              "pool_pct_in_non_singleton_groups": 61.60209846650525
-            },
-            "combined_within_limit": true
-          },
-          {
-            "cosine": 0.97,
-            "n_pairs_pool_pool": 155,
-            "n_pairs_added_beyond_ncc_0.93": 42,
-            "n_edges_train_graph": 200,
-            "added_cross_class_share": 0.0,
-            "added_cross_plane_share": 0.0,
-            "tier2_alone": {
-              "n_groups": 4816,
-              "n_non_singleton_groups": 123,
-              "largest_group_images": 9,
-              "largest_group_pct_of_pool": 0.18159806295399517,
-              "largest_group_pool_images": 9,
-              "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 9,
-              "size_histogram": {
-                "1": {
-                  "n_groups": 4693,
-                  "n_images": 4693
-                },
-                "2": {
-                  "n_groups": 115,
-                  "n_images": 230
-                },
-                "3-5": {
-                  "n_groups": 7,
-                  "n_images": 24
-                },
-                "6-10": {
-                  "n_groups": 1,
-                  "n_images": 9
-                },
-                "11-20": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                "21-50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                },
-                ">50": {
-                  "n_groups": 0,
-                  "n_images": 0
-                }
-              },
-              "pool_images_in_non_singleton_groups": 263,
-              "pool_pct_in_non_singleton_groups": 5.306698950766747
-            },
-            "combined_with_ncc": {
-              "n_groups": 2986,
-              "n_non_singleton_groups": 1001,
-              "largest_group_images": 19,
-              "largest_group_pct_of_pool": 0.3833736884584342,
-              "largest_group_pool_images": 19,
-              "largest_group_test_images": 0,
-              "largest_group_all_members_incl_bridges": 19,
-              "size_histogram": {
-                "1": {
-                  "n_groups": 1985,
-                  "n_images": 1985
+                  "n_groups": 1885,
+                  "n_images": 1885
                 },
                 "2": {
                   "n_groups": 724,
                   "n_images": 1448
                 },
                 "3-5": {
-                  "n_groups": 167,
-                  "n_images": 639
+                  "n_groups": 171,
+                  "n_images": 657
                 },
                 "6-10": {
-                  "n_groups": 94,
-                  "n_images": 674
+                  "n_groups": 96,
+                  "n_images": 684
+                },
+                "11-20": {
+                  "n_groups": 17,
+                  "n_images": 225
+                },
+                "21-50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                ">50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                }
+              },
+              "pool_images_in_non_singleton_groups": 3014,
+              "pool_pct_in_non_singleton_groups": 61.52275974688712
+            },
+            "combined_within_limit": true
+          },
+          {
+            "cosine": 0.97,
+            "n_pairs_pool_pool": 129,
+            "n_pairs_added_beyond_ncc_0.93": 20,
+            "n_edges_train_graph": 200,
+            "added_cross_class_share": 0.0,
+            "added_cross_plane_share": 0.0,
+            "tier2_alone": {
+              "n_groups": 4773,
+              "n_non_singleton_groups": 119,
+              "largest_group_images": 4,
+              "largest_group_pct_of_pool": 0.08164931618697693,
+              "largest_group_pool_images": 4,
+              "largest_group_test_images": 0,
+              "largest_group_all_members_incl_bridges": 4,
+              "size_histogram": {
+                "1": {
+                  "n_groups": 4654,
+                  "n_images": 4654
+                },
+                "2": {
+                  "n_groups": 113,
+                  "n_images": 226
+                },
+                "3-5": {
+                  "n_groups": 6,
+                  "n_images": 19
+                },
+                "6-10": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                "11-20": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                "21-50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                },
+                ">50": {
+                  "n_groups": 0,
+                  "n_images": 0
+                }
+              },
+              "pool_images_in_non_singleton_groups": 245,
+              "pool_pct_in_non_singleton_groups": 5.001020616452338
+            },
+            "combined_with_ncc": {
+              "n_groups": 2949,
+              "n_non_singleton_groups": 993,
+              "largest_group_images": 19,
+              "largest_group_pct_of_pool": 0.3878342518881404,
+              "largest_group_pool_images": 19,
+              "largest_group_test_images": 0,
+              "largest_group_all_members_incl_bridges": 19,
+              "size_histogram": {
+                "1": {
+                  "n_groups": 1956,
+                  "n_images": 1956
+                },
+                "2": {
+                  "n_groups": 719,
+                  "n_images": 1438
+                },
+                "3-5": {
+                  "n_groups": 165,
+                  "n_images": 630
+                },
+                "6-10": {
+                  "n_groups": 93,
+                  "n_images": 665
                 },
                 "11-20": {
                   "n_groups": 16,
@@ -2566,8 +2669,8 @@
                   "n_images": 0
                 }
               },
-              "pool_images_in_non_singleton_groups": 2971,
-              "pool_pct_in_non_singleton_groups": 59.94753833736885
+              "pool_images_in_non_singleton_groups": 2943,
+              "pool_pct_in_non_singleton_groups": 60.07348438456828
             },
             "combined_within_limit": true
           }
@@ -2578,9 +2681,9 @@
       "baseline_random_pairs": {
         "n_pairs": 10000,
         "seed": 42,
-        "cross_class_share": 0.7411,
-        "cross_plane_share": 0.6591,
-        "adjacent_index_share_le5": 0.0024
+        "cross_class_share": 0.7401,
+        "cross_plane_share": 0.6609,
+        "adjacent_index_share_le5": 0.0021
       }
     },
     "cropped_tier1": {
@@ -2701,60 +2804,87 @@
             0.85,
             0.88
           ],
-          "n_added_pairs_available": 264
+          "n_added_pairs_available": 261
         },
         {
           "band": [
             0.88,
             0.91
           ],
-          "n_added_pairs_available": 169
+          "n_added_pairs_available": 157
         },
         {
           "band": [
             0.91,
             0.94
           ],
-          "n_added_pairs_available": 136
+          "n_added_pairs_available": 55
         },
         {
           "band": [
             0.94,
             0.97
           ],
-          "n_added_pairs_available": 48
+          "n_added_pairs_available": 5
         }
       ],
       "pairs": [
         {
           "label": "T85-1",
           "a": {
-            "idx": 1098,
-            "basename": "brisc2025_train_00099_gl_ax_t1.jpg",
+            "idx": 1088,
+            "basename": "brisc2025_train_00089_gl_ax_t1.jpg",
             "class": "gl",
             "plane": "ax",
-            "file_index": 99,
-            "processed_path": "data/processed/crops/images/brisc2025_train_00099_gl_ax_t1.png"
+            "file_index": 89,
+            "processed_path": "data/processed/crops/images/brisc2025_train_00089_gl_ax_t1.png"
           },
           "b": {
-            "idx": 1099,
-            "basename": "brisc2025_train_00100_gl_ax_t1.jpg",
+            "idx": 1107,
+            "basename": "brisc2025_train_00108_gl_ax_t1.jpg",
             "class": "gl",
             "plane": "ax",
-            "file_index": 100,
-            "processed_path": "data/processed/crops/images/brisc2025_train_00100_gl_ax_t1.png"
+            "file_index": 108,
+            "processed_path": "data/processed/crops/images/brisc2025_train_00108_gl_ax_t1.png"
           },
           "band": [
             0.85,
             0.88
           ],
-          "cosine_centered": 0.8759814500808716,
-          "cosine_raw": 0.9399020075798035,
+          "cosine_centered": 0.8700457215309143,
+          "cosine_raw": 0.9289003610610962,
           "cross_class": false,
           "cross_plane": false
         },
         {
           "label": "T85-2",
+          "a": {
+            "idx": 3568,
+            "basename": "brisc2025_train_02569_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2569,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02569_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3614,
+            "basename": "brisc2025_train_02615_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2615,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02615_no_ax_t1.png"
+          },
+          "band": [
+            0.85,
+            0.88
+          ],
+          "cosine_centered": 0.8612039089202881,
+          "cosine_raw": 0.9384644627571106,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T85-3",
           "a": {
             "idx": 3568,
             "basename": "brisc2025_train_02569_no_ax_t1.jpg",
@@ -2781,68 +2911,41 @@
           "cross_plane": false
         },
         {
-          "label": "T85-3",
-          "a": {
-            "idx": 3568,
-            "basename": "brisc2025_train_02569_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2569,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02569_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3655,
-            "basename": "brisc2025_train_02656_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2656,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02656_no_ax_t1.png"
-          },
-          "band": [
-            0.85,
-            0.88
-          ],
-          "cosine_centered": 0.864791750907898,
-          "cosine_raw": 0.9428392052650452,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
           "label": "T85-4",
           "a": {
-            "idx": 3638,
-            "basename": "brisc2025_train_02639_no_ax_t1.jpg",
+            "idx": 3636,
+            "basename": "brisc2025_train_02637_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2639,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02639_no_ax_t1.png"
+            "file_index": 2637,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02637_no_ax_t1.png"
           },
           "b": {
-            "idx": 3674,
-            "basename": "brisc2025_train_02675_no_ax_t1.jpg",
+            "idx": 3818,
+            "basename": "brisc2025_train_02819_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2675,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02675_no_ax_t1.png"
+            "file_index": 2819,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02819_no_ax_t1.png"
           },
           "band": [
             0.85,
             0.88
           ],
-          "cosine_centered": 0.8527430295944214,
-          "cosine_raw": 0.941352128982544,
+          "cosine_centered": 0.8758935928344727,
+          "cosine_raw": 0.9564912915229797,
           "cross_class": false,
           "cross_plane": false
         },
         {
           "label": "T85-5",
           "a": {
-            "idx": 3666,
-            "basename": "brisc2025_train_02667_no_ax_t1.jpg",
+            "idx": 3664,
+            "basename": "brisc2025_train_02665_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2667,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02667_no_ax_t1.png"
+            "file_index": 2665,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02665_no_ax_t1.png"
           },
           "b": {
             "idx": 3748,
@@ -2856,8 +2959,8 @@
             0.85,
             0.88
           ],
-          "cosine_centered": 0.8535735011100769,
-          "cosine_raw": 0.9406999945640564,
+          "cosine_centered": 0.851406991481781,
+          "cosine_raw": 0.9353935718536377,
           "cross_class": false,
           "cross_plane": false
         },
@@ -2891,32 +2994,59 @@
         {
           "label": "T88-1",
           "a": {
-            "idx": 2206,
-            "basename": "brisc2025_train_01207_me_ax_t1.jpg",
-            "class": "me",
-            "plane": "ax",
-            "file_index": 1207,
-            "processed_path": "data/processed/crops/images/brisc2025_train_01207_me_ax_t1.png"
+            "idx": 1609,
+            "basename": "brisc2025_train_00610_gl_co_t1.jpg",
+            "class": "gl",
+            "plane": "co",
+            "file_index": 610,
+            "processed_path": "data/processed/crops/images/brisc2025_train_00610_gl_co_t1.png"
           },
           "b": {
-            "idx": 2208,
-            "basename": "brisc2025_train_01209_me_ax_t1.jpg",
-            "class": "me",
-            "plane": "ax",
-            "file_index": 1209,
-            "processed_path": "data/processed/crops/images/brisc2025_train_01209_me_ax_t1.png"
+            "idx": 1742,
+            "basename": "brisc2025_train_00743_gl_co_t1.jpg",
+            "class": "gl",
+            "plane": "co",
+            "file_index": 743,
+            "processed_path": "data/processed/crops/images/brisc2025_train_00743_gl_co_t1.png"
           },
           "band": [
             0.88,
             0.91
           ],
-          "cosine_centered": 0.8970869779586792,
-          "cosine_raw": 0.9622599482536316,
+          "cosine_centered": 0.8918668627738953,
+          "cosine_raw": 0.9585089087486267,
           "cross_class": false,
           "cross_plane": false
         },
         {
           "label": "T88-2",
+          "a": {
+            "idx": 3610,
+            "basename": "brisc2025_train_02611_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2611,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02611_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3624,
+            "basename": "brisc2025_train_02625_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2625,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02625_no_ax_t1.png"
+          },
+          "band": [
+            0.88,
+            0.91
+          ],
+          "cosine_centered": 0.8964278697967529,
+          "cosine_raw": 0.9484211206436157,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T88-3",
           "a": {
             "idx": 3614,
             "basename": "brisc2025_train_02615_no_ax_t1.jpg",
@@ -2943,56 +3073,29 @@
           "cross_plane": false
         },
         {
-          "label": "T88-3",
-          "a": {
-            "idx": 3614,
-            "basename": "brisc2025_train_02615_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2615,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02615_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3656,
-            "basename": "brisc2025_train_02657_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2657,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02657_no_ax_t1.png"
-          },
-          "band": [
-            0.88,
-            0.91
-          ],
-          "cosine_centered": 0.8968333601951599,
-          "cosine_raw": 0.9544340968132019,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
           "label": "T88-4",
           "a": {
-            "idx": 3658,
-            "basename": "brisc2025_train_02659_no_ax_t1.jpg",
+            "idx": 3662,
+            "basename": "brisc2025_train_02663_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2659,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02659_no_ax_t1.png"
+            "file_index": 2663,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02663_no_ax_t1.png"
           },
           "b": {
-            "idx": 3673,
-            "basename": "brisc2025_train_02674_no_ax_t1.jpg",
+            "idx": 3679,
+            "basename": "brisc2025_train_02680_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2674,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02674_no_ax_t1.png"
+            "file_index": 2680,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02680_no_ax_t1.png"
           },
           "band": [
             0.88,
             0.91
           ],
-          "cosine_centered": 0.903148353099823,
-          "cosine_raw": 0.9652236700057983,
+          "cosine_centered": 0.8841961026191711,
+          "cosine_raw": 0.9606314301490784,
           "cross_class": false,
           "cross_plane": false
         },
@@ -3007,31 +3110,166 @@
             "processed_path": "data/processed/crops/images/brisc2025_train_02677_no_ax_t1.png"
           },
           "b": {
-            "idx": 3785,
-            "basename": "brisc2025_train_02786_no_ax_t1.jpg",
+            "idx": 3819,
+            "basename": "brisc2025_train_02820_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2786,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02786_no_ax_t1.png"
+            "file_index": 2820,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02820_no_ax_t1.png"
           },
           "band": [
             0.88,
             0.91
           ],
-          "cosine_centered": 0.9001954197883606,
-          "cosine_raw": 0.9531196355819702,
+          "cosine_centered": 0.8834582567214966,
+          "cosine_raw": 0.9487280249595642,
           "cross_class": false,
           "cross_plane": false
         },
         {
           "label": "T88-6",
           "a": {
-            "idx": 3707,
-            "basename": "brisc2025_train_02708_no_ax_t1.jpg",
+            "idx": 3712,
+            "basename": "brisc2025_train_02713_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2708,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02708_no_ax_t1.png"
+            "file_index": 2713,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02713_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3792,
+            "basename": "brisc2025_train_02793_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2793,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02793_no_ax_t1.png"
+          },
+          "band": [
+            0.88,
+            0.91
+          ],
+          "cosine_centered": 0.8843728303909302,
+          "cosine_raw": 0.9525994062423706,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T91-1",
+          "a": {
+            "idx": 3568,
+            "basename": "brisc2025_train_02569_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2569,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02569_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3647,
+            "basename": "brisc2025_train_02648_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2648,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02648_no_ax_t1.png"
+          },
+          "band": [
+            0.91,
+            0.94
+          ],
+          "cosine_centered": 0.9152066111564636,
+          "cosine_raw": 0.9674404263496399,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T91-2",
+          "a": {
+            "idx": 3605,
+            "basename": "brisc2025_train_02606_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2606,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02606_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3658,
+            "basename": "brisc2025_train_02659_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2659,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02659_no_ax_t1.png"
+          },
+          "band": [
+            0.91,
+            0.94
+          ],
+          "cosine_centered": 0.9152451157569885,
+          "cosine_raw": 0.970669686794281,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T91-3",
+          "a": {
+            "idx": 3652,
+            "basename": "brisc2025_train_02653_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2653,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02653_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3656,
+            "basename": "brisc2025_train_02657_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2657,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02657_no_ax_t1.png"
+          },
+          "band": [
+            0.91,
+            0.94
+          ],
+          "cosine_centered": 0.9135499000549316,
+          "cosine_raw": 0.9614863991737366,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T91-4",
+          "a": {
+            "idx": 3658,
+            "basename": "brisc2025_train_02659_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2659,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02659_no_ax_t1.png"
+          },
+          "b": {
+            "idx": 3815,
+            "basename": "brisc2025_train_02816_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2816,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02816_no_ax_t1.png"
+          },
+          "band": [
+            0.91,
+            0.94
+          ],
+          "cosine_centered": 0.914680540561676,
+          "cosine_raw": 0.9711204171180725,
+          "cross_class": false,
+          "cross_plane": false
+        },
+        {
+          "label": "T91-5",
+          "a": {
+            "idx": 3715,
+            "basename": "brisc2025_train_02716_no_ax_t1.jpg",
+            "class": "no",
+            "plane": "ax",
+            "file_index": 2716,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02716_no_ax_t1.png"
           },
           "b": {
             "idx": 3785,
@@ -3042,104 +3280,104 @@
             "processed_path": "data/processed/crops/images/brisc2025_train_02786_no_ax_t1.png"
           },
           "band": [
-            0.88,
-            0.91
+            0.91,
+            0.94
           ],
-          "cosine_centered": 0.8970514535903931,
-          "cosine_raw": 0.9537073969841003,
+          "cosine_centered": 0.9101845026016235,
+          "cosine_raw": 0.9516718983650208,
           "cross_class": false,
           "cross_plane": false
         },
         {
-          "label": "T91-1",
+          "label": "T91-6",
           "a": {
-            "idx": 3559,
-            "basename": "brisc2025_train_02560_no_ax_t1.jpg",
+            "idx": 3788,
+            "basename": "brisc2025_train_02789_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2560,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02560_no_ax_t1.png"
+            "file_index": 2789,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02789_no_ax_t1.png"
           },
           "b": {
-            "idx": 3690,
-            "basename": "brisc2025_train_02691_no_ax_t1.jpg",
+            "idx": 3823,
+            "basename": "brisc2025_train_02824_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2691,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02691_no_ax_t1.png"
+            "file_index": 2824,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02824_no_ax_t1.png"
           },
           "band": [
             0.91,
             0.94
           ],
-          "cosine_centered": 0.9325838685035706,
-          "cosine_raw": 0.9640811085700989,
+          "cosine_centered": 0.9284673929214478,
+          "cosine_raw": 0.9731768369674683,
           "cross_class": false,
           "cross_plane": false
         },
         {
-          "label": "T91-2",
+          "label": "T94-1",
           "a": {
-            "idx": 3627,
-            "basename": "brisc2025_train_02628_no_ax_t1.jpg",
+            "idx": 3622,
+            "basename": "brisc2025_train_02623_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2628,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02628_no_ax_t1.png"
+            "file_index": 2623,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02623_no_ax_t1.png"
           },
           "b": {
-            "idx": 3812,
-            "basename": "brisc2025_train_02813_no_ax_t1.jpg",
+            "idx": 3695,
+            "basename": "brisc2025_train_02696_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2813,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02813_no_ax_t1.png"
+            "file_index": 2696,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02696_no_ax_t1.png"
           },
           "band": [
-            0.91,
-            0.94
+            0.94,
+            0.97
           ],
-          "cosine_centered": 0.9387458562850952,
-          "cosine_raw": 0.9681011438369751,
+          "cosine_centered": 0.9553482532501221,
+          "cosine_raw": 0.9810894131660461,
           "cross_class": false,
           "cross_plane": false
         },
         {
-          "label": "T91-3",
+          "label": "T94-2",
           "a": {
-            "idx": 3675,
-            "basename": "brisc2025_train_02676_no_ax_t1.jpg",
+            "idx": 3632,
+            "basename": "brisc2025_train_02633_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2676,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02676_no_ax_t1.png"
+            "file_index": 2633,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02633_no_ax_t1.png"
           },
           "b": {
-            "idx": 3725,
-            "basename": "brisc2025_train_02726_no_ax_t1.jpg",
+            "idx": 3687,
+            "basename": "brisc2025_train_02688_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2726,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02726_no_ax_t1.png"
+            "file_index": 2688,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02688_no_ax_t1.png"
           },
           "band": [
-            0.91,
-            0.94
+            0.94,
+            0.97
           ],
-          "cosine_centered": 0.9141879081726074,
-          "cosine_raw": 0.9662021398544312,
+          "cosine_centered": 0.9626733064651489,
+          "cosine_raw": 0.9854776263237,
           "cross_class": false,
           "cross_plane": false
         },
         {
-          "label": "T91-4",
+          "label": "T94-3",
           "a": {
-            "idx": 3707,
-            "basename": "brisc2025_train_02708_no_ax_t1.jpg",
+            "idx": 3664,
+            "basename": "brisc2025_train_02665_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2708,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02708_no_ax_t1.png"
+            "file_index": 2665,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02665_no_ax_t1.png"
           },
           "b": {
             "idx": 3819,
@@ -3150,146 +3388,11 @@
             "processed_path": "data/processed/crops/images/brisc2025_train_02820_no_ax_t1.png"
           },
           "band": [
-            0.91,
-            0.94
-          ],
-          "cosine_centered": 0.9145170450210571,
-          "cosine_raw": 0.9625952839851379,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
-          "label": "T91-5",
-          "a": {
-            "idx": 3743,
-            "basename": "brisc2025_train_02744_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2744,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02744_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3804,
-            "basename": "brisc2025_train_02805_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2805,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02805_no_ax_t1.png"
-          },
-          "band": [
-            0.91,
-            0.94
-          ],
-          "cosine_centered": 0.9107043147087097,
-          "cosine_raw": 0.9487885236740112,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
-          "label": "T91-6",
-          "a": {
-            "idx": 3806,
-            "basename": "brisc2025_train_02807_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2807,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02807_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3827,
-            "basename": "brisc2025_train_02828_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2828,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02828_no_ax_t1.png"
-          },
-          "band": [
-            0.91,
-            0.94
-          ],
-          "cosine_centered": 0.9368467330932617,
-          "cosine_raw": 0.9646986126899719,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
-          "label": "T94-1",
-          "a": {
-            "idx": 3591,
-            "basename": "brisc2025_train_02592_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2592,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02592_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3661,
-            "basename": "brisc2025_train_02662_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2662,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02662_no_ax_t1.png"
-          },
-          "band": [
             0.94,
             0.97
           ],
-          "cosine_centered": 0.9613142013549805,
-          "cosine_raw": 0.9771459102630615,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
-          "label": "T94-2",
-          "a": {
-            "idx": 3661,
-            "basename": "brisc2025_train_02662_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2662,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02662_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3730,
-            "basename": "brisc2025_train_02731_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2731,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02731_no_ax_t1.png"
-          },
-          "band": [
-            0.94,
-            0.97
-          ],
-          "cosine_centered": 0.9500047564506531,
-          "cosine_raw": 0.9709261059761047,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
-          "label": "T94-3",
-          "a": {
-            "idx": 3691,
-            "basename": "brisc2025_train_02692_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2692,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02692_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3806,
-            "basename": "brisc2025_train_02807_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2807,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02807_no_ax_t1.png"
-          },
-          "band": [
-            0.94,
-            0.97
-          ],
-          "cosine_centered": 0.9429903626441956,
-          "cosine_raw": 0.9680753946304321,
+          "cosine_centered": 0.9440773725509644,
+          "cosine_raw": 0.9747307896614075,
           "cross_class": false,
           "cross_plane": false
         },
@@ -3323,54 +3426,27 @@
         {
           "label": "T94-5",
           "a": {
-            "idx": 3755,
-            "basename": "brisc2025_train_02756_no_ax_t1.jpg",
+            "idx": 3785,
+            "basename": "brisc2025_train_02786_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2756,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02756_no_ax_t1.png"
+            "file_index": 2786,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02786_no_ax_t1.png"
           },
           "b": {
-            "idx": 3827,
-            "basename": "brisc2025_train_02828_no_ax_t1.jpg",
+            "idx": 3819,
+            "basename": "brisc2025_train_02820_no_ax_t1.jpg",
             "class": "no",
             "plane": "ax",
-            "file_index": 2828,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02828_no_ax_t1.png"
+            "file_index": 2820,
+            "processed_path": "data/processed/crops/images/brisc2025_train_02820_no_ax_t1.png"
           },
           "band": [
             0.94,
             0.97
           ],
-          "cosine_centered": 0.9440246820449829,
-          "cosine_raw": 0.9645734429359436,
-          "cross_class": false,
-          "cross_plane": false
-        },
-        {
-          "label": "T94-6",
-          "a": {
-            "idx": 3787,
-            "basename": "brisc2025_train_02788_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2788,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02788_no_ax_t1.png"
-          },
-          "b": {
-            "idx": 3812,
-            "basename": "brisc2025_train_02813_no_ax_t1.jpg",
-            "class": "no",
-            "plane": "ax",
-            "file_index": 2813,
-            "processed_path": "data/processed/crops/images/brisc2025_train_02813_no_ax_t1.png"
-          },
-          "band": [
-            0.94,
-            0.97
-          ],
-          "cosine_centered": 0.9417186975479126,
-          "cosine_raw": 0.9685145616531372,
+          "cosine_centered": 0.9608202576637268,
+          "cosine_raw": 0.982021152973175,
           "cross_class": false,
           "cross_plane": false
         }
@@ -3392,14 +3468,14 @@
         }
       ],
       "n_tier2_edges_train_train": 946,
-      "n_tier2_pairs_added_pool_pool_beyond_ncc_0.93": 424,
+      "n_tier2_pairs_added_pool_pool_beyond_ncc_0.93": 287,
       "added_cross_class_share": 0.0,
       "added_cross_plane_share": 0.0,
       "largest_group_ncc_only_pool_images": 19,
       "largest_group_final_pool_images": 34,
       "decision_evidence": {
         "task": "P2.3b",
-        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the combined (NCC 0.93 ∪ tier-2) curve: largest 34 at 0.87 vs 92 at 0.86 and 115 at 0.85; tier-2 alone 20 / 36 / 64). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
         "figures": [
           "reports/figures/p2_split_pairs_review.png",
           "reports/figures/p2_tier2_pairs_review.png",
@@ -3409,8 +3485,8 @@
       }
     },
     "pool": {
-      "n": 4956,
-      "limit_2pct": 99
+      "n": 4899,
+      "limit_2pct": 97
     }
   },
   "artifacts": [
@@ -3430,5 +3506,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "68ff7f688cfd10ea2579ef320c9d05b576e5b0a6549bc456cae7bfeb6daa525d"
+  "code_hash": "0dc99b729db9407640684a0a54f48739615652f3b20d076cc06150f68c6e05a3"
 }

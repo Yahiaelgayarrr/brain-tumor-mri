@@ -88,3 +88,24 @@ Run ID: P2-AUD-003 (`p2_ct_candidates.json`; the P2-AUD-002 summary and round-2 
 **Problems / fixes.** None blocking.
 
 **Test set touched:** no (embedding/scoring only; centering mean from the 4,994 official-train non-excluded rows).
+
+## 2026-11-25 18:10 — P2.1b Apply A10/A11 CT exclusions (screen closed) and refresh every exclusion-dependent count — STATUS: DONE
+Run IDs: P2-AUD-004 (`p2_ct_candidates.json` → `metrics.closure`), P2-PRE-001/002 re-run (`p2_dedup_actions.json`, `p2_missing_actions.json`), P2-SPL-005 (`p2_split_groups.json` → `metrics.after_a11_exclusions`), P2-PRE-004 (`p2_exclusion_effect.json`). Decisions used: D-019 (+A10, A11), D-018, D-005. Director docs not edited (`git pull --ff-only`: already up to date, A11 present).
+
+**A11 applied.** Round-3 verdicts (E01–E160, all `not_ct`) appended to `configs/ct_review.yaml` (562 unshown round-3 candidates stay unreviewed, not listed). Closure table (A11 rule): round 1 reviewed 54 → 45 new CT; round 2 105 → 18; round 3 160 → 0, so the screen is closed. Final counts incl. c00260 = expected: train no 56 (5.25% of 1,067, limit 10% OK), train me 3, test no 5, test me 3, gl 0, pi 0, total 67. No filename-range rule is used anywhere (a test inspects the builder source for it).
+
+**Exclusions.** `exclusions.py` now reads `configs/ct_review.yaml` (verdict `ct`) besides the c00260 prefixes: `exclusions.csv` 10 → **73** rows (train 63 = 4 label_conflict + 59 non_mri_ct; test 10 = 2 + 8), evidence per new row = `configs/ct_review.yaml; round; tile; figure; ring; cos_confirmed; nearest` (ring/cosine/nearest from `ct_scores.parquet`). A ct verdict that is already excluded is a STOP.
+
+**Duplicates / missing / arithmetic.** plane_label_noisy unchanged (43 images / 29 pairs). Exact-duplicate flags recomputed on the new pool (4,937 non-excluded train images): 0 of the previous groups contained a newly excluded image, so the 38 drops are unchanged (groups 35/35/35). The 6 excluded images with an exact pixel twin form 3 train↔test pairs in which every member is excluded. Train arithmetic: 5,000 = 63 excluded + 38 dropped + 4,899 remaining; official test 1,000, 0 dropped, 10 excluded rows kept as released. `p2_missing_actions.json` refreshed (per class × split exclusion table; nothing else dropped).
+
+**Groups.** Edges unchanged; `split_group` and `split_group_all` are byte-identical to P2.3c (sha256 compared with `configs/splits.yaml` → `ct_screen.frozen_group_hashes`; also a pytest). New pool 4,899 → 2% limit **97** (was 99, config `pool_expected`/`limit_expected` updated); largest group 34 (g00007, unchanged), 63.22% of the pool in non-singleton groups (was 63.40%). `make groups` now also runs `split_groups_all` and `split_groups_after_exclusions`, so the P2-SPL-004/005 blocks are regenerated (fixes the P2.3c reproducibility note). `make ct-closure` regenerates the closure block.
+
+**Class-share effect.** no-tumor share of the train side 21.34% → 20.45% (1,067 → 1,002 images); gl 1,147 → 1,147, me 1,329 → 1,307, pi 1,457 → 1,443. Projected internal-test (pool / 5): gl 229.4, me 261.4, pi 288.6, no 200.4 (all ≥ 150).
+
+**Local choices.** (1) The tier-2 centering mean stays frozen at the 4,994 rows of P2.3 (the 59 later CT train rows are kept in it): the task requires unchanged cosines and byte-identical groups, which a recomputed mean (4,937 rows) would not guarantee. `tier2.centering_index` expresses this as "not excluded by the ORIGINAL list" (`non_mri_ct` and `dup_cluster_t1 != c00260` rows stay in); the split_groups check and the tests were adapted. All rows are official-train, so there is no leakage. (2) I did not run the whole `make groups` (it would re-embed with tier2.py); the individual modules `split_groups`, `split_groups_all`, `split_groups_after_exclusions` were run, tier-2 features untouched. (3) The four `p2_split_*`/`p2_tier2_*` review figures and `p2_duplicates_tier2.json` were regenerated because they depend on the pool (the random review pairs are drawn from it; sweeps count pool images). (4) `ct_closure.py` reads the round table from the yaml; the yield table's round-1 count of 54 includes the 4 c00260 references.
+
+**Observation (reported as such).** The confirmed CT lie in contiguous filename ranges (train 1252–2828, test 261–605); this is evidence about batches, never used as a rule.
+
+**Problems / fixes.** The `split_groups` check `centering_rows_are_official_train_non_excluded` assumed `~is_excluded`; changed to "no label-conflict row and only train rows". Two pytest asserts on 10 rows / 4,994-non-excluded updated.
+
+**Test set touched:** no. Official-test images were only listed/flagged; nothing fitted on them; the internal-test does not exist yet.

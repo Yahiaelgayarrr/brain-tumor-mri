@@ -1,9 +1,13 @@
 PY := .venv/bin/python
 
-.PHONY: groups ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+.PHONY: exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups_docs
+
+ct-closure: ct-screen-r3
+	$(PY) -m btmri.preprocessing.ct_closure --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.split_groups_docs
 
 ct-screen-r3:  # needs `make ct-screen` run once before (ct_screen refuses to overwrite P2-AUD-003); P2.3d: round-2 verdicts in, round-3 gallery (overwrites the P2-AUD-002 JSON, keeps it as history)
@@ -78,6 +82,8 @@ groups: preprocess
 	$(PY) -m btmri.preprocessing.ncc_crop --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.tier2 --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.split_groups --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups_after_exclusions --config configs/splits.yaml
 
 splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"
@@ -103,3 +109,6 @@ repro-check:
 
 # P1 rebuild from data/raw. Deliberately does NOT include `probes-test` (official-test audit, CLAUDE.md L5).
 p1-reproduce: data-offline audit probes probe-errors probes-docs repro-check
+
+exclusion-effect:
+	$(PY) -m btmri.preprocessing.exclusion_effect --config configs/preprocess.yaml

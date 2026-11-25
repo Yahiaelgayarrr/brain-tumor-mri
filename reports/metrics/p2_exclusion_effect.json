@@ -1,0 +1,206 @@
+{
+  "run_id": "P2-PRE-004",
+  "phase": 2,
+  "task": "PRE",
+  "timestamp": "2026-11-25T17:26:58+02:00",
+  "git_hash": "cf3414d",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
+      "expected": {
+        "total": 73,
+        "train": 63,
+        "test": 10,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 59,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 8
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "official_train",
+  "metrics": {
+    "before_all_official_train": {
+      "n": 5000,
+      "per_class": {
+        "gl": {
+          "n": 1147,
+          "pct": 22.94
+        },
+        "me": {
+          "n": 1329,
+          "pct": 26.58
+        },
+        "pi": {
+          "n": 1457,
+          "pct": 29.14
+        },
+        "no": {
+          "n": 1067,
+          "pct": 21.34
+        }
+      },
+      "binary": {
+        "tumor": {
+          "n": 3933,
+          "pct": 78.66
+        },
+        "no_tumor": {
+          "n": 1067,
+          "pct": 21.34
+        }
+      }
+    },
+    "after_exclusions_only": {
+      "n": 4937,
+      "per_class": {
+        "gl": {
+          "n": 1147,
+          "pct": 23.232732428600364
+        },
+        "me": {
+          "n": 1324,
+          "pct": 26.817905610694755
+        },
+        "pi": {
+          "n": 1455,
+          "pct": 29.471338869758963
+        },
+        "no": {
+          "n": 1011,
+          "pct": 20.478023090945918
+        }
+      },
+      "binary": {
+        "tumor": {
+          "n": 3926,
+          "pct": 79.52197690905408
+        },
+        "no_tumor": {
+          "n": 1011,
+          "pct": 20.478023090945918
+        }
+      }
+    },
+    "after_pool": {
+      "n": 4899,
+      "per_class": {
+        "gl": {
+          "n": 1147,
+          "pct": 23.412941416615634
+        },
+        "me": {
+          "n": 1307,
+          "pct": 26.678914064094712
+        },
+        "pi": {
+          "n": 1443,
+          "pct": 29.45499081445193
+        },
+        "no": {
+          "n": 1002,
+          "pct": 20.45315370483772
+        }
+      },
+      "binary": {
+        "tumor": {
+          "n": 3897,
+          "pct": 79.54684629516228
+        },
+        "no_tumor": {
+          "n": 1002,
+          "pct": 20.45315370483772
+        }
+      }
+    },
+    "delta_pct_points_per_class_before_to_pool": {
+      "gl": 0.47294141661563316,
+      "me": 0.09891406409471415,
+      "pi": 0.314990814451928,
+      "no": -0.8868462951622789
+    },
+    "delta_pct_points_no_tumor_binary": -0.8868462951622789,
+    "excluded_train_by_class_reason": {
+      "me/label_conflict": 2,
+      "me/non_mri_ct": 3,
+      "no/non_mri_ct": 56,
+      "pi/label_conflict": 2
+    },
+    "projected_internal_test_per_class": {
+      "divisor": 5,
+      "note": "pool class count / 5 (one fifth of the pool, D-018); a projection, the split is built in P2.4",
+      "per_class": {
+        "gl": 229.4,
+        "me": 261.4,
+        "pi": 288.6,
+        "no": 200.4
+      },
+      "min_per_class": 200.4,
+      "all_at_least_150": true
+    },
+    "definitions": {
+      "before": "official-train 5,000 images",
+      "after_pool": "official train minus excluded (73-row exclusions.csv, train side) minus exact-duplicate drops"
+    }
+  },
+  "artifacts": [
+    "data/processed/exclusions.csv",
+    "data/processed/metadata.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "acadbc657145ea2953fab5ad2fb29ff12db8ba45f8f8bd1fd15755b1e76da9f4"
+}

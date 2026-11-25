@@ -64,7 +64,11 @@ def test_centering_mean_uses_official_train_non_excluded_rows_only():
 def test_centering_index_on_real_metadata():
     m = pd.read_parquet(META)
     idx = t2.centering_index(m)
-    assert (m["split"].to_numpy()[idx] == "train").all() and not m["is_excluded"].to_numpy()[idx].any() and len(idx) == 4994
+    assert (m["split"].to_numpy()[idx] == "train").all() and len(idx) == 4994
+    assert not (m["exclusion_reason"] == "label_conflict").to_numpy()[idx].any()
+    later = m["is_excluded"] & (m["exclusion_reason"] == "non_mri_ct") & (m["dup_cluster_t1"] != "c00260")
+    assert later.sum() == 63 and (m.loc[later, "split"] == "train").sum() == 57      # 63 new CT, 57 on the train side
+    assert later.to_numpy()[idx].sum() == 57                                          # the frozen mean keeps them (official-train only)
 
 
 @pytest.fixture(scope="module")
