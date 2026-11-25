@@ -268,3 +268,5 @@ Run ID: P2-REP-001 (`reports/metrics/p2_reproducibility_check.json`). Decisions 
 **Problems / fixes.** The extended link test caught a deliberate mention of a non-existent file name (rephrased). Python 3.11 f-string quoting in the table script (fixed).
 
 **Test set touched:** no new scoring. The official audit (24 scorings, P2.5c) is unchanged; internal-test: no read.
+
+P2 accepted by Director 2026-11-25 ~21:10 (written ACCEPT received)
