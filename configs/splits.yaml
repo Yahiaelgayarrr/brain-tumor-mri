@@ -67,3 +67,9 @@ ct_screen:                                      # P2.3c (D-019 A10): class-blind
   round2: {min_cos_confirmed: 0.60, ring_rank_max: 150, tiles_per_figure: 80, tile_cols: 10}
   stopping_bins: [[0.60, 0.70], [0.70, 0.80], [0.80, 1.01]]
   scores_parquet: data/processed/ct_scores.parquet
+  round2_expected: {ct: 18, not_ct: 87, reviewed: 105}
+  round2_expected_ct_by_split_class: {train/no: 15, test/no: 3}
+  cumulative_expected_by_split_class_incl_ref: {train/no: 56, train/me: 3, test/no: 5, test/me: 3}   # 63 new ct + 4 c00260 = 67
+  a10_limit_train_no_tumor: 53                  # 5% of 1,060 train no-tumor (D-019 A10 item 4); exceeded -> Director escalation, NO exclusion in P2.3d
+  round3: {min_cos_confirmed: 0.40, tiles_per_figure: 80, tile_cols: 10}
+  round3_bins: [[0.40, 0.50], [0.50, 0.60], [0.60, 1.01]]

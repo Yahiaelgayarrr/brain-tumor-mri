@@ -73,3 +73,18 @@ Also: `configs/splits.yaml` knee text replaced as instructed; new `ct_screen:` c
 **Problems / fixes.** None blocking.
 
 **Test set touched:** no. Test images were embedded/scored/read only; centering mean from the 4,994 official-train non-excluded rows.
+
+## 2026-11-25 17:30 — P2.3d Round-2 CT verdicts recorded; round-3 gallery (evidence only) — STATUS: DONE
+Run ID: P2-AUD-003 (`p2_ct_candidates.json`; the P2-AUD-002 summary and round-2 candidate list are kept inside it under `metrics.history_P2-AUD-002`). Decisions used: D-019 (+A10). Director docs not edited; `exclusions.csv` NOT changed (same sha256, 10 rows).
+
+**A10 5% stop fired.** Cumulative confirmed CT incl. the 4 c00260 images (67): train no-tumor **56** (limit 53), train me 3, test no 5, test me 3, gl 0, pi 0 — exactly the expected table. The A10 limit is exceeded, so a Director escalation is pending and no exclusion is made.
+
+**What was done.** (1) 105 round-2 rows appended to `configs/ct_review.yaml` (tile → basename resolved from the P2-AUD-002 JSON before it was overwritten): 18 ct (D01–D13, D15, D23, D24, D25, D38; D38 train_02559 noted "lower confidence") = train/no 15 + test/no 3 (asserted), 87 not_ct. (2) `btmri.preprocessing.ct_screen_r3` (`make ct-screen-r3`): cosine to the 67 confirmed images (self excluded) for all 6,000, `ct_scores.parquet` and `metrics.all_images` updated. (3) Round 3 = not reviewed AND cosine ≥ 0.40: **722 candidates**, `p2_ct_candidates_r3.png` (E01–E80) + `_r3b.png` (E81–E160), **562 unshown** (all in the JSON with their cosine). Bins: [0.40,0.50) 511, [0.50,0.60) 201, ≥ 0.60 10. By split/class: train gl 197, me 197, no 207, pi 4; test gl 33, me 47, no 37. (4) Filename indices of the 67 confirmed: train 59 images, 1252–2828; test 8 images, 261–605 (full lists in the JSON; transparency only, not used for selection).
+
+**Local choices.** `ct_screen.load_round1` now filters round 1 and a new `load_reviews` reads all rounds; `ct_screen.draw_tiles` takes the footer rule text; `ct_screen` refuses to overwrite a P2-AUD-003 JSON, so `make ct-screen-r3` must follow one `make ct-screen`. Round-3 tiles are all caught by "cos" (no ring rule in round 3).
+
+**Observations for the Sub-Director (not acted on).** In the 80 shown round-3 tiles (cosine 0.54–0.63) I see only MRI (T1-CE glioma/meningioma slices, FLAIR/T2, T1); none looks CT-like. The ten tiles ≥ 0.60 are glioma axial MRI. The cosine bins suggest the CT signal is exhausted at ≥ 0.60 (round 2 had 4 ≥ 0.80 and none beyond what was reviewed); 562 tiles with cosine < 0.54 were not looked at.
+
+**Problems / fixes.** None blocking.
+
+**Test set touched:** no (embedding/scoring only; centering mean from the 4,994 official-train non-excluded rows).

@@ -6,6 +6,10 @@ ct-screen: groups
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.split_groups_docs
 
+ct-screen-r3:  # needs `make ct-screen` run once before (ct_screen refuses to overwrite P2-AUD-003); P2.3d: round-2 verdicts in, round-3 gallery (overwrites the P2-AUD-002 JSON, keeps it as history)
+	$(PY) -m btmri.preprocessing.ct_screen_r3 --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups_docs
+
 ct-candidates: groups  # P2.3b only; superseded by ct-screen (refuses to overwrite the P2-AUD-002 JSON)
 	$(PY) -m btmri.preprocessing.ct_candidates --config configs/splits.yaml
 

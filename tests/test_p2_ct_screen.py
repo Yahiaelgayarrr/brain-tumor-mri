@@ -18,8 +18,24 @@ real = pytest.mark.skipif(not built, reason="run `make ct-screen` first")
 
 def test_review_file_unique_and_counts():
     rev = pd.DataFrame(yaml.safe_load(repo_path("configs/ct_review.yaml").read_text())["reviews"])
-    assert rev["basename"].is_unique and rev["verdict"].value_counts().to_dict() == CFG["ct_screen"]["r1_expected"]
-    assert (rev["round"] == 1).all()
+    assert rev["basename"].is_unique
+    r1, r2 = rev[rev["round"] == 1], rev[rev["round"] == 2]
+    assert r1["verdict"].value_counts().to_dict() == CFG["ct_screen"]["r1_expected"]
+    assert len(r2) == 105 and r2["verdict"].value_counts().to_dict() == {"not_ct": 87, "ct": 18}
+    assert set(rev["round"]) == {1, 2} and r2["tile"].is_unique
+
+
+@real
+def test_cumulative_counts_and_scores_match_reviews():
+    meta = pd.read_parquet(META)
+    rev = pd.DataFrame(yaml.safe_load(repo_path("configs/ct_review.yaml").read_text())["reviews"])
+    conf = rev[rev["verdict"].isin(["ct", "ref_excluded"])]
+    assert len(conf) == 67
+    m = meta.set_index("basename").loc[conf["basename"]]
+    got = {f"{s}/{c}": int(v) for (s, c), v in m.groupby(["split", "class_code"]).size().items()}
+    assert got == CFG["ct_screen"]["cumulative_expected_by_split_class_incl_ref"]
+    sc = pd.read_parquet(repo_path(CFG["ct_screen"]["scores_parquet"]))
+    assert sc["reviewed_round"].notna().sum() == 54 + 105 and sc["verdict"].eq("ct").sum() == 63
 
 
 @real
@@ -31,7 +47,7 @@ def test_review_basenames_in_metadata():
 @real
 def test_all_images_table_has_6000_rows():
     m = json.loads(JCT.read_text())
-    assert len(m["metrics"]["all_images"]) == 6000 and m["run_id"] == "P2-AUD-002"
+    assert len(m["metrics"]["all_images"]) == 6000 and m["run_id"] == "P2-AUD-003" and "history_P2-AUD-002" in m["metrics"]
     assert len(pd.read_parquet(repo_path(CFG["ct_screen"]["scores_parquet"]))) == 6000
     assert len(pd.read_csv(repo_path("data/processed/exclusions.csv"))) == 10
 

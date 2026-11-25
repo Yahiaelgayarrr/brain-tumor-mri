@@ -126,28 +126,33 @@ def render() -> str:
 
 
 def render_ct() -> str:
-    """Section 9.3b from p2_ct_candidates.json (run P2-AUD-002): round-1 verdicts, scores, round-2 data. Evidence only; no exclusion yet."""
-    c = _load(J_CT)
+    """Section 9.3b from p2_ct_candidates.json: run P2-AUD-003 (current) with the P2-AUD-002 history kept inside. Evidence only; no exclusion."""
+    d = json.loads(repo_path(J_CT).read_text())
+    c, h = d["metrics"], d["metrics"]["history_P2-AUD-002"]["metrics"]["summary"]
     sm = c["summary"]
-    L = [BEGIN_CT, "### 9.3b Class-blind CT screen (D-019 A10): round 1 done, round 2 pending",
-         f"Run P2-AUD-002, `{J_CT}`, verdicts in `configs/ct_review.yaml`, scores in `data/processed/ct_scores.parquet` (all {sm['n_images']:,} images, every class, train and test; "
-         "full table in the JSON under `metrics.all_images`). **Nothing is excluded yet** (`exclusions.csv` unchanged, "
-         f"{sm['exclusions_rows']} rows); exclusions are applied after the round-2 verdict.\n",
-         f"**Round 1** (Sub-Director, visual review of `reports/figures/p2_ct_candidates.png`, 54 tiles): verdicts {sm['round1_verdicts']}. Confirmed CT by split / class:\n",
-         "| split / class | confirmed CT |\n|---|---|"]
-    for k, v in sorted(sm["confirmed_ct_by_split_class"].items()):
+    a10 = sm["a10_five_percent_stop"]
+    L = [BEGIN_CT, "### 9.3b Class-blind CT screen (D-019 A10): rounds 1-2 done, round 3 evidence, Director escalation pending",
+         f"Runs P2-AUD-002 (round 1 → round-2 gallery) and {d['run_id']} (round 2 verdicts → round-3 gallery), `{J_CT}`, verdicts in `configs/ct_review.yaml`, scores in "
+         f"`data/processed/ct_scores.parquet` (all {sm['n_images']:,} images, every class, train and test; full table in `metrics.all_images`). **Nothing is excluded** "
+         f"(`exclusions.csv` unchanged, {sm['exclusions_rows']} rows).\n",
+         f"**Round 1** (Sub-Director, `p2_ct_candidates.png`, 54 tiles): {h['round1_verdicts']}; confirmed CT by split / class {h['confirmed_ct_by_split_class']}. "
+         f"**Round 2** (Sub-Director, `p2_ct_candidates_r2.png` / `_r2b.png`, {h['n_round2_candidates']} tiles D01…): {sm['round2_verdicts']}; confirmed CT by split / class {sm['round2_ct_by_split_class']}.\n",
+         "| Cumulative confirmed CT incl. the 4 c00260 images | n |\n|---|---|"]
+    for k, v in sorted(sm["cumulative_confirmed_by_split_class_incl_c00260"].items()):
         L.append(f"| {k} | {v} |")
-    L.append(f"\n**Scores.** Ring score = share of pixels ≥ 230 in a 12 px band inside the head outline; cosine = centered tier-2 cosine to the nearest of the {sm['n_confirmed_used_for_cosine']} confirmed "
-             f"images (45 CT + 4 c00260; self excluded; centering rows {sm['centering_rows']}).")
-    L.append(f"\n**Round 2.** Rule: {sm['round2_rule']}. {sm['n_round2_candidates']} candidates ({sm['round2_by_rule']}), {sm['n_round2_shown']} shown in "
-             f"`reports/figures/p2_ct_candidates_r2.png` (D01–D80) and `p2_ct_candidates_r2b.png` (rest), {sm['n_round2_unshown']} unshown. By split / class: {sm['round2_by_split_class']}.\n")
-    L.append("| Stopping-rule data | value |\n|---|---|")
-    for k, v in sm["stopping_rule_cos_bins"].items():
-        L.append(f"| round-2 candidates with cosine in {k} | {v} |")
-    L.append(f"| round-2 candidates caught by ring only (cosine < 0.60) | {sm['n_round2_cos_below_0.60_ring_only']} |")
-    L.append(f"| ring score of the 150th-ranked image | {sm['ring_score_at_rank_150']:.3f} |")
-    L.append("\n**Captions.** `p2_ct_candidates.png` — round-1 gallery (tiles C01–C54). `p2_ct_candidates_r2.png` / `_r2b.png` — round-2 candidates D01…, sorted by cosine to the confirmed set; "
-             "red title = official-test; line under tile = cosine and rule. `p2_largest_groups.png` — all members of the two largest split groups (g00007, g00029) with class and plane.")
+    L.append(f"\n**A10 5% stop:** train no-tumor CT = {a10['train_no_tumor_ct_confirmed']} vs limit {a10['limit_train_no_tumor']} → exceeded = **{a10['limit_exceeded']}**; {a10['action']}.\n")
+    L.append(f"**Round 3** (not an exclusion step). Cosine = centered tier-2 cosine to the nearest of the {sm['confirmed_used_for_cosine']} confirmed images (self excluded; centering rows {sm['centering_rows']}). "
+             f"Rule: {sm['round3_rule']}: {sm['n_round3_candidates']} candidates, {sm['n_round3_shown']} shown in `p2_ct_candidates_r3.png` (E01–E80) and `_r3b.png`, {sm['n_round3_unshown']} unshown. "
+             f"By split / class: {sm['round3_by_split_class']}.\n")
+    L.append("| Round-3 cosine bin | candidates |\n|---|---|")
+    for k, v in sm["round3_cos_bins"].items():
+        L.append(f"| {k} | {v} |")
+    L.append("\n| Confirmed CT (67) filename indices, for transparency only | n | min | max |\n|---|---|---|---|")
+    for k, v in sm["confirmed_ct_filename_index_ranges_incl_c00260"].items():
+        L.append(f"| {k} | {v['n']} | {v['min']} | {v['max']} |")
+    L.append("\nThe full sorted index lists are in the JSON (`summary.confirmed_ct_filename_index_ranges_incl_c00260`).\n")
+    L.append("**Captions.** `p2_ct_candidates_r2.png` / `_r2b.png` — round-2 candidates D01…, sorted by cosine to the round-1 confirmed set. `p2_ct_candidates_r3.png` / `_r3b.png` — round-3 candidates E01…, sorted by cosine "
+             "to all 67 confirmed CT; red title = official-test, line under tile = cosine. `p2_largest_groups.png` — members of g00007 and g00029.")
     L.append(END_CT)
     return "\n".join(L) + "\n"
 

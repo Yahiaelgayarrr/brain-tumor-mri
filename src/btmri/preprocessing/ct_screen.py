@@ -34,12 +34,19 @@ RUN_ID = "P2-AUD-002"
 BLUE, RED, ORANGE = "#0072B2", "#D55E00", "#E69F00"
 
 
-def load_round1(cfg: dict, meta: pd.DataFrame) -> pd.DataFrame:
-    """Read ``configs/ct_review.yaml``; assert unique basenames that all exist in metadata and the expected verdict counts."""
-    cs = cfg["ct_screen"]
-    rev = pd.DataFrame(yaml.safe_load(repo_path(cs["review_file"]).read_text())["reviews"])
+def load_reviews(cfg: dict, meta: pd.DataFrame) -> pd.DataFrame:
+    """Read ALL rounds of ``configs/ct_review.yaml``; assert unique basenames that all exist in metadata."""
+    rev = pd.DataFrame(yaml.safe_load(repo_path(cfg["ct_screen"]["review_file"]).read_text())["reviews"])
     assert rev["basename"].is_unique, "duplicate basename in ct_review.yaml"
     assert set(rev["basename"]) <= set(meta["basename"]), "ct_review.yaml basename missing from metadata"
+    return rev
+
+
+def load_round1(cfg: dict, meta: pd.DataFrame) -> pd.DataFrame:
+    """Round-1 rows only (later rounds are appended to the same file); assert the expected verdict counts."""
+    cs = cfg["ct_screen"]
+    rev = load_reviews(cfg, meta)
+    rev = rev[rev["round"] == 1].reset_index(drop=True)
     got = rev["verdict"].value_counts().to_dict()
     assert got == cs["r1_expected"], f"round-1 verdict counts {got} != {cs['r1_expected']}"
     return rev
@@ -56,7 +63,7 @@ def ct_table(meta: pd.DataFrame, rev: pd.DataFrame, exp: dict) -> dict:
     return tab
 
 
-def scores(meta: pd.DataFrame, feats: np.ndarray, rev: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+def scores(meta: pd.DataFrame, feats: np.ndarray, rev: pd.DataFrame, cfg: dict, n_confirmed: int = 49) -> pd.DataFrame:
     """ring score/rank, max centered cosine to the confirmed set (self excluded), nearest confirmed image, ranks, review status."""
     n = len(meta)
     rc = cfg["ct_candidates"]["ring"]
@@ -70,7 +77,7 @@ def scores(meta: pd.DataFrame, feats: np.ndarray, rev: pd.DataFrame, cfg: dict) 
     E = t2.center_and_normalise(feats, t2.fit_mean(feats, rows))
     pos = {b: i for i, b in enumerate(bn)}
     conf = np.array([pos[b] for b in rev.loc[rev["verdict"].isin(["ct", "ref_excluded"]), "basename"]])
-    assert len(conf) == 49
+    assert len(conf) == n_confirmed
     cos = E @ E[conf].T
     cos[conf, np.arange(len(conf))] = -np.inf                       # an image is not "similar to itself"
     mx, arg = cos.max(axis=1), cos.argmax(axis=1)
@@ -97,7 +104,10 @@ def round2(df: pd.DataFrame, c2: dict) -> pd.DataFrame:
     return cand
 
 
-def draw_tiles(cand: pd.DataFrame, path, title: str, cols: int, dpi: int, note: str) -> None:
+RULE_NOTE_R2 = "Line under tile: centered tier-2 cosine to the nearest confirmed CT; rule = cos (≥ 0.60), ring (top-150 ring score) or both."
+
+
+def draw_tiles(cand: pd.DataFrame, path, title: str, cols: int, dpi: int, note: str, rule_note: str = RULE_NOTE_R2) -> None:
     """Numbered tile gallery of processed images; title = tail, class-plane, ring; caption line = cosine to nearest confirmed + rule."""
     rows = int(np.ceil(len(cand) / cols))
     fig, axes = plt.subplots(rows, cols, figsize=(2.3 * cols, 2.75 * rows + 1.3), squeeze=False)
@@ -110,7 +120,7 @@ def draw_tiles(cand: pd.DataFrame, path, title: str, cols: int, dpi: int, note: 
         ax.text(0.5, -0.02, f"cos→confirmed {r['max_cos_confirmed']:.2f} [{r['caught_by']}]", transform=ax.transAxes, ha="center", va="top", fontsize=7)
     fig.suptitle(title, fontsize=14, fontweight="bold", y=0.995)
     fig.text(0.5, 0.004, note + "\nTitle: tile, file-name tail (red = official-test), class-plane, ring score (share of ≥230 pixels in a 12 px band inside the head outline). "
-             "Line under tile: centered tier-2 cosine to the nearest confirmed CT; rule = cos (≥ 0.60), ring (top-150 ring score) or both.", ha="center", fontsize=9)
+             + rule_note, ha="center", fontsize=9)
     fig.tight_layout(rect=(0, 0.035, 1, 0.975), h_pad=1.2)
     fig.savefig(path, dpi=dpi)
     plt.close(fig)
@@ -143,6 +153,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/splits.yaml")
     cfg = load_config(ap.parse_args().config)
+    if '"run_id": "P2-AUD-003"' in repo_path(cfg["paths"]["metrics_dir"], ).joinpath("p2_ct_candidates.json").read_text()[:200]:
+        raise SystemExit("p2_ct_candidates.json now belongs to P2-AUD-003 (ct_screen_r3); P2-AUD-002 is superseded, refusing to overwrite")
     cs, dpi = cfg["ct_screen"], cfg["groups"]["fig_dpi"]
     t0 = time.time()
     excl = repo_path(cfg["paths"]["processed_dir"]) / "exclusions.csv"
