@@ -36,7 +36,7 @@ not a pipeline action.
 | Isolation Forest | Multivariate on same features | `p1_outliers.json`; `p1_outlier_scatter_iforest.png` | P1 | Done (P1.4 d2fac4a) |
 | Boxplots / scatter | Per feature by class | `p1_outlier_boxplots.png`; `p1_outlier_gallery.png` (flagged images viewed) | P1 | Done (P1.4 d2fac4a) |
 | Remove / cap / transform | Transform via standardization (D-004); remove only corrupt/non-brain images | `p2_outliers_after.json`; `p2_outliers_before_after.png` | P2 | Done (P2.6 97ad768) |
-| Retain < 5% outliers | Flagged share after preprocessing < 5% (or justified) | `p2_outliers_after.json` | P2 | Done (justified: 6.96% ≥ 2 methods, see p2_outliers_after.json verdict) (P2.6 97ad768; P2.7 @@HASH@@) |
+| Retain < 5% outliers | Flagged share after preprocessing < 5% (or justified) | `p2_outliers_after.json` | P2 | Done (justified: 6.96% ≥ 2 methods, see p2_outliers_after.json verdict) (P2.6 97ad768; P2.7 8229411) |
 | (Image-specific) extreme mask areas | Tiny/huge masks per class | `p1_mask_area_hist.png` | P1 | Done (P1.4 d2fac4a) |
 
 ## Step 5 — Visualizations (≥ 7 required; 10 planned)
@@ -87,4 +87,4 @@ P2.5c additions (not rubric rows; shortcut-probe evidence): `p2_probe_cv.json` (
 
 P2.6b + P2.6b-fix1 additions (not rubric rows; A12 evidence): `p2_counterfactual_validity.json` (run P2-PRB-008, raw-space counterfactual validity on dev), `p2_resolution_reference.json` (dev-only resolution reference, run P2-PRE-007), `p2_loader_smoke.json` (P2-SPL-008), `p2_augmentation_pairs.png` (redrawn), `p2_resolution_counterfactual_examples.png` — Done (P2.6b f692f32; fix1 92bbd2d).
 
-P2.7 additions (not rubric rows): `p2_reproducibility_check.json` (run P2-REP-001: the P2 chain rebuilt from `data/raw` with `make p2-reproduce`, every P2 JSON `metrics` section compared with the committed version, split / exclusion file hashes compared) and `scripts/p2_report_tables.py` (generates the Results table of `docs/phases/PHASE_2_REPORT.md`) — @@HASH@@. The Step-8 rows above already name the four test sets internal-test / official / clean-t1 / clean-t2 (confirmed in P2.7).
+P2.7 additions (not rubric rows): `p2_reproducibility_check.json` (run P2-REP-001: the P2 chain rebuilt from `data/raw` with `make p2-reproduce`, every P2 JSON `metrics` section compared with the committed version, split / exclusion file hashes compared) and `scripts/p2_report_tables.py` (generates the Results table of `docs/phases/PHASE_2_REPORT.md`) — 8229411. The Step-8 rows above already name the four test sets internal-test / official / clean-t1 / clean-t2 (confirmed in P2.7).
