@@ -24,7 +24,7 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-016 | Explainability evaluation | accepted |
 | D-017 | Results, reproducibility and versioning rules | accepted |
 | D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012; amended 2026-11-25 |
-| D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25); amended A10 (CT screening) |
+| D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25); amended A10–A11 (CT screening) |
 
 ---
 
@@ -525,3 +525,16 @@ labelled no-tumor, axial; ≥ 1.4% of train no-tumor) was found in P2 review gri
 5. **Reporting:** "BRISC's no-tumor class contains CT images" is a data-quality finding (04_DATA_AUDIT, report, DEFENSE),
    with per-class and per-split counts. It is also a source shortcut (CT ⇒ no tumor) that the P2 probes are run after removing.
 FLAIR-like series remain a limitation (item 4), because there is no objective modality signal for them at this stage.
+**Amendment (2026-11-25, A11, P2 escalation).** The A10 stop fired: confirmed CT in train no-tumor = 56 (5.25% > 5%).
+After rounds 1–2 the totals including c00260 are: train no-tumor 56, train meningioma 3, test no-tumor 5, test meningioma 3;
+glioma and pituitary 0. All share one look and sit in contiguous filename ranges (train_025xx–028xx, test_0060x), i.e. one or
+two CT batches mixed into the release. Decision:
+1. **Exclude all visually confirmed CT** (non_mri_ct), as in A10. The stop limit for CT is raised to **10% of any class**;
+   above that, escalate again.
+2. **Closure rule for the screen:** reviewing continues in rounds of the next ≥ 50 highest-scoring unreviewed candidates
+   (class-blind) until a round yields **0 new confirmed CT**. The per-round yield is reported (`p2_ct_candidates.json`:
+   round, n_reviewed, n_confirmed) as evidence that the screen is complete.
+3. **No batch rule:** neighbouring filenames are never excluded without a per-image visual confirmation.
+4. **Reporting:** "BRISC contains ≈ 67 CT images (≈ 5% of train no-tumor), from one or two batches" is a headline
+   data-quality finding next to the 56.6% leakage result. The effect on class balance is reported (no-tumor train ≈ 21.3% → ≈ 20.5%).
+5. FLAIR-like series stay a limitation. Because a CT batch exists, a quantitative FLAIR check moves up in the P8 extras list.

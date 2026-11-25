@@ -80,6 +80,10 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   all 6,000 images, visually confirmed CT added to exclusions.csv (non_mri_ct), bridges kept in groups, stop if > 5% of a class;
   BRISC-contains-CT is a reported finding. PHASE_2_BRIEF criterion → 10 + n rows. Delivered as text via the Sub-Director.
 
+- **A11** (2026-11-25 ~17:20): CT stop fired (train no-tumor 56 = 5.25%) → exclude all confirmed CT; CT limit raised to 10% per
+  class; screen closes when a round of ≥ 50 top unreviewed candidates yields 0 new CT; no batch/filename rule; CT finding
+  (≈ 67 images, 1–2 batches) is a headline data-quality result; FLAIR check moved up in P8.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
