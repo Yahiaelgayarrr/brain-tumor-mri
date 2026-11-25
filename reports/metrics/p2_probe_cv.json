@@ -1,0 +1,3982 @@
+{
+  "run_id": "P2-PRB-001",
+  "phase": 2,
+  "task": "PRB",
+  "timestamp": "2026-11-25T18:34:01+02:00",
+  "git_hash": "c051bb5",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
+      "expected": {
+        "total": 73,
+        "train": 63,
+        "test": 10,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 59,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 8
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150
+    },
+    "probes_p2": {
+      "seed": 42,
+      "dilate_px": 10,
+      "fft_low": 0.125,
+      "fft_high": 0.25,
+      "workers": 8,
+      "n_splits": 5,
+      "features_parquet": "data/processed/probe_features_p2.parquet",
+      "criterion": {
+        "binary": 0.65,
+        "four_class": 0.4
+      },
+      "label_shuffle_repeats": 5,
+      "traces": {
+        "no_if_gain_le": 0.02,
+        "yes_if_retained_ge": 0.5,
+        "scale_bins": [
+          0.0,
+          0.6,
+          0.8,
+          9.0
+        ]
+      },
+      "cv_json": "p2_probe_cv.json",
+      "test_json": "p2_probe_test_audit.json",
+      "cv_predictions": "p2_probe_predictions_cv.parquet",
+      "test_predictions": "p2_probe_predictions_official.parquet"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev grouped 5-fold CV (folds.csv)",
+  "metrics": {
+    "design": {
+      "cv": "folds.csv fold k = validation, the other 4 dev folds = training (D-018/D-006); StratifiedGroupKFold groups = split_group",
+      "n_dev": 3920,
+      "dev_per_class": {
+        "gl": 918,
+        "me": 1046,
+        "pi": 1154,
+        "no": 802
+      },
+      "n_folds": 5,
+      "feature_sets": {
+        "i": "(i) processed-file metadata",
+        "i0": "(i0) file metadata without PNG bytes",
+        "ii": "(ii) source trace [CRITERION]",
+        "iii": "(iii) processed 8x8 thumbnail",
+        "iv": "(iv) resampling/texture diagnostic",
+        "ii_bg": "(ii-bg) background only",
+        "ii_jpeg": "(ii-jpeg) blockiness only"
+      },
+      "p1_reference_sets": {
+        "P1a": "P1 feature set (a) recomputed for dev images, evaluated on the P2 folds",
+        "P1b": "P1 feature set (b) recomputed for dev images, evaluated on the P2 folds",
+        "P1c": "P1 feature set (c) recomputed for dev images, evaluated on the P2 folds"
+      },
+      "feature_columns": {
+        "i": [
+          "png_log10_bytes",
+          "png_width",
+          "png_height",
+          "png_bit_depth",
+          "png_color_type"
+        ],
+        "i0": [
+          "png_width",
+          "png_height",
+          "png_bit_depth",
+          "png_color_type"
+        ],
+        "ii": [
+          "bg_mean",
+          "bg_std",
+          "bg_zero_frac",
+          "bg_le2_frac",
+          "bg_bin_1_1",
+          "bg_bin_2_2",
+          "bg_bin_3_5",
+          "bg_bin_6_10",
+          "bg_bin_11_20",
+          "bg_lap_mad",
+          "blk_proj_h",
+          "blk_proj_v",
+          "blk_proj_all",
+          "blk_p8_h",
+          "blk_p8_v",
+          "blk_p8_all"
+        ],
+        "iii": [
+          "pt00",
+          "pt01",
+          "pt02",
+          "pt03",
+          "pt04",
+          "pt05",
+          "pt06",
+          "pt07",
+          "pt08",
+          "pt09",
+          "pt10",
+          "pt11",
+          "pt12",
+          "pt13",
+          "pt14",
+          "pt15",
+          "pt16",
+          "pt17",
+          "pt18",
+          "pt19",
+          "pt20",
+          "pt21",
+          "pt22",
+          "pt23",
+          "pt24",
+          "pt25",
+          "pt26",
+          "pt27",
+          "pt28",
+          "pt29",
+          "pt30",
+          "pt31",
+          "pt32",
+          "pt33",
+          "pt34",
+          "pt35",
+          "pt36",
+          "pt37",
+          "pt38",
+          "pt39",
+          "pt40",
+          "pt41",
+          "pt42",
+          "pt43",
+          "pt44",
+          "pt45",
+          "pt46",
+          "pt47",
+          "pt48",
+          "pt49",
+          "pt50",
+          "pt51",
+          "pt52",
+          "pt53",
+          "pt54",
+          "pt55",
+          "pt56",
+          "pt57",
+          "pt58",
+          "pt59",
+          "pt60",
+          "pt61",
+          "pt62",
+          "pt63"
+        ],
+        "iv": [
+          "tex_lap_var",
+          "tex_fft_hl",
+          "tex_local_noise",
+          "tex_png_bytes_per_px"
+        ],
+        "ii_bg": [
+          "bg_mean",
+          "bg_std",
+          "bg_zero_frac",
+          "bg_le2_frac",
+          "bg_bin_1_1",
+          "bg_bin_2_2",
+          "bg_bin_3_5",
+          "bg_bin_6_10",
+          "bg_bin_11_20",
+          "bg_lap_mad"
+        ],
+        "ii_jpeg": [
+          "blk_proj_h",
+          "blk_proj_v",
+          "blk_proj_all",
+          "blk_p8_h",
+          "blk_p8_v",
+          "blk_p8_all"
+        ]
+      },
+      "class_weight": "balanced (both models)",
+      "brain_mask": "threshold + P2.2 morphology + largest contour filled; outside = not within dilate_px of it",
+      "dilate_px": 10,
+      "chance_balanced_accuracy": {
+        "binary": 0.5,
+        "4class": 0.25
+      },
+      "internal_test_used": false,
+      "internal_test_rows_in_feature_table": 0
+    },
+    "metric_note": "std = population std (ddof=0) over the 5 folds",
+    "configs": {
+      "i-binary-lr": {
+        "probe": "i",
+        "probe_name": "(i) processed-file metadata",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 5,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5971955128205129,
+            "accuracy": 0.6658163265306123,
+            "macro_f1": 0.5713808760683761,
+            "roc_auc": 0.6620793269230769,
+            "sensitivity": 0.7131410256410257,
+            "specificity": 0.48125
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5939102564102564,
+            "accuracy": 0.6198979591836735,
+            "macro_f1": 0.5494565678538095,
+            "roc_auc": 0.6585887419871795,
+            "sensitivity": 0.6378205128205128,
+            "specificity": 0.55
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5896938206720815,
+            "accuracy": 0.640764331210191,
+            "macro_f1": 0.5572104075656473,
+            "roc_auc": 0.6700410097149228,
+            "sensitivity": 0.6762820512820513,
+            "specificity": 0.5031055900621118
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6267010956800894,
+            "accuracy": 0.6556122448979592,
+            "macro_f1": 0.5825444907232109,
+            "roc_auc": 0.7083437185328454,
+            "sensitivity": 0.6757624398073836,
+            "specificity": 0.577639751552795
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.564145264847512,
+            "accuracy": 0.6168582375478927,
+            "macro_f1": 0.5334916826869608,
+            "roc_auc": 0.6257323434991975,
+            "sensitivity": 0.6532905296950241,
+            "specificity": 0.475
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5943291900860904,
+          "accuracy": 0.6397898198740657,
+          "macro_f1": 0.558816804979601,
+          "roc_auc": 0.6649570281314444,
+          "sensitivity": 0.6712593118491994,
+          "specificity": 0.5173990683229814
+        },
+        "std": {
+          "balanced_accuracy": 0.019944360484316425,
+          "accuracy": 0.019236535262007304,
+          "macro_f1": 0.017043563734800815,
+          "roc_auc": 0.026441119075739858,
+          "sensitivity": 0.025458257739066348,
+          "specificity": 0.04000125077613139
+        }
+      },
+      "i-binary-hgb": {
+        "probe": "i",
+        "probe_name": "(i) processed-file metadata",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 5,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6246794871794872,
+            "accuracy": 0.7206632653061225,
+            "macro_f1": 0.6104608557355701,
+            "roc_auc": 0.6920622996794872,
+            "sensitivity": 0.7868589743589743,
+            "specificity": 0.4625
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.655448717948718,
+            "accuracy": 0.7104591836734694,
+            "macro_f1": 0.6233696698812978,
+            "roc_auc": 0.6719551282051283,
+            "sensitivity": 0.7483974358974359,
+            "specificity": 0.5625
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.6440814620162446,
+            "accuracy": 0.7235668789808917,
+            "macro_f1": 0.6239699432020115,
+            "roc_auc": 0.6911032807771937,
+            "sensitivity": 0.7788461538461539,
+            "specificity": 0.5093167701863354
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6816944657687207,
+            "accuracy": 0.7576530612244898,
+            "macro_f1": 0.6626811594202898,
+            "roc_auc": 0.7190712142209106,
+            "sensitivity": 0.8105939004815409,
+            "specificity": 0.5527950310559007
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.606510834670947,
+            "accuracy": 0.6768837803320562,
+            "macro_f1": 0.5813745607157876,
+            "roc_auc": 0.6339335874799359,
+            "sensitivity": 0.7255216693418941,
+            "specificity": 0.4875
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.6424829935168235,
+          "accuracy": 0.7178452339034059,
+          "macro_f1": 0.6203712377909915,
+          "roc_auc": 0.681625102072531,
+          "sensitivity": 0.7700436267851998,
+          "specificity": 0.5149223602484472
+        },
+        "std": {
+          "balanced_accuracy": 0.025764959606742317,
+          "accuracy": 0.025914227968749648,
+          "macro_f1": 0.02619552343170489,
+          "roc_auc": 0.02817435443521345,
+          "sensitivity": 0.029850719817340696,
+          "specificity": 0.038024947952564815
+        }
+      },
+      "i-4class-lr": {
+        "probe": "i",
+        "probe_name": "(i) processed-file metadata",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 5,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.4372850976254867,
+            "accuracy": 0.461734693877551,
+            "macro_f1": 0.3992673534701091,
+            "roc_auc": 0.7534827110000185
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.4210487774525246,
+            "accuracy": 0.4362244897959184,
+            "macro_f1": 0.4018754634545583,
+            "roc_auc": 0.743422320923
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.466978030550685,
+            "accuracy": 0.49044585987261147,
+            "macro_f1": 0.43932138249069574,
+            "roc_auc": 0.7699553203323155
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.4763652716967044,
+            "accuracy": 0.4961734693877551,
+            "macro_f1": 0.45727564791051917,
+            "roc_auc": 0.7465153486753819
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.4460212507330174,
+            "accuracy": 0.4648786717752235,
+            "macro_f1": 0.435594418681188,
+            "roc_auc": 0.7337181144586551
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.44953968561168356,
+          "accuracy": 0.46989143694181185,
+          "macro_f1": 0.42666685320141406,
+          "roc_auc": 0.7494187630778741
+        },
+        "std": {
+          "balanced_accuracy": 0.01998996799125474,
+          "accuracy": 0.021625693670557288,
+          "macro_f1": 0.022548092786660975,
+          "roc_auc": 0.012076119884734384
+        }
+      },
+      "i-4class-hgb": {
+        "probe": "i",
+        "probe_name": "(i) processed-file metadata",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 5,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5343947195062756,
+            "accuracy": 0.5535714285714286,
+            "macro_f1": 0.5307741662739797,
+            "roc_auc": 0.7550780015200966
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5178150879917184,
+            "accuracy": 0.5255102040816326,
+            "macro_f1": 0.5165469893276202,
+            "roc_auc": 0.7520869124004094
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5161015805323586,
+            "accuracy": 0.532484076433121,
+            "macro_f1": 0.5085227063550287,
+            "roc_auc": 0.7548949242456884
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5162016766792248,
+            "accuracy": 0.5318877551020408,
+            "macro_f1": 0.5135477229751377,
+            "roc_auc": 0.7376444896342405
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.48433576956549346,
+            "accuracy": 0.5019157088122606,
+            "macro_f1": 0.4821191776919094,
+            "roc_auc": 0.7286054193844611
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5137697668550142,
+          "accuracy": 0.5290738346000967,
+          "macro_f1": 0.5103021525247351,
+          "roc_auc": 0.7456619494369792
+        },
+        "std": {
+          "balanced_accuracy": 0.016244783974090248,
+          "accuracy": 0.016552602617807673,
+          "macro_f1": 0.015912771979080354,
+          "roc_auc": 0.010680776084654826
+        }
+      },
+      "i0-binary-lr": {
+        "probe": "i0",
+        "probe_name": "(i0) file metadata without PNG bytes",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20408163265306123,
+            "macro_f1": 0.1694915254237288,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20408163265306123,
+            "macro_f1": 0.1694915254237288,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.2050955414012739,
+            "macro_f1": 0.17019027484143764,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20535714285714285,
+            "macro_f1": 0.17037037037037037,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20434227330779056,
+            "macro_f1": 0.16967126193001061,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5,
+          "accuracy": 0.20459164457446594,
+          "macro_f1": 0.16984299159785526,
+          "roc_auc": 0.5,
+          "sensitivity": 0.0,
+          "specificity": 1.0
+        },
+        "std": {
+          "balanced_accuracy": 0.0,
+          "accuracy": 0.0005333497879331269,
+          "macro_f1": 0.00036750021575526954,
+          "roc_auc": 0.0,
+          "sensitivity": 0.0,
+          "specificity": 0.0
+        }
+      },
+      "i0-binary-hgb": {
+        "probe": "i0",
+        "probe_name": "(i0) file metadata without PNG bytes",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20408163265306123,
+            "macro_f1": 0.1694915254237288,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20408163265306123,
+            "macro_f1": 0.1694915254237288,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.7949044585987262,
+            "macro_f1": 0.44286728176011353,
+            "roc_auc": 0.5,
+            "sensitivity": 1.0,
+            "specificity": 0.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.7946428571428571,
+            "macro_f1": 0.4427860696517413,
+            "roc_auc": 0.5,
+            "sensitivity": 1.0,
+            "specificity": 0.0
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.20434227330779056,
+            "macro_f1": 0.16967126193001061,
+            "roc_auc": 0.5,
+            "sensitivity": 0.0,
+            "specificity": 1.0
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5,
+          "accuracy": 0.44041057087109925,
+          "macro_f1": 0.27886153283786463,
+          "roc_auc": 0.5,
+          "sensitivity": 0.4,
+          "specificity": 0.6
+        },
+        "std": {
+          "balanced_accuracy": 0.0,
+          "accuracy": 0.2893362764212373,
+          "macro_f1": 0.13387699709334577,
+          "roc_auc": 0.0,
+          "sensitivity": 0.48989794855663565,
+          "specificity": 0.48989794855663565
+        }
+      },
+      "i0-4class-lr": {
+        "probe": "i0",
+        "probe_name": "(i0) file metadata without PNG bytes",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23469387755102042,
+            "macro_f1": 0.09504132231404959,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23469387755102042,
+            "macro_f1": 0.09504132231404959,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23439490445859873,
+            "macro_f1": 0.09494324045407637,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23341836734693877,
+            "macro_f1": 0.09462254395036195,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23371647509578544,
+            "macro_f1": 0.09472049689440994,
+            "roc_auc": 0.5
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.25,
+          "accuracy": 0.23418350040067276,
+          "macro_f1": 0.09487378518538948,
+          "roc_auc": 0.5
+        },
+        "std": {
+          "balanced_accuracy": 0.0,
+          "accuracy": 0.0005232977302115789,
+          "macro_f1": 0.00017180271920857752,
+          "roc_auc": 0.0
+        }
+      },
+      "i0-4class-hgb": {
+        "probe": "i0",
+        "probe_name": "(i0) file metadata without PNG bytes",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23469387755102042,
+            "macro_f1": 0.09504132231404959,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23469387755102042,
+            "macro_f1": 0.09504132231404959,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.2662420382165605,
+            "macro_f1": 0.10513078470824949,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23341836734693877,
+            "macro_f1": 0.09462254395036195,
+            "roc_auc": 0.5
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.23371647509578544,
+            "macro_f1": 0.09472049689440994,
+            "roc_auc": 0.5
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.25,
+          "accuracy": 0.24055292715226512,
+          "macro_f1": 0.0969112940362241,
+          "roc_auc": 0.5
+        },
+        "std": {
+          "balanced_accuracy": 0.0,
+          "accuracy": 0.012854776326873358,
+          "macro_f1": 0.004113188166449285,
+          "roc_auc": 0.0
+        }
+      },
+      "ii-binary-lr": {
+        "probe": "ii",
+        "probe_name": "(ii) source trace [CRITERION]",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 16,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9219551282051281,
+            "accuracy": 0.9349489795918368,
+            "macro_f1": 0.9040301849838346,
+            "roc_auc": 0.9463441506410257,
+            "sensitivity": 0.9439102564102564,
+            "specificity": 0.9
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9024038461538462,
+            "accuracy": 0.889030612244898,
+            "macro_f1": 0.8497141157418118,
+            "roc_auc": 0.9349559294871794,
+            "sensitivity": 0.8798076923076923,
+            "specificity": 0.925
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8965201465201464,
+            "accuracy": 0.9197452229299363,
+            "macro_f1": 0.8814906939462126,
+            "roc_auc": 0.9234949832775919,
+            "sensitivity": 0.9358974358974359,
+            "specificity": 0.8571428571428571
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9078791262474701,
+            "accuracy": 0.9158163265306123,
+            "macro_f1": 0.8795967944601123,
+            "roc_auc": 0.9438900132598228,
+            "sensitivity": 0.9213483146067416,
+            "specificity": 0.8944099378881988
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8879965890850723,
+            "accuracy": 0.9067688378033205,
+            "macro_f1": 0.8648701042334034,
+            "roc_auc": 0.9173154093097913,
+            "sensitivity": 0.9197431781701445,
+            "specificity": 0.85625
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9033509672423327,
+          "accuracy": 0.9132619958201207,
+          "macro_f1": 0.8759403786730748,
+          "roc_auc": 0.9332000971950822,
+          "sensitivity": 0.9201413754784541,
+          "specificity": 0.8865605590062111
+        },
+        "std": {
+          "balanced_accuracy": 0.011401167552461197,
+          "accuracy": 0.015153898213010369,
+          "macro_f1": 0.018130529160089663,
+          "roc_auc": 0.011283934941885848,
+          "sensitivity": 0.022098119385829784,
+          "specificity": 0.026472450272552028
+        }
+      },
+      "ii-binary-hgb": {
+        "probe": "ii",
+        "probe_name": "(ii) source trace [CRITERION]",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 16,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9237980769230769,
+            "accuracy": 0.9489795918367347,
+            "macro_f1": 0.9218368343917929,
+            "roc_auc": 0.9816806891025641,
+            "sensitivity": 0.9663461538461539,
+            "specificity": 0.88125
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9369391025641025,
+            "accuracy": 0.9477040816326531,
+            "macro_f1": 0.9221798549829925,
+            "roc_auc": 0.9770733173076924,
+            "sensitivity": 0.9551282051282052,
+            "specificity": 0.91875
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9250676859372511,
+            "accuracy": 0.954140127388535,
+            "macro_f1": 0.9290192296099825,
+            "roc_auc": 0.9746277273451186,
+            "sensitivity": 0.9743589743589743,
+            "specificity": 0.8757763975155279
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9110196105799429,
+            "accuracy": 0.9464285714285714,
+            "macro_f1": 0.9167711408581711,
+            "roc_auc": 0.9748661555486875,
+            "sensitivity": 0.971107544141252,
+            "specificity": 0.8509316770186336
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8963633627608347,
+            "accuracy": 0.9348659003831418,
+            "macro_f1": 0.8991420265549979,
+            "roc_auc": 0.964747191011236,
+            "sensitivity": 0.9614767255216693,
+            "specificity": 0.83125
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9186375677530416,
+          "accuracy": 0.9464236545339272,
+          "macro_f1": 0.9177898172795874,
+          "roc_auc": 0.9745990160630598,
+          "sensitivity": 0.9656835205992509,
+          "specificity": 0.8715916149068323
+        },
+        "std": {
+          "balanced_accuracy": 0.013835439499512941,
+          "accuracy": 0.006345044799728135,
+          "macro_f1": 0.010104734339798041,
+          "roc_auc": 0.005539005404977966,
+          "sensitivity": 0.006844478382743931,
+          "specificity": 0.029627652689745237
+        }
+      },
+      "ii-4class-lr": {
+        "probe": "ii",
+        "probe_name": "(ii) source trace [CRITERION]",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 16,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6838240456625755,
+            "accuracy": 0.6811224489795918,
+            "macro_f1": 0.6819773100610637,
+            "roc_auc": 0.8606938407802041
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6882503163788919,
+            "accuracy": 0.6760204081632653,
+            "macro_f1": 0.6766267838110414,
+            "roc_auc": 0.8732996875674193
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7060592439597015,
+            "accuracy": 0.7006369426751592,
+            "macro_f1": 0.7054230810912587,
+            "roc_auc": 0.8673221856614586
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6778391541933951,
+            "accuracy": 0.6683673469387755,
+            "macro_f1": 0.6760907710789762,
+            "roc_auc": 0.858427874015036
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.6272665759966235,
+            "accuracy": 0.6155810983397191,
+            "macro_f1": 0.6284515950428738,
+            "roc_auc": 0.8327995306390288
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.6766478672382374,
+          "accuracy": 0.6683456490193022,
+          "macro_f1": 0.6737139082170427,
+          "roc_auc": 0.8585086237326294
+        },
+        "std": {
+          "balanced_accuracy": 0.026423756480825795,
+          "accuracy": 0.028456895369417576,
+          "macro_f1": 0.02504622434447866,
+          "roc_auc": 0.01387222840783312
+        }
+      },
+      "ii-4class-hgb": {
+        "probe": "ii",
+        "probe_name": "(ii) source trace [CRITERION]",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 16,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7273910907456388,
+            "accuracy": 0.7244897959183674,
+            "macro_f1": 0.7268517216415863,
+            "roc_auc": 0.9037730817249405
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7304565762231666,
+            "accuracy": 0.7193877551020408,
+            "macro_f1": 0.7254214645809414,
+            "roc_auc": 0.9107375379210757
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7505476264772604,
+            "accuracy": 0.7426751592356687,
+            "macro_f1": 0.7484489334733798,
+            "roc_auc": 0.9178107103052298
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7167277602416591,
+            "accuracy": 0.7104591836734694,
+            "macro_f1": 0.7193516638559742,
+            "roc_auc": 0.8977715794222085
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.6738236297244602,
+            "accuracy": 0.665389527458493,
+            "macro_f1": 0.6780586050225277,
+            "roc_auc": 0.8805943331473277
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.719789336682437,
+          "accuracy": 0.7124802842776079,
+          "macro_f1": 0.7196264777148819,
+          "roc_auc": 0.9021374485041564
+        },
+        "std": {
+          "balanced_accuracy": 0.0254553276223598,
+          "accuracy": 0.025788742591378602,
+          "macro_f1": 0.02299775441800162,
+          "roc_auc": 0.012692159797412431
+        }
+      },
+      "iii-binary-lr": {
+        "probe": "iii",
+        "probe_name": "(iii) processed 8x8 thumbnail",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9321314102564102,
+            "accuracy": 0.9400510204081632,
+            "macro_f1": 0.9119326397502909,
+            "roc_auc": 0.9800380608974358,
+            "sensitivity": 0.9455128205128205,
+            "specificity": 0.91875
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.923397435897436,
+            "accuracy": 0.9298469387755102,
+            "macro_f1": 0.8982267570163824,
+            "roc_auc": 0.9661959134615384,
+            "sensitivity": 0.9342948717948718,
+            "specificity": 0.9125
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9085393772893773,
+            "accuracy": 0.9388535031847134,
+            "macro_f1": 0.9066642886867606,
+            "roc_auc": 0.9563724319159101,
+            "sensitivity": 0.9599358974358975,
+            "specificity": 0.8571428571428571
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.948182008514202,
+            "accuracy": 0.9579081632653061,
+            "macro_f1": 0.9370901265638107,
+            "roc_auc": 0.9715561847601766,
+            "sensitivity": 0.9646869983948636,
+            "specificity": 0.9316770186335404
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.903330658105939,
+            "accuracy": 0.9348659003831418,
+            "macro_f1": 0.9005377482322057,
+            "roc_auc": 0.9499799357945427,
+            "sensitivity": 0.956661316211878,
+            "specificity": 0.85
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.923116178012673,
+          "accuracy": 0.940305105203367,
+          "macro_f1": 0.9108903120498901,
+          "roc_auc": 0.9648285053659208,
+          "sensitivity": 0.9522183808700664,
+          "specificity": 0.8940139751552794
+        },
+        "std": {
+          "balanced_accuracy": 0.016208635318521306,
+          "accuracy": 0.009497342309770947,
+          "macro_f1": 0.013949316863205106,
+          "roc_auc": 0.010681266319178885,
+          "sensitivity": 0.010963419873819723,
+          "specificity": 0.03367140696846261
+        }
+      },
+      "iii-binary-hgb": {
+        "probe": "iii",
+        "probe_name": "(iii) processed 8x8 thumbnail",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9483173076923077,
+            "accuracy": 0.9732142857142857,
+            "macro_f1": 0.9578847201651459,
+            "roc_auc": 0.9951322115384615,
+            "sensitivity": 0.9903846153846154,
+            "specificity": 0.90625
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9629807692307693,
+            "accuracy": 0.9706632653061225,
+            "macro_f1": 0.9555650838945607,
+            "roc_auc": 0.9948517628205127,
+            "sensitivity": 0.9759615384615384,
+            "specificity": 0.95
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9315774804905239,
+            "accuracy": 0.9681528662420382,
+            "macro_f1": 0.9491349705177218,
+            "roc_auc": 0.9811275680840899,
+            "sensitivity": 0.9935897435897436,
+            "specificity": 0.8695652173913043
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9702351873822319,
+            "accuracy": 0.9783163265306123,
+            "macro_f1": 0.96700785939724,
+            "roc_auc": 0.995204530273272,
+            "sensitivity": 0.9839486356340289,
+            "specificity": 0.9565217391304348
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.9129614767255216,
+            "accuracy": 0.9501915708812261,
+            "macro_f1": 0.9217611867641973,
+            "roc_auc": 0.9862760834670947,
+            "sensitivity": 0.9759229534510433,
+            "specificity": 0.85
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9452144443042709,
+          "accuracy": 0.9681076629348571,
+          "macro_f1": 0.950270764147773,
+          "roc_auc": 0.9905184312366864,
+          "sensitivity": 0.9839614973041939,
+          "specificity": 0.9064673913043478
+        },
+        "std": {
+          "balanced_accuracy": 0.020868772587123403,
+          "accuracy": 0.00956884433895603,
+          "macro_f1": 0.015363713971339118,
+          "roc_auc": 0.005800173804604113,
+          "sensitivity": 0.007246754674970111,
+          "specificity": 0.04231054179598678
+        }
+      },
+      "iii-4class-lr": {
+        "probe": "iii",
+        "probe_name": "(iii) processed 8x8 thumbnail",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7338140930389214,
+            "accuracy": 0.7283163265306123,
+            "macro_f1": 0.7315194666639689,
+            "roc_auc": 0.9003319454407186
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7415900639692116,
+            "accuracy": 0.7295918367346939,
+            "macro_f1": 0.7329658457908903,
+            "roc_auc": 0.9109471540483569
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7355326309845761,
+            "accuracy": 0.729936305732484,
+            "macro_f1": 0.7396075551356502,
+            "roc_auc": 0.9105904238345164
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7668524929572684,
+            "accuracy": 0.7563775510204082,
+            "macro_f1": 0.7657469643706002,
+            "roc_auc": 0.9122057451918848
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7508081924726122,
+            "accuracy": 0.7471264367816092,
+            "macro_f1": 0.749941385164385,
+            "roc_auc": 0.9015477074999106
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7457194946845179,
+          "accuracy": 0.7382696913599615,
+          "macro_f1": 0.7439562434250989,
+          "roc_auc": 0.9071245952030775
+        },
+        "std": {
+          "balanced_accuracy": 0.012124862387601035,
+          "accuracy": 0.011403126494834312,
+          "macro_f1": 0.012688820174996897,
+          "roc_auc": 0.005092814088197014
+        }
+      },
+      "iii-4class-hgb": {
+        "probe": "iii",
+        "probe_name": "(iii) processed 8x8 thumbnail",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8622022880818647,
+            "accuracy": 0.860969387755102,
+            "macro_f1": 0.8629475209981752,
+            "roc_auc": 0.961665409971236
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8832103418130306,
+            "accuracy": 0.8788265306122449,
+            "macro_f1": 0.8805330360715385,
+            "roc_auc": 0.975806142796195
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8547294619949082,
+            "accuracy": 0.8560509554140128,
+            "macro_f1": 0.8595355413678959,
+            "roc_auc": 0.9712638192482483
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8717068866035367,
+            "accuracy": 0.8686224489795918,
+            "macro_f1": 0.8710474933220592,
+            "roc_auc": 0.9724214444378152
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8351777181870473,
+            "accuracy": 0.8352490421455939,
+            "macro_f1": 0.8370456254187175,
+            "roc_auc": 0.9655146181921133
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.8614053393360775,
+          "accuracy": 0.8599436729813092,
+          "macro_f1": 0.8622218434356773,
+          "roc_auc": 0.9693342869291215
+        },
+        "std": {
+          "balanced_accuracy": 0.01621524335826281,
+          "accuracy": 0.014545883253393234,
+          "macro_f1": 0.01452430137408462,
+          "roc_auc": 0.005070307641038739
+        }
+      },
+      "iv-binary-lr": {
+        "probe": "iv",
+        "probe_name": "(iv) resampling/texture diagnostic",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7463942307692308,
+            "accuracy": 0.7627551020408163,
+            "macro_f1": 0.695713141025641,
+            "roc_auc": 0.8249198717948718,
+            "sensitivity": 0.7740384615384616,
+            "specificity": 0.71875
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7239583333333333,
+            "accuracy": 0.764030612244898,
+            "macro_f1": 0.6869651548016014,
+            "roc_auc": 0.8195512820512821,
+            "sensitivity": 0.7916666666666666,
+            "specificity": 0.65625
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7907409619366141,
+            "accuracy": 0.8101910828025478,
+            "macro_f1": 0.7471360534070102,
+            "roc_auc": 0.8612637362637363,
+            "sensitivity": 0.8237179487179487,
+            "specificity": 0.7577639751552795
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7194151720287529,
+            "accuracy": 0.7334183673469388,
+            "macro_f1": 0.6665900235016431,
+            "roc_auc": 0.8066957119926623,
+            "sensitivity": 0.7431781701444623,
+            "specificity": 0.6956521739130435
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7100621990369181,
+            "accuracy": 0.7381864623243933,
+            "macro_f1": 0.6649886357232752,
+            "roc_auc": 0.7979735152487962,
+            "sensitivity": 0.7576243980738363,
+            "specificity": 0.6625
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7381141794209698,
+          "accuracy": 0.7617163253519188,
+          "macro_f1": 0.6922786016918342,
+          "roc_auc": 0.8220808234702698,
+          "sensitivity": 0.778045129028275,
+          "specificity": 0.6981832298136645
+        },
+        "std": {
+          "balanced_accuracy": 0.028896684749836,
+          "accuracy": 0.027242121694447546,
+          "macro_f1": 0.02984631997071775,
+          "roc_auc": 0.02176062221088238,
+          "sensitivity": 0.028001132851842078,
+          "specificity": 0.03744583327387009
+        }
+      },
+      "iv-binary-hgb": {
+        "probe": "iv",
+        "probe_name": "(iv) resampling/texture diagnostic",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.746474358974359,
+            "accuracy": 0.8035714285714286,
+            "macro_f1": 0.7234453881604868,
+            "roc_auc": 0.8215094150641026,
+            "sensitivity": 0.842948717948718,
+            "specificity": 0.65
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7496794871794872,
+            "accuracy": 0.8086734693877551,
+            "macro_f1": 0.7285193222217092,
+            "roc_auc": 0.8266376201923078,
+            "sensitivity": 0.8493589743589743,
+            "specificity": 0.65
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7903378324573977,
+            "accuracy": 0.824203821656051,
+            "macro_f1": 0.7578157136980666,
+            "roc_auc": 0.862931000159261,
+            "sensitivity": 0.8477564102564102,
+            "specificity": 0.7329192546583851
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7489008304836346,
+            "accuracy": 0.7729591836734694,
+            "macro_f1": 0.7041960947237225,
+            "roc_auc": 0.8171590082051384,
+            "sensitivity": 0.7897271268057785,
+            "specificity": 0.7080745341614907
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7240469502407705,
+            "accuracy": 0.7752234993614304,
+            "macro_f1": 0.6942220644359635,
+            "roc_auc": 0.7971809791332263,
+            "sensitivity": 0.8105939004815409,
+            "specificity": 0.6375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7518878918671298,
+          "accuracy": 0.7969262805300269,
+          "macro_f1": 0.7216397166479898,
+          "roc_auc": 0.8250836045508073,
+          "sensitivity": 0.8280770259702844,
+          "specificity": 0.6756987577639751
+        },
+        "std": {
+          "balanced_accuracy": 0.021431854270649395,
+          "accuracy": 0.019857749774920663,
+          "macro_f1": 0.021978624996503167,
+          "roc_auc": 0.021396125265474263,
+          "sensitivity": 0.02382327080056056,
+          "specificity": 0.037689185605738175
+        }
+      },
+      "iv-4class-lr": {
+        "probe": "iv",
+        "probe_name": "(iv) resampling/texture diagnostic",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5434076947556639,
+            "accuracy": 0.5433673469387755,
+            "macro_f1": 0.5344528331521249,
+            "roc_auc": 0.7838683025959103
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5596822156676275,
+            "accuracy": 0.5637755102040817,
+            "macro_f1": 0.5581184188709697,
+            "roc_auc": 0.8002366571224935
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5123164878599661,
+            "accuracy": 0.5044585987261146,
+            "macro_f1": 0.507192452132272,
+            "roc_auc": 0.7698282934311385
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5061008722804874,
+            "accuracy": 0.5038265306122449,
+            "macro_f1": 0.501135451937914,
+            "roc_auc": 0.7625728984919191
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.4570962848626783,
+            "accuracy": 0.4521072796934866,
+            "macro_f1": 0.45289350428096575,
+            "roc_auc": 0.7333340610995187
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5157207110852846,
+          "accuracy": 0.5135070532349406,
+          "macro_f1": 0.5107585320748493,
+          "roc_auc": 0.769968042548196
+        },
+        "std": {
+          "balanced_accuracy": 0.0353274293835119,
+          "accuracy": 0.03837726969008172,
+          "macro_f1": 0.03537813115456374,
+          "roc_auc": 0.022388222528161073
+        }
+      },
+      "iv-4class-hgb": {
+        "probe": "iv",
+        "probe_name": "(iv) resampling/texture diagnostic",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5233721810702646,
+            "accuracy": 0.5229591836734694,
+            "macro_f1": 0.5183613367559035,
+            "roc_auc": 0.7672630406820646
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5150098876142927,
+            "accuracy": 0.5191326530612245,
+            "macro_f1": 0.5146151112571731,
+            "roc_auc": 0.772902964703702
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5351892577293035,
+            "accuracy": 0.5286624203821656,
+            "macro_f1": 0.5329673760143238,
+            "roc_auc": 0.7916680105141995
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.4829718630146286,
+            "accuracy": 0.475765306122449,
+            "macro_f1": 0.47400090339311396,
+            "roc_auc": 0.761439902990351
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.458292229502594,
+            "accuracy": 0.4521072796934866,
+            "macro_f1": 0.4529027899885064,
+            "roc_auc": 0.7264819216769496
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5029670837862167,
+          "accuracy": 0.49972536858655897,
+          "macro_f1": 0.4985695034818042,
+          "roc_auc": 0.7639511681134534
+        },
+        "std": {
+          "balanced_accuracy": 0.028267709747338887,
+          "accuracy": 0.030316242524124112,
+          "macro_f1": 0.030071437144210848,
+          "roc_auc": 0.021305292280603287
+        }
+      },
+      "ii_bg-binary-lr": {
+        "probe": "ii_bg",
+        "probe_name": "(ii-bg) background only",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8948717948717948,
+            "accuracy": 0.8992346938775511,
+            "macro_f1": 0.858404490015203,
+            "roc_auc": 0.936758814102564,
+            "sensitivity": 0.9022435897435898,
+            "specificity": 0.8875
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8928685897435897,
+            "accuracy": 0.8775510204081632,
+            "macro_f1": 0.8361760480605982,
+            "roc_auc": 0.9274639423076922,
+            "sensitivity": 0.8669871794871795,
+            "specificity": 0.91875
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9027313266443702,
+            "accuracy": 0.9222929936305733,
+            "macro_f1": 0.8857402604220106,
+            "roc_auc": 0.9190157668418539,
+            "sensitivity": 0.9358974358974359,
+            "specificity": 0.8695652173913043
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9024705143415451,
+            "accuracy": 0.9145408163265306,
+            "macro_f1": 0.8770316995460792,
+            "roc_auc": 0.9383567789597519,
+            "sensitivity": 0.9229534510433387,
+            "specificity": 0.8819875776397516
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8721157704654896,
+            "accuracy": 0.8888888888888888,
+            "macro_f1": 0.842171111620827,
+            "roc_auc": 0.9166833868378812,
+            "sensitivity": 0.9004815409309791,
+            "specificity": 0.84375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.8930115992133579,
+          "accuracy": 0.9005016826263414,
+          "macro_f1": 0.8599047219329435,
+          "roc_auc": 0.9276557378099486,
+          "sensitivity": 0.9057126394205046,
+          "specificity": 0.8803105590062111
+        },
+        "std": {
+          "balanced_accuracy": 0.011171934616634413,
+          "accuracy": 0.01634107490629692,
+          "macro_f1": 0.01918640146265084,
+          "roc_auc": 0.008859533276390951,
+          "sensitivity": 0.02344110691875877,
+          "specificity": 0.024430423322091985
+        }
+      },
+      "ii_bg-binary-hgb": {
+        "probe": "ii_bg",
+        "probe_name": "(ii-bg) background only",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9252403846153847,
+            "accuracy": 0.9438775510204082,
+            "macro_f1": 0.9155627355950458,
+            "roc_auc": 0.9700921474358974,
+            "sensitivity": 0.9567307692307693,
+            "specificity": 0.89375
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9400641025641026,
+            "accuracy": 0.9489795918367347,
+            "macro_f1": 0.9242424242424243,
+            "roc_auc": 0.96953125,
+            "sensitivity": 0.9551282051282052,
+            "specificity": 0.925
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9172539417104635,
+            "accuracy": 0.9490445859872612,
+            "macro_f1": 0.921132477344425,
+            "roc_auc": 0.9766981207198598,
+            "sensitivity": 0.9711538461538461,
+            "specificity": 0.8633540372670807
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8883732291157792,
+            "accuracy": 0.9323979591836735,
+            "macro_f1": 0.894723774053383,
+            "roc_auc": 0.9561129776776367,
+            "sensitivity": 0.9630818619582665,
+            "specificity": 0.8136645962732919
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.9079755216693419,
+            "accuracy": 0.9348659003831418,
+            "macro_f1": 0.9014372348224005,
+            "roc_auc": 0.959841492776886,
+            "sensitivity": 0.9534510433386838,
+            "specificity": 0.8625
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9157814359350145,
+          "accuracy": 0.9418331176822438,
+          "macro_f1": 0.9114197292115357,
+          "roc_auc": 0.966455197722056,
+          "sensitivity": 0.9599091451619541,
+          "specificity": 0.8716537267080746
+        },
+        "std": {
+          "balanced_accuracy": 0.017282534424007616,
+          "accuracy": 0.006997448226536936,
+          "macro_f1": 0.011439655579728689,
+          "roc_auc": 0.007460691401278418,
+          "sensitivity": 0.006498861017018691,
+          "specificity": 0.03701211956528175
+        }
+      },
+      "ii_bg-4class-lr": {
+        "probe": "ii_bg",
+        "probe_name": "(ii-bg) background only",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6696575771196767,
+            "accuracy": 0.6645408163265306,
+            "macro_f1": 0.6651523134234755,
+            "roc_auc": 0.8572188762230543
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6875103395841382,
+            "accuracy": 0.6760204081632653,
+            "macro_f1": 0.6761889956598575,
+            "roc_auc": 0.8707141756603072
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7039699669133308,
+            "accuracy": 0.6993630573248407,
+            "macro_f1": 0.70558853355523,
+            "roc_auc": 0.8655544381893301
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6873739945015782,
+            "accuracy": 0.6811224489795918,
+            "macro_f1": 0.6868652695030683,
+            "roc_auc": 0.855404486363945
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.6108115038901277,
+            "accuracy": 0.5977011494252874,
+            "macro_f1": 0.609554319502486,
+            "roc_auc": 0.8263272218425234
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.6718646764017704,
+          "accuracy": 0.6637495760439032,
+          "macro_f1": 0.6686698863288234,
+          "roc_auc": 0.8550438396558319
+        },
+        "std": {
+          "balanced_accuracy": 0.032398878264983916,
+          "accuracy": 0.03488188872142208,
+          "macro_f1": 0.03242720785809688,
+          "roc_auc": 0.015398292767563446
+        }
+      },
+      "ii_bg-4class-hgb": {
+        "probe": "ii_bg",
+        "probe_name": "(ii-bg) background only",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7135653486483006,
+            "accuracy": 0.7091836734693877,
+            "macro_f1": 0.7119804731486294,
+            "roc_auc": 0.8952046292630973
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7261949494536737,
+            "accuracy": 0.7181122448979592,
+            "macro_f1": 0.7231057856934863,
+            "roc_auc": 0.9049277376082946
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7444370560789325,
+            "accuracy": 0.7401273885350318,
+            "macro_f1": 0.7447673967985904,
+            "roc_auc": 0.9206321603480184
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6955096222380613,
+            "accuracy": 0.6913265306122449,
+            "macro_f1": 0.6989904364247541,
+            "roc_auc": 0.8917852999847034
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.6572912639740185,
+            "accuracy": 0.644955300127714,
+            "macro_f1": 0.6578416971085618,
+            "roc_auc": 0.8719234443339969
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7073996480785973,
+          "accuracy": 0.7007410275284676,
+          "macro_f1": 0.7073371578348044,
+          "roc_auc": 0.8968946543076222
+        },
+        "std": {
+          "balanced_accuracy": 0.02971623018062386,
+          "accuracy": 0.032015630652973324,
+          "macro_f1": 0.028950651741663228,
+          "roc_auc": 0.016003266129940612
+        }
+      },
+      "ii_jpeg-binary-lr": {
+        "probe": "ii_jpeg",
+        "probe_name": "(ii-jpeg) blockiness only",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 6,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7009615384615384,
+            "accuracy": 0.7385204081632653,
+            "macro_f1": 0.6609504441692632,
+            "roc_auc": 0.7663060897435896,
+            "sensitivity": 0.7644230769230769,
+            "specificity": 0.6375
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6821314102564102,
+            "accuracy": 0.7270408163265306,
+            "macro_f1": 0.6455037187288708,
+            "roc_auc": 0.7677784455128205,
+            "sensitivity": 0.7580128205128205,
+            "specificity": 0.60625
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7249263417741678,
+            "accuracy": 0.7605095541401274,
+            "macro_f1": 0.6856897021740612,
+            "roc_auc": 0.7994405956362478,
+            "sensitivity": 0.7852564102564102,
+            "specificity": 0.6645962732919255
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7426896503594109,
+            "accuracy": 0.7704081632653061,
+            "macro_f1": 0.6999081351434113,
+            "roc_auc": 0.7935754663369989,
+            "sensitivity": 0.7897271268057785,
+            "specificity": 0.6956521739130435
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.6919442215088283,
+            "accuracy": 0.7241379310344828,
+            "macro_f1": 0.6486163051608078,
+            "roc_auc": 0.7666231942215088,
+            "sensitivity": 0.7463884430176565,
+            "specificity": 0.6375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7085306324720712,
+          "accuracy": 0.7441233745859424,
+          "macro_f1": 0.6681336610752828,
+          "roc_auc": 0.7787447582902332,
+          "sensitivity": 0.7687615755031485,
+          "specificity": 0.6482996894409938
+        },
+        "std": {
+          "balanced_accuracy": 0.022203499422028813,
+          "accuracy": 0.01834133026620057,
+          "macro_f1": 0.02127191509470324,
+          "roc_auc": 0.014629971915479476,
+          "sensitivity": 0.01641066285038715,
+          "specificity": 0.03003091539402024
+        }
+      },
+      "ii_jpeg-binary-hgb": {
+        "probe": "ii_jpeg",
+        "probe_name": "(ii-jpeg) blockiness only",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 6,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6953525641025641,
+            "accuracy": 0.7665816326530612,
+            "macro_f1": 0.6744946876694489,
+            "roc_auc": 0.7691606570512821,
+            "sensitivity": 0.8157051282051282,
+            "specificity": 0.575
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7108173076923077,
+            "accuracy": 0.7653061224489796,
+            "macro_f1": 0.6815906341876871,
+            "roc_auc": 0.7649639423076924,
+            "sensitivity": 0.8028846153846154,
+            "specificity": 0.61875
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7167044911610129,
+            "accuracy": 0.7987261146496816,
+            "macro_f1": 0.7059116430820592,
+            "roc_auc": 0.7880235706322661,
+            "sensitivity": 0.8557692307692307,
+            "specificity": 0.577639751552795
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7142508200153534,
+            "accuracy": 0.7691326530612245,
+            "macro_f1": 0.6862245631259024,
+            "roc_auc": 0.7838848289682263,
+            "sensitivity": 0.8073836276083467,
+            "specificity": 0.6211180124223602
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.672697632423756,
+            "accuracy": 0.7637292464878672,
+            "macro_f1": 0.6603355492244382,
+            "roc_auc": 0.7536215890850722,
+            "sensitivity": 0.826645264847512,
+            "specificity": 0.51875
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7019645630789987,
+          "accuracy": 0.7726951538601627,
+          "macro_f1": 0.6817114154579071,
+          "roc_auc": 0.7719309176089079,
+          "sensitivity": 0.8216775733629668,
+          "specificity": 0.582251552795031
+        },
+        "std": {
+          "balanced_accuracy": 0.016412558831582005,
+          "accuracy": 0.013135164660723654,
+          "macro_f1": 0.014933471962360303,
+          "roc_auc": 0.012596142881972023,
+          "sensitivity": 0.018868393250974953,
+          "specificity": 0.03728012679257901
+        }
+      },
+      "ii_jpeg-4class-lr": {
+        "probe": "ii_jpeg",
+        "probe_name": "(ii-jpeg) blockiness only",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 6,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.377889449414049,
+            "accuracy": 0.3788265306122449,
+            "macro_f1": 0.35333511860990063,
+            "roc_auc": 0.6321847050946866
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.35364724186949587,
+            "accuracy": 0.3494897959183674,
+            "macro_f1": 0.33570264965134455,
+            "roc_auc": 0.6386343509211796
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.38872719100121844,
+            "accuracy": 0.38980891719745225,
+            "macro_f1": 0.3697357431951126,
+            "roc_auc": 0.6419347076669321
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.3971693310253538,
+            "accuracy": 0.3903061224489796,
+            "macro_f1": 0.3808211831388259,
+            "roc_auc": 0.6355850402810963
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.35987770049191536,
+            "accuracy": 0.3550446998722861,
+            "macro_f1": 0.3390859315766944,
+            "roc_auc": 0.6432932799932078
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.3754621827604065,
+          "accuracy": 0.37269521320986604,
+          "macro_f1": 0.3557361252343756,
+          "roc_auc": 0.6383264167914205
+        },
+        "std": {
+          "balanced_accuracy": 0.016563937252259422,
+          "accuracy": 0.017266430170967052,
+          "macro_f1": 0.0173757495303148,
+          "roc_auc": 0.0040748026767684084
+        }
+      },
+      "ii_jpeg-4class-hgb": {
+        "probe": "ii_jpeg",
+        "probe_name": "(ii-jpeg) blockiness only",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 6,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.370816941687222,
+            "accuracy": 0.36607142857142855,
+            "macro_f1": 0.36411624460577874,
+            "roc_auc": 0.6348627986738893
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.3490417774921494,
+            "accuracy": 0.34311224489795916,
+            "macro_f1": 0.3441842049640489,
+            "roc_auc": 0.6073467485090209
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.3712957046767116,
+            "accuracy": 0.36560509554140125,
+            "macro_f1": 0.3705797549727844,
+            "roc_auc": 0.6425597451308918
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.34975562570003055,
+            "accuracy": 0.34311224489795916,
+            "macro_f1": 0.3472692358989374,
+            "roc_auc": 0.6199477082079862
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.33964148448617815,
+            "accuracy": 0.3333333333333333,
+            "macro_f1": 0.3354917780760308,
+            "roc_auc": 0.6035925458187373
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.35611030680845834,
+          "accuracy": 0.35024686944841626,
+          "macro_f1": 0.352328243703516,
+          "roc_auc": 0.621661909268105
+        },
+        "std": {
+          "balanced_accuracy": 0.012715735175306074,
+          "accuracy": 0.013222444698535453,
+          "macro_f1": 0.013018910328181825,
+          "roc_auc": 0.015135040357726181
+        }
+      },
+      "P1a-binary-lr": {
+        "probe": "P1a",
+        "probe_name": "P1 a on P2 folds (raw images)",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9952724358974359,
+            "accuracy": 0.9961734693877551,
+            "macro_f1": 0.9941242158751096,
+            "roc_auc": 0.9974859775641025,
+            "sensitivity": 0.9967948717948718,
+            "specificity": 0.99375
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9968944099378882,
+            "accuracy": 0.9987261146496815,
+            "macro_f1": 0.9980420473450411,
+            "roc_auc": 0.9996317088708393,
+            "sensitivity": 1.0,
+            "specificity": 0.9937888198757764
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.9944672953451044,
+            "accuracy": 0.9948914431673053,
+            "macro_f1": 0.9921811028339758,
+            "roc_auc": 0.9979333868378812,
+            "sensitivity": 0.9951845906902087,
+            "specificity": 0.99375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9973268282360858,
+          "accuracy": 0.9979582054409484,
+          "macro_f1": 0.9968694732108252,
+          "roc_auc": 0.9990102146545647,
+          "sensitivity": 0.998395892497016,
+          "specificity": 0.9962577639751553
+        },
+        "std": {
+          "balanced_accuracy": 0.0023184536389197264,
+          "accuracy": 0.0020745046742878855,
+          "macro_f1": 0.003177816252886065,
+          "roc_auc": 0.001079672355454527,
+          "sensitivity": 0.0020295422748238963,
+          "specificity": 0.0030555557991083088
+        }
+      },
+      "P1a-binary-hgb": {
+        "probe": "P1a",
+        "probe_name": "P1 a on P2 folds (raw images)",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.996875,
+            "accuracy": 0.9987244897959183,
+            "macro_f1": 0.9980322816246727,
+            "roc_auc": 0.9998497596153847,
+            "sensitivity": 1.0,
+            "specificity": 0.99375
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9968944099378882,
+            "accuracy": 0.9987261146496815,
+            "macro_f1": 0.9980420473450411,
+            "roc_auc": 0.9999900461856983,
+            "sensitivity": 1.0,
+            "specificity": 0.9937888198757764
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.9928621589085072,
+            "accuracy": 0.9923371647509579,
+            "macro_f1": 0.9883252818035426,
+            "roc_auc": 0.9996087479935795,
+            "sensitivity": 0.9919743178170144,
+            "specificity": 0.99375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9973263137692792,
+          "accuracy": 0.9979575538393115,
+          "macro_f1": 0.9968799221546514,
+          "roc_auc": 0.9998897107589325,
+          "sensitivity": 0.9983948635634029,
+          "specificity": 0.9962577639751553
+        },
+        "std": {
+          "balanced_accuracy": 0.0026312012382012106,
+          "accuracy": 0.0028674316948753865,
+          "macro_f1": 0.004366465627144566,
+          "roc_auc": 0.00015161187330837408,
+          "sensitivity": 0.003210272873194242,
+          "specificity": 0.0030555557991083088
+        }
+      },
+      "P1a-4class-lr": {
+        "probe": "P1a",
+        "probe_name": "P1 a on P2 folds (raw images)",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7597265303822798,
+            "accuracy": 0.75,
+            "macro_f1": 0.7483213340217243,
+            "roc_auc": 0.9273854524724772
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7894553113267357,
+            "accuracy": 0.7755102040816326,
+            "macro_f1": 0.780514204316048,
+            "roc_auc": 0.9235170594815427
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7782855731225297,
+            "accuracy": 0.7656050955414013,
+            "macro_f1": 0.7682005180472425,
+            "roc_auc": 0.9228763673631373
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7691630180226047,
+            "accuracy": 0.7538265306122449,
+            "macro_f1": 0.760686387060383,
+            "roc_auc": 0.9127903281870879
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7609181182277602,
+            "accuracy": 0.7445721583652618,
+            "macro_f1": 0.7519415930399582,
+            "roc_auc": 0.9043620694483941
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7715097102163819,
+          "accuracy": 0.757902797720108,
+          "macro_f1": 0.7619328072970711,
+          "roc_auc": 0.9181862553905278
+        },
+        "std": {
+          "balanced_accuracy": 0.01117576869341347,
+          "accuracy": 0.011190373197139787,
+          "macro_f1": 0.011586221503907994,
+          "roc_auc": 0.008429282257374587
+        }
+      },
+      "P1a-4class-hgb": {
+        "probe": "P1a",
+        "probe_name": "P1 a on P2 folds (raw images)",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 10,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7781493630320861,
+            "accuracy": 0.7691326530612245,
+            "macro_f1": 0.7706241166987027,
+            "roc_auc": 0.9311173585585062
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7929747943227634,
+            "accuracy": 0.7831632653061225,
+            "macro_f1": 0.7910115382113488,
+            "roc_auc": 0.9242494590629708
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7625257560898293,
+            "accuracy": 0.7490445859872611,
+            "macro_f1": 0.7565364680865627,
+            "roc_auc": 0.9133771658357925
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7776049621559243,
+            "accuracy": 0.7665816326530612,
+            "macro_f1": 0.7743028574655524,
+            "roc_auc": 0.9200835858439513
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7475690845500488,
+            "accuracy": 0.7318007662835249,
+            "macro_f1": 0.7418356951955427,
+            "roc_auc": 0.8999073489131817
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7717647920301304,
+          "accuracy": 0.7599445806582389,
+          "macro_f1": 0.7668621351315419,
+          "roc_auc": 0.9177469836428805
+        },
+        "std": {
+          "balanced_accuracy": 0.015463030600749524,
+          "accuracy": 0.017767738301922666,
+          "macro_f1": 0.01664723772322864,
+          "roc_auc": 0.010619385074245494
+        }
+      },
+      "P1b-binary-lr": {
+        "probe": "P1b",
+        "probe_name": "P1 b on P2 folds (raw images)",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 19,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9920673076923077,
+            "accuracy": 0.9910714285714286,
+            "macro_f1": 0.9864150009282753,
+            "roc_auc": 0.9985777243589744,
+            "sensitivity": 0.9903846153846154,
+            "specificity": 0.99375
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9960931278866061,
+            "accuracy": 0.9974522292993631,
+            "macro_f1": 0.9960931278866061,
+            "roc_auc": 0.9999502309284918,
+            "sensitivity": 0.9983974358974359,
+            "specificity": 0.9937888198757764
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9983948635634029,
+            "accuracy": 0.9974489795918368,
+            "macro_f1": 0.9961097217260133,
+            "roc_auc": 0.9995314197980121,
+            "sensitivity": 0.9967897271268058,
+            "specificity": 1.0
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.9912570224719102,
+            "accuracy": 0.9897828863346104,
+            "macro_f1": 0.9845042548980804,
+            "roc_auc": 0.9954654895666131,
+            "sensitivity": 0.9887640449438202,
+            "specificity": 0.99375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9955624643228453,
+          "accuracy": 0.9951511047594478,
+          "macro_f1": 0.992624421087795,
+          "roc_auc": 0.9987049729304183,
+          "sensitivity": 0.9948671646705354,
+          "specificity": 0.9962577639751553
+        },
+        "std": {
+          "balanced_accuracy": 0.0034277911711657802,
+          "accuracy": 0.003988701914238037,
+          "macro_f1": 0.006050990156182393,
+          "roc_auc": 0.0016983063140067667,
+          "sensitivity": 0.004468699550259875,
+          "specificity": 0.0030555557991083088
+        }
+      },
+      "P1b-binary-hgb": {
+        "probe": "P1b",
+        "probe_name": "P1 b on P2 folds (raw images)",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 19,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 1.0,
+            "accuracy": 1.0,
+            "macro_f1": 1.0,
+            "roc_auc": 1.0,
+            "sensitivity": 1.0,
+            "specificity": 1.0
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9952724358974359,
+            "accuracy": 0.9961734693877551,
+            "macro_f1": 0.9941242158751096,
+            "roc_auc": 0.9999198717948719,
+            "sensitivity": 0.9967948717948718,
+            "specificity": 0.99375
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9968944099378882,
+            "accuracy": 0.9987261146496815,
+            "macro_f1": 0.9980420473450411,
+            "roc_auc": 0.9999303232998885,
+            "sensitivity": 1.0,
+            "specificity": 0.9937888198757764
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9991974317817014,
+            "accuracy": 0.9987244897959183,
+            "macro_f1": 0.998050405958198,
+            "roc_auc": 1.0,
+            "sensitivity": 0.9983948635634029,
+            "specificity": 1.0
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.9936647271268058,
+            "accuracy": 0.9936143039591315,
+            "macro_f1": 0.9902487988462947,
+            "roc_auc": 0.9991873996789727,
+            "sensitivity": 0.9935794542536116,
+            "specificity": 0.99375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9970058009487662,
+          "accuracy": 0.9974476755584971,
+          "macro_f1": 0.9960930936049287,
+          "roc_auc": 0.9998075189547466,
+          "sensitivity": 0.9977538379223774,
+          "specificity": 0.9962577639751553
+        },
+        "std": {
+          "balanced_accuracy": 0.002364242386412561,
+          "accuracy": 0.0022846163943131765,
+          "macro_f1": 0.0034907211475562645,
+          "roc_auc": 0.00031188135231844814,
+          "sensitivity": 0.002401936596919809,
+          "specificity": 0.0030555557991083088
+        }
+      },
+      "P1b-4class-lr": {
+        "probe": "P1b",
+        "probe_name": "P1 b on P2 folds (raw images)",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 19,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7905766763747313,
+            "accuracy": 0.7831632653061225,
+            "macro_f1": 0.7884496866506179,
+            "roc_auc": 0.9458825763907075
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8131033333085678,
+            "accuracy": 0.8035714285714286,
+            "macro_f1": 0.8095894802006307,
+            "roc_auc": 0.9522157557204749
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.805125461876034,
+            "accuracy": 0.7961783439490446,
+            "macro_f1": 0.8048805016201473,
+            "roc_auc": 0.943902285908558
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8088662050707667,
+            "accuracy": 0.798469387755102,
+            "macro_f1": 0.8067933280666015,
+            "roc_auc": 0.9444111219397293
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7779341061763947,
+            "accuracy": 0.7637292464878672,
+            "macro_f1": 0.774539018868963,
+            "roc_auc": 0.9261909456546326
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7991211565612989,
+          "accuracy": 0.7890223344139129,
+          "macro_f1": 0.7968504030813921,
+          "roc_auc": 0.9425205371228206
+        },
+        "std": {
+          "balanced_accuracy": 0.013026267040310652,
+          "accuracy": 0.014326202691201658,
+          "macro_f1": 0.013371598465990809,
+          "roc_auc": 0.008688379248972129
+        }
+      },
+      "P1b-4class-hgb": {
+        "probe": "P1b",
+        "probe_name": "P1 b on P2 folds (raw images)",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 19,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8187539005616808,
+            "accuracy": 0.8125,
+            "macro_f1": 0.8166341190287603,
+            "roc_auc": 0.9491034293128342
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8221704985041656,
+            "accuracy": 0.8137755102040817,
+            "macro_f1": 0.8210838803182975,
+            "roc_auc": 0.9534772938242033
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8276468716257046,
+            "accuracy": 0.8191082802547771,
+            "macro_f1": 0.825928627761589,
+            "roc_auc": 0.9574141616482881
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8169882564572515,
+            "accuracy": 0.8112244897959183,
+            "macro_f1": 0.8177048682542821,
+            "roc_auc": 0.9537437881048247
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8123295326150697,
+            "accuracy": 0.8020434227330779,
+            "macro_f1": 0.8106736634288894,
+            "roc_auc": 0.9430061068119018
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.8195778119527743,
+          "accuracy": 0.811730340597571,
+          "macro_f1": 0.8184050317583637,
+          "roc_auc": 0.9513489559404104
+        },
+        "std": {
+          "balanced_accuracy": 0.005133301638540968,
+          "accuracy": 0.00553717167238807,
+          "macro_f1": 0.005043434216902721,
+          "roc_auc": 0.004933503520590298
+        }
+      },
+      "P1c-binary-lr": {
+        "probe": "P1c",
+        "probe_name": "P1 c on P2 folds (raw images)",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8764423076923077,
+            "accuracy": 0.9068877551020408,
+            "macro_f1": 0.8620407041632216,
+            "roc_auc": 0.9338541666666668,
+            "sensitivity": 0.9278846153846154,
+            "specificity": 0.825
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.891025641025641,
+            "accuracy": 0.9005102040816326,
+            "macro_f1": 0.8588300475552888,
+            "roc_auc": 0.9184294871794871,
+            "sensitivity": 0.907051282051282,
+            "specificity": 0.875
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8925137362637363,
+            "accuracy": 0.913375796178344,
+            "macro_f1": 0.8734303274024052,
+            "roc_auc": 0.9201007326007327,
+            "sensitivity": 0.9278846153846154,
+            "specificity": 0.8571428571428571
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8860353130016051,
+            "accuracy": 0.9030612244897959,
+            "macro_f1": 0.8607954545454546,
+            "roc_auc": 0.9420256622434023,
+            "sensitivity": 0.9149277688603531,
+            "specificity": 0.8571428571428571
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8426414526484751,
+            "accuracy": 0.8863346104725415,
+            "macro_f1": 0.8310147071304728,
+            "roc_auc": 0.888623595505618,
+            "sensitivity": 0.9165329052969502,
+            "specificity": 0.76875
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.877731690126353,
+          "accuracy": 0.9020339180648709,
+          "macro_f1": 0.8572222481593685,
+          "roc_auc": 0.9206067288391815,
+          "sensitivity": 0.9188562373955632,
+          "specificity": 0.8366071428571429
+        },
+        "std": {
+          "balanced_accuracy": 0.018423764244528903,
+          "accuracy": 0.008967087094438882,
+          "macro_f1": 0.014057790584341251,
+          "roc_auc": 0.018232841514355735,
+          "sensitivity": 0.00804003639269697,
+          "specificity": 0.03756796561987786
+        }
+      },
+      "P1c-binary-hgb": {
+        "probe": "P1c",
+        "probe_name": "P1 c on P2 folds (raw images)",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9443910256410257,
+            "accuracy": 0.9706632653061225,
+            "macro_f1": 0.953873741133255,
+            "roc_auc": 0.9957031249999999,
+            "sensitivity": 0.9887820512820513,
+            "specificity": 0.9
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9621794871794871,
+            "accuracy": 0.9693877551020408,
+            "macro_f1": 0.9537372147915028,
+            "roc_auc": 0.994921875,
+            "sensitivity": 0.9743589743589743,
+            "specificity": 0.95
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.9587265089982482,
+            "accuracy": 0.978343949044586,
+            "macro_f1": 0.9662429646493391,
+            "roc_auc": 0.9946348940914158,
+            "sensitivity": 0.9919871794871795,
+            "specificity": 0.9254658385093167
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9725382092260451,
+            "accuracy": 0.9783163265306123,
+            "macro_f1": 0.9671568011394579,
+            "roc_auc": 0.9960619323449946,
+            "sensitivity": 0.9823434991974318,
+            "specificity": 0.9627329192546584
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.955276886035313,
+            "accuracy": 0.9731800766283525,
+            "macro_f1": 0.9584702462285286,
+            "roc_auc": 0.9945224719101123,
+            "sensitivity": 0.985553772070626,
+            "specificity": 0.925
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.9586224234160238,
+          "accuracy": 0.9739782745223428,
+          "macro_f1": 0.9598961935884166,
+          "roc_auc": 0.9951688596693046,
+          "sensitivity": 0.9846050952792528,
+          "specificity": 0.9326397515527951
+        },
+        "std": {
+          "balanced_accuracy": 0.009165565275880291,
+          "accuracy": 0.0037570489427310003,
+          "macro_f1": 0.00581780378113064,
+          "roc_auc": 0.0006077756244079458,
+          "sensitivity": 0.0060488003291066204,
+          "specificity": 0.021827327743235824
+        }
+      },
+      "P1c-4class-lr": {
+        "probe": "P1c",
+        "probe_name": "P1 c on P2 folds (raw images)",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7623800732067322,
+            "accuracy": 0.7653061224489796,
+            "macro_f1": 0.7617013641327937,
+            "roc_auc": 0.9022589592271766
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7879804810940394,
+            "accuracy": 0.7908163265306123,
+            "macro_f1": 0.7846795069842339,
+            "roc_auc": 0.9114748438051644
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.7731133045063252,
+            "accuracy": 0.7757961783439491,
+            "macro_f1": 0.7734737359316579,
+            "roc_auc": 0.9146595638670831
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7584173369989479,
+            "accuracy": 0.7589285714285714,
+            "macro_f1": 0.7552064895605095,
+            "roc_auc": 0.9107133818945368
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7440365129011053,
+            "accuracy": 0.7484035759897829,
+            "macro_f1": 0.7427289955093629,
+            "roc_auc": 0.9010414013222253
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7651855417414299,
+          "accuracy": 0.767850154948379,
+          "macro_f1": 0.7635580184237116,
+          "roc_auc": 0.9080296300232373
+        },
+        "std": {
+          "balanced_accuracy": 0.014720185817915638,
+          "accuracy": 0.01452460334741946,
+          "macro_f1": 0.014501600792912584,
+          "roc_auc": 0.005388209845538905
+        }
+      },
+      "P1c-4class-hgb": {
+        "probe": "P1c",
+        "probe_name": "P1 c on P2 folds (raw images)",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 64,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8902478373552458,
+            "accuracy": 0.889030612244898,
+            "macro_f1": 0.8913862868872164,
+            "roc_auc": 0.979265767648706
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9182651385132792,
+            "accuracy": 0.9183673469387755,
+            "macro_f1": 0.9167986659582931,
+            "roc_auc": 0.9852972592455546
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8897948923692631,
+            "accuracy": 0.8904458598726115,
+            "macro_f1": 0.8911764852058051,
+            "roc_auc": 0.9814166659235497
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.9092124019957234,
+            "accuracy": 0.9081632653061225,
+            "macro_f1": 0.9094363469832103,
+            "roc_auc": 0.9827931183679626
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.888534978467032,
+            "accuracy": 0.8876117496807152,
+            "macro_f1": 0.8892199634305611,
+            "roc_auc": 0.9834110122694142
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.8992110497401088,
+          "accuracy": 0.8987237668086244,
+          "macro_f1": 0.899603549693017,
+          "roc_auc": 0.9824367646910375
+        },
+        "std": {
+          "balanced_accuracy": 0.012215294017200345,
+          "accuracy": 0.01233638752230542,
+          "macro_f1": 0.011302332621963302,
+          "roc_auc": 0.0020176421447500505
+        }
+      },
+      "ref_plane-binary-lr": {
+        "probe": "ref_plane",
+        "probe_name": "diagnostic reference, not a criterion: plane code only (filename, one-hot)",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 3,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.503125,
+            "accuracy": 0.5752551020408163,
+            "macro_f1": 0.48447024673439765,
+            "roc_auc": 0.49786658653846155,
+            "sensitivity": 0.625,
+            "specificity": 0.38125
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5471955128205128,
+            "accuracy": 0.6454081632653061,
+            "macro_f1": 0.5334931506849315,
+            "roc_auc": 0.5497946714743589,
+            "sensitivity": 0.7131410256410257,
+            "specificity": 0.38125
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5111582258321389,
+            "accuracy": 0.5745222929936306,
+            "macro_f1": 0.48909163185134374,
+            "roc_auc": 0.4963170887083931,
+            "sensitivity": 0.6185897435897436,
+            "specificity": 0.40372670807453415
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5263102798520483,
+            "accuracy": 0.6058673469387755,
+            "macro_f1": 0.5084639498432602,
+            "roc_auc": 0.5221129976172199,
+            "sensitivity": 0.6613162118780096,
+            "specificity": 0.391304347826087
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5534209470304976,
+            "accuracy": 0.6219667943805874,
+            "macro_f1": 0.5295770073881627,
+            "roc_auc": 0.5412168940609952,
+            "sensitivity": 0.6693418940609952,
+            "specificity": 0.4375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5282419931070395,
+          "accuracy": 0.6046039399238232,
+          "macro_f1": 0.5090191973004192,
+          "roc_auc": 0.5214616476798858,
+          "sensitivity": 0.6574777750339548,
+          "specificity": 0.3990062111801242
+        },
+        "std": {
+          "balanced_accuracy": 0.019594211356164296,
+          "accuracy": 0.02732877356117401,
+          "macro_f1": 0.020108033659360373,
+          "roc_auc": 0.021828559319367835,
+          "sensitivity": 0.034120296735524705,
+          "specificity": 0.020947265400094246
+        }
+      },
+      "ref_plane-binary-hgb": {
+        "probe": "ref_plane",
+        "probe_name": "diagnostic reference, not a criterion: plane code only (filename, one-hot)",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 3,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.503125,
+            "accuracy": 0.5752551020408163,
+            "macro_f1": 0.48447024673439765,
+            "roc_auc": 0.49786658653846155,
+            "sensitivity": 0.625,
+            "specificity": 0.38125
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5471955128205128,
+            "accuracy": 0.6454081632653061,
+            "macro_f1": 0.5334931506849315,
+            "roc_auc": 0.5497946714743589,
+            "sensitivity": 0.7131410256410257,
+            "specificity": 0.38125
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5111582258321389,
+            "accuracy": 0.5745222929936306,
+            "macro_f1": 0.48909163185134374,
+            "roc_auc": 0.4963170887083931,
+            "sensitivity": 0.6185897435897436,
+            "specificity": 0.40372670807453415
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5263102798520483,
+            "accuracy": 0.6058673469387755,
+            "macro_f1": 0.5084639498432602,
+            "roc_auc": 0.5221129976172199,
+            "sensitivity": 0.6613162118780096,
+            "specificity": 0.391304347826087
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5534209470304976,
+            "accuracy": 0.6219667943805874,
+            "macro_f1": 0.5295770073881627,
+            "roc_auc": 0.5412168940609952,
+            "sensitivity": 0.6693418940609952,
+            "specificity": 0.4375
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5282419931070395,
+          "accuracy": 0.6046039399238232,
+          "macro_f1": 0.5090191973004192,
+          "roc_auc": 0.5214616476798858,
+          "sensitivity": 0.6574777750339548,
+          "specificity": 0.3990062111801242
+        },
+        "std": {
+          "balanced_accuracy": 0.019594211356164296,
+          "accuracy": 0.02732877356117401,
+          "macro_f1": 0.020108033659360373,
+          "roc_auc": 0.021828559319367835,
+          "sensitivity": 0.034120296735524705,
+          "specificity": 0.020947265400094246
+        }
+      },
+      "ref_plane-4class-lr": {
+        "probe": "ref_plane",
+        "probe_name": "diagnostic reference, not a criterion: plane code only (filename, one-hot)",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 3,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.2597146739130435,
+            "accuracy": 0.23214285714285715,
+            "macro_f1": 0.15692895514589422,
+            "roc_auc": 0.48771417790005966
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.2855298913043478,
+            "accuracy": 0.25637755102040816,
+            "macro_f1": 0.17240384615384616,
+            "roc_auc": 0.5230364339961913
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.2694944500579512,
+            "accuracy": 0.24968152866242038,
+            "macro_f1": 0.21962981985526875,
+            "roc_auc": 0.5240961512552723
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.2575255405084343,
+            "accuracy": 0.23979591836734693,
+            "macro_f1": 0.21087529382466583,
+            "roc_auc": 0.49696138500675535
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.2513805354481584,
+            "accuracy": 0.23754789272030652,
+            "macro_f1": 0.20645153321267345,
+            "roc_auc": 0.5240589749852415
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.264729018246387,
+          "accuracy": 0.24310914958266783,
+          "macro_f1": 0.1932578896384697,
+          "roc_auc": 0.511173424628704
+        },
+        "std": {
+          "balanced_accuracy": 0.011921421005510933,
+          "accuracy": 0.008733971517377247,
+          "macro_f1": 0.024226458574901355,
+          "roc_auc": 0.015659397114833117
+        }
+      },
+      "ref_plane-4class-hgb": {
+        "probe": "ref_plane",
+        "probe_name": "diagnostic reference, not a criterion: plane code only (filename, one-hot)",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 3,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.2597146739130435,
+            "accuracy": 0.23214285714285715,
+            "macro_f1": 0.15692895514589422,
+            "roc_auc": 0.48771417790005966
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.2855298913043478,
+            "accuracy": 0.25637755102040816,
+            "macro_f1": 0.17240384615384616,
+            "roc_auc": 0.5230364339961913
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.2694944500579512,
+            "accuracy": 0.24968152866242038,
+            "macro_f1": 0.21962981985526875,
+            "roc_auc": 0.5240961512552723
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.2575255405084343,
+            "accuracy": 0.23979591836734693,
+            "macro_f1": 0.21087529382466583,
+            "roc_auc": 0.49696138500675535
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.2513805354481584,
+            "accuracy": 0.23754789272030652,
+            "macro_f1": 0.20645153321267345,
+            "roc_auc": 0.5240589749852415
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.264729018246387,
+          "accuracy": 0.24310914958266783,
+          "macro_f1": 0.1932578896384697,
+          "roc_auc": 0.511173424628704
+        },
+        "std": {
+          "balanced_accuracy": 0.011921421005510933,
+          "accuracy": 0.008733971517377247,
+          "macro_f1": 0.024226458574901355,
+          "roc_auc": 0.015659397114833117
+        }
+      },
+      "ref_scale-binary-lr": {
+        "probe": "ref_scale",
+        "probe_name": "diagnostic reference, not a criterion: crop/resize scale only (metadata)",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 1,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7879006410256411,
+            "accuracy": 0.8214285714285714,
+            "macro_f1": 0.7542077589372889,
+            "roc_auc": 0.832176482371795,
+            "sensitivity": 0.844551282051282,
+            "specificity": 0.73125
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.762099358974359,
+            "accuracy": 0.8099489795918368,
+            "macro_f1": 0.7349710844958901,
+            "roc_auc": 0.7763621794871793,
+            "sensitivity": 0.842948717948718,
+            "specificity": 0.68125
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8078664994425864,
+            "accuracy": 0.8484076433121019,
+            "macro_f1": 0.7842813959879087,
+            "roc_auc": 0.8404353798375538,
+            "sensitivity": 0.8766025641025641,
+            "specificity": 0.7391304347826086
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7910182148091284,
+            "accuracy": 0.8252551020408163,
+            "macro_f1": 0.7590317116672463,
+            "roc_auc": 0.8355283491022203,
+            "sensitivity": 0.8491171749598716,
+            "specificity": 0.7329192546583851
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7565258828250401,
+            "accuracy": 0.8084291187739464,
+            "macro_f1": 0.7315600373004699,
+            "roc_auc": 0.7641904093097913,
+            "sensitivity": 0.8443017656500803,
+            "specificity": 0.66875
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.781082119415351,
+          "accuracy": 0.8226938830294545,
+          "macro_f1": 0.7528103976777607,
+          "roc_auc": 0.8097385600217081,
+          "sensitivity": 0.8515043009425032,
+          "specificity": 0.7106599378881988
+        },
+        "std": {
+          "balanced_accuracy": 0.019110076878479678,
+          "accuracy": 0.014389401565349196,
+          "macro_f1": 0.01897840884715222,
+          "roc_auc": 0.03255605976734127,
+          "sensitivity": 0.012720378695718518,
+          "specificity": 0.029500455503731888
+        }
+      },
+      "ref_scale-binary-hgb": {
+        "probe": "ref_scale",
+        "probe_name": "diagnostic reference, not a criterion: crop/resize scale only (metadata)",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 1,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8072916666666667,
+            "accuracy": 0.8596938775510204,
+            "macro_f1": 0.7934470205020119,
+            "roc_auc": 0.8345052083333334,
+            "sensitivity": 0.8958333333333334,
+            "specificity": 0.71875
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7980769230769231,
+            "accuracy": 0.8635204081632653,
+            "macro_f1": 0.7932810424659998,
+            "roc_auc": 0.8216646634615384,
+            "sensitivity": 0.9086538461538461,
+            "specificity": 0.6875
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8070602404841536,
+            "accuracy": 0.8764331210191083,
+            "macro_f1": 0.8091933976329908,
+            "roc_auc": 0.8152323220258002,
+            "sensitivity": 0.9246794871794872,
+            "specificity": 0.6894409937888198
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8218996440784423,
+            "accuracy": 0.8596938775510204,
+            "macro_f1": 0.7993279907668538,
+            "roc_auc": 0.8443266901289095,
+            "sensitivity": 0.8860353130016051,
+            "specificity": 0.7577639751552795
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7836426565008026,
+            "accuracy": 0.8441890166028098,
+            "macro_f1": 0.7708329334996642,
+            "roc_auc": 0.8016954253611556,
+            "sensitivity": 0.8860353130016051,
+            "specificity": 0.68125
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.8035942261613978,
+          "accuracy": 0.8607060601774448,
+          "macro_f1": 0.7932164769735041,
+          "roc_auc": 0.8234848618621473,
+          "sensitivity": 0.9002474585339755,
+          "specificity": 0.7069409937888198
+        },
+        "std": {
+          "balanced_accuracy": 0.012564063132130016,
+          "accuracy": 0.010296822355343812,
+          "macro_f1": 0.01259915022588806,
+          "roc_auc": 0.014846056182333523,
+          "sensitivity": 0.014771906032087504,
+          "specificity": 0.02851896724646706
+        }
+      },
+      "ref_scale-4class-lr": {
+        "probe": "ref_scale",
+        "probe_name": "diagnostic reference, not a criterion: crop/resize scale only (metadata)",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 1,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.4996440737466195,
+            "accuracy": 0.5076530612244898,
+            "macro_f1": 0.4582910465755944,
+            "roc_auc": 0.7494850311781269
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5164986948596788,
+            "accuracy": 0.5242346938775511,
+            "macro_f1": 0.4873426988897721,
+            "roc_auc": 0.7695888806976408
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5288777774475715,
+            "accuracy": 0.5337579617834395,
+            "macro_f1": 0.4883965890289478,
+            "roc_auc": 0.7687288137469674
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5201659708787292,
+            "accuracy": 0.5229591836734694,
+            "macro_f1": 0.4782056676742312,
+            "roc_auc": 0.77274201484615
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.4820095775485659,
+            "accuracy": 0.4840357598978289,
+            "macro_f1": 0.4528386813272594,
+            "roc_auc": 0.7253174449895423
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5094392188962329,
+          "accuracy": 0.5145281320913557,
+          "macro_f1": 0.47301493669916106,
+          "roc_auc": 0.7571724370916856
+        },
+        "std": {
+          "balanced_accuracy": 0.016679850481883314,
+          "accuracy": 0.017390443834986113,
+          "macro_f1": 0.014783084299588798,
+          "roc_auc": 0.01791070292410853
+        }
+      },
+      "ref_scale-4class-hgb": {
+        "probe": "ref_scale",
+        "probe_name": "diagnostic reference, not a criterion: crop/resize scale only (metadata)",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 1,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5475302324487107,
+            "accuracy": 0.5522959183673469,
+            "macro_f1": 0.5424475921418757,
+            "roc_auc": 0.7725611777916559
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.553839839841699,
+            "accuracy": 0.5561224489795918,
+            "macro_f1": 0.5467934290924023,
+            "roc_auc": 0.7818588798158188
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5680338444926546,
+            "accuracy": 0.5719745222929936,
+            "macro_f1": 0.568041943483011,
+            "roc_auc": 0.7817678689444171
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5704587109255677,
+            "accuracy": 0.5714285714285714,
+            "macro_f1": 0.5616682663577799,
+            "roc_auc": 0.7813288050091147
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5378908628221074,
+            "accuracy": 0.5402298850574713,
+            "macro_f1": 0.5349991154232505,
+            "roc_auc": 0.7536770173092584
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.555550698106148,
+          "accuracy": 0.5584102692251951,
+          "macro_f1": 0.5507900692996638,
+          "roc_auc": 0.774238749774053
+        },
+        "std": {
+          "balanced_accuracy": 0.012306116183049332,
+          "accuracy": 0.012054965200454107,
+          "macro_f1": 0.012254685768919365,
+          "roc_auc": 0.010868504867562086
+        }
+      },
+      "ref_plane_scale-binary-lr": {
+        "probe": "ref_plane_scale",
+        "probe_name": "diagnostic reference, not a criterion: plane code + scale",
+        "task": "binary",
+        "model": "lr",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7814102564102564,
+            "accuracy": 0.8073979591836735,
+            "macro_f1": 0.7409806868877817,
+            "roc_auc": 0.8373697916666666,
+            "sensitivity": 0.8253205128205128,
+            "specificity": 0.7375
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7564903846153846,
+            "accuracy": 0.8010204081632653,
+            "macro_f1": 0.7261172171015505,
+            "roc_auc": 0.7881560496794872,
+            "sensitivity": 0.8317307692307693,
+            "specificity": 0.68125
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8037605510431598,
+            "accuracy": 0.8382165605095542,
+            "macro_f1": 0.7741907719348313,
+            "roc_auc": 0.8448399426660296,
+            "sensitivity": 0.8621794871794872,
+            "specificity": 0.7453416149068323
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.7837951008444414,
+            "accuracy": 0.8137755102040817,
+            "macro_f1": 0.7473490901706648,
+            "roc_auc": 0.8461661166665004,
+            "sensitivity": 0.8346709470304976,
+            "specificity": 0.7329192546583851
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.7517104735152488,
+            "accuracy": 0.8007662835249042,
+            "macro_f1": 0.7239717978848413,
+            "roc_auc": 0.77946930176565,
+            "sensitivity": 0.8346709470304976,
+            "specificity": 0.66875
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.7754333532856983,
+          "accuracy": 0.8122353443170958,
+          "macro_f1": 0.7425219127959339,
+          "roc_auc": 0.8192002404888669,
+          "sensitivity": 0.8377145326583528,
+          "specificity": 0.7131521739130436
+        },
+        "std": {
+          "balanced_accuracy": 0.01912947156946327,
+          "accuracy": 0.013842760917658249,
+          "macro_f1": 0.018120786196555924,
+          "roc_auc": 0.02917867259009889,
+          "sensitivity": 0.012700220306493959,
+          "specificity": 0.031651274781368234
+        }
+      },
+      "ref_plane_scale-binary-hgb": {
+        "probe": "ref_plane_scale",
+        "probe_name": "diagnostic reference, not a criterion: plane code + scale",
+        "task": "binary",
+        "model": "hgb",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.884375,
+            "accuracy": 0.9158163265306123,
+            "macro_f1": 0.8739033805123406,
+            "roc_auc": 0.9226211939102564,
+            "sensitivity": 0.9375,
+            "specificity": 0.83125
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8360576923076923,
+            "accuracy": 0.8647959183673469,
+            "macro_f1": 0.8081536543700079,
+            "roc_auc": 0.9046875,
+            "sensitivity": 0.8846153846153846,
+            "specificity": 0.7875
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.8202838827838828,
+            "accuracy": 0.8828025477707007,
+            "macro_f1": 0.8202838827838828,
+            "roc_auc": 0.8718545946806817,
+            "sensitivity": 0.9262820512820513,
+            "specificity": 0.7142857142857143
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.8555726149766208,
+            "accuracy": 0.8839285714285714,
+            "macro_f1": 0.8329833531148239,
+            "roc_auc": 0.8961496665104733,
+            "sensitivity": 0.9036918138041734,
+            "specificity": 0.8074534161490683
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.8143810192616372,
+            "accuracy": 0.8339719029374202,
+            "macro_f1": 0.7741412975947457,
+            "roc_auc": 0.8761286115569824,
+            "sensitivity": 0.8475120385232745,
+            "specificity": 0.78125
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.8421340418659666,
+          "accuracy": 0.8762630534069302,
+          "macro_f1": 0.8218931136751602,
+          "roc_auc": 0.8942883133316787,
+          "sensitivity": 0.8999202576449769,
+          "specificity": 0.7843478260869565
+        },
+        "std": {
+          "balanced_accuracy": 0.02549304034780745,
+          "accuracy": 0.026780676473611563,
+          "macro_f1": 0.03255659556016535,
+          "roc_auc": 0.01869441810785639,
+          "sensitivity": 0.03194453444661826,
+          "specificity": 0.03914566245902757
+        }
+      },
+      "ref_plane_scale-4class-lr": {
+        "probe": "ref_plane_scale",
+        "probe_name": "diagnostic reference, not a criterion: plane code + scale",
+        "task": "4class",
+        "model": "lr",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5371524011362399,
+            "accuracy": 0.5433673469387755,
+            "macro_f1": 0.5208930909204376,
+            "roc_auc": 0.7583968368711682
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6066041462351531,
+            "accuracy": 0.6160714285714286,
+            "macro_f1": 0.5961951263839393,
+            "roc_auc": 0.7925851656470633
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.5926126457447968,
+            "accuracy": 0.6025477707006369,
+            "macro_f1": 0.5782123959160035,
+            "roc_auc": 0.7878146694462533
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.572007263347249,
+            "accuracy": 0.5778061224489796,
+            "macro_f1": 0.5561728072091021,
+            "roc_auc": 0.7713531540649299
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5555849093206189,
+            "accuracy": 0.5593869731800766,
+            "macro_f1": 0.5457525926385247,
+            "roc_auc": 0.7529740033920699
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.5727922731568115,
+          "accuracy": 0.5798359283679795,
+          "macro_f1": 0.5594452026136014,
+          "roc_auc": 0.7726247658842968
+        },
+        "std": {
+          "balanced_accuracy": 0.024911844647987774,
+          "accuracy": 0.02676219934512782,
+          "macro_f1": 0.02602777707446609,
+          "roc_auc": 0.015616364212317027
+        }
+      },
+      "ref_plane_scale-4class-hgb": {
+        "probe": "ref_plane_scale",
+        "probe_name": "diagnostic reference, not a criterion: plane code + scale",
+        "task": "4class",
+        "model": "hgb",
+        "n_features": 4,
+        "per_fold": [
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5875731045746778,
+            "accuracy": 0.5829081632653061,
+            "macro_f1": 0.5903049207472169,
+            "roc_auc": 0.8296744304603909
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.6215346759933431,
+            "accuracy": 0.6237244897959183,
+            "macro_f1": 0.6194917497340151,
+            "roc_auc": 0.8518359696428035
+          },
+          {
+            "n": 785,
+            "balanced_accuracy": 0.6139063072701516,
+            "accuracy": 0.6127388535031847,
+            "macro_f1": 0.6170664603869717,
+            "roc_auc": 0.8353266984287825
+          },
+          {
+            "n": 784,
+            "balanced_accuracy": 0.5830753826833656,
+            "accuracy": 0.5752551020408163,
+            "macro_f1": 0.5833769699603657,
+            "roc_auc": 0.8291046542937451
+          },
+          {
+            "n": 783,
+            "balanced_accuracy": 0.5973006578013589,
+            "accuracy": 0.598978288633461,
+            "macro_f1": 0.5921110616908717,
+            "roc_auc": 0.8287707964510077
+          }
+        ],
+        "mean": {
+          "balanced_accuracy": 0.6006780256645794,
+          "accuracy": 0.5987209794477373,
+          "macro_f1": 0.6004702325038882,
+          "roc_auc": 0.8349425098553459
+        },
+        "std": {
+          "balanced_accuracy": 0.014852514316120205,
+          "accuracy": 0.01801352319164155,
+          "macro_f1": 0.014850197452266746,
+          "roc_auc": 0.008780203287684817
+        }
+      }
+    },
+    "dummies": {
+      "binary": {
+        "most_frequent": {
+          "per_fold": [
+            {
+              "n": 784,
+              "balanced_accuracy": 0.5,
+              "accuracy": 0.7959183673469388,
+              "macro_f1": 0.4431818181818182,
+              "roc_auc": 0.5,
+              "sensitivity": 1.0,
+              "specificity": 0.0
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.5,
+              "accuracy": 0.7959183673469388,
+              "macro_f1": 0.4431818181818182,
+              "roc_auc": 0.5,
+              "sensitivity": 1.0,
+              "specificity": 0.0
+            },
+            {
+              "n": 785,
+              "balanced_accuracy": 0.5,
+              "accuracy": 0.7949044585987262,
+              "macro_f1": 0.44286728176011353,
+              "roc_auc": 0.5,
+              "sensitivity": 1.0,
+              "specificity": 0.0
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.5,
+              "accuracy": 0.7946428571428571,
+              "macro_f1": 0.4427860696517413,
+              "roc_auc": 0.5,
+              "sensitivity": 1.0,
+              "specificity": 0.0
+            },
+            {
+              "n": 783,
+              "balanced_accuracy": 0.5,
+              "accuracy": 0.7956577266922095,
+              "macro_f1": 0.44310099573257467,
+              "roc_auc": 0.5,
+              "sensitivity": 1.0,
+              "specificity": 0.0
+            }
+          ],
+          "mean": {
+            "balanced_accuracy": 0.5,
+            "accuracy": 0.7954083554255341,
+            "macro_f1": 0.44302359670161306,
+            "roc_auc": 0.5,
+            "sensitivity": 1.0,
+            "specificity": 0.0
+          },
+          "std": {
+            "balanced_accuracy": 0.0,
+            "accuracy": 0.0005333497879331348,
+            "macro_f1": 0.00016547636927802492,
+            "roc_auc": 0.0,
+            "sensitivity": 0.0,
+            "specificity": 0.0
+          }
+        },
+        "stratified": {
+          "per_fold": [
+            {
+              "n": 784,
+              "balanced_accuracy": 0.548397435897436,
+              "accuracy": 0.7028061224489796,
+              "macro_f1": 0.5478136023268767,
+              "roc_auc": 0.548397435897436,
+              "sensitivity": 0.8092948717948718,
+              "specificity": 0.2875
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.548397435897436,
+              "accuracy": 0.7028061224489796,
+              "macro_f1": 0.5478136023268767,
+              "roc_auc": 0.548397435897436,
+              "sensitivity": 0.8092948717948718,
+              "specificity": 0.2875
+            },
+            {
+              "n": 785,
+              "balanced_accuracy": 0.5475045787545787,
+              "accuracy": 0.7019108280254777,
+              "macro_f1": 0.54705284753319,
+              "roc_auc": 0.5475045787545787,
+              "sensitivity": 0.8092948717948718,
+              "specificity": 0.2857142857142857
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.5473515248796148,
+              "accuracy": 0.701530612244898,
+              "macro_f1": 0.546901395927803,
+              "roc_auc": 0.5473515248796148,
+              "sensitivity": 0.8089887640449438,
+              "specificity": 0.2857142857142857
+            },
+            {
+              "n": 783,
+              "balanced_accuracy": 0.5482443820224718,
+              "accuracy": 0.70242656449553,
+              "macro_f1": 0.5476625550114672,
+              "roc_auc": 0.5482443820224718,
+              "sensitivity": 0.8089887640449438,
+              "specificity": 0.2875
+            }
+          ],
+          "mean": {
+            "balanced_accuracy": 0.5479790714903074,
+            "accuracy": 0.7022960499327728,
+            "macro_f1": 0.5474488006252427,
+            "roc_auc": 0.5479790714903074,
+            "sensitivity": 0.8091724286949006,
+            "specificity": 0.2867857142857143
+          },
+          "std": {
+            "balanced_accuracy": 0.0004559397630460609,
+            "accuracy": 0.0005043159260919521,
+            "macro_f1": 0.0003919903709392817,
+            "roc_auc": 0.0004559397630460609,
+            "sensitivity": 0.000149961558727019,
+            "specificity": 0.0008748177652797035
+          }
+        }
+      },
+      "4class": {
+        "most_frequent": {
+          "per_fold": [
+            {
+              "n": 784,
+              "balanced_accuracy": 0.25,
+              "accuracy": 0.29464285714285715,
+              "macro_f1": 0.11379310344827587,
+              "roc_auc": 0.5
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.25,
+              "accuracy": 0.29464285714285715,
+              "macro_f1": 0.11379310344827587,
+              "roc_auc": 0.5
+            },
+            {
+              "n": 785,
+              "balanced_accuracy": 0.25,
+              "accuracy": 0.29426751592356687,
+              "macro_f1": 0.11368110236220473,
+              "roc_auc": 0.5
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.25,
+              "accuracy": 0.29336734693877553,
+              "macro_f1": 0.11341222879684418,
+              "roc_auc": 0.5
+            },
+            {
+              "n": 783,
+              "balanced_accuracy": 0.25,
+              "accuracy": 0.2950191570881226,
+              "macro_f1": 0.11390532544378698,
+              "roc_auc": 0.5
+            }
+          ],
+          "mean": {
+            "balanced_accuracy": 0.25,
+            "accuracy": 0.2943879468472359,
+            "macro_f1": 0.11371697269987753,
+            "roc_auc": 0.5
+          },
+          "std": {
+            "balanced_accuracy": 0.0,
+            "accuracy": 0.0005629409678381489,
+            "macro_f1": 0.00016806193227638614,
+            "roc_auc": 0.0
+          }
+        },
+        "stratified": {
+          "per_fold": [
+            {
+              "n": 784,
+              "balanced_accuracy": 0.22773073370184355,
+              "accuracy": 0.2308673469387755,
+              "macro_f1": 0.22726520729600755,
+              "roc_auc": 0.4848342623152081
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.22773073370184355,
+              "accuracy": 0.2308673469387755,
+              "macro_f1": 0.22726520729600755,
+              "roc_auc": 0.4848342623152081
+            },
+            {
+              "n": 785,
+              "balanced_accuracy": 0.22588678960246467,
+              "accuracy": 0.22929936305732485,
+              "macro_f1": 0.22540459864622397,
+              "roc_auc": 0.48366784212292546
+            },
+            {
+              "n": 784,
+              "balanced_accuracy": 0.22631945151546007,
+              "accuracy": 0.22959183673469388,
+              "macro_f1": 0.22573180555237823,
+              "roc_auc": 0.48391977583663737
+            },
+            {
+              "n": 783,
+              "balanced_accuracy": 0.2254349372406426,
+              "accuracy": 0.22860791826309068,
+              "macro_f1": 0.22491496029595176,
+              "roc_auc": 0.48331549896642134
+            }
+          ],
+          "mean": {
+            "balanced_accuracy": 0.22662052915245087,
+            "accuracy": 0.22984676238653207,
+            "macro_f1": 0.22611635581731382,
+            "roc_auc": 0.48411432831128004
+          },
+          "std": {
+            "balanced_accuracy": 0.000948657781820138,
+            "accuracy": 0.0008924744850496022,
+            "macro_f1": 0.0009734010289497539,
+            "roc_auc": 0.0006183751036405223
+          }
+        }
+      }
+    },
+    "label_shuffle": {
+      "probe": "ii",
+      "what": "labels of the whole dev set permuted once per repeat (seeds 42..), same folds",
+      "repeats": 5,
+      "configs": {
+        "binary-lr": {
+          "balanced_accuracy_per_repeat": [
+            0.5140078818266944,
+            0.4944935426677918,
+            0.5136225196796124,
+            0.4969136879460335,
+            0.49672212161427354
+          ],
+          "mean": 0.5031519507468811,
+          "std": 0.008748836600322824,
+          "chance": 0.5
+        },
+        "binary-hgb": {
+          "balanced_accuracy_per_repeat": [
+            0.5002371184770047,
+            0.5071531383817951,
+            0.4998084566172829,
+            0.5018018460326037,
+            0.5064488989586514
+          ],
+          "mean": 0.5030898916934675,
+          "std": 0.003109922708557747,
+          "chance": 0.5
+        },
+        "4class-lr": {
+          "balanced_accuracy_per_repeat": [
+            0.2604553000099364,
+            0.25400807466565034,
+            0.2685276125668703,
+            0.23996519197276647,
+            0.25885407428295215
+          ],
+          "mean": 0.25636205069963514,
+          "std": 0.009437838166434937,
+          "chance": 0.25
+        },
+        "4class-hgb": {
+          "balanced_accuracy_per_repeat": [
+            0.25031477607150193,
+            0.23781261088770395,
+            0.2554757567976891,
+            0.2455105766412983,
+            0.24899540077054882
+          ],
+          "mean": 0.2476218242337484,
+          "std": 0.005856637118461064,
+          "chance": 0.25
+        }
+      }
+    },
+    "criterion": {
+      "binary": {
+        "lr": 0.9033509672423327,
+        "hgb": 0.9186375677530416,
+        "max": 0.9186375677530416,
+        "limit": 0.65,
+        "pass": false
+      },
+      "four_class": {
+        "lr": 0.6766478672382374,
+        "hgb": 0.719789336682437,
+        "max": 0.719789336682437,
+        "limit": 0.4,
+        "pass": false
+      },
+      "pass": false,
+      "rule": "probe (ii) dev-CV balanced accuracy <= 0.65 binary and <= 0.40 4-class for both LR and HGB (D-004 amendment A9)"
+    },
+    "feature_diagnostics": {
+      "per_class_means_dev": {
+        "gl": {
+          "n": 918,
+          "bg_zero_frac": 0.5467911806284972,
+          "bg_mean": 1.5537869614767492,
+          "bg_std": 1.985125570365436,
+          "bg_le2_frac": 0.7260177777730058,
+          "n_outside_px": 16481.50871459695,
+          "blk_proj_all": 0.9852755680273916,
+          "rawblk_all": 1.2421879880477003,
+          "share_no_outside_px": 0.0
+        },
+        "me": {
+          "n": 1046,
+          "bg_zero_frac": 0.5011957789836686,
+          "bg_mean": 2.2318720060872104,
+          "bg_std": 2.4790708058610864,
+          "bg_le2_frac": 0.5790216269016095,
+          "n_outside_px": 14883.142447418739,
+          "blk_proj_all": 0.9890504222755337,
+          "rawblk_all": 1.2201611616819374,
+          "share_no_outside_px": 0.0019120458891013384
+        },
+        "pi": {
+          "n": 1154,
+          "bg_zero_frac": 0.4276219422280232,
+          "bg_mean": 3.5095777111085193,
+          "bg_std": 3.3690590507770333,
+          "bg_le2_frac": 0.47781968825905585,
+          "n_outside_px": 11271.444540727904,
+          "blk_proj_all": 0.981057122759206,
+          "rawblk_all": 1.2226344459548113,
+          "share_no_outside_px": 0.0
+        },
+        "no": {
+          "n": 802,
+          "bg_zero_frac": 0.7890504385012895,
+          "bg_mean": 1.7149993793986642,
+          "bg_std": 1.967856380956792,
+          "bg_le2_frac": 0.862096600850874,
+          "n_outside_px": 19596.22693266833,
+          "blk_proj_all": 1.008105203038856,
+          "rawblk_all": 1.1391311410061336,
+          "share_no_outside_px": 0.0012468827930174563
+        }
+      },
+      "univariate_auc_ii_dev": {
+        "bg_bin_3_5": {
+          "auc_direction_free": 0.9204105827279443,
+          "n_nan": 3
+        },
+        "bg_bin_6_10": {
+          "auc_direction_free": 0.8531168516889189,
+          "n_nan": 3
+        },
+        "bg_le2_frac": {
+          "auc_direction_free": 0.8390735104867311,
+          "n_nan": 3
+        },
+        "bg_zero_frac": {
+          "auc_direction_free": 0.8208395234455006,
+          "n_nan": 3
+        },
+        "bg_mean": {
+          "auc_direction_free": 0.7998848919595051,
+          "n_nan": 3
+        },
+        "bg_std": {
+          "auc_direction_free": 0.7768019837206059,
+          "n_nan": 3
+        },
+        "blk_proj_v": {
+          "auc_direction_free": 0.7615314663949491,
+          "n_nan": 0
+        },
+        "blk_proj_all": {
+          "auc_direction_free": 0.7555573862009505,
+          "n_nan": 0
+        },
+        "bg_bin_2_2": {
+          "auc_direction_free": 0.7319188626540316,
+          "n_nan": 3
+        },
+        "bg_bin_11_20": {
+          "auc_direction_free": 0.6986529194091468,
+          "n_nan": 3
+        },
+        "blk_proj_h": {
+          "auc_direction_free": 0.6587488143016416,
+          "n_nan": 0
+        },
+        "bg_bin_1_1": {
+          "auc_direction_free": 0.6366993119960769,
+          "n_nan": 3
+        },
+        "bg_lap_mad": {
+          "auc_direction_free": 0.5926733912519493,
+          "n_nan": 3
+        },
+        "blk_p8_v": {
+          "auc_direction_free": 0.5368962136032593,
+          "n_nan": 0
+        },
+        "blk_p8_all": {
+          "auc_direction_free": 0.5238727267783077,
+          "n_nan": 0
+        },
+        "blk_p8_h": {
+          "auc_direction_free": 0.5009745520739524,
+          "n_nan": 0
+        }
+      }
+    },
+    "oof_predictions": {
+      "rows": 203840,
+      "configs": 52,
+      "rows_per_config": 3920
+    },
+    "runtime_s": 454.5
+  },
+  "artifacts": [
+    "data/processed/probe_features_p2.parquet",
+    "reports/metrics/p2_probe_predictions_cv.parquet",
+    "data/processed/folds.csv"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "6da1984a9fe784794b95716899d3fcdfd4a27435ab80f66b8f77417f6eb076e0"
+}

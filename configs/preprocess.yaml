@@ -42,3 +42,20 @@ standardize:                                    # D-004 as amended (A9); determi
   low_brain_frac: 0.20
   figures_dir: reports/figures
   fig_dpi: 150
+
+probes_p2:                                      # P2.5 shortcut probes on processed images (D-004 amendment A9)
+  seed: 42
+  dilate_px: 10                                 # px, local choice: brain mask dilation for "outside" features (A9 zeroing range 5-15)
+  fft_low: 0.125                                # cycles/px: radial FFT bands for the texture diagnostic (iv)
+  fft_high: 0.25
+  workers: 8
+  n_splits: 5
+  features_parquet: data/processed/probe_features_p2.parquet     # dev + official test ONLY (never internal-test); git-ignored
+  criterion: {binary: 0.65, four_class: 0.40}   # source-trace probe, balanced accuracy, dev CV mean, BOTH models (A9)
+  label_shuffle_repeats: 5
+  # traces_survive rule (local choice, stated in p2_jpeg_traces.json): gain in dev-CV binary AUC over the scale-only baseline when blockiness is added
+  traces: {no_if_gain_le: 0.02, yes_if_retained_ge: 0.5, scale_bins: [0.0, 0.6, 0.8, 9.0]}
+  cv_json: p2_probe_cv.json
+  test_json: p2_probe_test_audit.json
+  cv_predictions: p2_probe_predictions_cv.parquet
+  test_predictions: p2_probe_predictions_official.parquet

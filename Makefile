@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+.PHONY: probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
@@ -116,3 +116,18 @@ exclusion-effect:
 splits: groups
 	$(PY) -m btmri.data.splits --config configs/splits.yaml
 	$(PY) -m btmri.data.splits_report
+
+# P2.5 shortcut probes on processed images (A9). `probes-p2` never touches the official test; `probes-p2-test` runs only if the
+# criterion passed (the stage refuses otherwise) and refuses to overwrite an existing audit (L5).
+probes-p2:
+	$(PY) -m btmri.audit.probes_p2 --stage features
+	$(PY) -m btmri.audit.probes_p2 --stage cv
+	$(PY) -m btmri.audit.probes_p2 --stage traces
+	$(PY) -m btmri.audit.probes_p2 --stage compare
+	$(PY) -m btmri.audit.probes_p2_docs
+
+probes-p2-test:
+	$(PY) -m btmri.audit.probes_p2 --stage test --official-test-audit
+	$(PY) -m btmri.audit.probes_p2 --stage traces
+	$(PY) -m btmri.audit.probes_p2 --stage compare
+	$(PY) -m btmri.audit.probes_p2_docs
