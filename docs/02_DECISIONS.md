@@ -143,7 +143,8 @@ The residual is the **original-resolution fingerprint**: resize-grid blockiness 
 unrelated to raw JPEG blockiness (corr 0.017). Scale alone gives 0.781 / 0.804 binary, because the no-tumor source has a
 smaller resolution. This is intrinsic to the pixels, not a removable trace. Decision:
 1. **Criterion redefined:** the source-trace criterion covers removable traces only, i.e. background features plus 8-px
-   JPEG-grid features (passes: 0.500 / ≤ 0.537). The scale-locked projected-grid features are moved out of the criterion.
+   JPEG-grid features. Result (P2, dev grouped CV, LR / HGB balanced accuracy): binary 0.529 / 0.549, 4-class 0.267 / 0.274
+   → PASS; official audit binary 0.517 / 0.537, 4-class 0.259 / 0.338 (correction A13: earlier text quoted single-feature AUCs). The scale-locked projected-grid features are moved out of the criterion.
 2. **Residual shortcut documented:** the original-resolution fingerprint is reported as a known residual shortcut, quantified
    by a **scale-only probe** (0.781 / 0.804 binary) that becomes a baseline row in P3.
 3. **Measured on the model in P3 (mandatory):**

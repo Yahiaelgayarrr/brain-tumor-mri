@@ -14,8 +14,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 |---|---|---|
 | P0 | Nov 24 PM | Accepted ✅ |
 | P1 | Nov 24 evening – Nov 25 00:05 | Accepted ✅ (tag p1, 8002e15) |
-| P2 | Nov 25 – Nov 26 12:00 | In progress (A10 CT escalation answered) |
-| P3 | Nov 26 – 27 | Not started |
+| P2 | Nov 25 | Accepted ✅ (090487e) |
+| P3 | Nov 26 – Nov 27 18:00 | Brief issued |
 | P4 | Nov 28 – 29 | Not started |
 | P5 | Nov 29 | Not started |
 | P6 | Nov 30 | Not started |
@@ -55,6 +55,12 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - **P1 other facts:** cls↔seg 4,793 byte-identical; 0 missing/corrupt/empty masks; tumor = 1.62% of pixels; probes (BA, CV | official):
   metadata binary 0.997 | 0.933, metadata 4-class 0.770 | 0.624, +intensity 0.837 | 0.740, 8×8 thumbnail 0.915 | 0.936; no-tumor all RGB with
   own JPEG tables (RF-1); split-grouping largest group 14 @0.95, 22 @0.93; plane codes differ from paper ≤ 3.48% (E-1).
+- **P2 facts (accepted 2026-11-25):** 0 fallbacks, 0 mask px lost; 67 CT (train no 56, train me 3, test no 5, test me 3), screen
+  closed (yields 45/18/0); exclusions 73 (train 63, test 10); exact dups dropped 38; groups = NCC 0.93 (raw ∪ crop) ∪ tier-2 cosine 0.87,
+  largest 34, 63.2% non-singleton; dev 3,920 (gl 918 / me 1,046 / pi 1,154 / no 802; 5 folds 783–785); internal-test 979
+  (229 / 261 / 289 / 200); clean-t1 424 (185/25/80/134); clean-t2 294 (146/23/20/105); A12 criterion PASS (0.529/0.549 binary);
+  residual scale-only probe 0.781/0.804; zeroing d = 10; Downscale p 0.4; outliers ≥ 2 methods 6.96% (IForest 2.0%), accepted as
+  justified; annotation agreement on 29 identical images Dice 0.978 (useful upper reference for P4).
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -90,6 +96,10 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   per-scale bins; D-010 adds Downscale aug (scale 0.5–1.0, p 0.3–0.5); L1 protocol deviation (d chosen with one internal-test
   mask) recorded, d = 10 kept; CLAUDE.md L1 tightened (no parameter chosen or checked on test images).
 
+- **A13** (2026-11-25 ~21:10, P2 review): A12 criterion wording corrected to probe BAs; outlier share 6.96% accepted as justified
+  (size/aspect outliers gone, remaining = no-tumor content variety, IForest 2.0%); CT-screen rebuild added to P7; FLAIR check stays
+  P8; official 4-class (ii*) 0.338 left undiagnosed (< 0.40, no re-scoring). PHASE_3_BRIEF + Sub-Director prompt issued.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -106,6 +116,6 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User applies docs_A9.zip (A9 + PHASE_2_BRIEF + PHASE_2_SUBDIRECTOR_PROMPT), commits, pushes.
-2. Phase 2 Sub-Director chat (Opus 5.5, high) → P2 short report by Nov 26 12:00 (aim Nov 25 night).
-3. Director writes PHASE_3_BRIEF after the P2 review (classification + plane classifier, D-008–D-012, D-014, D-018).
+1. User applies docs_A13.zip, pastes the Director ACCEPT for P2 to the Builder (tag p2).
+2. Phase 3 Sub-Director chat (Opus 5.5, high) → P3 short report by Nov 27 18:00 (aim Nov 26 night).
+3. Director writes PHASE_4_BRIEF (segmentation, D-013, D-018 rows, BRISC-comparable mIoU, Dice 0.978 annotation reference) after P3 review.

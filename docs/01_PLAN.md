@@ -11,8 +11,8 @@ All dates below are re-based. The lost time is absorbed by the cut list, never b
 | Setup | Director Steps A–D (charter, plan, decisions, CLAUDE.md, briefs) | Nov 23 | — | — | Done | — |
 | P0 | Repo scaffolding, docs, environment check | Nov 24 (PM, ≤ 2 h) | None: Director gives the Claude Code prompt directly | medium | Done ✅ (accepted 2026-11-24) | `p0` |
 | P1 | Data acquisition + audit (8 rules, duplicates, shortcut probe) | Nov 24 (evening) – Nov 25 (midday) | Opus 5.5 / high | high for duplicate & probe code, medium otherwise | Done ✅ (accepted 2026-11-25 ~00:20, ~12 h early) | `p1` |
-| P2 | Preprocessing, split groups, internal-test, dev folds, clean lists, probes, data loaders | Nov 25 – Nov 26 12:00 (aim: Nov 25 night) | Opus 5.5 / high (raised from medium: leakage-critical splits, D-018/D-019) | high for split/leakage/probe code, medium otherwise | Not started | `p2` |
-| P3 | Classification (Model A) + plane classifier (Model C), calibration, threshold | Nov 26 – Nov 27 | Opus 5.5 / high | high for training loop & metrics | Not started | `p3` |
+| P2 | Preprocessing, split groups, internal-test, dev folds, clean lists, probes, data loaders | Nov 25 – Nov 26 12:00 (aim: Nov 25 night) | Opus 5.5 / high (raised from medium: leakage-critical splits, D-018/D-019) | high for split/leakage/probe code, medium otherwise | Done ✅ (accepted 2026-11-25 ~21:10, ~15 h early) | `p2` |
+| P3 | Classification (Model A) + plane classifier (Model C), calibration, threshold, shortcut checks | Nov 26 – Nov 27 18:00 (aim: Nov 26 night) | Opus 5.5 / high | high for training loop & metrics | Not started | `p3` |
 | P4 | Segmentation (Model B) | Nov 28 – Nov 29 (AM) | Opus 5.5 / high | high for training loop & metrics | Not started | `p4` |
 | P5 | Location logic + Grad-CAM evaluation | Nov 29 | Opus 5.5 / medium | medium; high for Grad-CAM metrics | Not started | `p5` |
 | P6 | Inference pipeline, Streamlit app, tests | Nov 30 | Sonnet 5.5 / high | medium | Not started | `p6` |
@@ -102,6 +102,7 @@ A phase is **done** only when the Director gives ACCEPT.
 
 ### P7 — Reproduction + consolidation (Nov 30 night → Dec 1)
 - [ ] Fresh clone + one command (e.g., `make reproduce`) rebuilds data prep, training and evaluation
+- [ ] CT screen rebuildable: `ct_scores.parquet` and candidate rankings recomputed from raw and identical; recorded visual verdicts (`configs/ct_review.yaml`) re-applied (A13, P2 Q4)
 - [ ] Headline numbers within tolerance of P3–P5 (accuracy ±0.5 pp, Dice ±0.01) or deviation explained
 - [ ] Consolidated results table generated from JSON (no hand-typed numbers)
 - [ ] README: overview, setup, reproduce, results, limitations, disclaimer
