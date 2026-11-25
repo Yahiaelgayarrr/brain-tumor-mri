@@ -162,5 +162,6 @@ smoke:
 # P2.6b (A12): resolution metadata + dev-only reference (run P2-PRE-007), counterfactual figure; smoke/aug-figure above use the new train transform
 resolution-reference:
 	$(PY) -m btmri.data.resolution_reference
+	$(PY) -m btmri.audit.counterfactual_validity
 	$(PY) -m btmri.data.resolution_figure
 	$(PY) -m btmri.data.resolution_docs

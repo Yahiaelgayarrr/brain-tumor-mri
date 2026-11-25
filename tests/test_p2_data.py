@@ -10,7 +10,7 @@ from btmri.data.datasets import ClassificationDataset, PlaneDataset, Segmentatio
 from btmri.data.resolution_reference import build_reference
 from btmri.data.sampling import class_weights, samples_seen_per_class, weighted_sampler
 from btmri.data.splits import load_folds
-from btmri.data.transforms import build_transform, resolution_counterfactual
+from btmri.data.transforms import build_transform, resolution_perturbation_processed
 from btmri.utils.metrics_io import load_config, repo_path
 
 CFG = load_config("configs/preprocess.yaml")
@@ -157,18 +157,18 @@ def test_zero_preserved_on_real_dev_image(split):
             assert (out[zero] == 0).all()
 
 
-def test_resolution_counterfactual_properties():
+def test_resolution_perturbation_processed_properties():
     img, _ = _synthetic_head()
     g = img[:, :, 0]
-    out = resolution_counterfactual(g, 128)
+    out = resolution_perturbation_processed(g, 128)
     assert out.shape == (256, 256) and out.dtype == np.uint8 and (out[g == 0] == 0).all()
-    assert resolution_counterfactual(g, 256) is g and np.array_equal(resolution_counterfactual(g, 344), g)
+    assert resolution_perturbation_processed(g, 256) is g and np.array_equal(resolution_perturbation_processed(g, 344), g)
     cb = (100 + ((np.indices((256, 256)).sum(0)) % 2) * 100).astype(np.uint8)  # pixel checkerboard 100/200 (no zeros) = maximal high frequency
     cb[:40] = 0
-    cf = resolution_counterfactual(cb, 100)
+    cf = resolution_perturbation_processed(cb, 100)
     hf = lambda a: float(np.abs(np.diff(a.astype(float), axis=1))[60:].mean())  # mean horizontal gradient below the zero band
     assert hf(cf) < 0.25 * hf(cb) and (cf[:40] == 0).all()   # energy drops, zero band preserved
-    assert resolution_counterfactual(np.repeat(g[:, :, None], 3, 2), 128).shape == (256, 256, 3)
+    assert resolution_perturbation_processed(np.repeat(g[:, :, None], 3, 2), 128).shape == (256, 256, 3)
 
 
 @real
@@ -248,3 +248,115 @@ def test_sampler_length_and_balance(split):
     assert seen.shape == (3, 4) and (seen.sum(axis=1) == len(ds)).all()
     shares = seen.sum(0) / seen.sum()
     assert np.abs(shares - 0.25).max() < 0.03     # near-uniform draws from a 22-29% imbalanced set
+
+
+# ------------------------------------------------------------------ P2.6b-fix1: raw-space counterfactual, validity record, worker seeding
+from btmri.data.counterfactual import padded_side, render_from_raw, resolution_counterfactual_from_raw  # noqa: E402
+from btmri.preprocessing.zero_background import zero_background  # noqa: E402
+from btmri.utils.seed import make_loader, seed_worker  # noqa: E402
+
+CF = CFG["data"]["resolution_reference"]["counterfactual"]
+
+
+def _dev_meta_rows(n: int, seed: int = 1) -> list[pd.Series]:
+    meta = pd.read_parquet(META).set_index("basename")
+    names = load_folds().sample(n, random_state=seed)["basename"]
+    return [meta.loc[b] for b in names]
+
+
+@real
+def test_cf_config_matches_reference_json():
+    import json
+    j = json.loads(repo_path("reports/metrics/p2_resolution_reference.json").read_text())
+    assert CF["space"] == "raw" and CF["target_side"] == j["metrics"]["counterfactual_target_side_px"]
+    assert CF["variants"] == {"A1": {"jpeg_quality": None}, "A2": {"jpeg_quality": 90}}
+
+
+@real
+def test_raw_render_with_own_side_equals_standard_image():
+    """Target = the image's own padded side: the full raw path (no shortcut) must reproduce the stored zeroed image (max |diff| <= 1) on 20 dev images."""
+    for r in _dev_meta_rows(20):
+        out = render_from_raw(r, padded_side(r), None, CFG)
+        ref = cv2.imread(str(repo_path(r["processed_z_path"])), cv2.IMREAD_GRAYSCALE)
+        assert out.shape == ref.shape and np.abs(out.astype(int) - ref.astype(int)).max() <= 1
+
+
+@real
+def test_counterfactual_variants_shape_dtype_and_zero_background():
+    target = CF["target_side"]
+    rows = [r for r in _dev_meta_rows(30, seed=2) if padded_side(r) > target][:6]
+    assert rows
+    for r in rows:
+        std = cv2.imread(str(repo_path(r["processed_z_path"])), cv2.IMREAD_GRAYSCALE)
+        for q in (None, 90):
+            res = resolution_counterfactual_from_raw(r, target, q, CFG)
+            assert res.identity is False and res.image.shape == (256, 256) and res.image.dtype == np.uint8
+            assert np.array_equal(zero_background(res.image, 10, CFG["standardize"]["threshold"], CFG["standardize"]["morph_kernel"]), res.image)  # nothing outside the dilated head
+            assert (res.image == 0).mean() > 0.1 and not np.array_equal(res.image, std)     # real change, background still black
+    r = rows[0]
+    assert not np.array_equal(resolution_counterfactual_from_raw(r, target, None, CFG).image, resolution_counterfactual_from_raw(r, target, 90, CFG).image)
+
+
+@real
+def test_identity_flag_when_side_not_above_target():
+    meta = pd.read_parquet(META).set_index("basename")
+    dev = meta.loc[load_folds()["basename"]]
+    small = dev[(dev["orig_crop_side_px"] <= CF["target_side"])].iloc[0]
+    res = resolution_counterfactual_from_raw(small, CF["target_side"], 90, CFG)
+    ref = cv2.imread(str(repo_path(small["processed_z_path"])), cv2.IMREAD_GRAYSCALE)
+    assert res.identity is True and np.array_equal(res.image, ref)
+    big = dev[dev["orig_crop_side_px"] > CF["target_side"]].iloc[0]
+    assert resolution_counterfactual_from_raw(big, CF["target_side"], None, CFG).identity is False
+    assert resolution_counterfactual_from_raw(big, int(big["orig_crop_side_px"]), None, CFG).identity is True    # side == target -> identity
+
+
+@real
+def test_validity_record_is_dev_only_and_complete():
+    import json
+    j = json.loads(repo_path("reports/metrics/p2_counterfactual_validity.json").read_text())
+    assert j["run_id"] == "P2-PRB-008" and j["metrics"]["verdict"] and j["metrics"]["target_side_px"] == CF["target_side"]
+    pred = pd.read_parquet(repo_path("reports/metrics/p2_counterfactual_validity_predictions.parquet"))
+    dev = load_folds()
+    meta = pd.read_parquet(META, columns=["basename", "role", "split"])
+    forbidden = set(pd.read_csv(repo_path("data/processed/internal_test.csv"))["basename"]) | set(meta[meta["role"].astype(str) != "dev"]["basename"])   # lists only
+    assert set(pred["basename"]) <= set(dev["basename"]) and not set(pred["basename"]) & forbidden
+    tumor = dev[dev["class_code"] != "no"]
+    assert set(pred["basename"]) == set(tumor["basename"]) and set(pred["model"]) == {"hgb", "lr"} and set(pred["variant"]) == {"A1", "A2"}
+    assert j["metrics"]["n_tumor_dev"] == len(tumor)
+    # every image was predicted by the probe fitted WITHOUT its fold (out-of-fold), and no group spans the two sides
+    fold_of = dev.set_index("basename")["fold"]
+    assert (pred["fold"].to_numpy() == fold_of.loc[pred["basename"]].to_numpy()).all()
+    assert not (set(dev[dev["fold"] != 0]["split_group"]) & set(dev[dev["fold"] == 0]["split_group"]))
+
+
+class _AugDs(torch.utils.data.Dataset):
+    """Always returns the augmentation of the SAME image, so equal indices expose only the random stream of the worker."""
+
+    def __init__(self):
+        self.transform = A.Compose([A.HorizontalFlip(p=0.5), A.Affine(rotate=(-15, 15), p=1.0), A.RandomBrightnessContrast(p=1.0)])
+        self.img = np.random.default_rng(0).integers(0, 255, (32, 32, 3), dtype=np.uint8)
+
+    def __len__(self) -> int:
+        return 8
+
+    def __getitem__(self, i: int):
+        return torch.from_numpy(self.transform(image=self.img)["image"].copy())
+
+
+def _batches(seed: int, nw: int = 2) -> list[torch.Tensor]:
+    dl = make_loader(_AugDs(), batch_size=1, shuffle=False, seed=seed, num_workers=nw, pin_memory=False, persistent_workers=False)
+    return list(dl)
+
+
+def test_workers_draw_different_augmentations_and_runs_repeat():
+    a, b = _batches(42), _batches(42)
+    assert all(torch.equal(x, y) for x, y in zip(a, b))                 # same seed -> identical batches
+    # batch_size 1, 2 workers: batches alternate worker 0, 1, 0, 1 ... and every batch shows the same image
+    assert not torch.equal(a[0], a[1]) and not torch.equal(a[2], a[3])   # different workers, same image
+    assert not torch.equal(a[0], a[2])                                  # same worker, consecutive draws
+    assert not all(torch.equal(x, y) for x, y in zip(a, _batches(43)))  # another seed -> another stream
+
+
+def test_seed_worker_is_exported_and_old_name_kept():
+    from btmri.utils import seed as S
+    assert S.worker_init_fn is seed_worker and callable(make_loader)

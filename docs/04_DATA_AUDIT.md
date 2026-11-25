@@ -1372,8 +1372,8 @@ Augmentation sanity figure: `reports/figures/p2_augmentation_pairs.png` (8 dev t
 | Case | batch | x shape | y shape | out shape | peak VRAM (GB) | seconds |
 |---|---|---|---|---|---|---|
 | classification_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 4] | 1.83 | 3.2 |
-| segmentation_unet_resnet34_include_empty | 8 | [8, 3, 256, 256] | [8, 1, 256, 256] | [8, 1, 256, 256] | 0.58 | 0.5 |
-| plane_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 3] | 1.83 | 0.6 |
+| segmentation_unet_resnet34_include_empty | 8 | [8, 3, 256, 256] | [8, 1, 256, 256] | [8, 1, 256, 256] | 0.58 | 0.6 |
+| plane_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 3] | 1.83 | 0.5 |
 
 All cases passed: True (bf16 autocast, forward + backward, no optimizer step; max peak VRAM 1.83 GB of 8). Source: `reports/metrics/p2_loader_smoke.json`.
 
@@ -1381,7 +1381,7 @@ All cases passed: True (bf16 autocast, forward + backward, no optimizer step; ma
 
 <!-- P2.6b BEGIN -->
 
-### 11.3 A12 loader additions (runs P2-PRE-007, P2-SPL-008)
+### 11.3 A12 loader additions (runs P2-PRE-007, P2-PRB-008, P2-SPL-008)
 
 **Train transform (order).** (1) geometric on image + mask: HorizontalFlip (p 0.5), Affine (rotate [-15, 15], scale [0.9, 1.1], p 0.5; border 0, mask nearest); (2) record `zero_mask = (image == 0)`; (3) photometric, image only: **Downscale** (scale 0.5–1.0, p 0.4, INTER_AREA down / INTER_LINEAR up; local choice p within 0.3–0.5), RandomBrightnessContrast (0.2, 0.2, p 0.5); (4) **`image[zero_mask] = 0`** (zero preservation: the zeroed background is never lifted to grey or blurred); (5) Normalize (ImageNet) + ToTensor. Val/test: Normalize + ToTensor only (no Downscale). Code: `src/btmri/data/transforms.py` (`TrainTransform`). Figure `reports/figures/p2_augmentation_pairs.png` (caption: 8 dev tumor images × original + 3 augmentations with the new transform; background stays black, mask contour stays on the same tissue).
 
@@ -1394,7 +1394,7 @@ All cases passed: True (bf16 autocast, forward + backward, no optimizer step; ma
 | pi | 1154 | 494 | 479–512 | 210 | 1280 |
 | no | 802 | 343.5 | 318–434.75 | 179 | 1004 |
 
-No-tumor dev median side = **344 px** (counterfactual target for P3, also in `configs/preprocess.yaml` → `data.resolution_reference`); share of dev tumor images with side ≤ target: 0.044 (n = 3118). **Because the target is ≥ 256, `resolution_counterfactual` returns the input unchanged (D-004 A12 item 3 rule); see the open question in the P2.6b log entry.**
+No-tumor dev median side = **344 px** (counterfactual target for P3, also in `configs/preprocess.yaml` → `data.resolution_reference`); share of dev tumor images with side ≤ target: 0.044 (n = 3118).
 
 Scale-bin edges (dev quartiles, px): 396, 456, 487. Dev counts per class × bin:
 
@@ -1405,9 +1405,21 @@ Scale-bin edges (dev quartiles, px): 396, 456, 487. Dev counts per class × bin:
 | pi | 24 | 110 | 355 | 665 |
 | no | 569 | 90 | 62 | 81 |
 
-Counterfactual helper: `btmri.data.transforms.resolution_counterfactual(img256, target_side)` (inference only, no randomness). Figure `reports/figures/p2_resolution_counterfactual_examples.png` (caption: 4 dev tumor images, original vs counterfactual at the target side; illustration only, images are identical because the target is ≥ 256).
+**Counterfactual (A12 item 3), raw space** (`btmri.data.counterfactual.resolution_counterfactual_from_raw`, P2.6b-fix1; inference only, works for any row, the caller owns the L1/L5 gate). Raw image → stored crop box + pad → shrink the padded square to 344 px (INTER_AREA) → [A2: JPEG q90 round trip] → 256 (pipeline rule) → zeroing d = 10; images whose padded side ≤ target are returned unchanged with `identity=True`. Correction of P2.6b: the processed-space helper (now `transforms.resolution_perturbation_processed`) is an identity for the 344 px target and is only an optional P3 sensitivity extra, not the counterfactual. Figure `reports/figures/p2_resolution_counterfactual_examples.png` (caption: 4 dev tumor images × standard | A1 | A2 | |A1 − standard| × 10; titles give source side and target; illustration only).
 
-Smoke test with the new transform (P2-SPL-008): all passed True, max peak VRAM 1.83 GB (table in 11.2; `reports/metrics/p2_loader_smoke.json`).
+**Validity dry run (run P2-PRB-008, dev only, no CNN; `reports/metrics/p2_counterfactual_validity.json`).** Probe (iv) texture features, binary tumor vs no-tumor, fitted on dev folds ≠ k, asked for P(no tumor) on the 3118 dev tumor images of fold k (identity cases, side ≤ target: 137 = 0.044); group bootstrap (split_group, 1000×) 95% CIs. Flip = predicted tumor under standard (P < 0.5) and no tumor under the variant (P ≥ 0.5), share of images predicted tumor under standard.
+
+| model | variant | mean P(no tumor) standard → variant | Δ (95% CI) | flip rate (95% CI) |
+|---|---|---|---|---|
+| HGB | A1 | 0.181 → 0.220 | +0.039 (+0.026, +0.051) | 0.110 (0.095, 0.126) |
+| HGB | A2 | 0.181 → 0.230 | +0.049 (+0.037, +0.061) | 0.115 (0.099, 0.131) |
+| LR | A1 | 0.274 → 0.323 | +0.049 (+0.037, +0.062) | 0.154 (0.132, 0.174) |
+| LR | A2 | 0.274 → 0.332 | +0.058 (+0.047, +0.070) | 0.131 (0.111, 0.153) |
+
+Per tumor class, HGB, A1, non-identity images (Δ mean P(no tumor), 95% CI): gl +0.027 (+0.007, +0.049); me +0.068 (+0.044, +0.093); pi +0.029 (+0.009, +0.049).
+**Verdict: counterfactual moves the fingerprint.** The shift is small in absolute terms (mean P(no tumor) rises by 0.039–0.058, flip rate 0.110–0.154 across the four model × variant rows), so the raw-space counterfactual moves the image-derived fingerprint but does not turn tumor images into no-tumor images for this probe.
+
+Smoke test with the new transform and loader factory (P2-SPL-008): all passed True, max peak VRAM 1.83 GB (table in 11.2; `reports/metrics/p2_loader_smoke.json`). Workers are reseeded per worker (`btmri.utils.seed.seed_worker`, `make_loader`); the old init let all workers draw the same augmentation stream (test `test_workers_draw_different_augmentations_and_runs_repeat`).
 
 <!-- P2.6b END -->
 

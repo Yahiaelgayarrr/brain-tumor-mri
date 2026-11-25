@@ -1,0 +1,888 @@
+{
+  "run_id": "P2-PRB-008",
+  "phase": 2,
+  "task": "PRB",
+  "timestamp": "2026-11-25T20:08:33+02:00",
+  "git_hash": "300c06f",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "ct_review_file": "configs/ct_review.yaml",
+      "ct_scores_parquet": "data/processed/ct_scores.parquet",
+      "expected": {
+        "total": 73,
+        "train": 63,
+        "test": 10,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 59,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 8
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "probes_p2": {
+      "seed": 42,
+      "dilate_px": 10,
+      "fft_low": 0.125,
+      "fft_high": 0.25,
+      "workers": 8,
+      "n_splits": 5,
+      "features_parquet": "data/processed/probe_features_p2.parquet",
+      "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+      "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+      "blur_sigmas": [
+        0.5,
+        1.0
+      ],
+      "criterion": {
+        "binary": 0.65,
+        "four_class": 0.4
+      },
+      "label_shuffle_repeats": 5,
+      "traces": {
+        "no_if_gain_le": 0.02,
+        "yes_if_retained_ge": 0.5,
+        "scale_bins": [
+          0.0,
+          0.6,
+          0.8,
+          9.0
+        ]
+      },
+      "cv_json": "p2_probe_cv.json",
+      "test_json": "p2_probe_test_audit.json",
+      "cv_predictions": "p2_probe_predictions_cv.parquet",
+      "test_predictions": "p2_probe_predictions_official.parquet"
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev (5 folds, tumor images)",
+  "metrics": {
+    "rows_used": "dev tumor images only (load_folds()); fold k predicted by a probe fitted on dev folds != k",
+    "probe": "(iv) resampling/texture features, binary tumor vs no-tumor, HGB and LR (probes.make_probe), zeroed images",
+    "target_side_px": 344,
+    "variants": {
+      "A1": "raw -> crop+pad -> INTER_AREA to target -> 256 -> zeroing d=10",
+      "A2": "A1 with JPEG q90 round trip at target size"
+    },
+    "decision_threshold_p_no_tumor": 0.5,
+    "flip_definition": "predicted tumor under standard (P<0.5) and no tumor under the variant (P>=0.5), share of images predicted tumor under standard",
+    "bootstrap": {
+      "unit": "split_group",
+      "n_resamples": 1000,
+      "seed": 42
+    },
+    "n_tumor_dev": 3118,
+    "identity_share_overall": 0.04393842206542656,
+    "n_identity": 137,
+    "feature_consistency_max_rel_diff_vs_cached_table": 0.0,
+    "max_abs_pixel_diff_A1_vs_standard": {
+      "median": 15.0,
+      "max": 231
+    },
+    "results": {
+      "hgb": {
+        "A1": {
+          "all": {
+            "overall": {
+              "n": 3118,
+              "mean_p_no_standard": 0.18053420938298184,
+              "mean_p_no_variant": 0.21951327007139654,
+              "delta_mean_p_no": 0.03897906068841469,
+              "pred_no_share_standard": 0.14464400256574728,
+              "pred_no_share_variant": 0.17543296985246953,
+              "flip_rate": 0.11023622047244094,
+              "n_predicted_tumor_standard": 2667,
+              "identity_share": 0.04393842206542656,
+              "delta_mean_p_no_ci95": [
+                0.025859711311600125,
+                0.05140210498919711
+              ],
+              "flip_rate_ci95": [
+                0.09537630726547841,
+                0.1259701457908702
+              ]
+            },
+            "gl": {
+              "n": 918,
+              "mean_p_no_standard": 0.1626230310008715,
+              "mean_p_no_variant": 0.18940759012693936,
+              "delta_mean_p_no": 0.026784559126067854,
+              "pred_no_share_standard": 0.11982570806100218,
+              "pred_no_share_variant": 0.14923747276688454,
+              "flip_rate": 0.10767326732673267,
+              "n_predicted_tumor_standard": 808,
+              "identity_share": 0.02287581699346405,
+              "delta_mean_p_no_ci95": [
+                0.006464723693944778,
+                0.047549997571699525
+              ],
+              "flip_rate_ci95": [
+                0.07893507898014027,
+                0.1357476477357341
+              ]
+            },
+            "me": {
+              "n": 1046,
+              "mean_p_no_standard": 0.2458152968059221,
+              "mean_p_no_variant": 0.3076205877827825,
+              "delta_mean_p_no": 0.061805290976860425,
+              "pred_no_share_standard": 0.21414913957934992,
+              "pred_no_share_variant": 0.27055449330783937,
+              "flip_rate": 0.170316301703163,
+              "n_predicted_tumor_standard": 822,
+              "identity_share": 0.08891013384321224,
+              "delta_mean_p_no_ci95": [
+                0.039801572864518034,
+                0.08372461677994192
+              ],
+              "flip_rate_ci95": [
+                0.1399930715935335,
+                0.20349207188160676
+              ]
+            },
+            "pi": {
+              "n": 1154,
+              "mean_p_no_standard": 0.13561085089977717,
+              "mean_p_no_variant": 0.16360058364410177,
+              "delta_mean_p_no": 0.027989732744324602,
+              "pred_no_share_standard": 0.10138648180242635,
+              "pred_no_share_variant": 0.11005199306759099,
+              "flip_rate": 0.06460945033751206,
+              "n_predicted_tumor_standard": 1037,
+              "identity_share": 0.01993067590987868,
+              "delta_mean_p_no_ci95": [
+                0.007995715129834921,
+                0.04684477255157704
+              ],
+              "flip_rate_ci95": [
+                0.04468608135905802,
+                0.08462522627687831
+              ]
+            }
+          },
+          "non_identity": {
+            "overall": {
+              "n": 2981,
+              "mean_p_no_standard": 0.17065843349318052,
+              "mean_p_no_variant": 0.211428883418198,
+              "delta_mean_p_no": 0.040770449925017445,
+              "pred_no_share_standard": 0.13250587051325058,
+              "pred_no_share_variant": 0.16470982891647099,
+              "flip_rate": 0.1136890951276102,
+              "n_predicted_tumor_standard": 2586,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.028177400171838392,
+                0.054189504952022335
+              ],
+              "flip_rate_ci95": [
+                0.09848794831261874,
+                0.1305046204124341
+              ]
+            },
+            "gl": {
+              "n": 897,
+              "mean_p_no_standard": 0.16098579345508213,
+              "mean_p_no_variant": 0.18839741583828204,
+              "delta_mean_p_no": 0.027411622383199906,
+              "pred_no_share_standard": 0.11817168338907469,
+              "pred_no_share_variant": 0.14827201783723523,
+              "flip_rate": 0.10998735777496839,
+              "n_predicted_tumor_standard": 791,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.007197351261919381,
+                0.048967137918606754
+              ],
+              "flip_rate_ci95": [
+                0.08469040094805451,
+                0.13754761013125325
+              ]
+            },
+            "me": {
+              "n": 953,
+              "mean_p_no_standard": 0.22053515183153066,
+              "mean_p_no_variant": 0.2883718090842023,
+              "delta_mean_p_no": 0.06783665725267163,
+              "pred_no_share_standard": 0.18153200419727178,
+              "pred_no_share_variant": 0.24344176285414482,
+              "flip_rate": 0.1794871794871795,
+              "n_predicted_tumor_standard": 780,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.04407989036152115,
+                0.09345516434703416
+              ],
+              "flip_rate_ci95": [
+                0.14716703662597114,
+                0.2111444268466343
+              ]
+            },
+            "pi": {
+              "n": 1131,
+              "mean_p_no_standard": 0.13630285925598037,
+              "mean_p_no_variant": 0.16486179080942917,
+              "delta_mean_p_no": 0.0285589315534488,
+              "pred_no_share_standard": 0.10256410256410256,
+              "pred_no_share_variant": 0.11140583554376658,
+              "flip_rate": 0.06600985221674877,
+              "n_predicted_tumor_standard": 1015,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.009301335875339885,
+                0.048957219457656534
+              ],
+              "flip_rate_ci95": [
+                0.045642947704669694,
+                0.0889831575640873
+              ]
+            }
+          }
+        },
+        "A2": {
+          "all": {
+            "overall": {
+              "n": 3118,
+              "mean_p_no_standard": 0.18053420938298184,
+              "mean_p_no_variant": 0.22967349796229783,
+              "delta_mean_p_no": 0.049139288579316,
+              "pred_no_share_standard": 0.14464400256574728,
+              "pred_no_share_variant": 0.1860166773572803,
+              "flip_rate": 0.11473565804274466,
+              "n_predicted_tumor_standard": 2667,
+              "identity_share": 0.04393842206542656,
+              "delta_mean_p_no_ci95": [
+                0.03689535746613351,
+                0.06089170216709407
+              ],
+              "flip_rate_ci95": [
+                0.0986645240012076,
+                0.13133699235463278
+              ]
+            },
+            "gl": {
+              "n": 918,
+              "mean_p_no_standard": 0.1626230310008715,
+              "mean_p_no_variant": 0.19696455722966663,
+              "delta_mean_p_no": 0.03434152622879513,
+              "pred_no_share_standard": 0.11982570806100218,
+              "pred_no_share_variant": 0.1514161220043573,
+              "flip_rate": 0.1051980198019802,
+              "n_predicted_tumor_standard": 808,
+              "identity_share": 0.02287581699346405,
+              "delta_mean_p_no_ci95": [
+                0.016020243614871258,
+                0.053128678241348
+              ],
+              "flip_rate_ci95": [
+                0.08089753951149425,
+                0.1315204879324012
+              ]
+            },
+            "me": {
+              "n": 1046,
+              "mean_p_no_standard": 0.2458152968059221,
+              "mean_p_no_variant": 0.3144208449715415,
+              "delta_mean_p_no": 0.06860554816561938,
+              "pred_no_share_standard": 0.21414913957934992,
+              "pred_no_share_variant": 0.27915869980879543,
+              "flip_rate": 0.170316301703163,
+              "n_predicted_tumor_standard": 822,
+              "identity_share": 0.08891013384321224,
+              "delta_mean_p_no_ci95": [
+                0.04597080626098334,
+                0.091039686390364
+              ],
+              "flip_rate_ci95": [
+                0.1349009900990099,
+                0.20390808829753015
+              ]
+            },
+            "pi": {
+              "n": 1154,
+              "mean_p_no_standard": 0.13561085089977717,
+              "mean_p_no_variant": 0.17887720907225152,
+              "delta_mean_p_no": 0.043266358172474345,
+              "pred_no_share_standard": 0.10138648180242635,
+              "pred_no_share_variant": 0.1291161178509532,
+              "flip_rate": 0.0781099324975892,
+              "n_predicted_tumor_standard": 1037,
+              "identity_share": 0.01993067590987868,
+              "delta_mean_p_no_ci95": [
+                0.02384672016780009,
+                0.0626906935278524
+              ],
+              "flip_rate_ci95": [
+                0.05420402317666901,
+                0.10479456538817408
+              ]
+            }
+          },
+          "non_identity": {
+            "overall": {
+              "n": 2981,
+              "mean_p_no_standard": 0.17065843349318052,
+              "mean_p_no_variant": 0.222056052342663,
+              "delta_mean_p_no": 0.05139761884948248,
+              "pred_no_share_standard": 0.13250587051325058,
+              "pred_no_share_variant": 0.17577993961757798,
+              "flip_rate": 0.11832946635730858,
+              "n_predicted_tumor_standard": 2586,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.03907296334581017,
+                0.06360518811829359
+              ],
+              "flip_rate_ci95": [
+                0.10232057762445203,
+                0.13561432332823212
+              ]
+            },
+            "gl": {
+              "n": 897,
+              "mean_p_no_standard": 0.16098579345508213,
+              "mean_p_no_variant": 0.1961313019032805,
+              "delta_mean_p_no": 0.035145508448198394,
+              "pred_no_share_standard": 0.11817168338907469,
+              "pred_no_share_variant": 0.1505016722408027,
+              "flip_rate": 0.10745891276864729,
+              "n_predicted_tumor_standard": 791,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.015324264262484654,
+                0.054364659480973784
+              ],
+              "flip_rate_ci95": [
+                0.08238122360595845,
+                0.13513871962147825
+              ]
+            },
+            "me": {
+              "n": 953,
+              "mean_p_no_standard": 0.22053515183153066,
+              "mean_p_no_variant": 0.2958356800384959,
+              "delta_mean_p_no": 0.07530052820696524,
+              "pred_no_share_standard": 0.18153200419727178,
+              "pred_no_share_variant": 0.2528856243441763,
+              "flip_rate": 0.1794871794871795,
+              "n_predicted_tumor_standard": 780,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.0521558143228075,
+                0.09953606948161611
+              ],
+              "flip_rate_ci95": [
+                0.1472854997854998,
+                0.2136686919938604
+              ]
+            },
+            "pi": {
+              "n": 1131,
+              "mean_p_no_standard": 0.13630285925598037,
+              "mean_p_no_variant": 0.1804490814761708,
+              "delta_mean_p_no": 0.04414622222019045,
+              "pred_no_share_standard": 0.10256410256410256,
+              "pred_no_share_variant": 0.13085764809902742,
+              "flip_rate": 0.07980295566502463,
+              "n_predicted_tumor_standard": 1015,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.024121095904343772,
+                0.06396113227520074
+              ],
+              "flip_rate_ci95": [
+                0.05615389824726857,
+                0.10811195811195812
+              ]
+            }
+          }
+        }
+      },
+      "lr": {
+        "A1": {
+          "all": {
+            "overall": {
+              "n": 3118,
+              "mean_p_no_standard": 0.27381837122765534,
+              "mean_p_no_variant": 0.3231579866893832,
+              "delta_mean_p_no": 0.049339615461727895,
+              "pred_no_share_standard": 0.1796023091725465,
+              "pred_no_share_variant": 0.2508017960230917,
+              "flip_rate": 0.15363565285379202,
+              "n_predicted_tumor_standard": 2558,
+              "identity_share": 0.04393842206542656,
+              "delta_mean_p_no_ci95": [
+                0.03714577378078528,
+                0.062459000987161575
+              ],
+              "flip_rate_ci95": [
+                0.13237277563746983,
+                0.17433966424413672
+              ]
+            },
+            "gl": {
+              "n": 918,
+              "mean_p_no_standard": 0.2510018853211841,
+              "mean_p_no_variant": 0.2848713221864159,
+              "delta_mean_p_no": 0.033869436865231806,
+              "pred_no_share_standard": 0.15359477124183007,
+              "pred_no_share_variant": 0.2167755991285403,
+              "flip_rate": 0.12998712998713,
+              "n_predicted_tumor_standard": 777,
+              "identity_share": 0.02287581699346405,
+              "delta_mean_p_no_ci95": [
+                0.016389029236360445,
+                0.05177565159752042
+              ],
+              "flip_rate_ci95": [
+                0.09960627137908344,
+                0.16150097540941527
+              ]
+            },
+            "me": {
+              "n": 1046,
+              "mean_p_no_standard": 0.3445715239600573,
+              "mean_p_no_variant": 0.42659066106153515,
+              "delta_mean_p_no": 0.08201913710147787,
+              "pred_no_share_standard": 0.25239005736137665,
+              "pred_no_share_variant": 0.3977055449330784,
+              "flip_rate": 0.27621483375959077,
+              "n_predicted_tumor_standard": 782,
+              "identity_share": 0.08891013384321224,
+              "delta_mean_p_no_ci95": [
+                0.05854692704277489,
+                0.10360949310025401
+              ],
+              "flip_rate_ci95": [
+                0.23296977882536174,
+                0.3196092321862415
+              ]
+            },
+            "pi": {
+              "n": 1154,
+              "mean_p_no_standard": 0.22783720684641462,
+              "mean_p_no_variant": 0.25986212934142233,
+              "delta_mean_p_no": 0.0320249224950077,
+              "pred_no_share_standard": 0.134315424610052,
+              "pred_no_share_variant": 0.14471403812824957,
+              "flip_rate": 0.07607607607607608,
+              "n_predicted_tumor_standard": 999,
+              "identity_share": 0.01993067590987868,
+              "delta_mean_p_no_ci95": [
+                0.00921604038219502,
+                0.054351532530565155
+              ],
+              "flip_rate_ci95": [
+                0.0492261837450122,
+                0.10628604051847315
+              ]
+            }
+          },
+          "non_identity": {
+            "overall": {
+              "n": 2981,
+              "mean_p_no_standard": 0.2655572590843704,
+              "mean_p_no_variant": 0.31716441138550006,
+              "delta_mean_p_no": 0.05160715230112964,
+              "pred_no_share_standard": 0.1677289500167729,
+              "pred_no_share_variant": 0.24220060382422007,
+              "flip_rate": 0.15840386940749698,
+              "n_predicted_tumor_standard": 2481,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.03936193822266271,
+                0.06438441076017368
+              ],
+              "flip_rate_ci95": [
+                0.13884338195295554,
+                0.18103578366752238
+              ]
+            },
+            "gl": {
+              "n": 897,
+              "mean_p_no_standard": 0.249532128176081,
+              "mean_p_no_variant": 0.2841944950013684,
+              "delta_mean_p_no": 0.03466236682528737,
+              "pred_no_share_standard": 0.14938684503901895,
+              "pred_no_share_variant": 0.2140468227424749,
+              "flip_rate": 0.13237221494102228,
+              "n_predicted_tumor_standard": 763,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.016716260806461953,
+                0.053396363490694834
+              ],
+              "flip_rate_ci95": [
+                0.10274756391702845,
+                0.16422978479071665
+              ]
+            },
+            "me": {
+              "n": 953,
+              "mean_p_no_standard": 0.3226465625741879,
+              "mean_p_no_variant": 0.41266966583562115,
+              "delta_mean_p_no": 0.09002310326143327,
+              "pred_no_share_standard": 0.22245540398740818,
+              "pred_no_share_variant": 0.38195173137460653,
+              "flip_rate": 0.291497975708502,
+              "n_predicted_tumor_standard": 741,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.06557429542431885,
+                0.11546456514515616
+              ],
+              "flip_rate_ci95": [
+                0.24582604595336074,
+                0.34252357189427757
+              ]
+            },
+            "pi": {
+              "n": 1131,
+              "mean_p_no_standard": 0.2301624192956343,
+              "mean_p_no_variant": 0.26283860016145116,
+              "delta_mean_p_no": 0.032676180865816876,
+              "pred_no_share_standard": 0.1361626878868258,
+              "pred_no_share_variant": 0.14677276746242263,
+              "flip_rate": 0.07778915046059365,
+              "n_predicted_tumor_standard": 977,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.010015748677477291,
+                0.055849047286217944
+              ],
+              "flip_rate_ci95": [
+                0.04921827411167513,
+                0.108340883138213
+              ]
+            }
+          }
+        },
+        "A2": {
+          "all": {
+            "overall": {
+              "n": 3118,
+              "mean_p_no_standard": 0.27381837122765534,
+              "mean_p_no_variant": 0.33196006920922033,
+              "delta_mean_p_no": 0.05814169798156497,
+              "pred_no_share_standard": 0.1796023091725465,
+              "pred_no_share_variant": 0.25336754329698524,
+              "flip_rate": 0.1313526192337764,
+              "n_predicted_tumor_standard": 2558,
+              "identity_share": 0.04393842206542656,
+              "delta_mean_p_no_ci95": [
+                0.047034148700511355,
+                0.06994047771640947
+              ],
+              "flip_rate_ci95": [
+                0.1106599967434646,
+                0.15281481143974165
+              ]
+            },
+            "gl": {
+              "n": 918,
+              "mean_p_no_standard": 0.2510018853211841,
+              "mean_p_no_variant": 0.29963756364885147,
+              "delta_mean_p_no": 0.04863567832766737,
+              "pred_no_share_standard": 0.15359477124183007,
+              "pred_no_share_variant": 0.21895424836601307,
+              "flip_rate": 0.10810810810810811,
+              "n_predicted_tumor_standard": 777,
+              "identity_share": 0.02287581699346405,
+              "delta_mean_p_no_ci95": [
+                0.0334344745885124,
+                0.06531710380600907
+              ],
+              "flip_rate_ci95": [
+                0.08005291723202171,
+                0.13947880749463273
+              ]
+            },
+            "me": {
+              "n": 1046,
+              "mean_p_no_standard": 0.3445715239600573,
+              "mean_p_no_variant": 0.42411794588987345,
+              "delta_mean_p_no": 0.07954642192981616,
+              "pred_no_share_standard": 0.25239005736137665,
+              "pred_no_share_variant": 0.37667304015296366,
+              "flip_rate": 0.2186700767263427,
+              "n_predicted_tumor_standard": 782,
+              "identity_share": 0.08891013384321224,
+              "delta_mean_p_no_ci95": [
+                0.058931791490140446,
+                0.0994093817514659
+              ],
+              "flip_rate_ci95": [
+                0.17550282757148952,
+                0.26246555763541884
+              ]
+            },
+            "pi": {
+              "n": 1154,
+              "mean_p_no_standard": 0.22783720684641462,
+              "mean_p_no_variant": 0.2741393769184537,
+              "delta_mean_p_no": 0.04630217007203911,
+              "pred_no_share_standard": 0.134315424610052,
+              "pred_no_share_variant": 0.16897746967071056,
+              "flip_rate": 0.08108108108108109,
+              "n_predicted_tumor_standard": 999,
+              "identity_share": 0.01993067590987868,
+              "delta_mean_p_no_ci95": [
+                0.025628327093388376,
+                0.06719587925487751
+              ],
+              "flip_rate_ci95": [
+                0.051391054296564175,
+                0.11428973465558831
+              ]
+            }
+          },
+          "non_identity": {
+            "overall": {
+              "n": 2981,
+              "mean_p_no_standard": 0.2655572590843704,
+              "mean_p_no_variant": 0.32637101765750676,
+              "delta_mean_p_no": 0.060813758573136346,
+              "pred_no_share_standard": 0.1677289500167729,
+              "pred_no_share_variant": 0.24488426702448843,
+              "flip_rate": 0.1354292623941959,
+              "n_predicted_tumor_standard": 2481,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.049616245500394784,
+                0.07309074592123234
+              ],
+              "flip_rate_ci95": [
+                0.11477743592638591,
+                0.15665793659335797
+              ]
+            },
+            "gl": {
+              "n": 897,
+              "mean_p_no_standard": 0.249532128176081,
+              "mean_p_no_variant": 0.299306434424463,
+              "delta_mean_p_no": 0.04977430624838196,
+              "pred_no_share_standard": 0.14938684503901895,
+              "pred_no_share_variant": 0.21627647714604237,
+              "flip_rate": 0.11009174311926606,
+              "n_predicted_tumor_standard": 763,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.03249424607965076,
+                0.06690481710845063
+              ],
+              "flip_rate_ci95": [
+                0.0805472383368335,
+                0.1409375
+              ]
+            },
+            "me": {
+              "n": 953,
+              "mean_p_no_standard": 0.3226465625741879,
+              "mean_p_no_variant": 0.40995564687490965,
+              "delta_mean_p_no": 0.08730908430072175,
+              "pred_no_share_standard": 0.22245540398740818,
+              "pred_no_share_variant": 0.3588667366211962,
+              "flip_rate": 0.23076923076923078,
+              "n_predicted_tumor_standard": 741,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.06683075579800841,
+                0.112617585754024
+              ],
+              "flip_rate_ci95": [
+                0.18758223684210526,
+                0.28205128205128205
+              ]
+            },
+            "pi": {
+              "n": 1131,
+              "mean_p_no_standard": 0.2301624192956343,
+              "mean_p_no_variant": 0.2774061896432321,
+              "delta_mean_p_no": 0.047243770347597816,
+              "pred_no_share_standard": 0.1361626878868258,
+              "pred_no_share_variant": 0.17152961980548187,
+              "flip_rate": 0.08290685772773797,
+              "n_predicted_tumor_standard": 977,
+              "identity_share": 0.0,
+              "delta_mean_p_no_ci95": [
+                0.026865272751103418,
+                0.06941064870455198
+              ],
+              "flip_rate_ci95": [
+                0.05252250147933601,
+                0.1191806331471136
+              ]
+            }
+          }
+        }
+      }
+    },
+    "verdict": "counterfactual moves the fingerprint",
+    "verdict_detail": {
+      "hgb": {
+        "rises_with_ci_excluding_0": {
+          "A1": true,
+          "A2": true
+        },
+        "moves": true
+      },
+      "lr": {
+        "rises_with_ci_excluding_0": {
+          "A1": true,
+          "A2": true
+        },
+        "moves": true
+      }
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p2_counterfactual_validity.json",
+    "reports/metrics/p2_counterfactual_validity_predictions.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "40158cdc3664b434621f473137e3d81e88d7bf99c4f007a44971e4f42eb537f1"
+}

@@ -13,23 +13,14 @@ import segmentation_models_pytorch as smp
 import timm
 import torch
 import torch.nn.functional as Fn
-from torch.utils.data import DataLoader
 
 from btmri.data.datasets import ClassificationDataset, PlaneDataset, SegmentationDataset, fold_split
 from btmri.data.transforms import build_transform
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
-from btmri.utils.seed import set_seed, worker_init_fn
+from btmri.utils.seed import make_loader, set_seed
 
 RUN_ID = "P2-SPL-008"
 OUT = "reports/metrics/p2_loader_smoke.json"
-
-
-def make_loader(ds, batch: int, cfg: dict, seed: int) -> DataLoader:
-    """Training-style loader from the config (``data.loader``), shuffled with a seeded generator."""
-    lc = cfg["data"]["loader"]
-    return DataLoader(ds, batch_size=batch, shuffle=True, num_workers=lc["num_workers"], pin_memory=lc["pin_memory"],
-                      persistent_workers=lc["persistent_workers"], worker_init_fn=worker_init_fn, generator=torch.Generator().manual_seed(seed),
-                      drop_last=True)
 
 
 def run_case(name: str, ds, batch: int, model: torch.nn.Module, loss_fn, cfg: dict, seed: int) -> dict:
@@ -37,7 +28,9 @@ def run_case(name: str, ds, batch: int, model: torch.nn.Module, loss_fn, cfg: di
     dev = torch.device("cuda")
     torch.cuda.reset_peak_memory_stats()
     t0 = time.time()
-    loader = make_loader(ds, batch, cfg, seed)
+    lc = cfg["data"]["loader"]
+    loader = make_loader(ds, batch, shuffle=True, seed=seed, num_workers=lc["num_workers"], pin_memory=lc["pin_memory"],
+                         persistent_workers=lc["persistent_workers"], drop_last=True)
     x, y, names = next(iter(loader))
     model = model.to(dev).train()
     x = x.to(dev, non_blocking=True)

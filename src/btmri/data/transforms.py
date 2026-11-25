@@ -1,4 +1,4 @@
-"""Albumentations pipelines (D-010, D-010 A12) and the resolution counterfactual helper (D-004 A12 item 3).
+"""Albumentations pipelines (D-010, D-010 A12) and the processed-space resolution perturbation helper.
 
 Train pipeline, in this order (all random ops train-only, L6):
 
@@ -95,12 +95,13 @@ def build_transform(cfg: dict, train: bool):
     return TrainTransform(cfg)
 
 
-def resolution_counterfactual(img256: np.ndarray, target_side: int) -> np.ndarray:
-    """Re-render a 256x256 uint8 crop as if it came from a source of ``target_side`` px (D-004 A12 item 3).
+def resolution_perturbation_processed(img256: np.ndarray, target_side: int) -> np.ndarray:
+    """Processed-space resolution sensitivity test (optional P3 extra), NOT the A12 counterfactual.
 
-    If ``target_side`` < 256: resize to ``target_side`` (INTER_AREA), back to 256 (INTER_LINEAR), then re-zero every pixel that was 0 in
-    the input (the black background stays black, as at training). Otherwise the input is returned unchanged (we only ever simulate a
-    LOWER resolution). Deterministic, inference only: no randomness, no label, nothing fitted.
+    (P2.6b named this ``resolution_counterfactual``; corrected in P2.6b-fix1: A12 item 3 means the ORIGINAL-resolution crop, see
+    ``btmri.data.counterfactual.resolution_counterfactual_from_raw``.) If ``target_side`` < 256: resize the 256x256 crop to
+    ``target_side`` (INTER_AREA), back to 256 (INTER_LINEAR) and re-zero the pixels that were 0 in the input. Otherwise the input is
+    returned unchanged, so for the no-tumor median (344 px >= 256) it is an identity. Deterministic, inference only.
     """
     if target_side >= img256.shape[0]:
         return img256

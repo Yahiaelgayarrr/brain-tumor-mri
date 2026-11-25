@@ -67,6 +67,10 @@ def write_yaml_block(ref: dict) -> None:
     block = ("  # RESREF BEGIN\n  resolution_reference:\n"
              f"    counterfactual_target_side_px: {ref['counterfactual_target_side_px']}   # no-tumor DEV median orig_crop_side_px (P3 counterfactual target)\n"
              f"    scale_bin_inner_edges_px: [{', '.join(f'{x:g}' for x in e)}]   # dev quartiles; labels Q1..Q4\n"
+             "    counterfactual:                           # P2.6b-fix1: A12 item 3 in RAW space (btmri.data.counterfactual)\n"
+             "      space: raw\n"
+             f"      target_side: {ref['counterfactual_target_side_px']}                       # = counterfactual_target_side_px above (no-tumor dev median)\n"
+             "      variants: {A1: {jpeg_quality: null}, A2: {jpeg_quality: 90}}   # A2 adds a JPEG round trip at the target size\n"
              f"    provenance: {JSON_PATH}\n  # RESREF END")
     t = re.sub(r"  # RESREF BEGIN.*?  # RESREF END", lambda _: block, p.read_text(), flags=re.S)
     p.write_text(t)

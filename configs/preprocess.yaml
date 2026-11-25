@@ -88,6 +88,10 @@ data:
   resolution_reference:
     counterfactual_target_side_px: 344   # no-tumor DEV median orig_crop_side_px (P3 counterfactual target)
     scale_bin_inner_edges_px: [396, 456, 487]   # dev quartiles; labels Q1..Q4
+    counterfactual:                           # P2.6b-fix1: A12 item 3 in RAW space (btmri.data.counterfactual)
+      space: raw
+      target_side: 344                       # = counterfactual_target_side_px above (no-tumor dev median)
+      variants: {A1: {jpeg_quality: null}, A2: {jpeg_quality: 90}}   # A2 adds a JPEG round trip at the target size
     provenance: reports/metrics/p2_resolution_reference.json
   # RESREF END
   loader: {num_workers: 4, pin_memory: true, persistent_workers: true}
