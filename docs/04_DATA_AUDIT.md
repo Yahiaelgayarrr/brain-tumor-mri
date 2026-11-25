@@ -1364,20 +1364,52 @@ Measured on the **dev set only** (3920 images, `zeroed` variant; limits fitted o
 
 **Verdict: `needs_justification`** (threshold 5%, overall ≥ 2-methods share 6.96%). overall >= 2-methods share is 6.96% (>= 5%). Per feature (Z%, IQR%): int_std (2.2, 6.3); int_p99 (0.4, 5.7); mask_area_pct (1.9, 5.5); head_area_frac (1.3, 5.4); int_p1 (1.4, 5.1); int_mean (1.6, 3.8); png_bytes (0.4, 1.4). Per class >= 2-methods %: gl 4.7, me 9.7, pi 0.3, no 15.6. 273 images in total. Reading: the flags are not artifacts of one broken step. Four of the seven varying features are intensity statistics and one is head size; the largest per-feature rate is int_std (IQR 6.3%, Z 2.2%), driven by the no-tumor class (15.6% flagged by >= 2 methods vs 0.3% for pituitary), whose head-area and contrast legitimately vary more (framing of the original scan). The IQR rule on a union of 7 features is the loosest detector (20.7% alone); IsolationForest flags 2.0% by construction (contamination 0.02). Not an apples-to-apples drop: P1 gave 16.3% on train, but 5.8% once its degenerate IQR features (width/height/aspect) are removed; the constant P1 features (size, aspect, channels) are now 0% by construction. Action: none; flagged images are kept (they are real anatomy/framing variation, not corrupt files; the non-MRI and label-conflict images were already excluded in D-019).
 
-### 11.2 Data loaders (run P2-SPL-007)
+### 11.2 Data loaders (run P2-SPL-008; the pre-A12 record P2-SPL-007 is kept in the JSON under `history`)
 
 Code: `src/btmri/data/{datasets,transforms,sampling,smoke,aug_figure}.py`; config `data:` block of `configs/preprocess.yaml` (`image_variant`, class/plane order, augmentation parameters, optional `extra` ops such as Downscale). Datasets accept only dev rows (`PermissionError` otherwise, `final=True` is the L5 gate), return `(tensor, label|mask, basename)` and nothing else.
 Augmentation sanity figure: `reports/figures/p2_augmentation_pairs.png` (8 dev tumor images × original + 3 augmentations, mask contour overlaid; numeric alignment check in `tests/test_p2_data.py`).
 
 | Case | batch | x shape | y shape | out shape | peak VRAM (GB) | seconds |
 |---|---|---|---|---|---|---|
-| classification_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 4] | 1.83 | 2.8 |
-| segmentation_unet_resnet34_include_empty | 8 | [8, 3, 256, 256] | [8, 1, 256, 256] | [8, 1, 256, 256] | 0.58 | 0.6 |
-| plane_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 3] | 1.83 | 0.5 |
+| classification_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 4] | 1.83 | 3.2 |
+| segmentation_unet_resnet34_include_empty | 8 | [8, 3, 256, 256] | [8, 1, 256, 256] | [8, 1, 256, 256] | 0.58 | 0.5 |
+| plane_efficientnet_b0 | 32 | [32, 3, 256, 256] | [32] | [32, 3] | 1.83 | 0.6 |
 
 All cases passed: True (bf16 autocast, forward + backward, no optimizer step; max peak VRAM 1.83 GB of 8). Source: `reports/metrics/p2_loader_smoke.json`.
 
 <!-- P2.6 END -->
+
+<!-- P2.6b BEGIN -->
+
+### 11.3 A12 loader additions (runs P2-PRE-007, P2-SPL-008)
+
+**Train transform (order).** (1) geometric on image + mask: HorizontalFlip (p 0.5), Affine (rotate [-15, 15], scale [0.9, 1.1], p 0.5; border 0, mask nearest); (2) record `zero_mask = (image == 0)`; (3) photometric, image only: **Downscale** (scale 0.5–1.0, p 0.4, INTER_AREA down / INTER_LINEAR up; local choice p within 0.3–0.5), RandomBrightnessContrast (0.2, 0.2, p 0.5); (4) **`image[zero_mask] = 0`** (zero preservation: the zeroed background is never lifted to grey or blurred); (5) Normalize (ImageNet) + ToTensor. Val/test: Normalize + ToTensor only (no Downscale). Code: `src/btmri/data/transforms.py` (`TrainTransform`). Figure `reports/figures/p2_augmentation_pairs.png` (caption: 8 dev tumor images × original + 3 augmentations with the new transform; background stays black, mask contour stays on the same tissue).
+
+**Resolution reference (dev only, 3920 rows; `reports/metrics/p2_resolution_reference.json`).** `orig_crop_side_px` = side of the padded square before resizing to 256 (= 256 / scale; `orig_side_bin` = dev-quartile bin; both in `metadata.parquet`).
+
+| class | n | median side (px) | IQR (px) | min | max |
+|---|---|---|---|---|---|
+| gl | 918 | 443.5 | 411–474 | 231 | 512 |
+| me | 1046 | 447 | 401–470 | 153 | 1380 |
+| pi | 1154 | 494 | 479–512 | 210 | 1280 |
+| no | 802 | 343.5 | 318–434.75 | 179 | 1004 |
+
+No-tumor dev median side = **344 px** (counterfactual target for P3, also in `configs/preprocess.yaml` → `data.resolution_reference`); share of dev tumor images with side ≤ target: 0.044 (n = 3118). **Because the target is ≥ 256, `resolution_counterfactual` returns the input unchanged (D-004 A12 item 3 rule); see the open question in the P2.6b log entry.**
+
+Scale-bin edges (dev quartiles, px): 396, 456, 487. Dev counts per class × bin:
+
+| class | Q1 | Q2 | Q3 | Q4 |
+|---|---|---|---|---|
+| gl | 146 | 416 | 245 | 111 |
+| me | 248 | 381 | 300 | 117 |
+| pi | 24 | 110 | 355 | 665 |
+| no | 569 | 90 | 62 | 81 |
+
+Counterfactual helper: `btmri.data.transforms.resolution_counterfactual(img256, target_side)` (inference only, no randomness). Figure `reports/figures/p2_resolution_counterfactual_examples.png` (caption: 4 dev tumor images, original vs counterfactual at the target side; illustration only, images are identical because the target is ≥ 256).
+
+Smoke test with the new transform (P2-SPL-008): all passed True, max peak VRAM 1.83 GB (table in 11.2; `reports/metrics/p2_loader_smoke.json`).
+
+<!-- P2.6b END -->
 
 ## 12. Conclusions and actions
 _TBD (P2 final task)._

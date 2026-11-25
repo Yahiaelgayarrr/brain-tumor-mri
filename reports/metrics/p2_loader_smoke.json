@@ -1,9 +1,9 @@
 {
-  "run_id": "P2-SPL-007",
+  "run_id": "P2-SPL-008",
   "phase": 2,
   "task": "SPL",
-  "timestamp": "2026-11-25T19:30:47+02:00",
-  "git_hash": "8f88fc3",
+  "timestamp": "2026-11-25T19:57:38+02:00",
+  "git_hash": "56c35f5",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -157,6 +157,22 @@
         },
         "extra": []
       },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
       "loader": {
         "num_workers": 4,
         "pin_memory": true,
@@ -203,13 +219,13 @@
           4
         ],
         "out_dtype": "torch.bfloat16",
-        "loss": 3.4356353282928467,
+        "loss": 3.970243453979492,
         "loss_finite": true,
         "n_params_with_grad": 213,
         "grads_finite": true,
         "n_basenames": 32,
         "peak_vram_gb": 1.8259387016296387,
-        "seconds": 2.8013017177581787
+        "seconds": 3.2299060821533203
       },
       {
         "name": "segmentation_unet_resnet34_include_empty",
@@ -244,13 +260,13 @@
           256
         ],
         "out_dtype": "torch.bfloat16",
-        "loss": 0.8886812925338745,
+        "loss": 0.8880837559700012,
         "loss_finite": true,
         "n_params_with_grad": 140,
         "grads_finite": true,
         "n_basenames": 8,
         "peak_vram_gb": 0.5779261589050293,
-        "seconds": 0.5589818954467773
+        "seconds": 0.5328893661499023
       },
       {
         "name": "plane_efficientnet_b0",
@@ -281,13 +297,13 @@
           3
         ],
         "out_dtype": "torch.bfloat16",
-        "loss": 3.0622973442077637,
+        "loss": 3.027522563934326,
         "loss_finite": true,
         "n_params_with_grad": 213,
         "grads_finite": true,
         "n_basenames": 32,
         "peak_vram_gb": 1.8276381492614746,
-        "seconds": 0.5432953834533691
+        "seconds": 0.573145866394043
       }
     ],
     "peak_vram_gb_max": 1.8276381492614746,
@@ -303,5 +319,314 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "dcdb07fb5f99783692d3ec566c6f71e04d23e4637e7b62a4b29ef4b31aff5884"
+  "code_hash": "b480a88911cb74e4a3de01c51e03685d87c014becd45ea1b673e798e5e6fcfa7",
+  "history": {
+    "P2-SPL-007": {
+      "run_id": "P2-SPL-007",
+      "phase": 2,
+      "task": "SPL",
+      "timestamp": "2026-11-25T19:30:47+02:00",
+      "git_hash": "8f88fc3",
+      "git_dirty": true,
+      "config": {
+        "seed": 42,
+        "paths": {
+          "raw_dir": "data/raw/brisc2025",
+          "processed_dir": "data/processed",
+          "manifest_csv": "data/processed/manifest.csv",
+          "metadata_parquet": "data/processed/metadata.parquet",
+          "metrics_dir": "reports/metrics"
+        },
+        "audit_config": "configs/audit.yaml",
+        "exclusions": {
+          "label_conflicts_csv": "data/processed/label_conflicts.csv",
+          "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+          "ct_prefixes": [
+            "train_01303",
+            "train_01384",
+            "test_00261",
+            "test_00314"
+          ],
+          "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+          "ct_expected_cluster": "c00260",
+          "ct_review_file": "configs/ct_review.yaml",
+          "ct_scores_parquet": "data/processed/ct_scores.parquet",
+          "expected": {
+            "total": 73,
+            "train": 63,
+            "test": 10,
+            "train_label_conflict": 4,
+            "train_non_mri_ct": 59,
+            "test_label_conflict": 2,
+            "test_non_mri_ct": 8
+          },
+          "plane_noisy_expected": {
+            "pairs": 29,
+            "images": 43
+          },
+          "dedup": {
+            "pool_split": "train",
+            "keep": "min_index",
+            "mask_binarize": 127,
+            "p1_pixel_hash_groups": 134
+          }
+        },
+        "standardize": {
+          "threshold": 20,
+          "morph_kernel": 5,
+          "crop_margin": 5,
+          "fallback_contour_frac": 0.05,
+          "out_size": 256,
+          "mask_binarize": 127,
+          "noop_box_frac": 0.95,
+          "workers": 8,
+          "out_images": "data/processed/crops/images",
+          "out_masks": "data/processed/crops/masks",
+          "idempotence_sample": 20,
+          "low_brain_frac": 0.2,
+          "figures_dir": "reports/figures",
+          "fig_dpi": 150,
+          "zero_background": {
+            "enabled": true,
+            "dilation_px": 10,
+            "candidates": [
+              5,
+              10,
+              15
+            ],
+            "out_images": "data/processed/crops_z/images"
+          }
+        },
+        "probes_p2": {
+          "seed": 42,
+          "dilate_px": 10,
+          "fft_low": 0.125,
+          "fft_high": 0.25,
+          "workers": 8,
+          "n_splits": 5,
+          "features_parquet": "data/processed/probe_features_p2.parquet",
+          "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+          "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+          "blur_sigmas": [
+            0.5,
+            1.0
+          ],
+          "criterion": {
+            "binary": 0.65,
+            "four_class": 0.4
+          },
+          "label_shuffle_repeats": 5,
+          "traces": {
+            "no_if_gain_le": 0.02,
+            "yes_if_retained_ge": 0.5,
+            "scale_bins": [
+              0.0,
+              0.6,
+              0.8,
+              9.0
+            ]
+          },
+          "cv_json": "p2_probe_cv.json",
+          "test_json": "p2_probe_test_audit.json",
+          "cv_predictions": "p2_probe_predictions_cv.parquet",
+          "test_predictions": "p2_probe_predictions_official.parquet"
+        },
+        "data": {
+          "image_variant": "zeroed",
+          "variants": {
+            "zeroed": "processed_z_path",
+            "processed": "processed_path"
+          },
+          "class_order": [
+            "gl",
+            "me",
+            "pi",
+            "no"
+          ],
+          "plane_order": [
+            "ax",
+            "co",
+            "sa"
+          ],
+          "imagenet": {
+            "mean": [
+              0.485,
+              0.456,
+              0.406
+            ],
+            "std": [
+              0.229,
+              0.224,
+              0.225
+            ]
+          },
+          "augmentation": {
+            "hflip_p": 0.5,
+            "affine": {
+              "rotate": [
+                -15,
+                15
+              ],
+              "scale": [
+                0.9,
+                1.1
+              ],
+              "p": 0.5
+            },
+            "brightness_contrast": {
+              "brightness": 0.2,
+              "contrast": 0.2,
+              "p": 0.5
+            },
+            "extra": []
+          },
+          "loader": {
+            "num_workers": 4,
+            "pin_memory": true,
+            "persistent_workers": true
+          }
+        }
+      },
+      "seed": 42,
+      "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+      "split": "dev fold 0",
+      "metrics": {
+        "split": "dev fold-0 train rows",
+        "image_variant": "zeroed",
+        "autocast": "bfloat16",
+        "optimizer_step": false,
+        "cases": [
+          {
+            "name": "classification_efficientnet_b0",
+            "n_rows": 3136,
+            "batch": 32,
+            "x_shape": [
+              32,
+              3,
+              256,
+              256
+            ],
+            "x_dtype": "torch.float32",
+            "x_min": -2.1179039478302,
+            "x_max": 2.6399998664855957,
+            "y_shape": [
+              32
+            ],
+            "y_dtype": "torch.int64",
+            "y_min": 0.0,
+            "y_max": 3.0,
+            "y_unique": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "out_shape": [
+              32,
+              4
+            ],
+            "out_dtype": "torch.bfloat16",
+            "loss": 3.4356353282928467,
+            "loss_finite": true,
+            "n_params_with_grad": 213,
+            "grads_finite": true,
+            "n_basenames": 32,
+            "peak_vram_gb": 1.8259387016296387,
+            "seconds": 2.8013017177581787
+          },
+          {
+            "name": "segmentation_unet_resnet34_include_empty",
+            "n_rows": 3136,
+            "batch": 8,
+            "x_shape": [
+              8,
+              3,
+              256,
+              256
+            ],
+            "x_dtype": "torch.float32",
+            "x_min": -2.1179039478302,
+            "x_max": 2.6399998664855957,
+            "y_shape": [
+              8,
+              1,
+              256,
+              256
+            ],
+            "y_dtype": "torch.float32",
+            "y_min": 0.0,
+            "y_max": 1.0,
+            "y_unique": [
+              0.0,
+              1.0
+            ],
+            "out_shape": [
+              8,
+              1,
+              256,
+              256
+            ],
+            "out_dtype": "torch.bfloat16",
+            "loss": 0.8886812925338745,
+            "loss_finite": true,
+            "n_params_with_grad": 140,
+            "grads_finite": true,
+            "n_basenames": 8,
+            "peak_vram_gb": 0.5779261589050293,
+            "seconds": 0.5589818954467773
+          },
+          {
+            "name": "plane_efficientnet_b0",
+            "n_rows": 3122,
+            "batch": 32,
+            "x_shape": [
+              32,
+              3,
+              256,
+              256
+            ],
+            "x_dtype": "torch.float32",
+            "x_min": -2.1179039478302,
+            "x_max": 2.6399998664855957,
+            "y_shape": [
+              32
+            ],
+            "y_dtype": "torch.int64",
+            "y_min": 0.0,
+            "y_max": 2.0,
+            "y_unique": [
+              0,
+              1,
+              2
+            ],
+            "out_shape": [
+              32,
+              3
+            ],
+            "out_dtype": "torch.bfloat16",
+            "loss": 3.0622973442077637,
+            "loss_finite": true,
+            "n_params_with_grad": 213,
+            "grads_finite": true,
+            "n_basenames": 32,
+            "peak_vram_gb": 1.8276381492614746,
+            "seconds": 0.5432953834533691
+          }
+        ],
+        "peak_vram_gb_max": 1.8276381492614746,
+        "vram_budget_gb": 8.0,
+        "all_passed": true
+      },
+      "artifacts": [
+        "reports/metrics/p2_loader_smoke.json"
+      ],
+      "env": {
+        "python": "3.11.18",
+        "torch": "2.15.0+cu132",
+        "cuda": "13.2",
+        "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+      },
+      "code_hash": "dcdb07fb5f99783692d3ec566c6f71e04d23e4637e7b62a4b29ef4b31aff5884"
+    }
+  }
 }

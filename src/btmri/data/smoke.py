@@ -1,4 +1,4 @@
-"""P2.6 step 6: one-batch GPU smoke tests for the three loaders (run P2-SPL-007 -> reports/metrics/p2_loader_smoke.json).
+"""P2.6 step 6: one-batch GPU smoke tests for the three loaders (run P2-SPL-008 -> reports/metrics/p2_loader_smoke.json; the P2-SPL-007 record is kept under ``history``).
 
 Each case: dev fold-0 TRAIN rows, train transforms, DataLoader (workers 4, pin_memory, persistent_workers, seeded workers), bf16 autocast,
 forward + loss + backward, NO optimizer step (no weight is trained, nothing is evaluated). Records shapes, dtypes, label / mask value
@@ -6,6 +6,7 @@ ranges, peak VRAM and seconds. A pretrained-weight download failure must stop th
 """
 from __future__ import annotations
 
+import json
 import time
 
 import segmentation_models_pytorch as smp
@@ -19,7 +20,8 @@ from btmri.data.transforms import build_transform
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 from btmri.utils.seed import set_seed, worker_init_fn
 
-RUN_ID = "P2-SPL-007"
+RUN_ID = "P2-SPL-008"
+OUT = "reports/metrics/p2_loader_smoke.json"
 
 
 def make_loader(ds, batch: int, cfg: dict, seed: int) -> DataLoader:
@@ -76,8 +78,18 @@ def main() -> None:
     ok = all(c["loss_finite"] and c["grads_finite"] for c in cases) and peak < 8.0
     metrics = {"split": "dev fold-0 train rows", "image_variant": cfg["data"]["image_variant"], "autocast": "bfloat16", "optimizer_step": False,
                "cases": cases, "peak_vram_gb_max": peak, "vram_budget_gb": 8.0, "all_passed": ok}
-    out = write_metrics_json(repo_path("reports/metrics/p2_loader_smoke.json"), run_id=RUN_ID, phase=2, task="SPL", cfg=cfg, metrics=metrics,
+    old = repo_path(OUT)
+    prev = json.loads(old.read_text()) if old.exists() else None
+    out = write_metrics_json(repo_path(OUT), run_id=RUN_ID, phase=2, task="SPL", cfg=cfg, metrics=metrics,
                              artifacts=["reports/metrics/p2_loader_smoke.json"], split="dev fold 0")
+    if prev is not None:      # keep earlier blocks (P2-SPL-007: transforms before A12) next to the new one
+        rec = json.loads(out.read_text())
+        hist = dict(prev.get("history", {}))
+        if prev["run_id"] != RUN_ID:
+            prev.pop("history", None)
+            hist[prev["run_id"]] = prev
+        rec["history"] = hist
+        out.write_text(json.dumps(rec, indent=2, allow_nan=False) + "\n")
     for c in cases:
         print(c["name"], c["x_shape"], c["y_shape"], c["out_shape"], f"vram {c['peak_vram_gb']:.2f} GB", f"{c['seconds']:.1f}s", "loss", round(c["loss"], 3))
     print("all_passed", ok, out)

@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+.PHONY: resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
@@ -158,3 +158,9 @@ aug-figure:
 
 smoke:
 	$(PY) -m btmri.data.smoke
+
+# P2.6b (A12): resolution metadata + dev-only reference (run P2-PRE-007), counterfactual figure; smoke/aug-figure above use the new train transform
+resolution-reference:
+	$(PY) -m btmri.data.resolution_reference
+	$(PY) -m btmri.data.resolution_figure
+	$(PY) -m btmri.data.resolution_docs

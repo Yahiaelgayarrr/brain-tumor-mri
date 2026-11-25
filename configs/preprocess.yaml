@@ -79,7 +79,15 @@ data:
     hflip_p: 0.5
     affine: {rotate: [-15, 15], scale: [0.9, 1.1], p: 0.5}        # border constant 0, mask nearest
     brightness_contrast: {brightness: 0.2, contrast: 0.2, p: 0.5}
-    extra: []                                   # config-only additions, applied after the affine, e.g.
-                                                #   - {name: Downscale, scale_range: [0.5, 1.0], p: 0.4}   (D-010 A12)
-                                                #   - {name: GaussianBlur, sigma_limit: [0.3, 0.7], p: 0.5}
+    extra: []                                   # config-only extra PHOTOMETRIC ops (image only, re-zeroed afterwards), e.g.
+                                                #   - {name: GaussianBlur, sigma_limit: [0.3, 0.7], p: 0.5}   (NOT used: A12 item 5)
+  augment:                                      # P2.6b (D-010 A12): resolution-randomizing augmentation, train only
+    downscale: {scale_min: 0.5, scale_max: 1.0, p: 0.4}   # local choice p = 0.4 (range 0.3-0.5); INTER_AREA down, INTER_LINEAR up
+  # P2.6b: written by `make resolution-reference` from DEV rows only (provenance: reports/metrics/p2_resolution_reference.json)
+  # RESREF BEGIN
+  resolution_reference:
+    counterfactual_target_side_px: 344   # no-tumor DEV median orig_crop_side_px (P3 counterfactual target)
+    scale_bin_inner_edges_px: [396, 456, 487]   # dev quartiles; labels Q1..Q4
+    provenance: reports/metrics/p2_resolution_reference.json
+  # RESREF END
   loader: {num_workers: 4, pin_memory: true, persistent_workers: true}

@@ -6,10 +6,11 @@ import pandas as pd
 import pytest
 import torch
 
-from btmri.data.datasets import ClassificationDataset, PlaneDataset, SegmentationDataset, fold_split
+from btmri.data.datasets import ClassificationDataset, PlaneDataset, SegmentationDataset, fold_split, read_gray3
+from btmri.data.resolution_reference import build_reference
 from btmri.data.sampling import class_weights, samples_seen_per_class, weighted_sampler
 from btmri.data.splits import load_folds
-from btmri.data.transforms import build_transform
+from btmri.data.transforms import build_transform, resolution_counterfactual
 from btmri.utils.metrics_io import load_config, repo_path
 
 CFG = load_config("configs/preprocess.yaml")
@@ -104,13 +105,95 @@ def test_no_vertical_flip_and_val_has_no_random_op():
     assert torch.equal(a, b)
 
 
-def test_extra_ops_come_from_config_only():
-    cfg = {**CFG, "data": {**CFG["data"], "augmentation": {**CFG["data"]["augmentation"],
-                                                           "extra": [{"name": "Downscale", "scale_range": [0.5, 1.0], "p": 0.4}]}}}
-    assert any(isinstance(o, A.Downscale) for o in build_transform(cfg, train=True).transforms)
-    cfg["data"]["augmentation"]["extra"] = [{"name": "Nope"}]
+def test_downscale_in_train_only_and_from_config():
+    d = CFG["data"]["augment"]["downscale"]
+    assert d == {"scale_min": 0.5, "scale_max": 1.0, "p": 0.4}
+    ds = [o for o in build_transform(CFG, train=True).transforms if isinstance(o, A.Downscale)]
+    assert len(ds) == 1 and tuple(ds[0].scale_range) == (0.5, 1.0) and ds[0].p == 0.4
+    assert ds[0].interpolation_pair == {"downscale": cv2.INTER_AREA, "upscale": cv2.INTER_LINEAR}
+    assert not any(isinstance(o, A.Downscale) for o in build_transform(CFG, train=False).transforms)
+    bad = {**CFG, "data": {**CFG["data"], "augmentation": {**CFG["data"]["augmentation"], "extra": [{"name": "Nope"}]}}}
     with pytest.raises(ValueError):
-        build_transform(cfg, train=True)
+        build_transform(bad, train=True)
+
+
+def _synthetic_head(seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Black background, textured bright ellipse (the 'head') and a disc mask inside it."""
+    rng = np.random.default_rng(seed)
+    g = np.zeros((256, 256), np.uint8)
+    cv2.ellipse(g, (128, 128), (90, 105), 0, 0, 360, 120, -1)
+    g[g > 0] = np.clip(g[g > 0].astype(int) + rng.integers(-40, 40, int((g > 0).sum())), 1, 255).astype(np.uint8)
+    mask = np.zeros((256, 256), np.uint8)
+    cv2.circle(mask, (120, 130), 25, 1, -1)
+    return np.repeat(g[:, :, None], 3, axis=2), mask
+
+
+def test_zeros_after_geometric_step_stay_zero_over_50_draws():
+    """Brightness/contrast and Downscale must never lift the black background (re-zeroing step); Downscale forced on (p = 1) in half the draws."""
+    img, mask = _synthetic_head()
+    for p_down in (CFG["data"]["augment"]["downscale"]["p"], 1.0):
+        cfg = {**CFG, "data": {**CFG["data"], "augment": {"downscale": {**CFG["data"]["augment"]["downscale"], "p": p_down}},
+                               "augmentation": {**CFG["data"]["augmentation"], "brightness_contrast": {**CFG["data"]["augmentation"]["brightness_contrast"], "p": 1.0}}}}
+        t = build_transform(cfg, train=True)
+        t.set_random_seed(7)
+        lifted = 0
+        for _ in range(25):
+            out, m, zero = t.augment(img, mask)
+            assert zero.any() and (out[zero] == 0).all() and out.shape == img.shape and m.shape == mask.shape
+            lifted += int(((t.photometric(image=img.copy())["image"] != 0) & (img == 0)).any())
+        assert lifted > 0 or p_down < 1.0    # sanity: without re-zeroing the photometric ops WOULD lift the background
+
+
+@real
+def test_zero_preserved_on_real_dev_image(split):
+    tr, _ = split
+    ds = ClassificationDataset(tr.head(8), CFG, ID)
+    t = build_transform(CFG, train=True)
+    t.set_random_seed(3)
+    for i in range(len(ds)):
+        img = read_gray3(ds.paths.at[i, "img"])
+        for _ in range(5):
+            out, _, zero = t.augment(img)
+            assert (out[zero] == 0).all()
+
+
+def test_resolution_counterfactual_properties():
+    img, _ = _synthetic_head()
+    g = img[:, :, 0]
+    out = resolution_counterfactual(g, 128)
+    assert out.shape == (256, 256) and out.dtype == np.uint8 and (out[g == 0] == 0).all()
+    assert resolution_counterfactual(g, 256) is g and np.array_equal(resolution_counterfactual(g, 344), g)
+    cb = (100 + ((np.indices((256, 256)).sum(0)) % 2) * 100).astype(np.uint8)  # pixel checkerboard 100/200 (no zeros) = maximal high frequency
+    cb[:40] = 0
+    cf = resolution_counterfactual(cb, 100)
+    hf = lambda a: float(np.abs(np.diff(a.astype(float), axis=1))[60:].mean())  # mean horizontal gradient below the zero band
+    assert hf(cf) < 0.25 * hf(cb) and (cf[:40] == 0).all()   # energy drops, zero band preserved
+    assert resolution_counterfactual(np.repeat(g[:, :, None], 3, 2), 128).shape == (256, 256, 3)
+
+
+@real
+def test_orig_crop_side_matches_scale_and_bins_complete():
+    m = pd.read_parquet(META, columns=["orig_crop_side_px", "orig_side_bin", "scale"])
+    assert (m["orig_crop_side_px"] - np.round(256 / m["scale"].astype(float))).abs().max() <= 1
+    assert set(m["orig_side_bin"].astype(str)) == {"Q1", "Q2", "Q3", "Q4"}
+
+
+@real
+def test_resolution_reference_is_dev_only():
+    import json
+    j = json.loads(repo_path("reports/metrics/p2_resolution_reference.json").read_text())
+    assert j["run_id"] == "P2-PRE-007" and j["metrics"]["n_dev"] == len(load_folds())
+    meta = pd.read_parquet(META, columns=["basename", "class_code", "orig_crop_side_px", "role"])
+    dev = meta[meta["basename"].isin(set(load_folds()["basename"]))]
+    assert (dev["role"].astype(str) == "dev").all()
+    # a reference rebuilt from DEV rows reproduces the JSON; one rebuilt from all rows would differ (test rows enter the median)
+    ref = build_reference(dev)
+    assert ref["counterfactual_target_side_px"] == j["metrics"]["counterfactual_target_side_px"]
+    assert ref["scale_bins"]["inner_edges_px"] == j["metrics"]["scale_bins"]["inner_edges_px"]
+    names = set(pd.read_csv(repo_path("data/processed/internal_test.csv"))["basename"]) | set(meta[meta["role"].astype(str) != "dev"]["basename"])
+    assert not names & set(dev["basename"])      # lists only, no image read
+    assert CFG["data"]["resolution_reference"]["counterfactual_target_side_px"] == ref["counterfactual_target_side_px"]
+    assert sum(sum(v.values()) for v in j["metrics"]["scale_bins"]["per_class_counts"].values()) == len(load_folds())
 
 
 def test_mask_alignment_iou_over_50_draws():

@@ -1,7 +1,8 @@
 """P2.6 step 5: augmentation sanity figure ``reports/figures/p2_augmentation_pairs.png`` (dev tumor images only, seed 42).
 
 Eight images (2 each of gl / me / pi + 2 more) x (original + 3 augmentations), tumor-mask contour drawn on every panel: if the
-contour hugs the same tissue after rotation / scale / flip, image and mask were transformed together (L6).
+contour hugs the same tissue after rotation / scale / flip, image and mask were transformed together (L6). P2.6b: the train transform now
+includes Downscale and re-zeroes the background, so the background must stay black in every augmented panel.
 """
 from __future__ import annotations
 
@@ -60,7 +61,7 @@ def main() -> None:
                 ax.set_title("original" if c == 0 else f"augmentation {c}", fontsize=10)
             if c == 0:
                 ax.set_ylabel(rows.at[r, "class_code"] + " / " + rows.at[r, "plane_code"], fontsize=10)
-    fig.suptitle("Augmentation sanity: train transform on dev tumor images, orange = tumor mask contour (seed 42)\nrows: class / plane; mask must follow the same tissue", fontsize=11)
+    fig.suptitle("Augmentation sanity: A12 train transform (incl. Downscale, background re-zeroed)\ndev tumor images, orange = tumor mask contour (seed 42); rows: class / plane", fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     out = repo_path("reports/figures/p2_augmentation_pairs.png")
     fig.savefig(out, dpi=cfg["standardize"]["fig_dpi"])

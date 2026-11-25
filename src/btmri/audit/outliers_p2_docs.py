@@ -39,7 +39,7 @@ def section() -> str:
         L.append(f"| {f} | {e['zscore']['pct']:.2f} | {e['iqr']['pct']:.2f} | " + (f"{pf['zscore_pct']:.2f} / {pf['iqr_pct']:.2f} ({P1_NAME[f]})" if pf else "— (not in P1)") + " |")
     v = m["verdict"]
     L += ["", f"**Verdict: `{v['verdict']}`** (threshold {v['threshold_pct']:g}%, overall ≥ 2-methods share {v['overall_ge2_pct']:.2f}%). {v['text']}", "",
-          "### 11.2 Data loaders (run P2-SPL-007)", "",
+          f"### 11.2 Data loaders (run {s['run_id']}; the pre-A12 record P2-SPL-007 is kept in the JSON under `history`)", "",
           "Code: `src/btmri/data/{datasets,transforms,sampling,smoke,aug_figure}.py`; config `data:` block of `configs/preprocess.yaml` "
           "(`image_variant`, class/plane order, augmentation parameters, optional `extra` ops such as Downscale). "
           "Datasets accept only dev rows (`PermissionError` otherwise, `final=True` is the L5 gate), return `(tensor, label|mask, basename)` and nothing else.",
@@ -69,6 +69,7 @@ def write_experiments() -> None:
     p = repo_path("docs/03_EXPERIMENTS.md")
     t = p.read_text()
     o, s = _j("p2_outliers_after.json"), _j("p2_loader_smoke.json")
+    s = s.get("history", {}).get("P2-SPL-007", s)   # this generator owns the P2-SPL-007 row; P2-SPL-008 is written by btmri.data.resolution_docs
     g = o["metrics"]["overall"]["flagged_by_ge2_methods"]
     rows = {
         "P2-AUD-005": f"| P2-AUD-005 | {o['timestamp'][:10]} | — (outlier audit, no model) | Z>3 / IQR 1.5× / IsolationForest (0.02) on features of processed dev images, limits fitted on dev | — | — | — | "
