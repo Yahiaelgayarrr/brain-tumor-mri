@@ -1,0 +1,25 @@
+# Phase 2 preprocessing config (CLAUDE.md §4). Sections are added task by task; P2.1 owns `exclusions:`.
+seed: 42
+paths:
+  raw_dir: data/raw/brisc2025
+  processed_dir: data/processed
+  manifest_csv: data/processed/manifest.csv     # data_manifest_hash is taken from this file
+  metadata_parquet: data/processed/metadata.parquet
+  metrics_dir: reports/metrics
+audit_config: configs/audit.yaml                # source of duplicates.locked_threshold (tier-1 NCC, D-005)
+
+exclusions:                                     # D-019 option (b)
+  label_conflicts_csv: data/processed/label_conflicts.csv   # read, never retyped (6 rows = 3 pairs)
+  dup_pairs_parquet: data/processed/dup_pairs_t1.parquet
+  # CT-like cluster c00260 (visual verdict, p1_outlier_gallery.json). Prefix -> exactly one basename in metadata.
+  ct_prefixes: [train_01303, train_01384, test_00261, test_00314]
+  ct_evidence: reports/metrics/p1_outlier_gallery.json
+  ct_expected_cluster: c00260
+  expected: {total: 10, train: 6, test: 4, train_label_conflict: 4, train_non_mri_ct: 2, test_label_conflict: 2, test_non_mri_ct: 2}
+  plane_noisy_expected: {pairs: 29, images: 43}
+  # exact duplicates (D-019 item 3, local interpretation C1): official-train pool only, keep smallest `index`
+  dedup:
+    pool_split: train
+    keep: min_index
+    mask_binarize: 127
+    p1_pixel_hash_groups: 134                   # p1_duplicates_exact.json metrics.pixel_hash.n_groups (same definition)

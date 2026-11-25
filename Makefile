@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata preprocess splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -51,6 +51,10 @@ probes:
 probes-test:
 	$(PY) -m btmri.audit.probes --config configs/audit.yaml --stage test --official-test-audit
 	$(PY) -m btmri.audit.probe_figures --config configs/audit.yaml
+
+# P2.1: exclusions.csv, plane_label_noisy, exact-duplicate drop flags, missing-value actions (`preprocess` will depend on it)
+exclusions:
+	$(PY) -m btmri.preprocessing.exclusions --config configs/preprocess.yaml
 
 preprocess splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"

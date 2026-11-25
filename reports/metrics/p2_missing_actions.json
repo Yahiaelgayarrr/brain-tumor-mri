@@ -1,0 +1,479 @@
+{
+  "run_id": "P2-PRE-002",
+  "phase": 2,
+  "task": "PRE",
+  "timestamp": "2026-11-25T16:13:41+02:00",
+  "git_hash": "78edfe9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "expected": {
+        "total": 10,
+        "train": 6,
+        "test": 4,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 2,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 2
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "all",
+  "metrics": {
+    "categories": [
+      {
+        "category": "unreadable_or_corrupt_image",
+        "n": 0,
+        "population": 6000,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "tumor_image_without_mask",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "mask_without_image",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "empty_mask_on_tumor_image",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "raw_mask_non_binary_ringing",
+        "n": 4793,
+        "population": 4793,
+        "pct_of_population": 100.0,
+        "per_class": {
+          "gl": {
+            "n": 1401,
+            "class_population": 1401,
+            "pct_of_class": 100.0
+          },
+          "me": {
+            "n": 1635,
+            "class_population": 1635,
+            "pct_of_class": 100.0
+          },
+          "pi": {
+            "n": 1757,
+            "class_population": 1757,
+            "pct_of_class": 100.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "binarize_at_127 (P2.2)",
+        "rule_lt_5pct": {
+          "below_5pct": false,
+          "deletion_applied": false,
+          "verdict": ">= 5%: rubric forbids deletion; action above"
+        }
+      },
+      {
+        "category": "mask_ambiguous_pixels",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "mask_image_size_mismatch",
+        "n": 0,
+        "population": 4793,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "folder_vs_filename_label_disagreement",
+        "n": 0,
+        "population": 6000,
+        "pct_of_population": 0.0,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 0,
+            "class_population": 1635,
+            "pct_of_class": 0.0
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "nothing to delete"
+        }
+      },
+      {
+        "category": "label_conflict_same_picture_two_labels",
+        "n": 6,
+        "population": 6000,
+        "pct_of_population": 0.1,
+        "per_class": {
+          "gl": {
+            "n": 0,
+            "class_population": 1401,
+            "pct_of_class": 0.0
+          },
+          "me": {
+            "n": 3,
+            "class_population": 1635,
+            "pct_of_class": 0.1834862385321101
+          },
+          "pi": {
+            "n": 3,
+            "class_population": 1757,
+            "pct_of_class": 0.1707455890722823
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "excluded (exclusions.csv)",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
+        }
+      },
+      {
+        "category": "plane_label_inconsistency_cross_plane_pair_ge_0.98",
+        "n": 43,
+        "population": 6000,
+        "pct_of_population": 0.7166666666666667,
+        "per_class": {
+          "gl": {
+            "n": 3,
+            "class_population": 1401,
+            "pct_of_class": 0.21413276231263384
+          },
+          "me": {
+            "n": 35,
+            "class_population": 1635,
+            "pct_of_class": 2.140672782874618
+          },
+          "pi": {
+            "n": 5,
+            "class_population": 1757,
+            "pct_of_class": 0.28457598178713717
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "flag_only (plane_label_noisy)",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
+        }
+      },
+      {
+        "category": "brain_frac_below_0.20",
+        "n": 24,
+        "population": 6000,
+        "pct_of_population": 0.4,
+        "per_class": {
+          "gl": {
+            "n": 2,
+            "class_population": 1401,
+            "pct_of_class": 0.14275517487508924
+          },
+          "me": {
+            "n": 2,
+            "class_population": 1635,
+            "pct_of_class": 0.12232415902140673
+          },
+          "pi": {
+            "n": 0,
+            "class_population": 1757,
+            "pct_of_class": 0.0
+          },
+          "no": {
+            "n": 20,
+            "class_population": 1207,
+            "pct_of_class": 1.6570008285004143
+          }
+        },
+        "action": "none (kept; crop-fallback review in P2.2)",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
+        }
+      },
+      {
+        "category": "mask_multi_component",
+        "n": 238,
+        "population": 4793,
+        "pct_of_population": 4.965574796578343,
+        "per_class": {
+          "gl": {
+            "n": 125,
+            "class_population": 1401,
+            "pct_of_class": 8.922198429693076
+          },
+          "me": {
+            "n": 48,
+            "class_population": 1635,
+            "pct_of_class": 2.9357798165137616
+          },
+          "pi": {
+            "n": 65,
+            "class_population": 1757,
+            "pct_of_class": 3.699487763232783
+          },
+          "no": {
+            "n": 0,
+            "class_population": 1207,
+            "pct_of_class": 0.0
+          }
+        },
+        "action": "none (kept; informational for D-015)",
+        "rule_lt_5pct": {
+          "below_5pct": true,
+          "deletion_applied": false,
+          "verdict": "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
+        }
+      }
+    ],
+    "rows_removed_by_missing_value_handling_beyond_exclusions": 0,
+    "statement": "Nothing is dropped for missing or corrupt data beyond the 10 D-019 exclusions (label conflicts and non-MRI CT); unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json).",
+    "total_true_missing_cells_p1": 0
+  },
+  "artifacts": [
+    "data/processed/exclusions.csv",
+    "data/processed/metadata.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "574fa8fc2a5129d2e6854fbd5f1da8bec7e3be675546b76681eb82c59f3d9ae5"
+}

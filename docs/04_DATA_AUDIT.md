@@ -898,6 +898,16 @@ Each item lists the evidence. Items marked **Director** need a decision before P
 | R8 | **Possible sequence shortcut (RF-1).** Look at the no-tumor class in P2 (3 gallery tiles look non-contrast T1/FLAIR-like) and at the one FLAIR-like meningioma; visual impressions only. | `p1_outlier_gallery.json` `metrics.tiles[].visual_verdict` |
 
 ## 9. Preprocessing effects (P2)
+### 9.1 Exclusions, plane flags and exact-duplicate drop (P2.1, runs P2-PRE-001/002)
+Nothing is deleted: `data/processed/exclusions.csv` lists images, and six new metadata columns carry flags (`is_excluded`, `exclusion_reason`, `plane_label_noisy`, `dedup_group`, `dedup_drop`, `dedup_kept_basename`).
+- **Exclusions (D-019):** 10 images = 6 official-train + 4 official-test; per split/reason {'test/label_conflict': 2, 'test/non_mri_ct': 2, 'train/label_conflict': 4, 'train/non_mri_ct': 2} — `data/processed/exclusions.csv`, `p2_dedup_actions.json` → `metrics.exclusions`. The 4 CT-like images are exactly the members of cluster c00260.
+- **plane_label_noisy:** 43 images in 29 cross-plane pairs at NCC ≥ 0.98; per split {'train': 34, 'test': 9}; per split × plane × class in `p2_dedup_actions.json` → `metrics.plane_label_noisy.per_split_plane_class`. Kept for the tumor tasks, excluded from plane training/evaluation (D-019 item 2).
+- **Exact duplicates (D-019 item 3, interpretation C1):** pool = official train, not excluded (4994 images). Groups: sha256 35, pixel-identical 35, union 35; pixel-identity adds 0 groups beyond sha256 and 0 beyond P1's pixel_hash groups (134 over all 6,000 images, same definition). Keep smallest `index`: **38 images flagged `dedup_drop`** (me: ax 4, co 7, sa 6; pi: co 5, sa 7; no: sa 9). Every group is single-class and inside one tier-1 cluster. Evidence: `reports/metrics/p2_dedup_actions.json`.
+- **Counts:** official train 5000 = 6 excluded + 38 dropped + 4956 remaining; official test 1000 untouched (0 dropped; 4 excluded rows stay as released). The sha256 pair count of P1 (41 train-train pairs) becomes 38 redundant copies because groups of 3–4 contribute several pairs.
+- **Masks of dropped vs kept tumor images (binarized at 127):** 15 identical, 14 different (small area differences; the kept copy's mask is used), 9 no-tumor (no mask).
+- **Record only:** exact groups inside the official test: 5 (kept as released); train↔test exact groups: 98 covering 101 test images (handled by clean lists, P2.4).
+- **Missing values (rubric step 3):** Nothing is dropped for missing or corrupt data beyond the 10 D-019 exclusions (label conflicts and non-MRI CT); unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json). Table: `reports/metrics/p2_missing_actions.json`.
+
 - Contour crop success rate, fallbacks, mask pixels lost (must be 0): _TBD_
 - Before/after grid: `p2_preprocess_before_after.png`
 

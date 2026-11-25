@@ -1,0 +1,556 @@
+{
+  "run_id": "P2-PRE-001",
+  "phase": 2,
+  "task": "PRE",
+  "timestamp": "2026-11-25T16:13:40+02:00",
+  "git_hash": "78edfe9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "audit_config": "configs/audit.yaml",
+    "exclusions": {
+      "label_conflicts_csv": "data/processed/label_conflicts.csv",
+      "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+      "ct_prefixes": [
+        "train_01303",
+        "train_01384",
+        "test_00261",
+        "test_00314"
+      ],
+      "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+      "ct_expected_cluster": "c00260",
+      "expected": {
+        "total": 10,
+        "train": 6,
+        "test": 4,
+        "train_label_conflict": 4,
+        "train_non_mri_ct": 2,
+        "test_label_conflict": 2,
+        "test_non_mri_ct": 2
+      },
+      "plane_noisy_expected": {
+        "pairs": 29,
+        "images": 43
+      },
+      "dedup": {
+        "pool_split": "train",
+        "keep": "min_index",
+        "mask_binarize": 127,
+        "p1_pixel_hash_groups": 134
+      }
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "official_train",
+  "metrics": {
+    "definitions": {
+      "sha256_file": "sha256 of the file bytes (metadata.sha256)",
+      "pixel_identical": "sha256 of the decoded single-channel uint8 (PIL convert('L')) array + shape",
+      "exact_group": "union of both; keep the smallest `index`, flag the others dedup_drop=True",
+      "pool": "official train, is_excluded == False (local interpretation C1: flag before the split on the train side; exact copies share a split group so never cross dev/internal-test)"
+    },
+    "pool_size": 4994,
+    "n_groups_sha256": 35,
+    "n_groups_pixel": 35,
+    "n_groups_union": 35,
+    "n_pixel_groups_beyond_sha256": 0,
+    "pixel_groups_all_6000": 134,
+    "p1_pixel_hash_groups": 134,
+    "n_pixel_groups_beyond_p1_pixel_hash": 0,
+    "n_clusters_involved": 35,
+    "n_redundant_copies_sha256": 38,
+    "n_redundant_copies_union": 38,
+    "mask_comparison_dropped_vs_kept": {
+      "n_identical": 15,
+      "n_different": 14,
+      "n_not_applicable_no_tumor": 9
+    },
+    "official_test_exact_groups_kept": {
+      "n_groups": 5,
+      "groups": [
+        [
+          "brisc2025_test_00030_gl_ax_t1.jpg",
+          "brisc2025_test_00092_gl_co_t1.jpg"
+        ],
+        [
+          "brisc2025_test_00256_me_ax_t1.jpg",
+          "brisc2025_test_00349_me_ax_t1.jpg"
+        ],
+        [
+          "brisc2025_test_00319_me_ax_t1.jpg",
+          "brisc2025_test_00354_me_ax_t1.jpg"
+        ],
+        [
+          "brisc2025_test_00361_me_ax_t1.jpg",
+          "brisc2025_test_00429_me_co_t1.jpg"
+        ],
+        [
+          "brisc2025_test_00659_no_co_t1.jpg",
+          "brisc2025_test_00660_no_co_t1.jpg"
+        ]
+      ]
+    },
+    "train_test_exact": {
+      "n_groups": 98,
+      "n_test_images": 101,
+      "note": "counted over all images incl. excluded; handled by clean lists in P2.4, not by dropping"
+    },
+    "n_dropped": 38,
+    "dropped_per_class_plane": {
+      "gl": {
+        "ax": 0,
+        "co": 0,
+        "sa": 0
+      },
+      "me": {
+        "ax": 4,
+        "co": 7,
+        "sa": 6
+      },
+      "pi": {
+        "ax": 0,
+        "co": 5,
+        "sa": 7
+      },
+      "no": {
+        "ax": 0,
+        "co": 0,
+        "sa": 9
+      }
+    },
+    "dropped_pairs": [
+      {
+        "dropped": "brisc2025_train_01648_me_co_t1.jpg",
+        "kept": "brisc2025_train_01237_me_ax_t1.jpg",
+        "group": "x0000",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01649_me_co_t1.jpg",
+        "kept": "brisc2025_train_01238_me_ax_t1.jpg",
+        "group": "x0001",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01650_me_co_t1.jpg",
+        "kept": "brisc2025_train_01239_me_ax_t1.jpg",
+        "group": "x0002",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01651_me_co_t1.jpg",
+        "kept": "brisc2025_train_01240_me_ax_t1.jpg",
+        "group": "x0003",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01302_me_ax_t1.jpg",
+        "kept": "brisc2025_train_01246_me_ax_t1.jpg",
+        "group": "x0004",
+        "class": "me",
+        "plane": "ax",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_01268_me_ax_t1.jpg",
+        "kept": "brisc2025_train_01247_me_ax_t1.jpg",
+        "group": "x0005",
+        "class": "me",
+        "plane": "ax",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_01386_me_ax_t1.jpg",
+        "kept": "brisc2025_train_01247_me_ax_t1.jpg",
+        "group": "x0005",
+        "class": "me",
+        "plane": "ax",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_01652_me_co_t1.jpg",
+        "kept": "brisc2025_train_01251_me_ax_t1.jpg",
+        "group": "x0006",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01277_me_ax_t1.jpg",
+        "kept": "brisc2025_train_01276_me_ax_t1.jpg",
+        "group": "x0007",
+        "class": "me",
+        "plane": "ax",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_01887_me_co_t1.jpg",
+        "kept": "brisc2025_train_01442_me_ax_t1.jpg",
+        "group": "x0008",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_02286_me_sa_t1.jpg",
+        "kept": "brisc2025_train_01456_me_ax_t1.jpg",
+        "group": "x0009",
+        "class": "me",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_02310_me_sa_t1.jpg",
+        "kept": "brisc2025_train_01460_me_ax_t1.jpg",
+        "group": "x0010",
+        "class": "me",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_02365_me_sa_t1.jpg",
+        "kept": "brisc2025_train_01467_me_ax_t1.jpg",
+        "group": "x0011",
+        "class": "me",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_02394_me_sa_t1.jpg",
+        "kept": "brisc2025_train_01469_me_ax_t1.jpg",
+        "group": "x0012",
+        "class": "me",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01997_me_sa_t1.jpg",
+        "kept": "brisc2025_train_01571_me_co_t1.jpg",
+        "group": "x0013",
+        "class": "me",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_01668_me_co_t1.jpg",
+        "kept": "brisc2025_train_01667_me_co_t1.jpg",
+        "group": "x0014",
+        "class": "me",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_02100_me_sa_t1.jpg",
+        "kept": "brisc2025_train_02099_me_sa_t1.jpg",
+        "group": "x0015",
+        "class": "me",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_03502_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03467_no_sa_t1.jpg",
+        "group": "x0016",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03491_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03470_no_sa_t1.jpg",
+        "group": "x0017",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03495_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03471_no_sa_t1.jpg",
+        "group": "x0018",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03496_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03472_no_sa_t1.jpg",
+        "group": "x0019",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03487_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03475_no_sa_t1.jpg",
+        "group": "x0020",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03493_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03477_no_sa_t1.jpg",
+        "group": "x0021",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03492_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03478_no_sa_t1.jpg",
+        "group": "x0022",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03486_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03482_no_sa_t1.jpg",
+        "group": "x0023",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03497_no_sa_t1.jpg",
+        "kept": "brisc2025_train_03489_no_sa_t1.jpg",
+        "group": "x0024",
+        "class": "no",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": null
+      },
+      {
+        "dropped": "brisc2025_train_03995_pi_co_t1.jpg",
+        "kept": "brisc2025_train_03994_pi_co_t1.jpg",
+        "group": "x0025",
+        "class": "pi",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_04071_pi_co_t1.jpg",
+        "kept": "brisc2025_train_04070_pi_co_t1.jpg",
+        "group": "x0026",
+        "class": "pi",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04177_pi_co_t1.jpg",
+        "kept": "brisc2025_train_04176_pi_co_t1.jpg",
+        "group": "x0027",
+        "class": "pi",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_04178_pi_co_t1.jpg",
+        "kept": "brisc2025_train_04176_pi_co_t1.jpg",
+        "group": "x0027",
+        "class": "pi",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_04202_pi_co_t1.jpg",
+        "kept": "brisc2025_train_04201_pi_co_t1.jpg",
+        "group": "x0028",
+        "class": "pi",
+        "plane": "co",
+        "definition": "sha256_file",
+        "mask_identical": true
+      },
+      {
+        "dropped": "brisc2025_train_04594_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04494_pi_sa_t1.jpg",
+        "group": "x0029",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04551_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04550_pi_sa_t1.jpg",
+        "group": "x0030",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04597_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04596_pi_sa_t1.jpg",
+        "group": "x0031",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04648_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04647_pi_sa_t1.jpg",
+        "group": "x0032",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04677_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04676_pi_sa_t1.jpg",
+        "group": "x0033",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04742_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04741_pi_sa_t1.jpg",
+        "group": "x0034",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      },
+      {
+        "dropped": "brisc2025_train_04743_pi_sa_t1.jpg",
+        "kept": "brisc2025_train_04741_pi_sa_t1.jpg",
+        "group": "x0034",
+        "class": "pi",
+        "plane": "sa",
+        "definition": "sha256_file",
+        "mask_identical": false
+      }
+    ],
+    "arithmetic": {
+      "official_train": 5000,
+      "excluded": 6,
+      "dedup_dropped": 38,
+      "remaining": 4956,
+      "official_test": 1000,
+      "official_test_excluded_rows_kept_as_released": 4,
+      "official_test_dropped": 0,
+      "identity": "5000 = excluded + dedup_dropped + remaining (train side)"
+    },
+    "plane_label_noisy_overlap_with_dropped": 13,
+    "exclusions": {
+      "n": 10,
+      "per_split_reason": {
+        "test/label_conflict": 2,
+        "test/non_mri_ct": 2,
+        "train/label_conflict": 4,
+        "train/non_mri_ct": 2
+      }
+    },
+    "plane_label_noisy": {
+      "n_pairs": 29,
+      "n_images": 43,
+      "ncc_threshold": 0.98,
+      "per_split": {
+        "train": 34,
+        "test": 9
+      },
+      "per_split_plane_class": {
+        "train": {
+          "ax": {
+            "gl": 0,
+            "me": 17,
+            "pi": 0,
+            "no": 0
+          },
+          "co": {
+            "gl": 1,
+            "me": 8,
+            "pi": 3,
+            "no": 0
+          },
+          "sa": {
+            "gl": 0,
+            "me": 5,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "test": {
+          "ax": {
+            "gl": 1,
+            "me": 4,
+            "pi": 0,
+            "no": 0
+          },
+          "co": {
+            "gl": 1,
+            "me": 1,
+            "pi": 1,
+            "no": 0
+          },
+          "sa": {
+            "gl": 0,
+            "me": 0,
+            "pi": 1,
+            "no": 0
+          }
+        }
+      }
+    }
+  },
+  "artifacts": [
+    "data/processed/exclusions.csv",
+    "data/processed/metadata.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "574fa8fc2a5129d2e6854fbd5f1da8bec7e3be675546b76681eb82c59f3d9ae5"
+}

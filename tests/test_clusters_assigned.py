@@ -50,8 +50,12 @@ def test_cluster_sizes_and_flags_recompute(data):
     assert m.loc[m["split"] == "test", "test_has_train_match_t1"].notna().all()
 
 
+P2_COLS = ["is_excluded", "exclusion_reason", "plane_label_noisy", "dedup_group", "dedup_drop", "dedup_kept_basename"]
+
+
 def test_assign_is_idempotent_on_existing_columns(data):
     m, _ = data
+    m = m.drop(columns=[c for c in P2_COLS if c in m.columns])  # P2.1 appends columns after the 53 P1 ones; this test is about P1 only
     d = repo_path(CFG["paths"]["processed_dir"])
     again = assign(m, pd.read_parquet(d / "dup_clusters_t1_candidates.parquet"), pd.read_parquet(d / "dup_nn_t1.parquet"), 0.98)
     assert again.equals(m)
