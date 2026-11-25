@@ -118,7 +118,7 @@ Anything else, including more exclusions, a probe still failing after background
 goes back to the Director.
 
 ## Acceptance criteria
-- [ ] `exclusions.csv` has 10 rows (6 + 4) with reasons; `plane_label_noisy` = 43; `p2_dedup_actions.json` and `p2_missing_actions.json` exist.
+- [ ] `exclusions.csv` has 10 + n rows (6 label conflicts + 4 c00260 + n confirmed CT from the class-blind screen, D-019/A10) with reasons and evidence; CT counts per class × split reported; n ≤ 5% of any class or escalated; `plane_label_noisy` = 43; `p2_dedup_actions.json` and `p2_missing_actions.json` exist.
 - [ ] All 6,000 images standardized; mask pixels lost = 0; fallback count reported with reasons; the 24 low-brain images reviewed in a figure.
 - [ ] Split groups: threshold within range with sweep + visual verdict; largest group ≤ 2% of train; tier-2 included or excluded with evidence.
 - [ ] Internal-test ≈ 1,000 (one fold), every class ≥ 150; dev ≈ 4,000 in 5 folds; class shares within ±2 pp (dev vs internal-test and per fold).

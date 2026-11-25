@@ -24,7 +24,7 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-016 | Explainability evaluation | accepted |
 | D-017 | Results, reproducibility and versioning rules | accepted |
 | D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012; amended 2026-11-25 |
-| D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25) |
+| D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25); amended A10 (CT screening) |
 
 ---
 
@@ -510,3 +510,18 @@ release-complete. Plane-classifier results exclude 43 noisy-label images.
 different diagnoses, or a scan that isn't MRI at all. Images we merely suspect are kept and discussed as a limitation,
 because removing them on a hunch could create a new bias.
 **Revisit if.** P2 finds further cross-label or non-MRI clusters (> 0.5% of any class).
+**Amendment (2026-11-25, A10, P2 escalation).** Revisit trigger met: a second CT series (≥ 15 official-train images, all
+labelled no-tumor, axial; ≥ 1.4% of train no-tumor) was found in P2 review grids. CT is an objective modality error
+(BRISC is described as T1-CE MRI only), so the D-019 policy is extended:
+1. **Class-blind screening:** the CT score (bright-bone-ring score + tier-2 neighbours of confirmed seeds) is computed for
+   **all 6,000 images, every class, train and test**. The top-ranked candidates are reviewed visually regardless of label, so
+   the exclusion rule does not depend on the class.
+2. **Exclusion:** every visually confirmed CT image is added to `exclusions.csv` with reason `non_mri_ct` and per-image evidence
+   (score, seed/neighbour link, review figure). Same treatment as c00260: excluded from training, dev, internal-test and clean
+   sets; test-side images stay only in the official row and are flagged there.
+3. **Grouping:** excluded images stay in the union-find as bridges, so split groups do not change.
+4. **Limit:** if confirmed CT exclusions exceed 5% of any class (no-tumor: > 53 train images), stop and escalate. That would
+   mean a systematic modality problem, not a few stray series.
+5. **Reporting:** "BRISC's no-tumor class contains CT images" is a data-quality finding (04_DATA_AUDIT, report, DEFENSE),
+   with per-class and per-split counts. It is also a source shortcut (CT ⇒ no tumor) that the P2 probes are run after removing.
+FLAIR-like series remain a limitation (item 4), because there is no objective modality signal for them at this stage.

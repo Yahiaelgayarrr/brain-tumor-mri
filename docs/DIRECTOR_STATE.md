@@ -14,7 +14,7 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 |---|---|---|
 | P0 | Nov 24 PM | Accepted ✅ |
 | P1 | Nov 24 evening – Nov 25 00:05 | Accepted ✅ (tag p1, 8002e15) |
-| P2 | Nov 25 – Nov 26 12:00 | Brief issued |
+| P2 | Nov 25 – Nov 26 12:00 | In progress (A10 CT escalation answered) |
 | P3 | Nov 26 – 27 | Not started |
 | P4 | Nov 28 – 29 | Not started |
 | P5 | Nov 29 | Not started |
@@ -75,6 +75,10 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   optional background zeroing); D-018 context corrected (Q5) + cluster bootstrap + exclusions.csv; D-019 added; CLAUDE.md §9
   acceptance rule (tags only after the Director's written ACCEPT) and exclusions.csv; plan P1 done / P2 Opus high; PHASE_2_BRIEF +
   Sub-Director prompt. Delivered as docs_A9.zip.
+
+- **A10** (2026-11-25 ~16:50, P2 escalation): second CT series (≥ 15 train no-tumor) → D-019 amended: class-blind CT screen over
+  all 6,000 images, visually confirmed CT added to exclusions.csv (non_mri_ct), bridges kept in groups, stop if > 5% of a class;
+  BRISC-contains-CT is a reported finding. PHASE_2_BRIEF criterion → 10 + n rows. Delivered as text via the Sub-Director.
 
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
