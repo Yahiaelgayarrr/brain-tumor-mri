@@ -94,7 +94,7 @@ real = pytest.mark.skipif(not built, reason="run `make preprocess` first")
 @real
 def test_real_data_invariants():
     m = pd.read_parquet(META)
-    assert list(m.columns[59:]) == st.NEW_COLS
+    assert list(m.columns[59:59 + len(st.NEW_COLS)]) == st.NEW_COLS
     assert int(m["mask_px_outside_crop"].sum()) == 0
     tum = m[m["class_code"] != "no"]
     assert len(tum) == 4793 and (tum["mask_px_processed"] > 0).all() and tum["mask_path"].notna().all()

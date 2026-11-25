@@ -1,0 +1,40 @@
+# Phase 2 split config (CLAUDE.md §4). P2.3 owns `groups:`; P2.4 adds `internal_test:` / `folds:` later.
+seed: 42
+paths:
+  raw_dir: data/raw/brisc2025
+  processed_dir: data/processed
+  manifest_csv: data/processed/manifest.csv     # data_manifest_hash is taken from this file
+  metadata_parquet: data/processed/metadata.parquet
+  metrics_dir: reports/metrics
+  figures_dir: reports/figures
+audit_config: configs/audit.yaml                # duplicates.size/interpolation/keep_min/allow_tf32/chunk_rows are reused unchanged
+preprocess_config: configs/preprocess.yaml      # standardize.out_images (processed 256x256 PNGs)
+
+groups:                                         # D-005 + D-018 (A9). PROVISIONAL values: the Sub-Director fixes the final ones in P2.3b
+  tier1_threshold: 0.98                         # locked in P1 (raw and cropped NCC)
+  split_ncc_threshold: 0.95                     # PROVISIONAL, range 0.93-0.97
+  split_ncc_sweep: [0.93, 0.94, 0.95, 0.96, 0.97]
+  split_ncc_bands: [[0.93, 0.94], [0.94, 0.95], [0.95, 0.96], [0.96, 0.97], [0.97, 0.98]]
+  keep_min: 0.90                                # pairs stored in dup_pairs_crop.parquet (same as P1)
+  tier2:
+    use: false                                  # PROVISIONAL: off until the visual review
+    backbone: resnet50                          # timm, ImageNet-pretrained, frozen, num_classes=0 -> global average pool, 2048-d
+    pretrained: true
+    input_size: 256
+    imagenet_mean: [0.485, 0.456, 0.406]
+    imagenet_std: [0.229, 0.224, 0.225]
+    centering: train_mean                       # mean over official-train NON-excluded images only; then L2-normalise
+    cosine: 0.90                                # used only when `use: true` (placeholder inside the 0.85-0.97 range)
+    cosine_sweep: [0.85, 0.86, 0.87, 0.88, 0.89, 0.90, 0.91, 0.92, 0.93, 0.94, 0.95, 0.96, 0.97]
+    batch_size: 64
+    feats_npy: data/processed/tier2_feats_resnet50.npy
+    names_txt: data/processed/tier2_feats_resnet50.names.txt
+  tier2_bands: [[0.85, 0.88], [0.88, 0.91], [0.91, 0.94], [0.94, 0.97]]
+  max_group_frac: 0.02                          # D-018 revisit trigger
+  pool_expected: 4956                           # official train - excluded (6) - exact duplicates dropped (38)
+  limit_expected: 99                            # floor(0.02 * 4956)
+  hist_bins: [[1, 1], [2, 2], [3, 5], [6, 10], [11, 20], [21, 50], [51, null]]
+  baseline_pairs: 10000                         # random train-train pairs for the "chance" cross-class / cross-plane share
+  review_pairs_per_band: 6
+  pairs_crop_parquet: data/processed/dup_pairs_crop.parquet
+  fig_dpi: 150

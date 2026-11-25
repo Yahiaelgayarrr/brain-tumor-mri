@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata splits train-cls train-plane train-seg eval xai app reproduce
+.PHONY: groups preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -59,6 +59,12 @@ exclusions:
 # P2.2: D-004 standardization (depends on exclusions)
 preprocess: exclusions
 	$(PY) -m btmri.preprocessing.standardize --config configs/preprocess.yaml
+
+# P2.3: cropped tier-1 NCC, tier-2 CNN features, split-grouping + tier-2 sweeps, PROVISIONAL split groups (depends on preprocess)
+groups: preprocess
+	$(PY) -m btmri.preprocessing.ncc_crop --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.tier2 --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups --config configs/splits.yaml
 
 splits train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"

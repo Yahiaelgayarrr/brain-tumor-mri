@@ -286,7 +286,8 @@ def main() -> None:
     cfg = load_config(a.config)
     meta_path = repo_path(cfg["paths"]["metadata_parquet"])
     meta = pd.read_parquet(meta_path)
-    meta = meta[[c for c in meta.columns if c not in NEW_COLS]]
+    later = meta[[c for c in meta.columns[BASE_COLS:] if c not in NEW_COLS]]   # columns of later P2 tasks (P2.3 groups ...) stay after ours
+    meta = meta.iloc[:, :BASE_COLS]
     if meta.shape != (6000, BASE_COLS):
         print(f"===== QUESTION =====\nTASK: P2.2\nBLOCKER: metadata shape {meta.shape} != (6000, {BASE_COLS}); run `make exclusions` first\n====================")
         sys.exit(2)
@@ -294,15 +295,16 @@ def main() -> None:
     try:
         new = run_all(meta, cfg)
         full = pd.concat([meta, new], axis=1)
+        full_later = pd.concat([full, later], axis=1)
         lost, emptied = int(full["mask_px_outside_crop"].sum()), int(((full["mask_path"].notna()) & (full["mask_px_processed"] == 0)).sum())
         if lost or emptied or full["mask_path"].notna().sum() != 4793:
             raise Stop(f"mask pixels lost={lost}, masks emptied={emptied}, masks written={int(full['mask_path'].notna().sum())} (expected 0, 0, 4793)")
     except Stop as e:
         print(f"===== QUESTION =====\nTASK: P2.2\nBLOCKER: {e}\n====================")
         sys.exit(2)
-    full.to_parquet(meta_path, index=False)
+    full_later.to_parquet(meta_path, index=False)
     chk = pd.read_parquet(meta_path)
-    assert chk.shape == (6000, BASE_COLS + len(NEW_COLS)) and list(chk.columns[BASE_COLS:]) == NEW_COLS
+    assert len(chk) == 6000 and list(chk.columns[BASE_COLS:BASE_COLS + len(NEW_COLS)]) == NEW_COLS
     runtime = time.time() - t0
     m = summarize(chk, cfg, runtime)
     m["idempotence_sample"] = idempotence_check(chk, cfg)

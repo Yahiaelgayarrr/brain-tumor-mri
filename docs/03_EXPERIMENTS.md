@@ -52,6 +52,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P2-PRE-001 | 2026-11-25 | — (data action, no model) | exclusions + plane_label_noisy + exact-dup drop flags (C1), seed 42 | — | — | — | `reports/metrics/p2_dedup_actions.json` | 38 dropped, 6 excluded (train), plane_noisy 43; train 4956 remain |
 | P2-PRE-002 | 2026-11-25 | — (data action, no model) | missing-value actions, rubric < 5% rule | — | — | — | `reports/metrics/p2_missing_actions.json` | nothing dropped beyond exclusions |
 | P2-PRE-003 | 2026-11-25 | — (data transform, no model) | D-004 standardization: thr 20, kernel 5, margin 5, fallback 5%, 256², seed 42 | — | — | — | `reports/metrics/p2_preprocess.json` | 6000 images / 4793 masks; mask px lost 0; fallbacks 0 |
+| P2-SPL-001 | 2026-11-25 | — (frozen timm resnet50 a1_in1k features, no training) | cropped tier-1 NCC 0.98; tier-2 cosine sweep 0.85–0.97, centered on official-train mean; seed 42 | — | — | — | `reports/metrics/p2_duplicates_tier2.json` | centered: combined largest ≤ 99 over the whole range, added pairs 0% cross-class; raw cosine chains; PROVISIONAL, tier-2 off |
+| P2-SPL-002 | 2026-11-25 | — (data grouping, no model) | split-grouping NCC sweep 0.93–0.97 (raw OR cropped), provisional t = 0.95, tier-2 off, C2 train-only groups; seed 42 | — | — | — | `reports/metrics/p2_split_groups.json` | provisional largest group 10 pool images (limit 99); thresholds fixed in P2.3b |
 
 ## P3 — Classification and plane classifier
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

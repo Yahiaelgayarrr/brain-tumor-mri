@@ -2,8 +2,8 @@
   "run_id": "P2-PRE-003",
   "phase": 2,
   "task": "PRE",
-  "timestamp": "2026-11-25T16:21:42+02:00",
-  "git_hash": "2b904ac",
+  "timestamp": "2026-11-25T16:36:55+02:00",
+  "git_hash": "b197275",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -811,7 +811,7 @@
         }
       ]
     },
-    "runtime_s": 9.135211706161499,
+    "runtime_s": 8.933046579360962,
     "idempotence_sample": {
       "n_sampled": 20,
       "bytes_identical": true
@@ -830,5 +830,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "570ae0bdce0cbf7746cd0761f8304d1d900c576634dcf91de8027e6e3b6517fa"
+  "code_hash": "92d5da48488b94c31c9b7ce1c3d4d651338049acfa58ad1477c119a3baf7f980"
 }
