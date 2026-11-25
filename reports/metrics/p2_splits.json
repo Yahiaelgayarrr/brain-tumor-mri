@@ -1,0 +1,1523 @@
+{
+  "run_id": "P2-SPL-006",
+  "phase": 2,
+  "task": "SPL",
+  "timestamp": "2026-11-25T18:05:56+02:00",
+  "git_hash": "bb5fbda",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics",
+      "figures_dir": "reports/figures"
+    },
+    "audit_config": "configs/audit.yaml",
+    "preprocess_config": "configs/preprocess.yaml",
+    "groups": {
+      "provisional": false,
+      "decision_evidence": {
+        "task": "P2.3b",
+        "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the combined (NCC 0.93 ∪ tier-2) curve: largest 34 at 0.87 vs 92 at 0.86 and 115 at 0.85; tier-2 alone 20 / 36 / 64). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+        "figures": [
+          "reports/figures/p2_split_pairs_review.png",
+          "reports/figures/p2_tier2_pairs_review.png",
+          "reports/figures/p2_split_threshold_sweep.png",
+          "reports/figures/p2_tier2_sweep.png"
+        ]
+      },
+      "limit_rule": {
+        "retry_cosines": [
+          0.88,
+          0.89,
+          0.9
+        ]
+      },
+      "tier1_threshold": 0.98,
+      "split_ncc_threshold": 0.93,
+      "split_ncc_sweep": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97
+      ],
+      "split_ncc_bands": [
+        [
+          0.93,
+          0.94
+        ],
+        [
+          0.94,
+          0.95
+        ],
+        [
+          0.95,
+          0.96
+        ],
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ]
+      ],
+      "keep_min": 0.9,
+      "tier2": {
+        "use": true,
+        "backbone": "resnet50",
+        "pretrained": true,
+        "input_size": 256,
+        "imagenet_mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "imagenet_std": [
+          0.229,
+          0.224,
+          0.225
+        ],
+        "centering": "train_mean",
+        "cosine": 0.87,
+        "cosine_sweep": [
+          0.85,
+          0.86,
+          0.87,
+          0.88,
+          0.89,
+          0.9,
+          0.91,
+          0.92,
+          0.93,
+          0.94,
+          0.95,
+          0.96,
+          0.97
+        ],
+        "batch_size": 64,
+        "feats_npy": "data/processed/tier2_feats_resnet50.npy",
+        "names_txt": "data/processed/tier2_feats_resnet50.names.txt"
+      },
+      "tier2_bands": [
+        [
+          0.85,
+          0.88
+        ],
+        [
+          0.88,
+          0.91
+        ],
+        [
+          0.91,
+          0.94
+        ],
+        [
+          0.94,
+          0.97
+        ]
+      ],
+      "max_group_frac": 0.02,
+      "pool_expected": 4899,
+      "limit_expected": 97,
+      "hist_bins": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          11,
+          20
+        ],
+        [
+          21,
+          50
+        ],
+        [
+          51,
+          null
+        ]
+      ],
+      "baseline_pairs": 10000,
+      "review_pairs_per_band": 6,
+      "pairs_crop_parquet": "data/processed/dup_pairs_crop.parquet",
+      "fig_dpi": 150
+    },
+    "ct_candidates": {
+      "seed_file_indices": [
+        2560,
+        2592,
+        2628,
+        2662,
+        2691,
+        2692,
+        2731,
+        2732,
+        2744,
+        2756,
+        2788,
+        2805,
+        2807,
+        2813,
+        2828
+      ],
+      "reference_reason": "non_mri_ct",
+      "cosine_to_seed": 0.8,
+      "ring": {
+        "threshold": 20,
+        "erode_px": 12,
+        "bright": 230,
+        "top_n": 40
+      },
+      "max_tiles": 80,
+      "tile_cols": 10
+    },
+    "ct_screen": {
+      "review_file": "configs/ct_review.yaml",
+      "r1_expected": {
+        "ct": 45,
+        "ref_excluded": 4,
+        "not_ct": 5
+      },
+      "r1_expected_ct_by_split_class": {
+        "train/no": 41,
+        "train/me": 1,
+        "test/no": 2,
+        "test/me": 1
+      },
+      "round2": {
+        "min_cos_confirmed": 0.6,
+        "ring_rank_max": 150,
+        "tiles_per_figure": 80,
+        "tile_cols": 10
+      },
+      "stopping_bins": [
+        [
+          0.6,
+          0.7
+        ],
+        [
+          0.7,
+          0.8
+        ],
+        [
+          0.8,
+          1.01
+        ]
+      ],
+      "scores_parquet": "data/processed/ct_scores.parquet",
+      "round2_expected": {
+        "ct": 18,
+        "not_ct": 87,
+        "reviewed": 105
+      },
+      "round2_expected_ct_by_split_class": {
+        "train/no": 15,
+        "test/no": 3
+      },
+      "cumulative_expected_by_split_class_incl_ref": {
+        "train/no": 56,
+        "train/me": 3,
+        "test/no": 5,
+        "test/me": 3
+      },
+      "a10_limit_train_no_tumor": 53,
+      "round3": {
+        "min_cos_confirmed": 0.4,
+        "tiles_per_figure": 80,
+        "tile_cols": 10
+      },
+      "round3_bins": [
+        [
+          0.4,
+          0.5
+        ],
+        [
+          0.5,
+          0.6
+        ],
+        [
+          0.6,
+          1.01
+        ]
+      ],
+      "frozen_group_hashes": {
+        "split_group": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+        "split_group_all": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290"
+      }
+    },
+    "splits": {
+      "seed": 42,
+      "n_splits": 5,
+      "balance_tol_pp": 2.0,
+      "min_class_internal_test": 150,
+      "pool_expected": 4899,
+      "pool_expected_per_class": {
+        "gl": 1147,
+        "me": 1307,
+        "pi": 1443,
+        "no": 1002
+      },
+      "official_test_non_excluded_expected": 990,
+      "fig_dpi": 150
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev/internal_test/official_clean",
+  "metrics": {
+    "pool": {
+      "n": 4899,
+      "class": {
+        "gl": {
+          "n": 1147,
+          "share": 0.23412941416615635
+        },
+        "me": {
+          "n": 1307,
+          "share": 0.2667891406409471
+        },
+        "pi": {
+          "n": 1443,
+          "share": 0.2945499081445193
+        },
+        "no": {
+          "n": 1002,
+          "share": 0.20453153704837723
+        }
+      },
+      "plane": {
+        "ax": {
+          "n": 1528,
+          "share": 0.3119003878342519
+        },
+        "co": {
+          "n": 1664,
+          "share": 0.33966115533782404
+        },
+        "sa": {
+          "n": 1707,
+          "share": 0.34843845682792407
+        }
+      },
+      "n_split_groups": 2816
+    },
+    "internal_test_candidates": [
+      {
+        "candidate_fold": 0,
+        "n": 980,
+        "n_per_class": {
+          "gl": 230,
+          "me": 261,
+          "pi": 288,
+          "no": 201
+        },
+        "class_share": {
+          "gl": 0.23469387755102042,
+          "me": 0.26632653061224487,
+          "pi": 0.2938775510204082,
+          "no": 0.20510204081632652
+        },
+        "class_l1_to_pool": 0.0022699343056267196,
+        "class_l1_rounded_1e-4": 0.0023,
+        "plane_share": {
+          "ax": 0.31326530612244896,
+          "co": 0.336734693877551,
+          "sa": 0.35
+        },
+        "plane_l1_to_pool": 0.005852922920546011
+      },
+      {
+        "candidate_fold": 1,
+        "n": 980,
+        "n_per_class": {
+          "gl": 229,
+          "me": 261,
+          "pi": 289,
+          "no": 201
+        },
+        "class_share": {
+          "gl": 0.2336734693877551,
+          "me": 0.26632653061224487,
+          "pi": 0.29489795918367345,
+          "no": 0.20510204081632652
+        },
+        "class_l1_to_pool": 0.001837109614206911,
+        "class_l1_rounded_1e-4": 0.0018,
+        "plane_share": {
+          "ax": 0.2938775510204082,
+          "co": 0.36020408163265305,
+          "sa": 0.34591836734693876
+        },
+        "plane_l1_to_pool": 0.04108585258965802
+      },
+      {
+        "candidate_fold": 2,
+        "n": 980,
+        "n_per_class": {
+          "gl": 230,
+          "me": 262,
+          "pi": 288,
+          "no": 200
+        },
+        "class_share": {
+          "gl": 0.23469387755102042,
+          "me": 0.2673469387755102,
+          "pi": 0.2938775510204082,
+          "no": 0.20408163265306123
+        },
+        "class_l1_to_pool": 0.002244523038854279,
+        "class_l1_rounded_1e-4": 0.0022,
+        "plane_share": {
+          "ax": 0.30612244897959184,
+          "co": 0.32551020408163267,
+          "sa": 0.3683673469387755
+        },
+        "plane_l1_to_pool": 0.03985778022170283
+      },
+      {
+        "candidate_fold": 3,
+        "n": 980,
+        "n_per_class": {
+          "gl": 229,
+          "me": 262,
+          "pi": 289,
+          "no": 200
+        },
+        "class_share": {
+          "gl": 0.2336734693877551,
+          "me": 0.2673469387755102,
+          "pi": 0.29489795918367345,
+          "no": 0.20408163265306123
+        },
+        "class_l1_to_pool": 0.0018116983474344706,
+        "class_l1_rounded_1e-4": 0.0018,
+        "plane_share": {
+          "ax": 0.32857142857142857,
+          "co": 0.3193877551020408,
+          "sa": 0.3520408163265306
+        },
+        "plane_l1_to_pool": 0.040546800471566447
+      },
+      {
+        "candidate_fold": 4,
+        "n": 979,
+        "n_per_class": {
+          "gl": 229,
+          "me": 261,
+          "pi": 289,
+          "no": 200
+        },
+        "class_share": {
+          "gl": 0.23391215526046988,
+          "me": 0.2665985699693565,
+          "pi": 0.29519918283963226,
+          "no": 0.20429009193054137
+        },
+        "class_l1_to_pool": 0.0012985493902258893,
+        "class_l1_rounded_1e-4": 0.0013,
+        "plane_share": {
+          "ax": 0.3176710929519918,
+          "co": 0.3564862104187947,
+          "sa": 0.3258426966292135
+        },
+        "plane_l1_to_pool": 0.04519152039742114
+      }
+    ],
+    "internal_test_choice": {
+      "chosen_candidate_fold": 4,
+      "reason": "candidate fold 4 has the smallest class-share L1 distance to the pool (0.0013); no tie",
+      "tied_candidates": [
+        4
+      ],
+      "rule": "min class-share L1 to pool (rounded 1e-4); tie-break min plane-share L1; then lowest fold index"
+    },
+    "roles": {
+      "dev": {
+        "n": 3920,
+        "class": {
+          "gl": {
+            "n": 918,
+            "share": 0.23418367346938776
+          },
+          "me": {
+            "n": 1046,
+            "share": 0.26683673469387753
+          },
+          "pi": {
+            "n": 1154,
+            "share": 0.2943877551020408
+          },
+          "no": {
+            "n": 802,
+            "share": 0.2045918367346939
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 1217,
+            "share": 0.31045918367346936
+          },
+          "co": {
+            "n": 1315,
+            "share": 0.3354591836734694
+          },
+          "sa": {
+            "n": 1388,
+            "share": 0.35408163265306125
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 302,
+            "co": 350,
+            "sa": 266
+          },
+          "me": {
+            "ax": 344,
+            "co": 316,
+            "sa": 386
+          },
+          "pi": {
+            "ax": 338,
+            "co": 400,
+            "sa": 416
+          },
+          "no": {
+            "ax": 233,
+            "co": 249,
+            "sa": 320
+          }
+        },
+        "n_tumor_images_segmentation_subset": 3118,
+        "n_tumor_images": 3118,
+        "n_plane_classifier_usable": 3905,
+        "n_split_groups": 2252
+      },
+      "internal_test": {
+        "n": 979,
+        "class": {
+          "gl": {
+            "n": 229,
+            "share": 0.23391215526046988
+          },
+          "me": {
+            "n": 261,
+            "share": 0.2665985699693565
+          },
+          "pi": {
+            "n": 289,
+            "share": 0.29519918283963226
+          },
+          "no": {
+            "n": 200,
+            "share": 0.20429009193054137
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 311,
+            "share": 0.3176710929519918
+          },
+          "co": {
+            "n": 349,
+            "share": 0.3564862104187947
+          },
+          "sa": {
+            "n": 319,
+            "share": 0.3258426966292135
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 92,
+            "co": 80,
+            "sa": 57
+          },
+          "me": {
+            "ax": 70,
+            "co": 103,
+            "sa": 88
+          },
+          "pi": {
+            "ax": 86,
+            "co": 105,
+            "sa": 98
+          },
+          "no": {
+            "ax": 63,
+            "co": 61,
+            "sa": 76
+          }
+        },
+        "n_tumor_images_segmentation_subset": 779,
+        "n_tumor_images": 779,
+        "n_plane_classifier_usable": 973,
+        "n_split_groups": 564
+      },
+      "official_test": {
+        "n": 1000,
+        "class": {
+          "gl": {
+            "n": 254,
+            "share": 0.254
+          },
+          "me": {
+            "n": 306,
+            "share": 0.306
+          },
+          "pi": {
+            "n": 300,
+            "share": 0.3
+          },
+          "no": {
+            "n": 140,
+            "share": 0.14
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 398,
+            "share": 0.398
+          },
+          "co": {
+            "n": 305,
+            "share": 0.305
+          },
+          "sa": {
+            "n": 297,
+            "share": 0.297
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 137,
+            "co": 86,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 124,
+            "co": 90,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        },
+        "n_tumor_images_segmentation_subset": 860,
+        "n_tumor_images": 860,
+        "n_plane_classifier_usable": 991,
+        "n_split_groups": 819
+      },
+      "excluded": {
+        "n": 63,
+        "class": {
+          "gl": {
+            "n": 0,
+            "share": 0.0
+          },
+          "me": {
+            "n": 5,
+            "share": 0.07936507936507936
+          },
+          "pi": {
+            "n": 2,
+            "share": 0.031746031746031744
+          },
+          "no": {
+            "n": 56,
+            "share": 0.8888888888888888
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 63,
+            "share": 1.0
+          },
+          "co": {
+            "n": 0,
+            "share": 0.0
+          },
+          "sa": {
+            "n": 0,
+            "share": 0.0
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 0,
+            "co": 0,
+            "sa": 0
+          },
+          "me": {
+            "ax": 5,
+            "co": 0,
+            "sa": 0
+          },
+          "pi": {
+            "ax": 2,
+            "co": 0,
+            "sa": 0
+          },
+          "no": {
+            "ax": 56,
+            "co": 0,
+            "sa": 0
+          }
+        },
+        "n_tumor_images_segmentation_subset": 7,
+        "n_tumor_images": 7,
+        "n_plane_classifier_usable": 63,
+        "n_split_groups": 24
+      },
+      "dropped_duplicate": {
+        "n": 38,
+        "class": {
+          "gl": {
+            "n": 0,
+            "share": 0.0
+          },
+          "me": {
+            "n": 17,
+            "share": 0.4473684210526316
+          },
+          "pi": {
+            "n": 12,
+            "share": 0.3157894736842105
+          },
+          "no": {
+            "n": 9,
+            "share": 0.23684210526315788
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 4,
+            "share": 0.10526315789473684
+          },
+          "co": {
+            "n": 12,
+            "share": 0.3157894736842105
+          },
+          "sa": {
+            "n": 22,
+            "share": 0.5789473684210527
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 0,
+            "co": 0,
+            "sa": 0
+          },
+          "me": {
+            "ax": 4,
+            "co": 7,
+            "sa": 6
+          },
+          "pi": {
+            "ax": 0,
+            "co": 5,
+            "sa": 7
+          },
+          "no": {
+            "ax": 0,
+            "co": 0,
+            "sa": 9
+          }
+        },
+        "n_tumor_images_segmentation_subset": 29,
+        "n_tumor_images": 29,
+        "n_plane_classifier_usable": 25,
+        "n_split_groups": 34
+      }
+    },
+    "folds": {
+      "0": {
+        "n": 784,
+        "class": {
+          "gl": {
+            "n": 184,
+            "share": 0.23469387755102042
+          },
+          "me": {
+            "n": 209,
+            "share": 0.26658163265306123
+          },
+          "pi": {
+            "n": 231,
+            "share": 0.29464285714285715
+          },
+          "no": {
+            "n": 160,
+            "share": 0.20408163265306123
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 223,
+            "share": 0.2844387755102041
+          },
+          "co": {
+            "n": 266,
+            "share": 0.3392857142857143
+          },
+          "sa": {
+            "n": 295,
+            "share": 0.3762755102040816
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 63,
+            "co": 58,
+            "sa": 63
+          },
+          "me": {
+            "ax": 75,
+            "co": 53,
+            "sa": 81
+          },
+          "pi": {
+            "ax": 42,
+            "co": 99,
+            "sa": 90
+          },
+          "no": {
+            "ax": 43,
+            "co": 56,
+            "sa": 61
+          }
+        },
+        "n_tumor_images_segmentation_subset": 624,
+        "n_tumor_images": 624,
+        "n_plane_classifier_usable": 783,
+        "n_split_groups": 449,
+        "max_abs_class_delta_vs_dev_pp": 0.05102040816326592,
+        "max_abs_plane_delta_vs_dev_pp": 2.6020408163265287
+      },
+      "1": {
+        "n": 784,
+        "class": {
+          "gl": {
+            "n": 184,
+            "share": 0.23469387755102042
+          },
+          "me": {
+            "n": 209,
+            "share": 0.26658163265306123
+          },
+          "pi": {
+            "n": 231,
+            "share": 0.29464285714285715
+          },
+          "no": {
+            "n": 160,
+            "share": 0.20408163265306123
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 275,
+            "share": 0.350765306122449
+          },
+          "co": {
+            "n": 269,
+            "share": 0.34311224489795916
+          },
+          "sa": {
+            "n": 240,
+            "share": 0.30612244897959184
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 63,
+            "co": 77,
+            "sa": 44
+          },
+          "me": {
+            "ax": 72,
+            "co": 62,
+            "sa": 75
+          },
+          "pi": {
+            "ax": 89,
+            "co": 82,
+            "sa": 60
+          },
+          "no": {
+            "ax": 51,
+            "co": 48,
+            "sa": 61
+          }
+        },
+        "n_tumor_images_segmentation_subset": 624,
+        "n_tumor_images": 624,
+        "n_plane_classifier_usable": 778,
+        "n_split_groups": 450,
+        "max_abs_class_delta_vs_dev_pp": 0.05102040816326592,
+        "max_abs_plane_delta_vs_dev_pp": 4.795918367346941
+      },
+      "2": {
+        "n": 785,
+        "class": {
+          "gl": {
+            "n": 184,
+            "share": 0.23439490445859873
+          },
+          "me": {
+            "n": 209,
+            "share": 0.2662420382165605
+          },
+          "pi": {
+            "n": 231,
+            "share": 0.29426751592356687
+          },
+          "no": {
+            "n": 161,
+            "share": 0.2050955414012739
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 225,
+            "share": 0.28662420382165604
+          },
+          "co": {
+            "n": 257,
+            "share": 0.3273885350318471
+          },
+          "sa": {
+            "n": 303,
+            "share": 0.38598726114649684
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 56,
+            "co": 73,
+            "sa": 55
+          },
+          "me": {
+            "ax": 58,
+            "co": 55,
+            "sa": 96
+          },
+          "pi": {
+            "ax": 60,
+            "co": 84,
+            "sa": 87
+          },
+          "no": {
+            "ax": 51,
+            "co": 45,
+            "sa": 65
+          }
+        },
+        "n_tumor_images_segmentation_subset": 624,
+        "n_tumor_images": 624,
+        "n_plane_classifier_usable": 781,
+        "n_split_groups": 452,
+        "max_abs_class_delta_vs_dev_pp": 0.05946964773170249,
+        "max_abs_plane_delta_vs_dev_pp": 3.190562849343559
+      },
+      "3": {
+        "n": 784,
+        "class": {
+          "gl": {
+            "n": 183,
+            "share": 0.23341836734693877
+          },
+          "me": {
+            "n": 210,
+            "share": 0.26785714285714285
+          },
+          "pi": {
+            "n": 230,
+            "share": 0.29336734693877553
+          },
+          "no": {
+            "n": 161,
+            "share": 0.20535714285714285
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 236,
+            "share": 0.3010204081632653
+          },
+          "co": {
+            "n": 274,
+            "share": 0.3494897959183674
+          },
+          "sa": {
+            "n": 274,
+            "share": 0.3494897959183674
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 62,
+            "co": 62,
+            "sa": 59
+          },
+          "me": {
+            "ax": 63,
+            "co": 84,
+            "sa": 63
+          },
+          "pi": {
+            "ax": 64,
+            "co": 77,
+            "sa": 89
+          },
+          "no": {
+            "ax": 47,
+            "co": 51,
+            "sa": 63
+          }
+        },
+        "n_tumor_images_segmentation_subset": 623,
+        "n_tumor_images": 623,
+        "n_plane_classifier_usable": 782,
+        "n_split_groups": 450,
+        "max_abs_class_delta_vs_dev_pp": 0.10204081632653184,
+        "max_abs_plane_delta_vs_dev_pp": 1.4030612244897989
+      },
+      "4": {
+        "n": 783,
+        "class": {
+          "gl": {
+            "n": 183,
+            "share": 0.23371647509578544
+          },
+          "me": {
+            "n": 209,
+            "share": 0.2669220945083014
+          },
+          "pi": {
+            "n": 231,
+            "share": 0.2950191570881226
+          },
+          "no": {
+            "n": 160,
+            "share": 0.20434227330779056
+          }
+        },
+        "plane": {
+          "ax": {
+            "n": 258,
+            "share": 0.32950191570881227
+          },
+          "co": {
+            "n": 249,
+            "share": 0.31800766283524906
+          },
+          "sa": {
+            "n": 276,
+            "share": 0.3524904214559387
+          }
+        },
+        "class_x_plane": {
+          "gl": {
+            "ax": 58,
+            "co": 80,
+            "sa": 45
+          },
+          "me": {
+            "ax": 76,
+            "co": 62,
+            "sa": 71
+          },
+          "pi": {
+            "ax": 83,
+            "co": 58,
+            "sa": 90
+          },
+          "no": {
+            "ax": 41,
+            "co": 49,
+            "sa": 70
+          }
+        },
+        "n_tumor_images_segmentation_subset": 623,
+        "n_tumor_images": 623,
+        "n_plane_classifier_usable": 781,
+        "n_split_groups": 451,
+        "max_abs_class_delta_vs_dev_pp": 0.06314019860818032,
+        "max_abs_plane_delta_vs_dev_pp": 1.9042732035342902
+      }
+    },
+    "dev_overall": {
+      "n": 3920,
+      "class": {
+        "gl": {
+          "n": 918,
+          "share": 0.23418367346938776
+        },
+        "me": {
+          "n": 1046,
+          "share": 0.26683673469387753
+        },
+        "pi": {
+          "n": 1154,
+          "share": 0.2943877551020408
+        },
+        "no": {
+          "n": 802,
+          "share": 0.2045918367346939
+        }
+      },
+      "plane": {
+        "ax": {
+          "n": 1217,
+          "share": 0.31045918367346936
+        },
+        "co": {
+          "n": 1315,
+          "share": 0.3354591836734694
+        },
+        "sa": {
+          "n": 1388,
+          "share": 0.35408163265306125
+        }
+      },
+      "class_x_plane": {
+        "gl": {
+          "ax": 302,
+          "co": 350,
+          "sa": 266
+        },
+        "me": {
+          "ax": 344,
+          "co": 316,
+          "sa": 386
+        },
+        "pi": {
+          "ax": 338,
+          "co": 400,
+          "sa": 416
+        },
+        "no": {
+          "ax": 233,
+          "co": 249,
+          "sa": 320
+        }
+      },
+      "n_tumor_images_segmentation_subset": 3118,
+      "n_tumor_images": 3118,
+      "n_plane_classifier_usable": 3905,
+      "n_split_groups": 2252
+    },
+    "balance": {
+      "tolerance_pp": 2.0,
+      "internal_test_vs_dev_max_abs_class_delta_pp": 0.08114277375914636,
+      "internal_test_vs_dev_max_abs_plane_delta_pp": 2.823893602384775,
+      "folds_vs_dev_max_abs_class_delta_pp": {
+        "0": 0.05102040816326592,
+        "1": 0.05102040816326592,
+        "2": 0.05946964773170249,
+        "3": 0.10204081632653184,
+        "4": 0.06314019860818032
+      },
+      "min_class_n_internal_test": 200,
+      "min_class_required": 150,
+      "all_checks_pass": true
+    },
+    "clean": {
+      "tables": {
+        "official_as_released": {
+          "n": 1000,
+          "class": {
+            "gl": {
+              "n": 254,
+              "share": 0.254
+            },
+            "me": {
+              "n": 306,
+              "share": 0.306
+            },
+            "pi": {
+              "n": 300,
+              "share": 0.3
+            },
+            "no": {
+              "n": 140,
+              "share": 0.14
+            }
+          },
+          "plane": {
+            "ax": {
+              "n": 398,
+              "share": 0.398
+            },
+            "co": {
+              "n": 305,
+              "share": 0.305
+            },
+            "sa": {
+              "n": 297,
+              "share": 0.297
+            }
+          },
+          "class_x_plane": {
+            "gl": {
+              "ax": 85,
+              "co": 81,
+              "sa": 88
+            },
+            "me": {
+              "ax": 137,
+              "co": 86,
+              "sa": 83
+            },
+            "pi": {
+              "ax": 124,
+              "co": 90,
+              "sa": 86
+            },
+            "no": {
+              "ax": 52,
+              "co": 48,
+              "sa": 40
+            }
+          },
+          "n_split_groups_all": 819,
+          "n_tier1_clusters": 938
+        },
+        "official_non_excluded": {
+          "n": 990,
+          "class": {
+            "gl": {
+              "n": 254,
+              "share": 0.25656565656565655
+            },
+            "me": {
+              "n": 302,
+              "share": 0.30505050505050507
+            },
+            "pi": {
+              "n": 299,
+              "share": 0.302020202020202
+            },
+            "no": {
+              "n": 135,
+              "share": 0.13636363636363635
+            }
+          },
+          "plane": {
+            "ax": {
+              "n": 390,
+              "share": 0.3939393939393939
+            },
+            "co": {
+              "n": 303,
+              "share": 0.30606060606060603
+            },
+            "sa": {
+              "n": 297,
+              "share": 0.3
+            }
+          },
+          "class_x_plane": {
+            "gl": {
+              "ax": 85,
+              "co": 81,
+              "sa": 88
+            },
+            "me": {
+              "ax": 134,
+              "co": 85,
+              "sa": 83
+            },
+            "pi": {
+              "ax": 124,
+              "co": 89,
+              "sa": 86
+            },
+            "no": {
+              "ax": 47,
+              "co": 48,
+              "sa": 40
+            }
+          },
+          "n_split_groups_all": 812,
+          "n_tier1_clusters": 930
+        },
+        "clean_t1": {
+          "n": 424,
+          "class": {
+            "gl": {
+              "n": 185,
+              "share": 0.4363207547169811
+            },
+            "me": {
+              "n": 25,
+              "share": 0.0589622641509434
+            },
+            "pi": {
+              "n": 80,
+              "share": 0.18867924528301888
+            },
+            "no": {
+              "n": 134,
+              "share": 0.3160377358490566
+            }
+          },
+          "plane": {
+            "ax": {
+              "n": 156,
+              "share": 0.36792452830188677
+            },
+            "co": {
+              "n": 129,
+              "share": 0.30424528301886794
+            },
+            "sa": {
+              "n": 139,
+              "share": 0.3278301886792453
+            }
+          },
+          "class_x_plane": {
+            "gl": {
+              "ax": 51,
+              "co": 53,
+              "sa": 81
+            },
+            "me": {
+              "ax": 13,
+              "co": 9,
+              "sa": 3
+            },
+            "pi": {
+              "ax": 46,
+              "co": 19,
+              "sa": 15
+            },
+            "no": {
+              "ax": 46,
+              "co": 48,
+              "sa": 40
+            }
+          },
+          "n_split_groups_all": 352,
+          "n_tier1_clusters": 386
+        },
+        "clean_t2": {
+          "n": 294,
+          "class": {
+            "gl": {
+              "n": 146,
+              "share": 0.4965986394557823
+            },
+            "me": {
+              "n": 23,
+              "share": 0.0782312925170068
+            },
+            "pi": {
+              "n": 20,
+              "share": 0.06802721088435375
+            },
+            "no": {
+              "n": 105,
+              "share": 0.35714285714285715
+            }
+          },
+          "plane": {
+            "ax": {
+              "n": 59,
+              "share": 0.20068027210884354
+            },
+            "co": {
+              "n": 101,
+              "share": 0.3435374149659864
+            },
+            "sa": {
+              "n": 134,
+              "share": 0.4557823129251701
+            }
+          },
+          "class_x_plane": {
+            "gl": {
+              "ax": 21,
+              "co": 44,
+              "sa": 81
+            },
+            "me": {
+              "ax": 11,
+              "co": 9,
+              "sa": 3
+            },
+            "pi": {
+              "ax": 4,
+              "co": 6,
+              "sa": 10
+            },
+            "no": {
+              "ax": 23,
+              "co": 42,
+              "sa": 40
+            }
+          },
+          "n_split_groups_all": 271,
+          "n_tier1_clusters": 279
+        }
+      },
+      "share_kept_vs_non_excluded_official": {
+        "clean_t1": {
+          "gl": {
+            "n": 185,
+            "of_non_excluded_official": 254,
+            "share_kept": 0.7283464566929134
+          },
+          "me": {
+            "n": 25,
+            "of_non_excluded_official": 302,
+            "share_kept": 0.08278145695364239
+          },
+          "pi": {
+            "n": 80,
+            "of_non_excluded_official": 299,
+            "share_kept": 0.26755852842809363
+          },
+          "no": {
+            "n": 134,
+            "of_non_excluded_official": 135,
+            "share_kept": 0.9925925925925926
+          }
+        },
+        "clean_t2": {
+          "gl": {
+            "n": 146,
+            "of_non_excluded_official": 254,
+            "share_kept": 0.5748031496062992
+          },
+          "me": {
+            "n": 23,
+            "of_non_excluded_official": 302,
+            "share_kept": 0.076158940397351
+          },
+          "pi": {
+            "n": 20,
+            "of_non_excluded_official": 299,
+            "share_kept": 0.06688963210702341
+          },
+          "no": {
+            "n": 105,
+            "of_non_excluded_official": 135,
+            "share_kept": 0.7777777777777778
+          }
+        }
+      },
+      "clean_t2_subset_of_clean_t1": true,
+      "definitions": {
+        "clean_t1": "official-test, not excluded, dup_cluster_t1u contains no official-train image (any official-train image counts, incl. excluded/dropped)",
+        "clean_t2": "official-test, not excluded, split_group_all contains no official-train image (same counting)"
+      }
+    },
+    "arithmetic": {
+      "dev": 3920,
+      "internal_test": 979,
+      "excluded_train": 63,
+      "dropped_duplicates": 38,
+      "sum_official_train": 5000,
+      "official_train_expected": 5000,
+      "official_test_total": 1000,
+      "official_test_non_excluded": 990,
+      "official_test_excluded_flagged": 10,
+      "all_images": 6000
+    },
+    "groups": {
+      "split_groups_dev": 2252,
+      "split_groups_internal_test": 564,
+      "split_groups_shared_dev_internal_test": 0,
+      "split_groups_shared_between_dev_folds": 0
+    },
+    "edge_level_audit": {
+      "modelling_set": {
+        "exact": {
+          "edges_inside_modelling_set": 0,
+          "edges_dev_internal_test": 0,
+          "edges_between_dev_folds": 0
+        },
+        "ncc_raw": {
+          "edges_inside_modelling_set": 2495,
+          "edges_dev_internal_test": 0,
+          "edges_between_dev_folds": 0
+        },
+        "ncc_crop": {
+          "edges_inside_modelling_set": 2254,
+          "edges_dev_internal_test": 0,
+          "edges_between_dev_folds": 0
+        },
+        "tier2": {
+          "edges_inside_modelling_set": 748,
+          "edges_dev_internal_test": 0,
+          "edges_between_dev_folds": 0
+        },
+        "total_violations": 0
+      },
+      "clean_lists": {
+        "clean_t1_edges_to_official_train": 0,
+        "clean_t2_edges_to_official_train_by_type": {
+          "exact": 0,
+          "ncc_raw": 0,
+          "ncc_crop": 0,
+          "tier2": 0
+        },
+        "clean_t2_edges_total": 0
+      }
+    },
+    "output_sha256": {
+      "internal_test.csv": "d2c32dfaeef64a4b376b6ee23c87be604e3b8801c1b0e971e8d0584ceae91911",
+      "folds.csv": "b3f45bc080a3ac0a717268ae92d31f497406aa7f357e54e2d8ff35cdbbd5fe35",
+      "clean_test_t1.csv": "cbd8af7f467bd6b733598b084d332834d170b9a0d7ec3df8f106431d62224e83",
+      "clean_test_t2.csv": "2f5b9d61d4a68b79375b9986b596e4f3bbbdb34e32c5bc186614e9d453c66390"
+    },
+    "guards": {
+      "load_folds": "dev only",
+      "load_internal_test/load_clean_test/load_official_test": "PermissionError unless final=True (L1, L5)",
+      "called_with_final_true_in_P2.4": false
+    }
+  },
+  "artifacts": [
+    "data/processed/internal_test.csv",
+    "data/processed/folds.csv",
+    "data/processed/clean_test_t1.csv",
+    "data/processed/clean_test_t2.csv",
+    "data/processed/metadata.parquet",
+    "reports/figures/p2_split_balance.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "02b8f45d37f055e71cf8a12dd053e1ab0ebf64945dc440bc5f24abe5cc04c786"
+}

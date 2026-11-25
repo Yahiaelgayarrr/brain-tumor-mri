@@ -76,3 +76,13 @@ ct_screen:                                      # P2.3c (D-019 A10): class-blind
   frozen_group_hashes:                          # P2.1b: split_group / split_group_all must be byte-identical after the CT exclusions (edges unchanged)
     split_group: e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd
     split_group_all: eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290
+
+splits:                                         # P2.4 (D-018 + A9, D-006, D-007, D-019 + A10/A11); C1 = exact duplicates dropped on the whole train side
+  seed: 42
+  n_splits: 5                                   # candidate internal-test folds AND dev folds
+  balance_tol_pp: 2.0                           # D-018 / D-006: class shares within +-2 pp (STOP + QUESTION otherwise)
+  min_class_internal_test: 150                  # D-018 revisit trigger
+  pool_expected: 4899                           # official train - 63 excluded - 38 exact duplicates (asserted)
+  pool_expected_per_class: {"gl": 1147, "me": 1307, "pi": 1443, "no": 1002}   # quoted: bare `no` is a YAML boolean
+  official_test_non_excluded_expected: 990      # 1,000 - 10 excluded rows kept as released (A10/A11)
+  fig_dpi: 150

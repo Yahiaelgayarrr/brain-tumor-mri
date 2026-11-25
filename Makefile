@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+.PHONY: train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
@@ -16,8 +16,6 @@ ct-screen-r3:  # needs `make ct-screen` run once before (ct_screen refuses to ov
 
 ct-candidates: groups  # P2.3b only; superseded by ct-screen (refuses to overwrite the P2-AUD-002 JSON)
 	$(PY) -m btmri.preprocessing.ct_candidates --config configs/splits.yaml
-
-splits train-cls train-plane train-seg eval xai app reproduce
 
 env-check:
 	$(PY) -m btmri.utils.env_check
@@ -85,7 +83,7 @@ groups: preprocess
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.split_groups_after_exclusions --config configs/splits.yaml
 
-splits train-cls train-plane train-seg eval xai app reproduce:
+train-cls train-plane train-seg eval xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)
@@ -112,3 +110,9 @@ p1-reproduce: data-offline audit probes probe-errors probes-docs repro-check
 
 exclusion-effect:
 	$(PY) -m btmri.preprocessing.exclusion_effect --config configs/preprocess.yaml
+
+# P2.4: internal-test hold-out, dev folds, official clean-t1/t2 lists, roles, leakage-test inputs; then figure + 04_DATA_AUDIT section 10 from the JSON.
+# Test sets are only listed here (L1); `make splits` twice gives byte-identical CSVs (pytest: test_rebuild_in_a_temp_dir_gives_identical_csv_hashes).
+splits: groups
+	$(PY) -m btmri.data.splits --config configs/splits.yaml
+	$(PY) -m btmri.data.splits_report
