@@ -19,6 +19,9 @@ REQUIRED_FIELDS = (
 )
 
 
+CODE_PATHS = ("src", "configs", "tests", "Makefile", "pyproject.toml", "requirements.txt", "requirements-torch.txt")
+
+
 def _git(*args: str) -> str | None:
     try:
         out = subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True)
@@ -28,9 +31,14 @@ def _git(*args: str) -> str | None:
 
 
 def git_state() -> tuple[str | None, bool]:
-    """Return (short commit hash or None, dirty flag). Why: ties a number to the exact code."""
+    """Return (short commit hash or None, dirty flag). Why: ties a number to the exact code.
+
+    ``dirty`` looks only at the code the numbers come from (the ``code_hash`` domain: src/, configs/, tests/, Makefile, pyproject and
+    requirements files). Regenerated outputs (reports/, docs/) are not code: otherwise every step of a rebuild chain would see the
+    outputs of the steps before it and the flag would be true for all but the first one (P2.7).
+    """
     h = _git("rev-parse", "--short", "HEAD")
-    status = _git("status", "--porcelain")
+    status = _git("status", "--porcelain", "--", *CODE_PATHS)
     return h, bool(status)
 
 

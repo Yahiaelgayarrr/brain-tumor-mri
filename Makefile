@@ -1,6 +1,7 @@
 PY := .venv/bin/python
 
-.PHONY: resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+.PHONY: resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+# P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
@@ -165,3 +166,36 @@ resolution-reference:
 	$(PY) -m btmri.audit.counterfactual_validity
 	$(PY) -m btmri.data.resolution_figure
 	$(PY) -m btmri.data.resolution_docs
+
+# P2.7: the whole Phase 2 chain rebuilt from data/raw (after `make data-offline audit`, i.e. metadata.parquet exists). Run it from a clean committed tree.
+# Deliberately NOT included: (1) the official probe audit `probes-p2-test` (one scoring per configuration, CLAUDE.md L5); (2) the interactive CT-screen
+# rounds 1-3 (`ct-screen`, `ct-screen-r3`: each round's candidate list depended on the previous round's visual verdicts and on the exclusion list of
+# that moment, so they are a dated record, not a rebuildable step). What is rebuilt from `configs/ct_review.yaml` (the committed verdicts): the exclusion
+# list (73 rows) and the closure table (`ct_closure`); `ct_scores.parquet` is read as the retained evidence of the screen; (3) figure-only steps (aug-figure).
+p2-snapshot:
+	$(PY) -m btmri.audit.p2_repro_check --stage snapshot
+
+p2-compare:
+	$(PY) -m btmri.audit.p2_repro_check --stage compare
+
+p2-reproduce: p2-snapshot
+	$(PY) -m btmri.preprocessing.exclusions --config configs/preprocess.yaml
+	$(PY) -m btmri.preprocessing.standardize --config configs/preprocess.yaml
+	$(PY) -m btmri.preprocessing.zero_background --stage apply
+	$(PY) -m btmri.preprocessing.zero_background --stage safety
+	$(PY) -m btmri.preprocessing.ncc_crop --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.tier2 --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.ct_closure --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.exclusions --config configs/preprocess.yaml
+	$(PY) -m btmri.preprocessing.split_groups_after_exclusions --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.exclusion_effect --config configs/preprocess.yaml
+	$(PY) -m btmri.preprocessing.split_groups_docs
+	$(PY) -m btmri.data.splits --config configs/splits.yaml
+	$(PY) -m btmri.data.splits_report
+	$(MAKE) probes-p2
+	$(MAKE) outliers-after
+	$(MAKE) smoke
+	$(MAKE) resolution-reference
+	$(MAKE) p2-compare
