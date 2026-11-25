@@ -310,13 +310,29 @@ def sweep_tier2(ctx: Ctx, cfg: dict, mats: dict, base: dict) -> dict:
 
 
 # ======================================================================================================== step 5: assignment
-def assign_groups(ctx: Ctx, cfg: dict, feats: np.ndarray | None = None, tier2_cosine: float | None | str = "cfg") -> dict[str, np.ndarray]:
+def tier2_edges_all(ctx: Ctx, feats: np.ndarray, c: float) -> tuple[np.ndarray, np.ndarray]:
+    """Tier-2 edges (centered cosine >= c) over ALL 6,000 images, positional indices, upper triangle (P2.3c, D-007 clean-t2).
+
+    The centering mean is still fitted on the 4,994 official-train non-excluded rows only; test rows are merely embedded with it
+    and compared (scores), nothing is fitted on them (L1).
+    """
+    mean = t2.fit_mean(feats, t2.centering_index(ctx.meta))
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    e = torch.from_numpy(t2.center_and_normalise(feats, mean)).to(dev)
+    ii, jj = torch.nonzero(torch.triu((e @ e.T) >= c, diagonal=1), as_tuple=True)
+    return ii.cpu().numpy(), jj.cpu().numpy()
+
+
+def assign_groups(ctx: Ctx, cfg: dict, feats: np.ndarray | None = None, tier2_cosine: float | None | str = "cfg",
+                  all_tier2: bool = True) -> dict[str, np.ndarray]:
     """split_group (official-train only), split_group_all (all 6,000), by the configured edges.
 
     Edges = exact ∪ raw NCC >= t ∪ cropped NCC >= t ∪ (train-train tier-2 centered cosine >= c, when tier-2 is on). ``tier2_cosine``
     overrides the configured cosine (``None`` = tier-2 off) so the P2.3b limit rule can try the fallbacks with the same code that
-    writes the final column. Excluded and dropped train images are bridges (C2). Tier-2 edges join ``split_group`` only: the
-    all-6,000 graph never gets CNN edges, so a test image can never be pulled into a train group by an embedding.
+    writes the final column. Excluded and dropped train images are bridges (C2). ``split_group`` (official-train only) gets the
+    train-train tier-2 edges, so a test image can never reshape the dev folds. Since P2.3c ``split_group_all`` also gets tier-2
+    edges over all 6,000 images (``all_tier2=True``; D-007: clean-t2 = no tier-2 neighbour in train); ``all_tier2=False``
+    reproduces the P2.3b NCC-only version for the before/after comparison.
     """
     g = cfg["groups"]
     n = len(ctx.meta)
@@ -326,9 +342,12 @@ def assign_groups(ctx: Ctx, cfg: dict, feats: np.ndarray | None = None, tier2_co
         if feats is None:
             feats = np.load(repo_path(g["tier2"]["feats_npy"]))
         extra = tier2_edges(ctx, cosine_mats(feats, ctx), c, "centered")
+        extra_all = tier2_edges_all(ctx, feats, c) if all_tier2 else None
+    else:
+        extra_all = None
     out = {}
     for col, nodes in (("split_group", ctx.is_train), ("split_group_all", np.ones(n, bool))):
-        ia, ib = graph_edges(ctx, g["split_ncc_threshold"], nodes, extra if col == "split_group" else None)
+        ia, ib = graph_edges(ctx, g["split_ncc_threshold"], nodes, extra if col == "split_group" else extra_all)
         out[col] = canonical_ids(components(n, ia, ib), nodes, ctx.sortkey)
     return out
 
@@ -493,7 +512,7 @@ def main() -> None:
             "final_choice": final_choice,
             "edges": "exact ∪ (raw NCC >= t) ∪ (cropped NCC >= t) ∪ (centered tier-2 cosine >= c, train-train, split_group only); t <= 0.98 contains the tier-1 union",
             "final_group_stats": {"split_group_official_train": {"threshold": g["split_ncc_threshold"], "tier2_cosine": rule["tier2_cosine"], **fin_tr},
-                                  "split_group_all_6000": {"threshold": g["split_ncc_threshold"], "tier2": "not used in the all-6,000 graph (NCC edges only)", **fin_all},
+                                  "split_group_all_6000": {"threshold": g["split_ncc_threshold"], "tier2_cosine": rule["tier2_cosine"], "tier2": "centered cosine edges over all 6,000 images (P2.3c)", **fin_all},
                                   "split_group_official_train_ncc_only_for_comparison": {"threshold": g["split_ncc_threshold"], "tier2_cosine": None, **ncc_only_stats}},
             "largest_group": top[0], "five_largest_groups": top, "mixed_class_groups": mixed,
             "limit_check": checks,

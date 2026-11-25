@@ -1,0 +1,58 @@
+# P2.3c — A10 CT screen, ROUND 1 verdicts (Sub-Director visual review of reports/figures/p2_ct_candidates.png).
+# Committed evidence: one row per reviewed image. Round 2 verdicts are appended here after the next review (never edited in place).
+# verdict: ct = confirmed CT (to be excluded after round 2, D-019 A10) | not_ct = MRI look-alike (bright fat) | ref_excluded = c00260, already in exclusions.csv
+reviews:
+  - {basename: brisc2025_train_02560_no_ax_t1.jpg, tile: C01, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02592_no_ax_t1.jpg, tile: C02, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02628_no_ax_t1.jpg, tile: C03, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02662_no_ax_t1.jpg, tile: C04, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02691_no_ax_t1.jpg, tile: C05, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02692_no_ax_t1.jpg, tile: C06, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02731_no_ax_t1.jpg, tile: C07, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02732_no_ax_t1.jpg, tile: C08, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "atrophic brain, lower confidence; uniform white bone ring, no separate fat layer"}
+  - {basename: brisc2025_train_02744_no_ax_t1.jpg, tile: C09, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02756_no_ax_t1.jpg, tile: C10, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02788_no_ax_t1.jpg, tile: C11, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02805_no_ax_t1.jpg, tile: C12, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02807_no_ax_t1.jpg, tile: C13, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02813_no_ax_t1.jpg, tile: C14, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02828_no_ax_t1.jpg, tile: C15, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_test_00261_me_ax_t1.jpg, tile: C16, round: 1, verdict: ref_excluded, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "known CT reference (c00260), already in exclusions.csv"}
+  - {basename: brisc2025_test_00314_me_ax_t1.jpg, tile: C17, round: 1, verdict: ref_excluded, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "known CT reference (c00260), already in exclusions.csv"}
+  - {basename: brisc2025_train_01303_me_ax_t1.jpg, tile: C18, round: 1, verdict: ref_excluded, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "known CT reference (c00260), already in exclusions.csv"}
+  - {basename: brisc2025_train_01384_me_ax_t1.jpg, tile: C19, round: 1, verdict: ref_excluded, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "known CT reference (c00260), already in exclusions.csv"}
+  - {basename: brisc2025_train_02802_no_ax_t1.jpg, tile: C20, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02568_no_ax_t1.jpg, tile: C21, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_test_00596_no_ax_t1.jpg, tile: C22, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02812_no_ax_t1.jpg, tile: C23, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02780_no_ax_t1.jpg, tile: C24, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02769_no_ax_t1.jpg, tile: C25, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02782_no_ax_t1.jpg, tile: C26, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02763_no_ax_t1.jpg, tile: C27, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02652_no_ax_t1.jpg, tile: C28, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02570_no_ax_t1.jpg, tile: C29, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_test_00266_me_ax_t1.jpg, tile: C30, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_01252_me_ax_t1.jpg, tile: C31, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02571_no_ax_t1.jpg, tile: C32, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02753_no_ax_t1.jpg, tile: C33, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02717_no_ax_t1.jpg, tile: C34, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02670_no_ax_t1.jpg, tile: C35, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02711_no_ax_t1.jpg, tile: C36, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02758_no_ax_t1.jpg, tile: C37, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02545_no_ax_t1.jpg, tile: C38, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_test_00605_no_ax_t1.jpg, tile: C39, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_test_00395_me_co_t1.jpg, tile: C40, round: 1, verdict: not_ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "T1-CE MRI, bright scalp/orbital fat"}
+  - {basename: brisc2025_train_02787_no_ax_t1.jpg, tile: C41, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02773_no_ax_t1.jpg, tile: C42, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02660_no_ax_t1.jpg, tile: C43, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02733_no_ax_t1.jpg, tile: C44, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02817_no_ax_t1.jpg, tile: C45, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02740_no_ax_t1.jpg, tile: C46, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_test_00258_me_ax_t1.jpg, tile: C47, round: 1, verdict: not_ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "T1-CE MRI, bright scalp/orbital fat"}
+  - {basename: brisc2025_train_01379_me_ax_t1.jpg, tile: C48, round: 1, verdict: not_ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "T1-CE MRI, bright scalp/orbital fat"}
+  - {basename: brisc2025_test_00278_me_ax_t1.jpg, tile: C49, round: 1, verdict: not_ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "T1-CE MRI, bright scalp/orbital fat"}
+  - {basename: brisc2025_train_01271_me_ax_t1.jpg, tile: C50, round: 1, verdict: not_ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: "T1-CE MRI, bright scalp/orbital fat"}
+  - {basename: brisc2025_train_02811_no_ax_t1.jpg, tile: C51, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02694_no_ax_t1.jpg, tile: C52, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02673_no_ax_t1.jpg, tile: C53, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}
+  - {basename: brisc2025_train_02640_no_ax_t1.jpg, tile: C54, round: 1, verdict: ct, reviewer: "Sub-Director (visual, p2_ct_candidates.png)", note: ""}

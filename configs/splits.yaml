@@ -18,7 +18,7 @@ groups:                                         # D-005 + D-018 (A9). FINAL valu
       Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs
       (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs
       74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range
-      0.85-0.97; knee of the chaining curve: combined largest 20 at 0.87 vs 36 at 0.86 and 71 at 0.85). Exclusions are NOT
+      0.85-0.97; knee of the combined (NCC 0.93 ∪ tier-2) curve: largest 34 at 0.87 vs 92 at 0.86 and 115 at 0.85; tier-2 alone 20 / 36 / 64). Exclusions are NOT
       changed in P2.3b (a Director escalation about CT images is pending).
     figures: [reports/figures/p2_split_pairs_review.png, reports/figures/p2_tier2_pairs_review.png,
               reports/figures/p2_split_threshold_sweep.png, reports/figures/p2_tier2_sweep.png]
@@ -59,3 +59,11 @@ ct_candidates:                                  # P2.3b evidence gallery for the
   ring: {threshold: 20, erode_px: 12, bright: 230, top_n: 40}   # rule (c): bright-bone-ring score on the processed image
   max_tiles: 80
   tile_cols: 10
+
+ct_screen:                                      # P2.3c (D-019 A10): class-blind CT screen of all 6,000 images; round-1 verdicts in configs/ct_review.yaml
+  review_file: configs/ct_review.yaml
+  r1_expected: {ct: 45, ref_excluded: 4, not_ct: 5}
+  r1_expected_ct_by_split_class: {train/no: 41, train/me: 1, test/no: 2, test/me: 1}
+  round2: {min_cos_confirmed: 0.60, ring_rank_max: 150, tiles_per_figure: 80, tile_cols: 10}
+  stopping_bins: [[0.60, 0.70], [0.70, 0.80], [0.80, 1.01]]
+  scores_parquet: data/processed/ct_scores.parquet

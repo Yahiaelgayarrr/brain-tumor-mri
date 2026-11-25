@@ -171,6 +171,9 @@ def main() -> None:
     cfg = load_config(ap.parse_args().config)
     c = cfg["ct_candidates"]
     t0 = time.time()
+    out = repo_path(cfg["paths"]["metrics_dir"]) / "p2_ct_candidates.json"
+    if out.exists() and '"run_id": "P2-AUD-002"' in out.read_text()[:200]:
+        raise SystemExit("p2_ct_candidates.json now belongs to P2-AUD-002 (btmri.preprocessing.ct_screen); P2.3b is superseded, refusing to overwrite")
     meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]))
     assert len(meta) == 6000 and meta["split_group_all"].notna().all(), "run `make groups` first"
     feats = np.load(repo_path(cfg["groups"]["tier2"]["feats_npy"]))

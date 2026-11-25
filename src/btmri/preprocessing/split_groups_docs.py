@@ -80,8 +80,18 @@ def render() -> str:
       f"With tier-2 off (same NCC edges) the largest group would be {fn['largest_group_pool_images']} and {fn['pool_pct_in_non_singleton_groups']:.1f}% non-singleton; "
       f"tier-2 adds {fc['n_tier2_pairs_added_pool_pool_beyond_ncc_0.93']} pool-pool pairs beyond NCC ≥ 0.93 ({pct(fc['added_cross_class_share'])} cross-class, {pct(fc['added_cross_plane_share'])} cross-plane). "
       f"Limit-rule trace: {'; '.join(t['branch'] + ' → ' + str(t['largest_group_pool_images']) for t in fc['limit_rule_trace'])}. "
-      f"`split_group_all` (NCC edges only): largest {fa['largest_group_images']} images, {fa['test_images_linked_to_train']['n']} official-test images ({fa['test_images_linked_to_train']['pct']:.1f}%) share a group with a train image "
+      f"`split_group_all` as of P2.3b (NCC edges only; replaced in P2.3c, see below): largest {fa['largest_group_images']} images, {fa['test_images_linked_to_train']['n']} official-test images ({fa['test_images_linked_to_train']['pct']:.1f}%) share a group with a train image "
       "(per class: " + ", ".join(f"{c} {fa['test_images_linked_to_train']['per_class'][c]['n']}/{fa['test_images_linked_to_train']['per_class'][c]['denominator']}" for c in ("gl", "me", "pi", "no")) + ").\n")
+    t3 = s.get("split_group_all_tier2")
+    if t3:
+        b, a_ = t3["before"], t3["after"]
+        w(f"**P2.3c: tier-2 edges added to `split_group_all`** (run {t3['run_id']}, `{J_SP}` → `metrics.split_group_all_tier2`; {t3['edges_added']}; `split_group` unchanged, sha256 `{t3['split_group_sha256'][:12]}…`). "
+          f"{t3['n_tier2_edges_all']} tier-2 edges over all 6,000 images, {t3['n_tier2_edges_train_test']} of them train-test; every such pair now shares a group = {t3['all_tier2_edges_share_group']}.\n")
+        w("| `split_group_all` | largest group (images) | test images linked to train | gl | me | pi | no |\n|---|---|---|---|---|---|---|")
+        for lab, r in (("before (NCC only)", b), ("after (NCC ∪ tier-2)", a_)):
+            lk = r["test_images_linked_to_train"]
+            w(f"| {lab} | {r['largest_group_images']} | {lk['n']}/{lk['denominator']} ({lk['pct']:.1f}%) | " + " | ".join(f"{lk['per_class'][c]['n']}/{lk['per_class'][c]['denominator']}" for c in ("gl", "me", "pi", "no")) + " |")
+        w(f"\nOfficial-test images with no train image in their `split_group_all` (clean-t2 basis, before the CT exclusions): {t3['clean_t2_test_images_before']} → {t3['clean_t2_test_images_after']} (per class after: {t3['clean_t2_per_class_after']}).\n")
     mx = s["mixed_class_groups"]
     w(f"Groups that contain more than one tumor class: {mx['n_groups_with_more_than_one_class']} ({mx['pool_images_in_them']} pool images; {mx['n_mixed_groups_ncc_only']} without tier-2): they arise from the few cross-class NCC links, never from tier-2.\n")
     w("**The 5 largest `split_group`s** (`p2_split_groups.json` → `metrics.five_largest_groups`; pool images):\n")
@@ -116,27 +126,28 @@ def render() -> str:
 
 
 def render_ct() -> str:
-    """Section 9.3b from p2_ct_candidates.json: evidence only, the exclusion decision belongs to the Director."""
+    """Section 9.3b from p2_ct_candidates.json (run P2-AUD-002): round-1 verdicts, scores, round-2 data. Evidence only; no exclusion yet."""
     c = _load(J_CT)
-    inf = c["summary"]
-    L = [BEGIN_CT, "### 9.3b CT candidates (pending Director decision)",
-         f"Run P2-AUD-001, `{J_CT}`, figure `reports/figures/p2_ct_candidates.png`. **Evidence only — nothing is excluded** (D-019 item 1 is unchanged; "
-         "a Director escalation is pending). Seeds = 15 official-train no-tumor axial images the Sub-Director flagged as CT-like; REF = the 4 known-CT c00260 images in `exclusions.csv`. "
-         f"Candidates = union of (a) centered tier-2 cosine ≥ 0.80 to any seed ({inf['n_rule_a']} images), (b) members of the seeds' `split_group_all` ({inf['n_rule_b']}), "
-         f"(c) top {c['ring_definition']['top_n']} of 6,000 by bright-bone-ring score ({inf['n_rule_c']}); {c['n_candidates']} candidates in total, {c['n_shown']} shown in the figure.\n",
-         "| Candidates by split / class | n |\n|---|---|"]
-    for k, v in sorted(c["counts_by_split_class_all"].items()):
-        L.append(f"| {k} (all incl. seeds and REF) | {v} |")
-    for k, v in sorted(c["counts_by_split_class_excluding_seeds_and_refs"].items()):
-        L.append(f"| {k} (excluding seeds and REF) | {v} |")
-    L.append("\n| Rule combination | images |\n|---|---|")
-    for k, v in c["counts_by_rule_combination"].items():
+    sm = c["summary"]
+    L = [BEGIN_CT, "### 9.3b Class-blind CT screen (D-019 A10): round 1 done, round 2 pending",
+         f"Run P2-AUD-002, `{J_CT}`, verdicts in `configs/ct_review.yaml`, scores in `data/processed/ct_scores.parquet` (all {sm['n_images']:,} images, every class, train and test; "
+         "full table in the JSON under `metrics.all_images`). **Nothing is excluded yet** (`exclusions.csv` unchanged, "
+         f"{sm['exclusions_rows']} rows); exclusions are applied after the round-2 verdict.\n",
+         f"**Round 1** (Sub-Director, visual review of `reports/figures/p2_ct_candidates.png`, 54 tiles): verdicts {sm['round1_verdicts']}. Confirmed CT by split / class:\n",
+         "| split / class | confirmed CT |\n|---|---|"]
+    for k, v in sorted(sm["confirmed_ct_by_split_class"].items()):
         L.append(f"| {k} | {v} |")
-    L.append(f"\nRing score (share of pixels ≥ {c['ring_definition']['bright']} in a {c['ring_definition']['erode_px']} px band inside the head outline): seeds mean {inf['ring_score_of_seeds_mean']:.3f}, "
-             f"the 4 REF images {inf['ring_score_of_refs_mean']:.3f}, median of all 6,000 {inf['ring_score_of_all_6000_median']:.4f}, value at rank {c['ring_definition']['top_n']} {inf['ring_score_rank40_value']:.3f}. "
-             f"Test images among the candidates (REF excluded): {c['n_test_images_among_candidates_excluding_refs']}. Per-image rows (basename, split, class, plane, rules, max cosine to a seed, ring score) are in `{J_CT}` → `metrics.candidates`.")
-    L.append("\n**Caption.** `reports/figures/p2_ct_candidates.png` — numbered tiles C01… of the processed 256² images; blue S = seed, red REF = known CT; title = tile, file-name tail, class-plane, ring score; "
-             "line under each tile = cosine to the nearest seed and the rules that caught it. Visual reading is left to the Sub-Director/Director.")
+    L.append(f"\n**Scores.** Ring score = share of pixels ≥ 230 in a 12 px band inside the head outline; cosine = centered tier-2 cosine to the nearest of the {sm['n_confirmed_used_for_cosine']} confirmed "
+             f"images (45 CT + 4 c00260; self excluded; centering rows {sm['centering_rows']}).")
+    L.append(f"\n**Round 2.** Rule: {sm['round2_rule']}. {sm['n_round2_candidates']} candidates ({sm['round2_by_rule']}), {sm['n_round2_shown']} shown in "
+             f"`reports/figures/p2_ct_candidates_r2.png` (D01–D80) and `p2_ct_candidates_r2b.png` (rest), {sm['n_round2_unshown']} unshown. By split / class: {sm['round2_by_split_class']}.\n")
+    L.append("| Stopping-rule data | value |\n|---|---|")
+    for k, v in sm["stopping_rule_cos_bins"].items():
+        L.append(f"| round-2 candidates with cosine in {k} | {v} |")
+    L.append(f"| round-2 candidates caught by ring only (cosine < 0.60) | {sm['n_round2_cos_below_0.60_ring_only']} |")
+    L.append(f"| ring score of the 150th-ranked image | {sm['ring_score_at_rank_150']:.3f} |")
+    L.append("\n**Captions.** `p2_ct_candidates.png` — round-1 gallery (tiles C01–C54). `p2_ct_candidates_r2.png` / `_r2b.png` — round-2 candidates D01…, sorted by cosine to the confirmed set; "
+             "red title = official-test; line under tile = cosine and rule. `p2_largest_groups.png` — all members of the two largest split groups (g00007, g00029) with class and plane.")
     L.append(END_CT)
     return "\n".join(L) + "\n"
 

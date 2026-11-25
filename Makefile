@@ -1,7 +1,12 @@
 PY := .venv/bin/python
 
-.PHONY: groups ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
-ct-candidates: groups
+.PHONY: groups ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
+ct-screen: groups
+	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.ct_screen --config configs/splits.yaml
+	$(PY) -m btmri.preprocessing.split_groups_docs
+
+ct-candidates: groups  # P2.3b only; superseded by ct-screen (refuses to overwrite the P2-AUD-002 JSON)
 	$(PY) -m btmri.preprocessing.ct_candidates --config configs/splits.yaml
 
 splits train-cls train-plane train-seg eval xai app reproduce

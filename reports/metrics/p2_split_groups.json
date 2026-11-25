@@ -2061,6 +2061,108 @@
     "definitions": {
       "group_size": "effective members: pool images (+ official-test images for the all-6000 graph); excluded and dropped train images are bridges only",
       "ids": "g + 1-based rank of the group by its minimum sortkey (train: `index`; test: 5000 + `index`)"
+    },
+    "split_group_all_tier2": {
+      "run_id": "P2-SPL-004",
+      "task": "P2.3c",
+      "edges_added": "centered tier-2 cosine >= 0.87 over all 6,000 images (train-train, train-test, test-test)",
+      "split_group_unchanged": true,
+      "split_group_sha256": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+      "n_tier2_edges_all": 1389,
+      "n_tier2_edges_train_test": 396,
+      "all_tier2_edges_share_group": true,
+      "before": {
+        "largest_group_images": 22,
+        "largest_group_pool_images": 19,
+        "largest_group_test_images": 3,
+        "n_groups": 3269,
+        "n_non_singleton_groups": 1310,
+        "test_images_linked_to_train": {
+          "n": 687,
+          "denominator": 1000,
+          "pct": 68.7,
+          "per_class": {
+            "gl": {
+              "n": 107,
+              "denominator": 254,
+              "pct": 42.125984251968504
+            },
+            "me": {
+              "n": 282,
+              "denominator": 306,
+              "pct": 92.15686274509804
+            },
+            "pi": {
+              "n": 279,
+              "denominator": 300,
+              "pct": 93.0
+            },
+            "no": {
+              "n": 19,
+              "denominator": 140,
+              "pct": 13.571428571428571
+            }
+          }
+        }
+      },
+      "after": {
+        "largest_group_images": 57,
+        "largest_group_pool_images": 47,
+        "largest_group_test_images": 10,
+        "n_groups": 3072,
+        "n_non_singleton_groups": 1342,
+        "test_images_linked_to_train": {
+          "n": 703,
+          "denominator": 1000,
+          "pct": 70.3,
+          "per_class": {
+            "gl": {
+              "n": 108,
+              "denominator": 254,
+              "pct": 42.51968503937008
+            },
+            "me": {
+              "n": 282,
+              "denominator": 306,
+              "pct": 92.15686274509804
+            },
+            "pi": {
+              "n": 279,
+              "denominator": 300,
+              "pct": 93.0
+            },
+            "no": {
+              "n": 34,
+              "denominator": 140,
+              "pct": 24.285714285714285
+            }
+          }
+        }
+      },
+      "clean_t2_test_images_before": 313,
+      "clean_t2_test_images_after": 297,
+      "clean_t2_per_class_after": {
+        "gl": 146,
+        "me": 24,
+        "pi": 21,
+        "no": 106
+      },
+      "clean_t2_note": "official-test images whose split_group_all contains no official-train image (excluded/dropped train images count: they are bridges)",
+      "centering_rows": 4994,
+      "n_test": 1000
+    },
+    "split_group_all_tier2_provenance": {
+      "run_id": "P2-SPL-004",
+      "timestamp": "2026-11-25T16:58:54+02:00",
+      "git_hash": "3082df2",
+      "git_dirty": true,
+      "seed": 42,
+      "env": {
+        "python": "3.11.18",
+        "torch": "2.15.0+cu132",
+        "cuda": "13.2",
+        "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+      }
     }
   },
   "artifacts": [
