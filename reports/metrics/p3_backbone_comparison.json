@@ -2,151 +2,23 @@
   "run_id": "P3-REP-002",
   "phase": 3,
   "task": "REP",
-  "timestamp": "2026-11-26T19:17:47+02:00",
-  "git_hash": "b033f21",
+  "timestamp": "2026-11-26T19:44:31+02:00",
+  "git_hash": "c7f9101",
   "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
-      "raw_dir": "data/raw/brisc2025",
-      "processed_dir": "data/processed",
-      "manifest_csv": "data/processed/manifest.csv",
-      "metadata_parquet": "data/processed/metadata.parquet",
-      "metrics_dir": "reports/metrics"
+      "manifest_csv": "data/processed/manifest.csv"
     },
-    "standardize": {
-      "threshold": 20,
-      "morph_kernel": 5,
-      "crop_margin": 5,
-      "fallback_contour_frac": 0.05,
-      "out_size": 256,
-      "mask_binarize": 127,
-      "noop_box_frac": 0.95,
-      "workers": 8,
-      "out_images": "data/processed/crops/images",
-      "out_masks": "data/processed/crops/masks",
-      "idempotence_sample": 20,
-      "low_brain_frac": 0.2,
-      "figures_dir": "reports/figures",
-      "fig_dpi": 150,
-      "zero_background": {
-        "enabled": true,
-        "dilation_px": 10,
-        "candidates": [
-          5,
-          10,
-          15
-        ],
-        "out_images": "data/processed/crops_z/images"
-      }
-    },
-    "data": {
-      "image_variant": "zeroed",
-      "variants": {
-        "zeroed": "processed_z_path",
-        "processed": "processed_path"
-      },
-      "class_order": [
-        "gl",
-        "me",
-        "pi",
-        "no"
-      ],
-      "plane_order": [
-        "ax",
-        "co",
-        "sa"
-      ],
-      "imagenet": {
-        "mean": [
-          0.485,
-          0.456,
-          0.406
-        ],
-        "std": [
-          0.229,
-          0.224,
-          0.225
-        ]
-      },
-      "augmentation": {
-        "hflip_p": 0.5,
-        "affine": {
-          "rotate": [
-            -15,
-            15
-          ],
-          "scale": [
-            0.9,
-            1.1
-          ],
-          "p": 0.5
-        },
-        "brightness_contrast": {
-          "brightness": 0.2,
-          "contrast": 0.2,
-          "p": 0.5
-        },
-        "extra": []
-      },
-      "augment": {
-        "downscale": {
-          "scale_min": 0.5,
-          "scale_max": 1.0,
-          "p": 0.4
-        }
-      },
-      "resolution_reference": {
-        "counterfactual_target_side_px": 344,
-        "scale_bin_inner_edges_px": [
-          396,
-          456,
-          487
-        ],
-        "counterfactual": {
-          "space": "raw",
-          "target_side": 344,
-          "variants": {
-            "A1": {
-              "jpeg_quality": null
-            },
-            "A2": {
-              "jpeg_quality": 90
-            }
-          }
-        },
-        "provenance": "reports/metrics/p2_resolution_reference.json"
-      },
-      "loader": {
-        "num_workers": 4,
-        "pin_memory": true,
-        "persistent_workers": true
-      }
-    },
-    "task": "tumor4",
-    "run_kind": null,
-    "model": {
-      "name": "efficientnet_b0",
-      "pretrained": true,
-      "dropout": 0.3
-    },
-    "train": {
-      "input_size": 256,
-      "lr": 0.0002,
-      "weight_decay": 0.01,
-      "label_smoothing": 0.05,
-      "batch_size": 32,
-      "epochs": 30,
-      "patience": 5,
-      "warmup_epochs": 1,
-      "imbalance": "none",
-      "num_workers": 6,
-      "train_fraction": 1.0
-    },
-    "aug": {
-      "enabled": true,
-      "downscale": true
-    }
+    "comparison": "backbone",
+    "run_ids": [
+      "P3-CLS-005",
+      "P3-CLS-006"
+    ],
+    "rule": "d = F1_R50 - F1_B0 (fold-0 val macro-F1, argmax). If |d| <= 0.005 -> the model with fewer parameters. Else -> the higher macro-F1. (D-010)",
+    "tie_margin": 0.005,
+    "decision_rule": "argmax",
+    "fold": 0
   },
   "seed": 42,
   "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
@@ -416,5 +288,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "3af5601a3fe37b01bac49a81f7b435f01f5b9235749b894e64c401c06b902f6d"
+  "code_hash": "b73b7b316d0db36253ca105bf9b28c532479a2f3b09a8185857a950fcc4bc9a1"
 }

@@ -63,10 +63,10 @@ not a pipeline action.
 ## Step 7 — Over/underfitting
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
-| Train/test gap | Train vs val gap (test never used for this) per model | `p3_train_val_gap.json/.png`; `p4_train_val_gap.json/.png` | P3, P4 | Planned |
+| Train/test gap | Train vs val gap (test never used for this) per model | `p3_train_val_gap.json/.png`; `p4_train_val_gap.json/.png` | P3, P4 | P3 part (`p3_train_val_gap.json/.png`): Done (P3.4 c7f9101); P4 part: Planned |
 | Cross-validation | Grouped 5-fold CV of the chosen recipe | `p3_cv5_<model>.json` | P3 | Planned |
-| Learning curves | Epoch curves; training-size curve (10/25/50/100%) | `p3_learning_curve_epochs.png`, `p3_learning_curve_size.png`, `p4_learning_curve_epochs.png` | P3, P4 | Planned |
-| Regularization (L1/L2, dropout, pruning) | L2 = weight decay; dropout before head; augmentation; early stopping; label smoothing. "Pruning" (trees) → early stopping as the neural-net analogue, stated | `p3_regularization_ablation.json` (aug vs no-aug at minimum) | P3 | Planned |
+| Learning curves | Epoch curves; training-size curve (10/25/50/100%) | `p3_learning_curve_epochs.png`, `p3_learning_curve_size.png`, `p4_learning_curve_epochs.png` | P3, P4 | P3 part (`p3_learning_curve_epochs.png`, `p3_learning_curve_size.png`): Done (P3.4 c7f9101); P4 part: Planned |
+| Regularization (L1/L2, dropout, pruning) | L2 = weight decay; dropout before head; augmentation; early stopping; label smoothing. "Pruning" (trees) → early stopping as the neural-net analogue, stated | `p3_regularization_ablation.json` (aug vs no-aug at minimum) | P3 | Done (P3.4 c7f9101) |
 | Add complexity if underfitting | Baseline ladder → small CNN → B0 → R50 | `p3_baseline_vs_final.json` | P3 | Planned (fold-0 val ladder `p3_baselines.json`: Done, P3.2 b1b76ca; backbones pending) |
 
 ## Step 8 — Metrics

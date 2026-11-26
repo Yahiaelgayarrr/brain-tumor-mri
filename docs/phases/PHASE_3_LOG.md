@@ -220,3 +220,174 @@ Class weights come from the 3,136 training-fold rows only. Sampler mean counts p
 - Rubric-map hash b033f21 is the code commit that produced the numbers.
 - Step 6 of the task (writing P3.4 code during training) was not done: new files in `src/` or `tests/` would have made later runs `git_dirty`. The ablation switches and the grouped-subsampling test already exist from P3.1.
 - The palette is Okabe-Ito (as in earlier phases); the dataviz validator script was not run because Node is not installed.
+
+## 2026-11-26 — P3.4 Ablations, Downscale rule with val counterfactual, learning curves, train–val gap
+
+**Decisions:** D-004 (+A12), D-010 (+A12), D-012, D-017, D-018. Fold-0 val only; no internal-test or official image was opened, no `--final` run, test-set log unchanged.
+Code committed before the first launch (c7f9101); every run, evaluation and report JSON of this task has `git_dirty` = False. One GPU job at a time.
+
+### What was done
+- Step 0 fix: `p3_backbone_comparison.json` and `p3_imbalance_comparison.json` regenerated without retraining. Their `config` field now holds the comparison inputs (run IDs, rule, margin, decision rule) instead of the `cls_base` training config. `comparison_report` asserted that `metrics` is identical to the previous file (also compared against git HEAD).
+- Ablation runs P3-CLS-009 (no augmentation) and P3-CLS-010 (no Downscale); training-size runs P3-CLS-011/012/013. Each differs from P3-CLS-006 only in the switch (config diffs are stored in the report JSONs: `aug.enabled`, `aug.downscale`, `train.train_fraction`).
+- `eval --split val --counterfactual` for P3-CLS-006, P3-CLS-010, P3-CLS-009. For P3-CLS-006 the re-evaluation reproduced the saved logits (max difference 0); its `_val.json` differs from the committed one only by the added `counterfactual` block.
+- New code: `selection.choose_downscale`, `eval/ablation_report.py`, `per_scale_bin` blocks in the counterfactual summary.
+
+### Downscale rule (pre-registered)
+- Rule: cost = F1_noDS - F1_DS (fold-0 val macro-F1, argmax). If cost > 0.010 -> drop Downscale; else keep it. (D-010 A12, PHASE_3_BRIEF item 5b)
+- Numbers: F1 with Downscale 0.9639 (P3-CLS-006), without 0.9669 (P3-CLS-010), cost +0.0030, margin 0.010 (`reports/metrics/p3_downscale_ablation.json`).
+- **Decision: keep Downscale** (cost <= 0.010 -> keep Downscale).
+- **FINAL RECIPE:** ResNet50, imbalance none, augmentation on, Downscale on. **Final-recipe fold-0 run: P3-CLS-006.**
+
+### What the counterfactual says (same JSON)
+- A1 non-identity flip rate / ΔP(no): Downscale on 0.0000 [0.0000, 0.0000] / 0.0012 [0.0008, 0.0017]; no Downscale 0.0000 [0.0000, 0.0000] / 0.0016 [0.0008, 0.0027]; no augmentation 0.0067 [0.0015, 0.0144] / 0.0136 [0.0099, 0.0182].
+- No escalation: the largest flip rate of any run, variant or subgroup is 0.0339 (A1.non_identity.per_scale_bin.Q1), threshold 0.20.
+- **Finding:** this test shows no measurable benefit of Downscale itself: with and without it the model flips no image and the ΔP(no) intervals overlap. The model without any augmentation is more sensitive to the resolution change. So some part of the rest of the augmentation is enough on fold-0 val; this ablation does not show which part (a possible, untested reason: the random rescaling in the affine transform also resamples the image).
+- Limits: one fold, one seed, and only the resolution part of the shortcut is simulated. The internal-test counterfactual (P3 final evaluation) remains mandatory.
+
+### Regularization ablation (`reports/metrics/p3_regularization_ablation.json`)
+- Without augmentation val macro-F1 changes by -0.0065 (the 95% intervals overlap), the train−val gap is 0.0425 vs 0.0358, and val loss 0.3309 vs 0.2931.
+- Both arms keep weight decay, dropout, label smoothing and early stopping; the ablation isolates augmentation only. No selection is made from it.
+
+### Learning curves and gap
+- Val macro-F1 rises with training size: 314 images 0.8685, 782 images 0.9314, 1566 images 0.9454, 3136 images 0.9639 (`reports/metrics/p3_learning_curve.json`). The train−val gap falls from 0.1315 to 0.0358.
+- Reading: the pretrained CNN fits its training rows almost perfectly at every size, so it is not underfitting; the gap is a variance problem that more data reduces. The curve is still rising at the last point, but neighbouring intervals overlap.
+- Caveat: the 10% run (P3-CLS-011) did not stop early; its best epoch is 30 of 30, with 9 steps per epoch. It may be under-trained, so the 10% point is possibly pessimistic. The recipe was not changed.
+
+### Figure captions
+- `reports/figures/p3_counterfactual_val.png` — *Caption:* flip rate to "no tumor" and mean change in P(no tumor) on non-identity fold-0 val tumor images when the crop is reduced to the no-tumor median resolution (A1) and also JPEG-compressed (A2), for Downscale on, no Downscale and no augmentation, per true class, with 95% cluster-bootstrap CIs.
+- `reports/figures/p3_learning_curve_size.png` — *Caption:* macro-F1 against the number of fold-0 training images (log scale): training subset (no augmentation) and fold-0 validation with its 95% CI band.
+- `reports/figures/p3_learning_curve_epochs.png` — *Caption:* loss and macro-F1 per epoch of the final-recipe run P3-CLS-006; the train curves are measured on augmented batches while the weights are still changing; vertical lines mark the best and the early-stop epoch.
+- `reports/figures/p3_train_val_gap.png` — *Caption:* train (eval mode, no augmentation) and validation macro-F1 of every fold-0 run, ladder first, with the gap; 1-epoch smoke runs are left out.
+
+### Checks
+- Every history is finite; every selection and report number equals the run's `_val.json` value; macro-F1 recomputed with scikit-learn from each CNN prediction parquet matches.
+- Subsets: for each size run the subset rebuilt from its config is inside fold-0 train, splits no `split_group`, holds every class, and has the run's class counts (`metrics.points[].subset_checks`).
+- Red flag (L8): no run reached val accuracy ≥ 0.99, so no LEAKAGE CHECK paragraph.
+
+### Local choices
+- Report run IDs P3-REP-004 (Downscale), 005 (regularization), 006 (learning curves), 007 (gap).
+- The flip-rate escalation check covers every reported block (overall, per class, per scale bin; A1 and A2; non-identity and all).
+- The gap table includes both variants of each baseline rung (marked), not only the ladder row.
+- The training-size runs keep the same epoch limit and patience as the full run.
+
+<!-- p3-4:begin -->
+### Ablation runs — `reports/metrics/p3_downscale_ablation.json`
+| quantity | Downscale on | no Downscale | no augmentation |
+|---|---|---|---|
+| run ID | P3-CLS-006 | P3-CLS-010 | P3-CLS-009 |
+| val macro-F1 [95% CI] | 0.9639 [0.9417, 0.9815] | 0.9669 [0.9378, 0.9862] | 0.9575 [0.9297, 0.9777] |
+| tumor sensitivity [95% CI] | 0.9984 [0.9941, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9952 [0.9887, 1.0000] |
+| tumor specificity [95% CI] | 0.9812 [0.9381, 1.0000] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] |
+| ECE (uncalibrated) | 0.0327 | 0.0301 | 0.0406 |
+
+**Rule:** cost = F1_noDS - F1_DS (fold-0 val macro-F1, argmax). If cost > 0.010 -> drop Downscale; else keep it. (D-010 A12, PHASE_3_BRIEF item 5b)
+**Triggered:** cost = 0.9669 − 0.9639 = +0.0030; cost <= 0.010 -> keep Downscale. **Decision: keep Downscale.** Final-recipe fold-0 run: **P3-CLS-006** (resnet50, imbalance none, aug {'enabled': True, 'downscale': True}).
+
+### Resolution counterfactual, fold-0 val tumor images (argmax) — same JSON, `metrics.runs.*.counterfactual`
+| run | variant | images | n | flip rate [95% CI] | ΔP(no) [95% CI] |
+|---|---|---|---|---|---|
+| Downscale on | A1 | non_identity | 595 | 0.0000 [0.0000, 0.0000] | 0.0012 [0.0008, 0.0017] |
+| Downscale on | A1 | all | 624 | 0.0000 [0.0000, 0.0000] | 0.0012 [0.0008, 0.0017] |
+| Downscale on | A2 | non_identity | 595 | 0.0000 [0.0000, 0.0000] | 0.0013 [0.0006, 0.0020] |
+| Downscale on | A2 | all | 624 | 0.0000 [0.0000, 0.0000] | 0.0012 [0.0006, 0.0019] |
+| no Downscale | A1 | non_identity | 595 | 0.0000 [0.0000, 0.0000] | 0.0016 [0.0008, 0.0027] |
+| no Downscale | A1 | all | 624 | 0.0000 [0.0000, 0.0000] | 0.0016 [0.0008, 0.0026] |
+| no Downscale | A2 | non_identity | 595 | 0.0000 [0.0000, 0.0000] | 0.0024 [0.0014, 0.0035] |
+| no Downscale | A2 | all | 624 | 0.0000 [0.0000, 0.0000] | 0.0023 [0.0014, 0.0034] |
+| no augmentation | A1 | non_identity | 595 | 0.0067 [0.0015, 0.0144] | 0.0136 [0.0099, 0.0182] |
+| no augmentation | A1 | all | 624 | 0.0064 [0.0015, 0.0133] | 0.0130 [0.0092, 0.0178] |
+| no augmentation | A2 | non_identity | 595 | 0.0067 [0.0015, 0.0144] | 0.0150 [0.0107, 0.0202] |
+| no augmentation | A2 | all | 624 | 0.0064 [0.0015, 0.0133] | 0.0143 [0.0099, 0.0196] |
+
+**Per class** (non-identity images; flip rate / ΔP(no), n)
+| run | variant | group | n | flip rate [95% CI] | ΔP(no) [95% CI] |
+|---|---|---|---|---|---|
+| Downscale on | A1 | gl | 176 | 0.0000 [0.0000, 0.0000] | 0.0018 [0.0011, 0.0027] |
+| Downscale on | A1 | me | 192 | 0.0000 [0.0000, 0.0000] | 0.0016 [0.0007, 0.0024] |
+| Downscale on | A1 | pi | 227 | 0.0000 [0.0000, 0.0000] | 0.0005 [-0.0001, 0.0013] |
+| Downscale on | A2 | gl | 176 | 0.0000 [0.0000, 0.0000] | 0.0025 [0.0017, 0.0036] |
+| Downscale on | A2 | me | 192 | 0.0000 [0.0000, 0.0000] | 0.0009 [-0.0008, 0.0022] |
+| Downscale on | A2 | pi | 227 | 0.0000 [0.0000, 0.0000] | 0.0007 [0.0001, 0.0013] |
+| no Downscale | A1 | gl | 176 | 0.0000 [0.0000, 0.0000] | 0.0038 [0.0015, 0.0062] |
+| no Downscale | A1 | me | 192 | 0.0000 [0.0000, 0.0000] | 0.0007 [0.0002, 0.0012] |
+| no Downscale | A1 | pi | 227 | 0.0000 [0.0000, 0.0000] | 0.0008 [0.0003, 0.0014] |
+| no Downscale | A2 | gl | 176 | 0.0000 [0.0000, 0.0000] | 0.0046 [0.0024, 0.0070] |
+| no Downscale | A2 | me | 192 | 0.0000 [0.0000, 0.0000] | 0.0017 [0.0006, 0.0034] |
+| no Downscale | A2 | pi | 227 | 0.0000 [0.0000, 0.0000] | 0.0012 [0.0005, 0.0021] |
+| no augmentation | A1 | gl | 176 | 0.0000 [0.0000, 0.0000] | 0.0092 [0.0050, 0.0149] |
+| no augmentation | A1 | me | 192 | 0.0209 [0.0049, 0.0426] | 0.0253 [0.0153, 0.0361] |
+| no augmentation | A1 | pi | 227 | 0.0000 [0.0000, 0.0000] | 0.0071 [0.0049, 0.0100] |
+| no augmentation | A2 | gl | 176 | 0.0000 [0.0000, 0.0000] | 0.0112 [0.0053, 0.0187] |
+| no augmentation | A2 | me | 192 | 0.0209 [0.0049, 0.0426] | 0.0274 [0.0168, 0.0395] |
+| no augmentation | A2 | pi | 227 | 0.0000 [0.0000, 0.0000] | 0.0075 [0.0051, 0.0103] |
+
+**Per original-scale bin** (non-identity images; flip rate / ΔP(no), n)
+| run | variant | group | n | flip rate [95% CI] | ΔP(no) [95% CI] |
+|---|---|---|---|---|---|
+| Downscale on | A1 | Q1 | 59 | 0.0000 [0.0000, 0.0000] | 0.0024 [0.0004, 0.0043] |
+| Downscale on | A1 | Q2 | 147 | 0.0000 [0.0000, 0.0000] | 0.0016 [0.0007, 0.0025] |
+| Downscale on | A1 | Q3 | 189 | 0.0000 [0.0000, 0.0000] | 0.0010 [0.0004, 0.0018] |
+| Downscale on | A1 | Q4 | 200 | 0.0000 [0.0000, 0.0000] | 0.0009 [0.0003, 0.0017] |
+| Downscale on | A2 | Q1 | 59 | 0.0000 [0.0000, 0.0000] | 0.0009 [-0.0056, 0.0060] |
+| Downscale on | A2 | Q2 | 147 | 0.0000 [0.0000, 0.0000] | 0.0019 [0.0011, 0.0029] |
+| Downscale on | A2 | Q3 | 189 | 0.0000 [0.0000, 0.0000] | 0.0008 [0.0004, 0.0014] |
+| Downscale on | A2 | Q4 | 200 | 0.0000 [0.0000, 0.0000] | 0.0014 [0.0006, 0.0023] |
+| no Downscale | A1 | Q1 | 59 | 0.0000 [0.0000, 0.0000] | 0.0054 [0.0005, 0.0103] |
+| no Downscale | A1 | Q2 | 147 | 0.0000 [0.0000, 0.0000] | 0.0017 [0.0007, 0.0030] |
+| no Downscale | A1 | Q3 | 189 | 0.0000 [0.0000, 0.0000] | 0.0011 [0.0005, 0.0017] |
+| no Downscale | A1 | Q4 | 200 | 0.0000 [0.0000, 0.0000] | 0.0010 [0.0003, 0.0016] |
+| no Downscale | A2 | Q1 | 59 | 0.0000 [0.0000, 0.0000] | 0.0053 [0.0006, 0.0101] |
+| no Downscale | A2 | Q2 | 147 | 0.0000 [0.0000, 0.0000] | 0.0026 [0.0013, 0.0040] |
+| no Downscale | A2 | Q3 | 189 | 0.0000 [0.0000, 0.0000] | 0.0014 [0.0008, 0.0022] |
+| no Downscale | A2 | Q4 | 200 | 0.0000 [0.0000, 0.0000] | 0.0022 [0.0009, 0.0041] |
+| no augmentation | A1 | Q1 | 59 | 0.0339 [0.0000, 0.0930] | 0.0281 [0.0107, 0.0556] |
+| no augmentation | A1 | Q2 | 147 | 0.0068 [0.0000, 0.0219] | 0.0187 [0.0097, 0.0313] |
+| no augmentation | A1 | Q3 | 189 | 0.0000 [0.0000, 0.0000] | 0.0085 [0.0051, 0.0125] |
+| no augmentation | A1 | Q4 | 200 | 0.0050 [0.0000, 0.0179] | 0.0105 [0.0053, 0.0178] |
+| no augmentation | A2 | Q1 | 59 | 0.0339 [0.0000, 0.0930] | 0.0240 [0.0092, 0.0482] |
+| no augmentation | A2 | Q2 | 147 | 0.0068 [0.0000, 0.0219] | 0.0224 [0.0114, 0.0360] |
+| no augmentation | A2 | Q3 | 189 | 0.0000 [0.0000, 0.0000] | 0.0086 [0.0052, 0.0135] |
+| no augmentation | A2 | Q4 | 200 | 0.0050 [0.0000, 0.0179] | 0.0129 [0.0066, 0.0219] |
+
+Largest flip rate of any run / variant / subgroup: 0.0339 (A1.non_identity.per_scale_bin.Q1); escalation threshold 0.20; escalate: False.
+
+### Regularization ablation — `reports/metrics/p3_regularization_ablation.json`
+| quantity | final recipe | no augmentation |
+|---|---|---|
+| run ID | P3-CLS-006 | P3-CLS-009 |
+| val macro-F1 [95% CI] | 0.9639 [0.9417, 0.9815] | 0.9575 [0.9297, 0.9777] |
+| train macro-F1 (eval mode, no aug) | 0.9997 | 1.0000 |
+| train − val | 0.0358 | 0.0425 |
+| val loss (best epoch) | 0.2931 | 0.3309 |
+| best / early-stop epoch | 9 / 14 | 16 / 21 |
+
+no-aug − final = -0.0065 (escalate if > 0.010: False). No selection is made from this ablation.
+
+### Training-size curve — `reports/metrics/p3_learning_curve.json`
+| fraction | run ID | n_train | gl / me / pi / no | steps/epoch | val macro-F1 [95% CI] | train macro-F1 | gap | best / stop epoch |
+|---|---|---|---|---|---|---|---|---|
+| 0.10 | P3-CLS-011 | 314 | 75 / 83 / 92 / 64 | 9 | 0.8685 [0.8201, 0.9034] | 1.0000 | 0.1315 | 30 / None |
+| 0.25 | P3-CLS-012 | 782 | 184 / 208 / 230 / 160 | 24 | 0.9314 [0.8977, 0.9576] | 1.0000 | 0.0686 | 21 / 26 |
+| 0.50 | P3-CLS-013 | 1566 | 367 / 417 / 461 / 321 | 48 | 0.9454 [0.9148, 0.9669] | 0.9994 | 0.0540 | 11 / 16 |
+| 1.00 | P3-CLS-006 | 3136 | 734 / 837 / 923 / 642 | 98 | 0.9639 [0.9417, 0.9815] | 0.9997 | 0.0358 | 9 / 14 |
+
+### Train–validation gap, all fold-0 runs — `reports/metrics/p3_train_val_gap.json`
+| group | model | run ID | n_train | train macro-F1 | val macro-F1 | gap |
+|---|---|---|---|---|---|---|
+| ladder | majority: majority | P3-BAS-001 | 3136 | 0.1137 | 0.1138 | -0.0001 |
+| ladder | scale-only probe: scale_lr (variant) | P3-BAS-002 | 3136 | 0.4810 | 0.4583 | +0.0227 |
+| ladder | scale-only probe: scale_hgb | P3-BAS-003 | 3136 | 0.6104 | 0.5424 | +0.0679 |
+| ladder | 8x8 thumbnail probe: thumb8_lr (variant) | P3-BAS-004 | 3136 | 0.7774 | 0.7336 | +0.0438 |
+| ladder | 8x8 thumbnail probe: thumb8_hgb | P3-BAS-005 | 3136 | 1.0000 | 0.8305 | +0.1695 |
+| ladder | logistic regression 32x32: logreg32 | P3-BAS-006 | 3136 | 1.0000 | 0.7431 | +0.2569 |
+| ladder | small CNN: small_cnn | P3-BAS-007 | 3136 | 0.9044 | 0.8674 | +0.0370 |
+| backbone | efficientnet_b0, base recipe | P3-CLS-005 | 3136 | 1.0000 | 0.9550 | +0.0450 |
+| backbone | resnet50, base recipe | P3-CLS-006 | 3136 | 0.9997 | 0.9639 | +0.0358 |
+| imbalance | resnet50, class_weighted_ce | P3-CLS-007 | 3136 | 0.9987 | 0.9680 | +0.0307 |
+| imbalance | resnet50, weighted_sampler | P3-CLS-008 | 3136 | 0.9988 | 0.9650 | +0.0337 |
+| ablation | resnet50, no augmentation | P3-CLS-009 | 3136 | 1.0000 | 0.9575 | +0.0425 |
+| ablation | resnet50, no Downscale | P3-CLS-010 | 3136 | 0.9994 | 0.9669 | +0.0325 |
+| training size | resnet50, 10% of train | P3-CLS-011 | 314 | 1.0000 | 0.8685 | +0.1315 |
+| training size | resnet50, 25% of train | P3-CLS-012 | 782 | 1.0000 | 0.9314 | +0.0686 |
+| training size | resnet50, 50% of train | P3-CLS-013 | 1566 | 0.9994 | 0.9454 | +0.0540 |
+<!-- p3-4:end -->

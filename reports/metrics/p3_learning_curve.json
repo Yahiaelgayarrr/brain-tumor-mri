@@ -1,0 +1,306 @@
+{
+  "run_id": "P3-REP-006",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T20:00:22+02:00",
+  "git_hash": "c7f9101",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "learning_curve",
+    "run_ids": [
+      "P3-CLS-011",
+      "P3-CLS-012",
+      "P3-CLS-013",
+      "P3-CLS-006"
+    ],
+    "fractions": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "decision_rule": "argmax",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "fold": 0,
+    "decision_rule": "argmax",
+    "final_recipe_fold0_run_id": "P3-CLS-006",
+    "points": [
+      {
+        "fraction": 0.1,
+        "fraction_actual": 0.10012755102040816,
+        "run_id": "P3-CLS-011",
+        "val_json": "reports/metrics/P3-CLS-011_val.json",
+        "n_train": 314,
+        "train_class_counts": {
+          "gl": 75,
+          "me": 83,
+          "pi": 92,
+          "no": 64
+        },
+        "steps_per_epoch": 9,
+        "val_macro_f1": 0.868462482579373,
+        "val_macro_f1_ci95": {
+          "point": 0.868462482579373,
+          "lo": 0.8200937095861901,
+          "hi": 0.9033967612276333,
+          "n_degenerate": 0
+        },
+        "train_eval_no_aug_macro_f1": 1.0,
+        "train_minus_val_macro_f1": 0.13153751742062703,
+        "best_epoch": 30,
+        "early_stop_epoch": null,
+        "epochs_run": 30,
+        "subset_checks": {
+          "subset_of_fold0_train": true,
+          "no_group_split": true,
+          "every_class_present": true,
+          "n_matches_run": true,
+          "class_counts_match_run": true,
+          "n_groups": 192
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "c7f9101",
+            "c7f9101"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        }
+      },
+      {
+        "fraction": 0.25,
+        "fraction_actual": 0.2493622448979592,
+        "run_id": "P3-CLS-012",
+        "val_json": "reports/metrics/P3-CLS-012_val.json",
+        "n_train": 782,
+        "train_class_counts": {
+          "gl": 184,
+          "me": 208,
+          "pi": 230,
+          "no": 160
+        },
+        "steps_per_epoch": 24,
+        "val_macro_f1": 0.9313678114289083,
+        "val_macro_f1_ci95": {
+          "point": 0.9313678114289083,
+          "lo": 0.8977347743517399,
+          "hi": 0.9576206906991824,
+          "n_degenerate": 0
+        },
+        "train_eval_no_aug_macro_f1": 1.0,
+        "train_minus_val_macro_f1": 0.06863218857109166,
+        "best_epoch": 21,
+        "early_stop_epoch": 26,
+        "epochs_run": 26,
+        "subset_checks": {
+          "subset_of_fold0_train": true,
+          "no_group_split": true,
+          "every_class_present": true,
+          "n_matches_run": true,
+          "class_counts_match_run": true,
+          "n_groups": 485
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "c7f9101",
+            "c7f9101"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        }
+      },
+      {
+        "fraction": 0.5,
+        "fraction_actual": 0.49936224489795916,
+        "run_id": "P3-CLS-013",
+        "val_json": "reports/metrics/P3-CLS-013_val.json",
+        "n_train": 1566,
+        "train_class_counts": {
+          "gl": 367,
+          "me": 417,
+          "pi": 461,
+          "no": 321
+        },
+        "steps_per_epoch": 48,
+        "val_macro_f1": 0.9453798302071109,
+        "val_macro_f1_ci95": {
+          "point": 0.9453798302071109,
+          "lo": 0.9148113597114405,
+          "hi": 0.9668798090169162,
+          "n_degenerate": 0
+        },
+        "train_eval_no_aug_macro_f1": 0.9993595346823406,
+        "train_minus_val_macro_f1": 0.053979704475229706,
+        "best_epoch": 11,
+        "early_stop_epoch": 16,
+        "epochs_run": 16,
+        "subset_checks": {
+          "subset_of_fold0_train": true,
+          "no_group_split": true,
+          "every_class_present": true,
+          "n_matches_run": true,
+          "class_counts_match_run": true,
+          "n_groups": 940
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "c7f9101",
+            "c7f9101"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        }
+      },
+      {
+        "fraction": 1.0,
+        "fraction_actual": 1.0,
+        "run_id": "P3-CLS-006",
+        "val_json": "reports/metrics/P3-CLS-006_val.json",
+        "n_train": 3136,
+        "train_class_counts": {
+          "gl": 734,
+          "me": 837,
+          "pi": 923,
+          "no": 642
+        },
+        "steps_per_epoch": 98,
+        "val_macro_f1": 0.9639158561685485,
+        "val_macro_f1_ci95": {
+          "point": 0.9639158561685485,
+          "lo": 0.9417068240129203,
+          "hi": 0.9814647140398215,
+          "n_degenerate": 0
+        },
+        "train_eval_no_aug_macro_f1": 0.9996803304540691,
+        "train_minus_val_macro_f1": 0.03576447428552065,
+        "best_epoch": 9,
+        "early_stop_epoch": 14,
+        "epochs_run": 14,
+        "subset_checks": {
+          "subset_of_fold0_train": true,
+          "no_group_split": true,
+          "every_class_present": true,
+          "n_matches_run": true,
+          "class_counts_match_run": true,
+          "n_groups": 1803
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "b033f21",
+            "c7f9101"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        }
+      }
+    ],
+    "config_diffs": {
+      "P3-CLS-011": {
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-011"
+        ],
+        "train.train_fraction": [
+          1.0,
+          0.1
+        ]
+      },
+      "P3-CLS-012": {
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-012"
+        ],
+        "train.train_fraction": [
+          1.0,
+          0.25
+        ]
+      },
+      "P3-CLS-013": {
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-013"
+        ],
+        "train.train_fraction": [
+          1.0,
+          0.5
+        ]
+      }
+    },
+    "subset_method": "btmri.train.data.subsample_groups: stratified by class, whole split_groups, nested, seed 42",
+    "note": "same epoch limit and patience at every size, so smaller subsets take fewer optimizer steps per epoch"
+  },
+  "artifacts": [
+    "reports/metrics/p3_learning_curve.json",
+    "reports/metrics/P3-CLS-011_val.json",
+    "reports/metrics/P3-CLS-012_val.json",
+    "reports/metrics/P3-CLS-013_val.json",
+    "reports/metrics/P3-CLS-006_val.json",
+    "reports/metrics/P3-CLS-006_history.json",
+    "reports/figures/p3_learning_curve_size.png",
+    "reports/figures/p3_learning_curve_epochs.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "b73b7b316d0db36253ca105bf9b28c532479a2f3b09a8185857a950fcc4bc9a1"
+}

@@ -1,0 +1,151 @@
+{
+  "run_id": "P3-REP-005",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T19:54:03+02:00",
+  "git_hash": "c7f9101",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "regularization_ablation",
+    "run_ids": {
+      "final_recipe": "P3-CLS-006",
+      "no_aug": "P3-CLS-009"
+    },
+    "margin": 0.01,
+    "decision_rule": "argmax",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "fold": 0,
+    "decision_rule": "argmax",
+    "final_recipe": {
+      "run_id": "P3-CLS-006",
+      "val_json": "reports/metrics/P3-CLS-006_val.json",
+      "train_json": "reports/metrics/P3-CLS-006.json",
+      "aug": {
+        "enabled": true,
+        "downscale": true
+      },
+      "val_macro_f1": 0.9639158561685485,
+      "val_macro_f1_ci95": {
+        "point": 0.9639158561685485,
+        "lo": 0.9417068240129203,
+        "hi": 0.9814647140398215,
+        "n_degenerate": 0
+      },
+      "train_eval_no_aug_macro_f1": 0.9996803304540691,
+      "train_minus_val_macro_f1": 0.03576447428552065,
+      "best_epoch": 9,
+      "early_stop_epoch": 14,
+      "epochs_run": 14,
+      "val_loss": 0.2931091785430908,
+      "train_eval_no_aug_loss": 0.20861829817295074,
+      "checks": {
+        "parquet_rows": 784,
+        "macro_f1_recomputed_abs_diff": 0.0,
+        "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+        "history_finite": true,
+        "git_dirty": [
+          false,
+          false
+        ],
+        "git_hash": [
+          "b033f21",
+          "c7f9101"
+        ],
+        "reproduces_saved_val": {
+          "same_rows": true,
+          "max_abs_logit_diff": 0.0
+        },
+        "recipe_out_of_range": [],
+        "red_flag_val_accuracy_ge_99": false
+      }
+    },
+    "no_aug": {
+      "run_id": "P3-CLS-009",
+      "val_json": "reports/metrics/P3-CLS-009_val.json",
+      "train_json": "reports/metrics/P3-CLS-009.json",
+      "aug": {
+        "enabled": false,
+        "downscale": true
+      },
+      "val_macro_f1": 0.9574573113343031,
+      "val_macro_f1_ci95": {
+        "point": 0.9574573113343031,
+        "lo": 0.9296713860921224,
+        "hi": 0.9777115530936887,
+        "n_degenerate": 0
+      },
+      "train_eval_no_aug_macro_f1": 1.0,
+      "train_minus_val_macro_f1": 0.04254268866569688,
+      "best_epoch": 16,
+      "early_stop_epoch": 21,
+      "epochs_run": 21,
+      "val_loss": 0.33091843128204346,
+      "train_eval_no_aug_loss": 0.2038843035697937,
+      "checks": {
+        "parquet_rows": 784,
+        "macro_f1_recomputed_abs_diff": 0.0,
+        "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+        "history_finite": true,
+        "git_dirty": [
+          false,
+          false
+        ],
+        "git_hash": [
+          "c7f9101",
+          "c7f9101"
+        ],
+        "reproduces_saved_val": {
+          "same_rows": true,
+          "max_abs_logit_diff": 0.0
+        },
+        "recipe_out_of_range": [],
+        "red_flag_val_accuracy_ge_99": false
+      }
+    },
+    "no_aug_minus_final_macro_f1": -0.00645854483424535,
+    "regularization_in_both": {
+      "weight_decay_l2": 0.01,
+      "dropout": 0.3,
+      "label_smoothing": 0.05,
+      "early_stopping_patience": 5
+    },
+    "val_loss_definition": "unweighted cross-entropy with the training label smoothing, at the best epoch",
+    "config_diff": {
+      "aug.enabled": [
+        true,
+        false
+      ],
+      "run_id": [
+        "P3-CLS-006",
+        "P3-CLS-009"
+      ]
+    },
+    "selection": "none is made from this ablation",
+    "escalation": {
+      "condition": "no-aug beats the final recipe by > 0.010 val macro-F1",
+      "margin": 0.01,
+      "escalate": false
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p3_regularization_ablation.json",
+    "reports/metrics/P3-CLS-006_val.json",
+    "reports/metrics/P3-CLS-009_val.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "b73b7b316d0db36253ca105bf9b28c532479a2f3b09a8185857a950fcc4bc9a1"
+}
