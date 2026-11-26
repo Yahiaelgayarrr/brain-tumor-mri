@@ -1,0 +1,419 @@
+{
+  "run_id": "P3-REP-009",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T20:56:34+02:00",
+  "git_hash": "2aeb4f6",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "calibration",
+    "run_id_model": "P3-CLS-006",
+    "fold": 0,
+    "n_bins": 15,
+    "n_parts": 5
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "model_run_id": "P3-CLS-006",
+    "fold": 0,
+    "split": "val",
+    "n": 784,
+    "n_split_groups": 449,
+    "temperature": 0.7757658247287939,
+    "fitted_on": "all fold-0 validation rows, minimising the negative log-likelihood",
+    "nll_before": 0.1337827479678606,
+    "nll_after": 0.1204550619245918,
+    "ece_n_bins": 15,
+    "ece_before": 0.03273224065888844,
+    "ece_after": 0.011209677933987465,
+    "ece_after_note": "measured on the rows T was fitted on; see ece_cross_fitted",
+    "bins_before": [
+      {
+        "lo": 0.0,
+        "hi": 0.06666666666666667,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.06666666666666667,
+        "hi": 0.13333333333333333,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.13333333333333333,
+        "hi": 0.2,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.26666666666666666,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.26666666666666666,
+        "hi": 0.3333333333333333,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.3333333333333333,
+        "hi": 0.4,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.4666666666666667,
+        "n": 6,
+        "accuracy": 0.3333333333333333,
+        "confidence": 0.4275269999923938
+      },
+      {
+        "lo": 0.4666666666666667,
+        "hi": 0.5333333333333333,
+        "n": 2,
+        "accuracy": 1.0,
+        "confidence": 0.48802002155522495
+      },
+      {
+        "lo": 0.5333333333333333,
+        "hi": 0.6,
+        "n": 7,
+        "accuracy": 0.5714285714285714,
+        "confidence": 0.575025202413362
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.6666666666666666,
+        "n": 8,
+        "accuracy": 0.5,
+        "confidence": 0.6382264262465868
+      },
+      {
+        "lo": 0.6666666666666666,
+        "hi": 0.7333333333333333,
+        "n": 10,
+        "accuracy": 0.5,
+        "confidence": 0.7090827931982446
+      },
+      {
+        "lo": 0.7333333333333333,
+        "hi": 0.8,
+        "n": 9,
+        "accuracy": 1.0,
+        "confidence": 0.765364354829306
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.8666666666666667,
+        "n": 20,
+        "accuracy": 0.85,
+        "confidence": 0.8398537822935472
+      },
+      {
+        "lo": 0.8666666666666667,
+        "hi": 0.9333333333333333,
+        "n": 73,
+        "accuracy": 0.9178082191780822,
+        "confidence": 0.9093720862365979
+      },
+      {
+        "lo": 0.9333333333333333,
+        "hi": 1.0,
+        "n": 649,
+        "accuracy": 0.9938366718027735,
+        "confidence": 0.9662239505462522
+      }
+    ],
+    "bins_after": [
+      {
+        "lo": 0.0,
+        "hi": 0.06666666666666667,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.06666666666666667,
+        "hi": 0.13333333333333333,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.13333333333333333,
+        "hi": 0.2,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.26666666666666666,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.26666666666666666,
+        "hi": 0.3333333333333333,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.3333333333333333,
+        "hi": 0.4,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.4666666666666667,
+        "n": 3,
+        "accuracy": 0.6666666666666666,
+        "confidence": 0.44454861816090646
+      },
+      {
+        "lo": 0.4666666666666667,
+        "hi": 0.5333333333333333,
+        "n": 4,
+        "accuracy": 0.25,
+        "confidence": 0.499031873789129
+      },
+      {
+        "lo": 0.5333333333333333,
+        "hi": 0.6,
+        "n": 3,
+        "accuracy": 0.6666666666666666,
+        "confidence": 0.5778170467038198
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.6666666666666666,
+        "n": 7,
+        "accuracy": 0.5714285714285714,
+        "confidence": 0.6472013136823379
+      },
+      {
+        "lo": 0.6666666666666666,
+        "hi": 0.7333333333333333,
+        "n": 4,
+        "accuracy": 0.25,
+        "confidence": 0.7064303122012807
+      },
+      {
+        "lo": 0.7333333333333333,
+        "hi": 0.8,
+        "n": 9,
+        "accuracy": 0.5555555555555556,
+        "confidence": 0.7744940856404807
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.8666666666666667,
+        "n": 11,
+        "accuracy": 0.9090909090909091,
+        "confidence": 0.8336378978022779
+      },
+      {
+        "lo": 0.8666666666666667,
+        "hi": 0.9333333333333333,
+        "n": 22,
+        "accuracy": 0.8636363636363636,
+        "confidence": 0.9103186282944535
+      },
+      {
+        "lo": 0.9333333333333333,
+        "hi": 1.0,
+        "n": 721,
+        "accuracy": 0.986130374479889,
+        "confidence": 0.9870676655169003
+      }
+    ],
+    "ece_cross_fitted": 0.013902384602753046,
+    "bins_cross_fitted": [
+      {
+        "lo": 0.0,
+        "hi": 0.06666666666666667,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.06666666666666667,
+        "hi": 0.13333333333333333,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.13333333333333333,
+        "hi": 0.2,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.2,
+        "hi": 0.26666666666666666,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.26666666666666666,
+        "hi": 0.3333333333333333,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.3333333333333333,
+        "hi": 0.4,
+        "n": 0,
+        "accuracy": null,
+        "confidence": null
+      },
+      {
+        "lo": 0.4,
+        "hi": 0.4666666666666667,
+        "n": 3,
+        "accuracy": 0.6666666666666666,
+        "confidence": 0.445768406981124
+      },
+      {
+        "lo": 0.4666666666666667,
+        "hi": 0.5333333333333333,
+        "n": 3,
+        "accuracy": 0.0,
+        "confidence": 0.48695480721565515
+      },
+      {
+        "lo": 0.5333333333333333,
+        "hi": 0.6,
+        "n": 3,
+        "accuracy": 1.0,
+        "confidence": 0.5555907669284535
+      },
+      {
+        "lo": 0.6,
+        "hi": 0.6666666666666666,
+        "n": 8,
+        "accuracy": 0.5,
+        "confidence": 0.6392257436840396
+      },
+      {
+        "lo": 0.6666666666666666,
+        "hi": 0.7333333333333333,
+        "n": 4,
+        "accuracy": 0.25,
+        "confidence": 0.7053414736922694
+      },
+      {
+        "lo": 0.7333333333333333,
+        "hi": 0.8,
+        "n": 9,
+        "accuracy": 0.5555555555555556,
+        "confidence": 0.7751903470894843
+      },
+      {
+        "lo": 0.8,
+        "hi": 0.8666666666666667,
+        "n": 11,
+        "accuracy": 0.9090909090909091,
+        "confidence": 0.8387999994374841
+      },
+      {
+        "lo": 0.8666666666666667,
+        "hi": 0.9333333333333333,
+        "n": 19,
+        "accuracy": 0.8421052631578947,
+        "confidence": 0.907292753985228
+      },
+      {
+        "lo": 0.9333333333333333,
+        "hi": 1.0,
+        "n": 724,
+        "accuracy": 0.9861878453038674,
+        "confidence": 0.9869047449291248
+      }
+    ],
+    "cross_fit": {
+      "method": "GroupKFold(5) over split_group; T fitted on 4 parts, ECE on the pooled held-out parts",
+      "parts": [
+        {
+          "part": 0,
+          "temperature": 0.7601846301376739,
+          "n_fit": 627,
+          "n_held_out": 157,
+          "shared_split_groups": 0
+        },
+        {
+          "part": 1,
+          "temperature": 0.8086627321041244,
+          "n_fit": 627,
+          "n_held_out": 157,
+          "shared_split_groups": 0
+        },
+        {
+          "part": 2,
+          "temperature": 0.7862777520286782,
+          "n_fit": 627,
+          "n_held_out": 157,
+          "shared_split_groups": 0
+        },
+        {
+          "part": 3,
+          "temperature": 0.7273409525189849,
+          "n_fit": 627,
+          "n_held_out": 157,
+          "shared_split_groups": 0
+        },
+        {
+          "part": 4,
+          "temperature": 0.7887982108750097,
+          "n_fit": 628,
+          "n_held_out": 156,
+          "shared_split_groups": 0
+        }
+      ]
+    },
+    "argmax_unchanged": true,
+    "reproduces_checkpoint": {
+      "rows": 784,
+      "max_abs_logit_diff": 0.0,
+      "tolerance": 1e-06,
+      "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f"
+    },
+    "calibration_file": "models/P3-CLS-006/calibration.json"
+  },
+  "artifacts": [
+    "reports/metrics/p3_calibration.json",
+    "reports/predictions/P3-CLS-006_val.parquet",
+    "reports/figures/p3_reliability.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "9328bdb5f45989a9646248eba8be7da87c6c56c587c88e91beae8ab502a75703"
+}

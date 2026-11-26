@@ -1,0 +1,564 @@
+{
+  "run_id": "P3-REP-008",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T20:52:51+02:00",
+  "git_hash": "071699f",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "cross_validation",
+    "run_ids": [
+      "P3-CLS-006",
+      "P3-CLS-014",
+      "P3-CLS-015",
+      "P3-CLS-016",
+      "P3-CLS-017"
+    ],
+    "decision_rule": "argmax",
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "recipe": {
+      "model": "resnet50",
+      "imbalance": "none",
+      "aug": {
+        "enabled": true,
+        "downscale": true
+      }
+    },
+    "decision_rule": "argmax",
+    "n_dev": 3920,
+    "folds": [
+      {
+        "fold": 0,
+        "run_id": "P3-CLS-006",
+        "train_json": "reports/metrics/P3-CLS-006.json",
+        "val_json": "reports/metrics/P3-CLS-006_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "val_macro_f1": 0.9639158561685485,
+        "val_macro_f1_ci95": {
+          "point": 0.9639158561685485,
+          "lo": 0.9417068240129203,
+          "hi": 0.9814647140398215,
+          "n_degenerate": 0
+        },
+        "val_balanced_accuracy": 0.9639036914172783,
+        "val_accuracy": 0.9630102040816326,
+        "f1_gl": 0.96,
+        "f1_me": 0.9359605911330049,
+        "f1_pi": 0.9722814498933902,
+        "f1_no": 0.9874213836477987,
+        "tumor_sensitivity": 0.9983974358974359,
+        "tumor_specificity": 0.98125,
+        "ece": 0.03273224065888844,
+        "best_epoch": 9,
+        "early_stop_epoch": 14,
+        "epochs_run": 14,
+        "train_eval_macro_f1": 0.9996803304540691,
+        "train_minus_val_macro_f1": 0.03576447428552065,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "b033f21",
+            "c7f9101"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false,
+          "train_val_shared_images": 0,
+          "train_val_shared_split_groups": 0,
+          "config_fold_matches": true,
+          "recipe_is_final": true,
+          "val_rows_are_the_fold": true,
+          "counts_match_folds": true,
+          "temperature_is_one": true
+        }
+      },
+      {
+        "fold": 1,
+        "run_id": "P3-CLS-014",
+        "train_json": "reports/metrics/P3-CLS-014.json",
+        "val_json": "reports/metrics/P3-CLS-014_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "val_macro_f1": 0.9825140935254261,
+        "val_macro_f1_ci95": {
+          "point": 0.9825140935254261,
+          "lo": 0.9706712216715382,
+          "hi": 0.9919568299779445,
+          "n_degenerate": 0
+        },
+        "val_balanced_accuracy": 0.9825548926664487,
+        "val_accuracy": 0.9821428571428571,
+        "f1_gl": 0.9701897018970189,
+        "f1_me": 0.9663461538461539,
+        "f1_pi": 0.9935205183585313,
+        "f1_no": 1.0,
+        "tumor_sensitivity": 1.0,
+        "tumor_specificity": 1.0,
+        "ece": 0.04067935318706911,
+        "best_epoch": 7,
+        "early_stop_epoch": 12,
+        "epochs_run": 12,
+        "train_eval_macro_f1": 0.997417590799236,
+        "train_minus_val_macro_f1": 0.014903497273809907,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "071699f",
+            "071699f"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false,
+          "train_val_shared_images": 0,
+          "train_val_shared_split_groups": 0,
+          "config_fold_matches": true,
+          "recipe_is_final": true,
+          "val_rows_are_the_fold": true,
+          "counts_match_folds": true,
+          "temperature_is_one": true
+        }
+      },
+      {
+        "fold": 2,
+        "run_id": "P3-CLS-015",
+        "train_json": "reports/metrics/P3-CLS-015.json",
+        "val_json": "reports/metrics/P3-CLS-015_val.json",
+        "n_train": 3135,
+        "n_val": 785,
+        "val_macro_f1": 0.9766340330099661,
+        "val_macro_f1_ci95": {
+          "point": 0.9766340330099661,
+          "lo": 0.9637253690240601,
+          "hi": 0.9877114408564945,
+          "n_degenerate": 0
+        },
+        "val_balanced_accuracy": 0.9765907481153477,
+        "val_accuracy": 0.975796178343949,
+        "f1_gl": 0.9645776566757494,
+        "f1_me": 0.9571428571428572,
+        "f1_pi": 0.9848156182212582,
+        "f1_no": 1.0,
+        "tumor_sensitivity": 1.0,
+        "tumor_specificity": 1.0,
+        "ece": 0.046449634918365415,
+        "best_epoch": 6,
+        "early_stop_epoch": 11,
+        "epochs_run": 11,
+        "train_eval_macro_f1": 0.99778615186803,
+        "train_minus_val_macro_f1": 0.021152118858063895,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 785,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "071699f",
+            "071699f"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false,
+          "train_val_shared_images": 0,
+          "train_val_shared_split_groups": 0,
+          "config_fold_matches": true,
+          "recipe_is_final": true,
+          "val_rows_are_the_fold": true,
+          "counts_match_folds": true,
+          "temperature_is_one": true
+        }
+      },
+      {
+        "fold": 3,
+        "run_id": "P3-CLS-016",
+        "train_json": "reports/metrics/P3-CLS-016.json",
+        "val_json": "reports/metrics/P3-CLS-016_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "val_macro_f1": 0.9748342971258921,
+        "val_macro_f1_ci95": {
+          "point": 0.9748342971258921,
+          "lo": 0.9616721782828597,
+          "hi": 0.9860692265023704,
+          "n_degenerate": 0
+        },
+        "val_balanced_accuracy": 0.9747021688219122,
+        "val_accuracy": 0.9744897959183674,
+        "f1_gl": 0.9617486338797814,
+        "f1_me": 0.9567307692307693,
+        "f1_pi": 0.9870689655172413,
+        "f1_no": 0.9937888198757764,
+        "tumor_sensitivity": 0.9983948635634029,
+        "tumor_specificity": 0.9937888198757764,
+        "ece": 0.04433281671814092,
+        "best_epoch": 8,
+        "early_stop_epoch": 13,
+        "epochs_run": 13,
+        "train_eval_macro_f1": 0.9987214295248048,
+        "train_minus_val_macro_f1": 0.023887132398912714,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "071699f",
+            "071699f"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false,
+          "train_val_shared_images": 0,
+          "train_val_shared_split_groups": 0,
+          "config_fold_matches": true,
+          "recipe_is_final": true,
+          "val_rows_are_the_fold": true,
+          "counts_match_folds": true,
+          "temperature_is_one": true
+        }
+      },
+      {
+        "fold": 4,
+        "run_id": "P3-CLS-017",
+        "train_json": "reports/metrics/P3-CLS-017.json",
+        "val_json": "reports/metrics/P3-CLS-017_val.json",
+        "n_train": 3137,
+        "n_val": 783,
+        "val_macro_f1": 0.9659624425753458,
+        "val_macro_f1_ci95": {
+          "point": 0.9659624425753458,
+          "lo": 0.9445827994546216,
+          "hi": 0.9816036621997131,
+          "n_degenerate": 0
+        },
+        "val_balanced_accuracy": 0.966158381002805,
+        "val_accuracy": 0.9642401021711366,
+        "f1_gl": 0.9731182795698925,
+        "f1_me": 0.951048951048951,
+        "f1_pi": 0.9555555555555556,
+        "f1_no": 0.9841269841269841,
+        "tumor_sensitivity": 1.0,
+        "tumor_specificity": 0.96875,
+        "ece": 0.03808886928970132,
+        "best_epoch": 28,
+        "early_stop_epoch": null,
+        "epochs_run": 30,
+        "train_eval_macro_f1": 1.0,
+        "train_minus_val_macro_f1": 0.0340375574246542,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 783,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "071699f",
+            "071699f"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false,
+          "train_val_shared_images": 0,
+          "train_val_shared_split_groups": 0,
+          "config_fold_matches": true,
+          "recipe_is_final": true,
+          "val_rows_are_the_fold": true,
+          "counts_match_folds": true,
+          "temperature_is_one": true
+        }
+      }
+    ],
+    "summary_all_5_folds": {
+      "val_macro_f1": {
+        "mean": 0.9727721444810357,
+        "std": 0.007727841070478956,
+        "min": 0.9639158561685485,
+        "max": 0.9825140935254261,
+        "n": 5
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9727819764047585,
+        "std": 0.007687648104069014,
+        "min": 0.9639036914172783,
+        "max": 0.9825548926664487,
+        "n": 5
+      },
+      "val_accuracy": {
+        "mean": 0.9719358275315887,
+        "std": 0.008131719670438358,
+        "min": 0.9630102040816326,
+        "max": 0.9821428571428571,
+        "n": 5
+      },
+      "f1_gl": {
+        "mean": 0.9659268544044884,
+        "std": 0.005574359358942126,
+        "min": 0.96,
+        "max": 0.9731182795698925,
+        "n": 5
+      },
+      "f1_me": {
+        "mean": 0.9534458644803472,
+        "std": 0.011206647555317658,
+        "min": 0.9359605911330049,
+        "max": 0.9663461538461539,
+        "n": 5
+      },
+      "f1_pi": {
+        "mean": 0.9786484215091953,
+        "std": 0.015032780239213802,
+        "min": 0.9555555555555556,
+        "max": 0.9935205183585313,
+        "n": 5
+      },
+      "f1_no": {
+        "mean": 0.9930674375301118,
+        "std": 0.007218913851507056,
+        "min": 0.9841269841269841,
+        "max": 1.0,
+        "n": 5
+      },
+      "tumor_sensitivity": {
+        "mean": 0.9993584598921679,
+        "std": 0.0008784654422815527,
+        "min": 0.9983948635634029,
+        "max": 1.0,
+        "n": 5
+      },
+      "tumor_specificity": {
+        "mean": 0.9887577639751554,
+        "std": 0.013553269018432129,
+        "min": 0.96875,
+        "max": 1.0,
+        "n": 5
+      },
+      "ece": {
+        "mean": 0.04045658295443304,
+        "std": 0.005391266514158522,
+        "min": 0.03273224065888844,
+        "max": 0.046449634918365415,
+        "n": 5
+      },
+      "train_eval_macro_f1": {
+        "mean": 0.998721100529228,
+        "std": 0.001132361760718447,
+        "min": 0.997417590799236,
+        "max": 1.0,
+        "n": 5
+      },
+      "train_minus_val_macro_f1": {
+        "mean": 0.025948956048192272,
+        "std": 0.008818060923759476,
+        "min": 0.014903497273809907,
+        "max": 0.03576447428552065,
+        "n": 5
+      }
+    },
+    "summary_folds_1_to_4": {
+      "val_macro_f1": {
+        "mean": 0.9749862165591575,
+        "std": 0.006851661771666608,
+        "min": 0.9659624425753458,
+        "max": 0.9825140935254261,
+        "n": 4
+      },
+      "val_balanced_accuracy": {
+        "mean": 0.9750015476516284,
+        "std": 0.006779129813610303,
+        "min": 0.966158381002805,
+        "max": 0.9825548926664487,
+        "n": 4
+      },
+      "val_accuracy": {
+        "mean": 0.9741672333940775,
+        "std": 0.007414310863264648,
+        "min": 0.9642401021711366,
+        "max": 0.9821428571428571,
+        "n": 4
+      },
+      "f1_gl": {
+        "mean": 0.9674085680056105,
+        "std": 0.005176370193340033,
+        "min": 0.9617486338797814,
+        "max": 0.9731182795698925,
+        "n": 4
+      },
+      "f1_me": {
+        "mean": 0.9578171828171829,
+        "std": 0.006329489649709203,
+        "min": 0.951048951048951,
+        "max": 0.9663461538461539,
+        "n": 4
+      },
+      "f1_pi": {
+        "mean": 0.9802401644131467,
+        "std": 0.01686480573498553,
+        "min": 0.9555555555555556,
+        "max": 0.9935205183585313,
+        "n": 4
+      },
+      "f1_no": {
+        "mean": 0.9944789510006902,
+        "std": 0.0074967429200829905,
+        "min": 0.9841269841269841,
+        "max": 1.0,
+        "n": 4
+      },
+      "tumor_sensitivity": {
+        "mean": 0.9995987158908507,
+        "std": 0.0008025682182985494,
+        "min": 0.9983948635634029,
+        "max": 1.0,
+        "n": 4
+      },
+      "tumor_specificity": {
+        "mean": 0.9906347049689441,
+        "std": 0.014880706238399988,
+        "min": 0.96875,
+        "max": 1.0,
+        "n": 4
+      },
+      "ece": {
+        "mean": 0.04238766852831919,
+        "std": 0.0037274293480146986,
+        "min": 0.03808886928970132,
+        "max": 0.046449634918365415,
+        "n": 4
+      },
+      "train_eval_macro_f1": {
+        "mean": 0.9984812930480177,
+        "std": 0.0011516394209504254,
+        "min": 0.997417590799236,
+        "max": 1.0,
+        "n": 4
+      },
+      "train_minus_val_macro_f1": {
+        "mean": 0.023495076488860178,
+        "std": 0.00797082797845531,
+        "min": 0.014903497273809907,
+        "max": 0.0340375574246542,
+        "n": 4
+      }
+    },
+    "std_ddof": 1,
+    "note": "Fold 0 was also the selection fold (backbone, imbalance and Downscale choices), so its value is slightly optimistic; folds 1-4 took no part in those choices. In every fold the best epoch was chosen on that fold's own validation images (early stopping), so all five values carry that smaller optimism. The CV measures the stability of the recipe; it is not a test result.",
+    "config_diffs_vs_fold0": {
+      "P3-CLS-014": {
+        "fold": [
+          0,
+          1
+        ],
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-014"
+        ]
+      },
+      "P3-CLS-015": {
+        "fold": [
+          0,
+          2
+        ],
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-015"
+        ]
+      },
+      "P3-CLS-016": {
+        "fold": [
+          0,
+          3
+        ],
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-016"
+        ]
+      },
+      "P3-CLS-017": {
+        "fold": [
+          0,
+          4
+        ],
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-017"
+        ]
+      }
+    },
+    "red_flag_folds": []
+  },
+  "artifacts": [
+    "reports/metrics/p3_cv5_resnet50.json",
+    "reports/metrics/P3-CLS-006_val.json",
+    "reports/metrics/P3-CLS-014_val.json",
+    "reports/metrics/P3-CLS-015_val.json",
+    "reports/metrics/P3-CLS-016_val.json",
+    "reports/metrics/P3-CLS-017_val.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "fd215225212b0f88e3522aca38ca03614e6526f3d06efb8133451cd7ed191278"
+}

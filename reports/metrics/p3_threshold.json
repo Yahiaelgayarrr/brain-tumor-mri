@@ -1,0 +1,4027 @@
+{
+  "run_id": "P3-REP-010",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T20:56:35+02:00",
+  "git_hash": "2aeb4f6",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "threshold",
+    "run_id_model": "P3-CLS-006",
+    "fold": 0,
+    "target_sensitivity": 0.98,
+    "min_specificity": 0.85
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "model_run_id": "P3-CLS-006",
+    "fold": 0,
+    "split": "val",
+    "temperature": 0.7757658247287939,
+    "target_sensitivity": 0.98,
+    "min_specificity": 0.85,
+    "tie_rule": "tumor if P(tumor) >= t; then type = argmax over the tumor classes",
+    "n": 784,
+    "n_tumor": 624,
+    "n_no_tumor": 160,
+    "candidates": {
+      "argmax": {
+        "threshold": null,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.98125,
+        "tp": 623,
+        "fn": 1,
+        "fp": 3,
+        "tn": 157,
+        "ppv": 0.9952076677316294,
+        "npv": 0.9936708860759493,
+        "macro_f1": 0.9639158561685485,
+        "balanced_accuracy": 0.9639036914172783
+      },
+      "t_rule": {
+        "threshold": 0.968970169241228,
+        "sensitivity": 0.9807692307692307,
+        "specificity": 1.0,
+        "tp": 612,
+        "fn": 12,
+        "fp": 0,
+        "tn": 160,
+        "ppv": 1.0,
+        "npv": 0.9302325581395349,
+        "macro_f1": 0.9554707709836718,
+        "balanced_accuracy": 0.9579562790375147
+      },
+      "t_keep": {
+        "threshold": 0.9140039702562897,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 1.0,
+        "tp": 623,
+        "fn": 1,
+        "fp": 0,
+        "tn": 160,
+        "ppv": 1.0,
+        "npv": 0.9937888198757764,
+        "macro_f1": 0.9682171779281896,
+        "balanced_accuracy": 0.9685911914172783
+      },
+      "t_0.5": {
+        "threshold": 0.5,
+        "sensitivity": 1.0,
+        "specificity": 0.98125,
+        "tp": 624,
+        "fn": 0,
+        "fp": 3,
+        "tn": 157,
+        "ppv": 0.9952153110047847,
+        "npv": 1.0,
+        "macro_f1": 0.9653481665177132,
+        "balanced_accuracy": 0.9650998636660821
+      }
+    },
+    "status": "ESCALATE (Sub-Director → Director)",
+    "status_reasons": [
+      "sensitivity at t_rule 0.9808 < sensitivity of argmax 0.9984"
+    ],
+    "sweep": [
+      {
+        "t": 0.0012219681928513637,
+        "sensitivity": 1.0,
+        "specificity": 0.0
+      },
+      {
+        "t": 0.0017646585585905372,
+        "sensitivity": 1.0,
+        "specificity": 0.00625
+      },
+      {
+        "t": 0.002068800986720909,
+        "sensitivity": 1.0,
+        "specificity": 0.0125
+      },
+      {
+        "t": 0.0021822521552827823,
+        "sensitivity": 1.0,
+        "specificity": 0.01875
+      },
+      {
+        "t": 0.0025527245976554314,
+        "sensitivity": 1.0,
+        "specificity": 0.025
+      },
+      {
+        "t": 0.0025930875851721824,
+        "sensitivity": 1.0,
+        "specificity": 0.03125
+      },
+      {
+        "t": 0.002619387331343148,
+        "sensitivity": 1.0,
+        "specificity": 0.0375
+      },
+      {
+        "t": 0.002844239017613659,
+        "sensitivity": 1.0,
+        "specificity": 0.04375
+      },
+      {
+        "t": 0.002956301812297446,
+        "sensitivity": 1.0,
+        "specificity": 0.05
+      },
+      {
+        "t": 0.002977330440260051,
+        "sensitivity": 1.0,
+        "specificity": 0.05625
+      },
+      {
+        "t": 0.00318324621828725,
+        "sensitivity": 1.0,
+        "specificity": 0.0625
+      },
+      {
+        "t": 0.0031896276391065737,
+        "sensitivity": 1.0,
+        "specificity": 0.06875
+      },
+      {
+        "t": 0.0033911478322937727,
+        "sensitivity": 1.0,
+        "specificity": 0.075
+      },
+      {
+        "t": 0.003512018681274376,
+        "sensitivity": 1.0,
+        "specificity": 0.08125
+      },
+      {
+        "t": 0.0035339132196219314,
+        "sensitivity": 1.0,
+        "specificity": 0.0875
+      },
+      {
+        "t": 0.0035487616920153453,
+        "sensitivity": 1.0,
+        "specificity": 0.09375
+      },
+      {
+        "t": 0.0035604191344090763,
+        "sensitivity": 1.0,
+        "specificity": 0.1
+      },
+      {
+        "t": 0.003591007973359983,
+        "sensitivity": 1.0,
+        "specificity": 0.10625
+      },
+      {
+        "t": 0.003635108325935499,
+        "sensitivity": 1.0,
+        "specificity": 0.1125
+      },
+      {
+        "t": 0.0036430548185807377,
+        "sensitivity": 1.0,
+        "specificity": 0.11875
+      },
+      {
+        "t": 0.0037505199141033563,
+        "sensitivity": 1.0,
+        "specificity": 0.125
+      },
+      {
+        "t": 0.0037639722930389308,
+        "sensitivity": 1.0,
+        "specificity": 0.13125
+      },
+      {
+        "t": 0.003839121489811026,
+        "sensitivity": 1.0,
+        "specificity": 0.1375
+      },
+      {
+        "t": 0.0038897281433645237,
+        "sensitivity": 1.0,
+        "specificity": 0.14375
+      },
+      {
+        "t": 0.003973569012155509,
+        "sensitivity": 1.0,
+        "specificity": 0.15
+      },
+      {
+        "t": 0.00402340190271544,
+        "sensitivity": 1.0,
+        "specificity": 0.15625
+      },
+      {
+        "t": 0.00402823652002926,
+        "sensitivity": 1.0,
+        "specificity": 0.1625
+      },
+      {
+        "t": 0.004034862258762928,
+        "sensitivity": 1.0,
+        "specificity": 0.16875
+      },
+      {
+        "t": 0.004064193869726007,
+        "sensitivity": 1.0,
+        "specificity": 0.175
+      },
+      {
+        "t": 0.004071351320854788,
+        "sensitivity": 1.0,
+        "specificity": 0.18125
+      },
+      {
+        "t": 0.004077728593705587,
+        "sensitivity": 1.0,
+        "specificity": 0.1875
+      },
+      {
+        "t": 0.004087517350217507,
+        "sensitivity": 1.0,
+        "specificity": 0.19375
+      },
+      {
+        "t": 0.0042015973852604915,
+        "sensitivity": 1.0,
+        "specificity": 0.2
+      },
+      {
+        "t": 0.004203401880062074,
+        "sensitivity": 1.0,
+        "specificity": 0.20625
+      },
+      {
+        "t": 0.004204250223126427,
+        "sensitivity": 1.0,
+        "specificity": 0.2125
+      },
+      {
+        "t": 0.004464518319576727,
+        "sensitivity": 1.0,
+        "specificity": 0.21875
+      },
+      {
+        "t": 0.004519126195566714,
+        "sensitivity": 1.0,
+        "specificity": 0.225
+      },
+      {
+        "t": 0.004597938432476023,
+        "sensitivity": 1.0,
+        "specificity": 0.23125
+      },
+      {
+        "t": 0.004713345435573113,
+        "sensitivity": 1.0,
+        "specificity": 0.2375
+      },
+      {
+        "t": 0.004758044415888785,
+        "sensitivity": 1.0,
+        "specificity": 0.24375
+      },
+      {
+        "t": 0.004817692293632936,
+        "sensitivity": 1.0,
+        "specificity": 0.25
+      },
+      {
+        "t": 0.004873700864162833,
+        "sensitivity": 1.0,
+        "specificity": 0.25625
+      },
+      {
+        "t": 0.004928005530965174,
+        "sensitivity": 1.0,
+        "specificity": 0.2625
+      },
+      {
+        "t": 0.00494702912191225,
+        "sensitivity": 1.0,
+        "specificity": 0.26875
+      },
+      {
+        "t": 0.005171015640355603,
+        "sensitivity": 1.0,
+        "specificity": 0.275
+      },
+      {
+        "t": 0.005311387225273023,
+        "sensitivity": 1.0,
+        "specificity": 0.28125
+      },
+      {
+        "t": 0.005312787718300349,
+        "sensitivity": 1.0,
+        "specificity": 0.2875
+      },
+      {
+        "t": 0.0054254629277599165,
+        "sensitivity": 1.0,
+        "specificity": 0.29375
+      },
+      {
+        "t": 0.005689386962844822,
+        "sensitivity": 1.0,
+        "specificity": 0.3
+      },
+      {
+        "t": 0.005754023918639772,
+        "sensitivity": 1.0,
+        "specificity": 0.30625
+      },
+      {
+        "t": 0.005830900946984685,
+        "sensitivity": 1.0,
+        "specificity": 0.3125
+      },
+      {
+        "t": 0.005859344279523282,
+        "sensitivity": 1.0,
+        "specificity": 0.31875
+      },
+      {
+        "t": 0.005888453913862057,
+        "sensitivity": 1.0,
+        "specificity": 0.325
+      },
+      {
+        "t": 0.0059939104691286715,
+        "sensitivity": 1.0,
+        "specificity": 0.33125
+      },
+      {
+        "t": 0.006047608010685268,
+        "sensitivity": 1.0,
+        "specificity": 0.3375
+      },
+      {
+        "t": 0.006048005813411028,
+        "sensitivity": 1.0,
+        "specificity": 0.34375
+      },
+      {
+        "t": 0.006155550456411918,
+        "sensitivity": 1.0,
+        "specificity": 0.35
+      },
+      {
+        "t": 0.0061577160565715605,
+        "sensitivity": 1.0,
+        "specificity": 0.35625
+      },
+      {
+        "t": 0.00616457083421762,
+        "sensitivity": 1.0,
+        "specificity": 0.3625
+      },
+      {
+        "t": 0.006227202673102394,
+        "sensitivity": 1.0,
+        "specificity": 0.36875
+      },
+      {
+        "t": 0.006330883851449864,
+        "sensitivity": 1.0,
+        "specificity": 0.375
+      },
+      {
+        "t": 0.006415833986964881,
+        "sensitivity": 1.0,
+        "specificity": 0.38125
+      },
+      {
+        "t": 0.006442840455385457,
+        "sensitivity": 1.0,
+        "specificity": 0.3875
+      },
+      {
+        "t": 0.0064570363516202045,
+        "sensitivity": 1.0,
+        "specificity": 0.39375
+      },
+      {
+        "t": 0.006489893281863446,
+        "sensitivity": 1.0,
+        "specificity": 0.4
+      },
+      {
+        "t": 0.006731118776612144,
+        "sensitivity": 1.0,
+        "specificity": 0.40625
+      },
+      {
+        "t": 0.0068123683873749785,
+        "sensitivity": 1.0,
+        "specificity": 0.4125
+      },
+      {
+        "t": 0.006976487978185619,
+        "sensitivity": 1.0,
+        "specificity": 0.41875
+      },
+      {
+        "t": 0.006984174610888849,
+        "sensitivity": 1.0,
+        "specificity": 0.425
+      },
+      {
+        "t": 0.007008469252582694,
+        "sensitivity": 1.0,
+        "specificity": 0.43125
+      },
+      {
+        "t": 0.007200834975847337,
+        "sensitivity": 1.0,
+        "specificity": 0.4375
+      },
+      {
+        "t": 0.007242120162970989,
+        "sensitivity": 1.0,
+        "specificity": 0.44375
+      },
+      {
+        "t": 0.007310136288410152,
+        "sensitivity": 1.0,
+        "specificity": 0.45
+      },
+      {
+        "t": 0.007322301462662439,
+        "sensitivity": 1.0,
+        "specificity": 0.45625
+      },
+      {
+        "t": 0.007445064864723627,
+        "sensitivity": 1.0,
+        "specificity": 0.4625
+      },
+      {
+        "t": 0.007475740580987433,
+        "sensitivity": 1.0,
+        "specificity": 0.46875
+      },
+      {
+        "t": 0.007542262521630372,
+        "sensitivity": 1.0,
+        "specificity": 0.475
+      },
+      {
+        "t": 0.0075874847336561135,
+        "sensitivity": 1.0,
+        "specificity": 0.48125
+      },
+      {
+        "t": 0.007608538034498569,
+        "sensitivity": 1.0,
+        "specificity": 0.4875
+      },
+      {
+        "t": 0.007754120873807779,
+        "sensitivity": 1.0,
+        "specificity": 0.49375
+      },
+      {
+        "t": 0.007797995253934542,
+        "sensitivity": 1.0,
+        "specificity": 0.5
+      },
+      {
+        "t": 0.007836448612740798,
+        "sensitivity": 1.0,
+        "specificity": 0.50625
+      },
+      {
+        "t": 0.007866464401521944,
+        "sensitivity": 1.0,
+        "specificity": 0.5125
+      },
+      {
+        "t": 0.00788220377914095,
+        "sensitivity": 1.0,
+        "specificity": 0.51875
+      },
+      {
+        "t": 0.007896122508335823,
+        "sensitivity": 1.0,
+        "specificity": 0.525
+      },
+      {
+        "t": 0.007934140176070636,
+        "sensitivity": 1.0,
+        "specificity": 0.53125
+      },
+      {
+        "t": 0.007952927714124591,
+        "sensitivity": 1.0,
+        "specificity": 0.5375
+      },
+      {
+        "t": 0.007985915792401377,
+        "sensitivity": 1.0,
+        "specificity": 0.54375
+      },
+      {
+        "t": 0.008009792220127099,
+        "sensitivity": 1.0,
+        "specificity": 0.55
+      },
+      {
+        "t": 0.008092691354713799,
+        "sensitivity": 1.0,
+        "specificity": 0.55625
+      },
+      {
+        "t": 0.00812836482563728,
+        "sensitivity": 1.0,
+        "specificity": 0.5625
+      },
+      {
+        "t": 0.008137768399717027,
+        "sensitivity": 1.0,
+        "specificity": 0.56875
+      },
+      {
+        "t": 0.008190212868137037,
+        "sensitivity": 1.0,
+        "specificity": 0.575
+      },
+      {
+        "t": 0.008333755586023561,
+        "sensitivity": 1.0,
+        "specificity": 0.58125
+      },
+      {
+        "t": 0.008503336643774118,
+        "sensitivity": 1.0,
+        "specificity": 0.5875
+      },
+      {
+        "t": 0.008534559170705891,
+        "sensitivity": 1.0,
+        "specificity": 0.59375
+      },
+      {
+        "t": 0.008592176459377265,
+        "sensitivity": 1.0,
+        "specificity": 0.6
+      },
+      {
+        "t": 0.00873583965291247,
+        "sensitivity": 1.0,
+        "specificity": 0.60625
+      },
+      {
+        "t": 0.008753602046794873,
+        "sensitivity": 1.0,
+        "specificity": 0.6125
+      },
+      {
+        "t": 0.008941790523572024,
+        "sensitivity": 1.0,
+        "specificity": 0.61875
+      },
+      {
+        "t": 0.008983499716825882,
+        "sensitivity": 1.0,
+        "specificity": 0.625
+      },
+      {
+        "t": 0.009045411444312479,
+        "sensitivity": 1.0,
+        "specificity": 0.63125
+      },
+      {
+        "t": 0.00922218611317338,
+        "sensitivity": 1.0,
+        "specificity": 0.6375
+      },
+      {
+        "t": 0.009242919168496067,
+        "sensitivity": 1.0,
+        "specificity": 0.64375
+      },
+      {
+        "t": 0.009328287938810131,
+        "sensitivity": 1.0,
+        "specificity": 0.65
+      },
+      {
+        "t": 0.009417617921051669,
+        "sensitivity": 1.0,
+        "specificity": 0.65625
+      },
+      {
+        "t": 0.00964893269144973,
+        "sensitivity": 1.0,
+        "specificity": 0.6625
+      },
+      {
+        "t": 0.009709091798511427,
+        "sensitivity": 1.0,
+        "specificity": 0.66875
+      },
+      {
+        "t": 0.009714289855624614,
+        "sensitivity": 1.0,
+        "specificity": 0.675
+      },
+      {
+        "t": 0.009749246251423371,
+        "sensitivity": 1.0,
+        "specificity": 0.68125
+      },
+      {
+        "t": 0.009818648047079104,
+        "sensitivity": 1.0,
+        "specificity": 0.6875
+      },
+      {
+        "t": 0.00987549697143253,
+        "sensitivity": 1.0,
+        "specificity": 0.69375
+      },
+      {
+        "t": 0.009945033977995177,
+        "sensitivity": 1.0,
+        "specificity": 0.7
+      },
+      {
+        "t": 0.010082693808510124,
+        "sensitivity": 1.0,
+        "specificity": 0.70625
+      },
+      {
+        "t": 0.010348648288882933,
+        "sensitivity": 1.0,
+        "specificity": 0.7125
+      },
+      {
+        "t": 0.010530678299202734,
+        "sensitivity": 1.0,
+        "specificity": 0.71875
+      },
+      {
+        "t": 0.010532924682692735,
+        "sensitivity": 1.0,
+        "specificity": 0.725
+      },
+      {
+        "t": 0.010563483309986355,
+        "sensitivity": 1.0,
+        "specificity": 0.73125
+      },
+      {
+        "t": 0.01071165835252541,
+        "sensitivity": 1.0,
+        "specificity": 0.7375
+      },
+      {
+        "t": 0.010804402947286351,
+        "sensitivity": 1.0,
+        "specificity": 0.74375
+      },
+      {
+        "t": 0.010888046585848299,
+        "sensitivity": 1.0,
+        "specificity": 0.75
+      },
+      {
+        "t": 0.011098788616524025,
+        "sensitivity": 1.0,
+        "specificity": 0.75625
+      },
+      {
+        "t": 0.011285508670013877,
+        "sensitivity": 1.0,
+        "specificity": 0.7625
+      },
+      {
+        "t": 0.011463127783589377,
+        "sensitivity": 1.0,
+        "specificity": 0.76875
+      },
+      {
+        "t": 0.011465254949037829,
+        "sensitivity": 1.0,
+        "specificity": 0.775
+      },
+      {
+        "t": 0.011612365335993968,
+        "sensitivity": 1.0,
+        "specificity": 0.78125
+      },
+      {
+        "t": 0.012092874758760752,
+        "sensitivity": 1.0,
+        "specificity": 0.7875
+      },
+      {
+        "t": 0.012830352592165473,
+        "sensitivity": 1.0,
+        "specificity": 0.79375
+      },
+      {
+        "t": 0.01391865675266768,
+        "sensitivity": 1.0,
+        "specificity": 0.8
+      },
+      {
+        "t": 0.013952401146324123,
+        "sensitivity": 1.0,
+        "specificity": 0.80625
+      },
+      {
+        "t": 0.014009265949922245,
+        "sensitivity": 1.0,
+        "specificity": 0.8125
+      },
+      {
+        "t": 0.014282173771947182,
+        "sensitivity": 1.0,
+        "specificity": 0.81875
+      },
+      {
+        "t": 0.014576767121225354,
+        "sensitivity": 1.0,
+        "specificity": 0.825
+      },
+      {
+        "t": 0.014643651651679801,
+        "sensitivity": 1.0,
+        "specificity": 0.83125
+      },
+      {
+        "t": 0.015237542091353529,
+        "sensitivity": 1.0,
+        "specificity": 0.8375
+      },
+      {
+        "t": 0.01565759732706573,
+        "sensitivity": 1.0,
+        "specificity": 0.84375
+      },
+      {
+        "t": 0.015988289972043823,
+        "sensitivity": 1.0,
+        "specificity": 0.85
+      },
+      {
+        "t": 0.01607812995415181,
+        "sensitivity": 1.0,
+        "specificity": 0.85625
+      },
+      {
+        "t": 0.01630605665152418,
+        "sensitivity": 1.0,
+        "specificity": 0.8625
+      },
+      {
+        "t": 0.01692175891783143,
+        "sensitivity": 1.0,
+        "specificity": 0.86875
+      },
+      {
+        "t": 0.016968082851071653,
+        "sensitivity": 1.0,
+        "specificity": 0.875
+      },
+      {
+        "t": 0.01716747298551702,
+        "sensitivity": 1.0,
+        "specificity": 0.88125
+      },
+      {
+        "t": 0.017625743312963515,
+        "sensitivity": 1.0,
+        "specificity": 0.8875
+      },
+      {
+        "t": 0.017638346895701984,
+        "sensitivity": 1.0,
+        "specificity": 0.89375
+      },
+      {
+        "t": 0.018868762230762615,
+        "sensitivity": 1.0,
+        "specificity": 0.9
+      },
+      {
+        "t": 0.018925029500259316,
+        "sensitivity": 1.0,
+        "specificity": 0.90625
+      },
+      {
+        "t": 0.019265600509732472,
+        "sensitivity": 1.0,
+        "specificity": 0.9125
+      },
+      {
+        "t": 0.01968615032340748,
+        "sensitivity": 1.0,
+        "specificity": 0.91875
+      },
+      {
+        "t": 0.02211706426965998,
+        "sensitivity": 1.0,
+        "specificity": 0.925
+      },
+      {
+        "t": 0.022562157718330145,
+        "sensitivity": 1.0,
+        "specificity": 0.93125
+      },
+      {
+        "t": 0.02448959750720725,
+        "sensitivity": 1.0,
+        "specificity": 0.9375
+      },
+      {
+        "t": 0.028053943256736158,
+        "sensitivity": 1.0,
+        "specificity": 0.94375
+      },
+      {
+        "t": 0.03115577578646378,
+        "sensitivity": 1.0,
+        "specificity": 0.95
+      },
+      {
+        "t": 0.03331577973711142,
+        "sensitivity": 1.0,
+        "specificity": 0.95625
+      },
+      {
+        "t": 0.07680381738156661,
+        "sensitivity": 1.0,
+        "specificity": 0.9625
+      },
+      {
+        "t": 0.45597727935753884,
+        "sensitivity": 1.0,
+        "specificity": 0.96875
+      },
+      {
+        "t": 0.4688491918514124,
+        "sensitivity": 1.0,
+        "specificity": 0.975
+      },
+      {
+        "t": 0.5273888767083782,
+        "sensitivity": 1.0,
+        "specificity": 0.98125
+      },
+      {
+        "t": 0.668368026547752,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.98125
+      },
+      {
+        "t": 0.8558230073301256,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.9875
+      },
+      {
+        "t": 0.8567464878789732,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.99375
+      },
+      {
+        "t": 0.9140039702562897,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9198694686563063,
+        "sensitivity": 0.9967948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9201623591844872,
+        "sensitivity": 0.9951923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9294307030424699,
+        "sensitivity": 0.9935897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9386150896028322,
+        "sensitivity": 0.9919871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9400350149303398,
+        "sensitivity": 0.9903846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9405556102987741,
+        "sensitivity": 0.9887820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9550734864242183,
+        "sensitivity": 0.9871794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.961685718206543,
+        "sensitivity": 0.9855769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9658151916985814,
+        "sensitivity": 0.9839743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9680584518619332,
+        "sensitivity": 0.9823717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.968970169241228,
+        "sensitivity": 0.9807692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9692695393276,
+        "sensitivity": 0.9791666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9693725898307048,
+        "sensitivity": 0.9775641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9720249444673107,
+        "sensitivity": 0.9759615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9720792760192676,
+        "sensitivity": 0.9743589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9742065332243154,
+        "sensitivity": 0.9727564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9747211565916603,
+        "sensitivity": 0.9711538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9750504530378854,
+        "sensitivity": 0.969551282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9755044048144625,
+        "sensitivity": 0.967948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9756395392569591,
+        "sensitivity": 0.9663461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9771127398238415,
+        "sensitivity": 0.9647435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9775740761564176,
+        "sensitivity": 0.9631410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9783372107411814,
+        "sensitivity": 0.9615384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.979071586732033,
+        "sensitivity": 0.9599358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9791057698045244,
+        "sensitivity": 0.9583333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9803529448150337,
+        "sensitivity": 0.9567307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9804583233289574,
+        "sensitivity": 0.9551282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9812659100719648,
+        "sensitivity": 0.9535256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9818437288360367,
+        "sensitivity": 0.9519230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9820579304743096,
+        "sensitivity": 0.9503205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9822123256514638,
+        "sensitivity": 0.9487179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9822635031651771,
+        "sensitivity": 0.9471153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.982735606488831,
+        "sensitivity": 0.9455128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9841098022933236,
+        "sensitivity": 0.9439102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9848991454840675,
+        "sensitivity": 0.9423076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9863183232817053,
+        "sensitivity": 0.9407051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9867718199424655,
+        "sensitivity": 0.9391025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9871439450648132,
+        "sensitivity": 0.9375,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9873019694877585,
+        "sensitivity": 0.9358974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9874510601845458,
+        "sensitivity": 0.9342948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9884587249213341,
+        "sensitivity": 0.9326923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9886337359652603,
+        "sensitivity": 0.9310897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9887315068852417,
+        "sensitivity": 0.9294871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9888762940472036,
+        "sensitivity": 0.9278846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9889731486089449,
+        "sensitivity": 0.9262820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.988983365590247,
+        "sensitivity": 0.9246794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9891269232617037,
+        "sensitivity": 0.9230769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9893077110127635,
+        "sensitivity": 0.9214743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9893367626597773,
+        "sensitivity": 0.9198717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9893792738238041,
+        "sensitivity": 0.9182692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9894970166485625,
+        "sensitivity": 0.9166666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9896097846171493,
+        "sensitivity": 0.9150641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9896354070838917,
+        "sensitivity": 0.9134615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9896910840547369,
+        "sensitivity": 0.9118589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9899390437475223,
+        "sensitivity": 0.9102564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9899732822780362,
+        "sensitivity": 0.9086538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9902122942840977,
+        "sensitivity": 0.907051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9902403878793429,
+        "sensitivity": 0.905448717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9903105417919412,
+        "sensitivity": 0.9038461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9903344877242204,
+        "sensitivity": 0.9022435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9906829796692782,
+        "sensitivity": 0.9006410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9907274706066133,
+        "sensitivity": 0.8990384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9907512491062791,
+        "sensitivity": 0.8974358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9908568322951086,
+        "sensitivity": 0.8958333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9910007637256639,
+        "sensitivity": 0.8942307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.991002641633611,
+        "sensitivity": 0.8926282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9910040467172665,
+        "sensitivity": 0.8910256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.991186489046667,
+        "sensitivity": 0.8894230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9912551010577909,
+        "sensitivity": 0.8878205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9913223904767335,
+        "sensitivity": 0.8862179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9913868630579128,
+        "sensitivity": 0.8846153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9914038347610394,
+        "sensitivity": 0.8830128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9914497899675053,
+        "sensitivity": 0.8814102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9916565574166407,
+        "sensitivity": 0.8798076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9917627667012808,
+        "sensitivity": 0.8782051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9918104270456586,
+        "sensitivity": 0.8766025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99203039763387,
+        "sensitivity": 0.875,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9920717116597133,
+        "sensitivity": 0.8733974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9920909899254094,
+        "sensitivity": 0.8717948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9921299871726151,
+        "sensitivity": 0.8701923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9922414845549936,
+        "sensitivity": 0.8685897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9922460236588287,
+        "sensitivity": 0.8669871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.992250979368359,
+        "sensitivity": 0.8653846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9923577878369957,
+        "sensitivity": 0.8637820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9924043149175299,
+        "sensitivity": 0.8621794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9924207641382201,
+        "sensitivity": 0.8605769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9924546162114267,
+        "sensitivity": 0.8589743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9925611440755644,
+        "sensitivity": 0.8573717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9925655733653802,
+        "sensitivity": 0.8557692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9925990089015262,
+        "sensitivity": 0.8541666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9926155091378578,
+        "sensitivity": 0.8525641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9926529977205182,
+        "sensitivity": 0.8509615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9926603093388403,
+        "sensitivity": 0.8493589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9926699455591623,
+        "sensitivity": 0.8477564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9926863229029536,
+        "sensitivity": 0.8461538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9927298136084265,
+        "sensitivity": 0.844551282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9927511530753129,
+        "sensitivity": 0.842948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9927684077888369,
+        "sensitivity": 0.8413461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9927891781801408,
+        "sensitivity": 0.8397435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9928150779532625,
+        "sensitivity": 0.8381410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9928377801655706,
+        "sensitivity": 0.8365384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9928594954307004,
+        "sensitivity": 0.8349358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9928716129955777,
+        "sensitivity": 0.8333333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9928844559595625,
+        "sensitivity": 0.8317307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9928946988877321,
+        "sensitivity": 0.8301282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9929387265379376,
+        "sensitivity": 0.8285256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9930040483840594,
+        "sensitivity": 0.8269230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9930136170592115,
+        "sensitivity": 0.8253205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9930388010091578,
+        "sensitivity": 0.8237179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9930683547873425,
+        "sensitivity": 0.8221153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9930863061354794,
+        "sensitivity": 0.8205128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9931678789027774,
+        "sensitivity": 0.8189102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9932534944054348,
+        "sensitivity": 0.8173076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9932562128516877,
+        "sensitivity": 0.8157051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9933005928796115,
+        "sensitivity": 0.8141025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9933210021209029,
+        "sensitivity": 0.8125,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9933376577330271,
+        "sensitivity": 0.8108974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9933880125680077,
+        "sensitivity": 0.8092948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9934294538603821,
+        "sensitivity": 0.8076923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9934303190824356,
+        "sensitivity": 0.8060897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9934898319091503,
+        "sensitivity": 0.8044871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9934993415201163,
+        "sensitivity": 0.8028846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9935014310966443,
+        "sensitivity": 0.8012820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9935304585143835,
+        "sensitivity": 0.7996794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9935338250033711,
+        "sensitivity": 0.7980769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9935694160784526,
+        "sensitivity": 0.7964743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.993573084807298,
+        "sensitivity": 0.7948717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9935985278896828,
+        "sensitivity": 0.7932692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9936226969667913,
+        "sensitivity": 0.7916666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99364358782116,
+        "sensitivity": 0.7900641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937060090840283,
+        "sensitivity": 0.7884615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937182173524148,
+        "sensitivity": 0.7868589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937320579401692,
+        "sensitivity": 0.7852564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.993733808792943,
+        "sensitivity": 0.7836538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937345022284865,
+        "sensitivity": 0.782051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937366061093128,
+        "sensitivity": 0.780448717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937825760452792,
+        "sensitivity": 0.7788461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937829432697101,
+        "sensitivity": 0.7772435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9937918057095604,
+        "sensitivity": 0.7756410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9938111580955028,
+        "sensitivity": 0.7740384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9938180742741387,
+        "sensitivity": 0.7724358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.993821234901714,
+        "sensitivity": 0.7708333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9938457359034731,
+        "sensitivity": 0.7692307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9939073336558519,
+        "sensitivity": 0.7676282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9939164333456205,
+        "sensitivity": 0.7660256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9939347883701672,
+        "sensitivity": 0.7644230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9939491971143677,
+        "sensitivity": 0.7628205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9940527429240771,
+        "sensitivity": 0.7612179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9940754966482381,
+        "sensitivity": 0.7596153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9940778627949893,
+        "sensitivity": 0.7580128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9940850954971288,
+        "sensitivity": 0.7564102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9940887560948701,
+        "sensitivity": 0.7548076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9941151575863519,
+        "sensitivity": 0.7532051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9941596610100606,
+        "sensitivity": 0.7516025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9941725924074465,
+        "sensitivity": 0.75,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9941873588151863,
+        "sensitivity": 0.7483974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.994257018973883,
+        "sensitivity": 0.7467948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9943062759704827,
+        "sensitivity": 0.7451923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9943146226788262,
+        "sensitivity": 0.7435897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9943189314010441,
+        "sensitivity": 0.7419871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9943270471014396,
+        "sensitivity": 0.7403846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9944088251816344,
+        "sensitivity": 0.7387820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9944233390168822,
+        "sensitivity": 0.7371794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9944396622371138,
+        "sensitivity": 0.7355769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9944616041917704,
+        "sensitivity": 0.7339743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9944784810284513,
+        "sensitivity": 0.7323717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9944808811477032,
+        "sensitivity": 0.7307692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9945015477713639,
+        "sensitivity": 0.7291666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9945325702369294,
+        "sensitivity": 0.7275641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.994545000043027,
+        "sensitivity": 0.7259615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.994548536746712,
+        "sensitivity": 0.7243589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9945521969305872,
+        "sensitivity": 0.7227564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9945866059951961,
+        "sensitivity": 0.7211538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.994635673368798,
+        "sensitivity": 0.719551282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9946420612325858,
+        "sensitivity": 0.717948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9946442640136788,
+        "sensitivity": 0.7163461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9946454436023289,
+        "sensitivity": 0.7147435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9946546820509222,
+        "sensitivity": 0.7131410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9947049974083644,
+        "sensitivity": 0.7115384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9947182338891323,
+        "sensitivity": 0.7099358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9947429603863965,
+        "sensitivity": 0.7083333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9947492252796666,
+        "sensitivity": 0.7067307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9947504307868911,
+        "sensitivity": 0.7051282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9947715969987453,
+        "sensitivity": 0.7035256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9948490660950154,
+        "sensitivity": 0.7019230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9948782336235498,
+        "sensitivity": 0.7003205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9948855163085542,
+        "sensitivity": 0.6987179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9948889358361706,
+        "sensitivity": 0.6971153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949009822519611,
+        "sensitivity": 0.6955128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949038877773678,
+        "sensitivity": 0.6939102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949144844878102,
+        "sensitivity": 0.6923076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949239873937903,
+        "sensitivity": 0.6907051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949447773393789,
+        "sensitivity": 0.6891025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949603849940691,
+        "sensitivity": 0.6875,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949759185675099,
+        "sensitivity": 0.6858974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949881276004119,
+        "sensitivity": 0.6842948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9949916568381009,
+        "sensitivity": 0.6826923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950026437216017,
+        "sensitivity": 0.6810897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995004232689906,
+        "sensitivity": 0.6794871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950046555990492,
+        "sensitivity": 0.6778846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950100414796862,
+        "sensitivity": 0.6762820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950223500635492,
+        "sensitivity": 0.6746794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995049586393633,
+        "sensitivity": 0.6730769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995067290921825,
+        "sensitivity": 0.6714743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950673769805525,
+        "sensitivity": 0.6698717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950780810761226,
+        "sensitivity": 0.6682692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9950909458834689,
+        "sensitivity": 0.6666666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995091016615981,
+        "sensitivity": 0.6650641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9951009147613821,
+        "sensitivity": 0.6634615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9951286766487435,
+        "sensitivity": 0.6618589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99514863215445,
+        "sensitivity": 0.6602564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9951979627125216,
+        "sensitivity": 0.6586538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952072303921281,
+        "sensitivity": 0.657051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952186232885167,
+        "sensitivity": 0.655448717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952364746756912,
+        "sensitivity": 0.6538461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952391933767972,
+        "sensitivity": 0.6522435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952414982188731,
+        "sensitivity": 0.6506410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952476896720702,
+        "sensitivity": 0.6490384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995285318340479,
+        "sensitivity": 0.6474358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952895339090969,
+        "sensitivity": 0.6458333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952896696406941,
+        "sensitivity": 0.6442307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952909855234024,
+        "sensitivity": 0.6426282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9952914463406032,
+        "sensitivity": 0.6410256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995292992928573,
+        "sensitivity": 0.6394230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9953117150972507,
+        "sensitivity": 0.6378205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9953389323794009,
+        "sensitivity": 0.6362179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9953398779363848,
+        "sensitivity": 0.6346153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995392414434373,
+        "sensitivity": 0.6330128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995393898036423,
+        "sensitivity": 0.6314102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9953977715442744,
+        "sensitivity": 0.6298076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9954510595446873,
+        "sensitivity": 0.6282051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9954744469602975,
+        "sensitivity": 0.6266025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9954782781405891,
+        "sensitivity": 0.625,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9954809949355752,
+        "sensitivity": 0.6233974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955118106168835,
+        "sensitivity": 0.6217948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955185686176578,
+        "sensitivity": 0.6201923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955260735329711,
+        "sensitivity": 0.6185897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955301680051347,
+        "sensitivity": 0.6169871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955337074614894,
+        "sensitivity": 0.6153846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995561960455716,
+        "sensitivity": 0.6137820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955699990909538,
+        "sensitivity": 0.6121794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955835834665299,
+        "sensitivity": 0.6105769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955855958713713,
+        "sensitivity": 0.6089743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955923522546559,
+        "sensitivity": 0.6073717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9955964414303125,
+        "sensitivity": 0.6057692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956013089329357,
+        "sensitivity": 0.6041666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956100683916612,
+        "sensitivity": 0.6025641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956245051745927,
+        "sensitivity": 0.6009615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956259348657162,
+        "sensitivity": 0.5993589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956441402552489,
+        "sensitivity": 0.5977564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956463270818581,
+        "sensitivity": 0.5961538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956487952811452,
+        "sensitivity": 0.594551282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956541798344987,
+        "sensitivity": 0.592948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99566697387867,
+        "sensitivity": 0.5913461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9956930878220837,
+        "sensitivity": 0.5897435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995713139300431,
+        "sensitivity": 0.5881410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957166971980898,
+        "sensitivity": 0.5865384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957246527983274,
+        "sensitivity": 0.5849358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957258795226752,
+        "sensitivity": 0.5833333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957348874886719,
+        "sensitivity": 0.5817307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957381219623767,
+        "sensitivity": 0.5801282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995741073531144,
+        "sensitivity": 0.5785256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957415002866833,
+        "sensitivity": 0.5769230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957487696615244,
+        "sensitivity": 0.5753205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957626118590601,
+        "sensitivity": 0.5737179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9957770943451798,
+        "sensitivity": 0.5721153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958247918737996,
+        "sensitivity": 0.5705128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995827171150228,
+        "sensitivity": 0.5689102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958589566298953,
+        "sensitivity": 0.5673076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958615199663255,
+        "sensitivity": 0.5657051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958644232371084,
+        "sensitivity": 0.5641025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958711386959661,
+        "sensitivity": 0.5625,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958723581407462,
+        "sensitivity": 0.5608974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958724149230086,
+        "sensitivity": 0.5592948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9958793950604737,
+        "sensitivity": 0.5576923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959014260604566,
+        "sensitivity": 0.5560897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.995908435081862,
+        "sensitivity": 0.5544871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959135565361827,
+        "sensitivity": 0.5528846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959136049519983,
+        "sensitivity": 0.5512820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959152550493977,
+        "sensitivity": 0.5496794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959371028284446,
+        "sensitivity": 0.5480769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959402059037481,
+        "sensitivity": 0.5464743589743589,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959467176563271,
+        "sensitivity": 0.5448717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9959479559262386,
+        "sensitivity": 0.5432692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9960248825164224,
+        "sensitivity": 0.5416666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9960251748265373,
+        "sensitivity": 0.5400641025641025,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9960627151137175,
+        "sensitivity": 0.5384615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9960715805433651,
+        "sensitivity": 0.5368589743589743,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961001364339274,
+        "sensitivity": 0.5352564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961004618408978,
+        "sensitivity": 0.5336538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961021653158117,
+        "sensitivity": 0.532051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961108502089135,
+        "sensitivity": 0.530448717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961427161582449,
+        "sensitivity": 0.5288461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961441960440175,
+        "sensitivity": 0.5272435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961474146690769,
+        "sensitivity": 0.5256410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961557683000999,
+        "sensitivity": 0.5240384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961631910258776,
+        "sensitivity": 0.5224358974358975,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961800599995732,
+        "sensitivity": 0.5208333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9961888894585141,
+        "sensitivity": 0.5192307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996190887980213,
+        "sensitivity": 0.5176282051282052,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9962170890735134,
+        "sensitivity": 0.5160256410256411,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9962212087254122,
+        "sensitivity": 0.5144230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9962261514342841,
+        "sensitivity": 0.5128205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996228397395712,
+        "sensitivity": 0.5112179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996228845581829,
+        "sensitivity": 0.5096153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9962718609679462,
+        "sensitivity": 0.5080128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9962905357011269,
+        "sensitivity": 0.5064102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996318118113998,
+        "sensitivity": 0.5048076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9963225135780911,
+        "sensitivity": 0.5032051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9963271968999275,
+        "sensitivity": 0.5016025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996346924049663,
+        "sensitivity": 0.5,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9963528645064518,
+        "sensitivity": 0.4983974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996370168529451,
+        "sensitivity": 0.4967948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9963729124873311,
+        "sensitivity": 0.4951923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9963767745643609,
+        "sensitivity": 0.4935897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964024113763937,
+        "sensitivity": 0.49198717948717946,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964080232155852,
+        "sensitivity": 0.49038461538461536,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996416361028449,
+        "sensitivity": 0.48878205128205127,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964346585492215,
+        "sensitivity": 0.48717948717948717,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964389627952142,
+        "sensitivity": 0.4855769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964495049838981,
+        "sensitivity": 0.483974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964742701570076,
+        "sensitivity": 0.4823717948717949,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964813655604973,
+        "sensitivity": 0.4807692307692308,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9964816013542208,
+        "sensitivity": 0.4791666666666667,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965018888971812,
+        "sensitivity": 0.4775641025641026,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99650646863934,
+        "sensitivity": 0.47596153846153844,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965120023500633,
+        "sensitivity": 0.47435897435897434,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965224867917233,
+        "sensitivity": 0.47275641025641024,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965362213430959,
+        "sensitivity": 0.47115384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965503412992234,
+        "sensitivity": 0.46955128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965753539889611,
+        "sensitivity": 0.46794871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965766377371087,
+        "sensitivity": 0.46634615384615385,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965785544426319,
+        "sensitivity": 0.46474358974358976,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965818251786142,
+        "sensitivity": 0.46314102564102566,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965827362977591,
+        "sensitivity": 0.46153846153846156,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965855272666483,
+        "sensitivity": 0.4599358974358974,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965866108330548,
+        "sensitivity": 0.4583333333333333,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965870323926251,
+        "sensitivity": 0.4567307692307692,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9965943911150803,
+        "sensitivity": 0.4551282051282051,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966133723158211,
+        "sensitivity": 0.453525641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966283037114871,
+        "sensitivity": 0.4519230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966299352930781,
+        "sensitivity": 0.45032051282051283,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966460372351285,
+        "sensitivity": 0.44871794871794873,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966496288239196,
+        "sensitivity": 0.44711538461538464,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966633938943873,
+        "sensitivity": 0.44551282051282054,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996668377145666,
+        "sensitivity": 0.4439102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966789301345709,
+        "sensitivity": 0.4423076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966856810598526,
+        "sensitivity": 0.4407051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9966872203889079,
+        "sensitivity": 0.4391025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967082264756519,
+        "sensitivity": 0.4375,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967118580821555,
+        "sensitivity": 0.4358974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967143858536326,
+        "sensitivity": 0.4342948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967165190622496,
+        "sensitivity": 0.4326923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967170989540238,
+        "sensitivity": 0.4310897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967178478309084,
+        "sensitivity": 0.42948717948717946,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967196671793845,
+        "sensitivity": 0.42788461538461536,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967469390144167,
+        "sensitivity": 0.42628205128205127,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967629346080495,
+        "sensitivity": 0.42467948717948717,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967687953871643,
+        "sensitivity": 0.4230769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967756968731833,
+        "sensitivity": 0.421474358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967798134299597,
+        "sensitivity": 0.4198717948717949,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967822465425573,
+        "sensitivity": 0.4182692307692308,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9967871628454449,
+        "sensitivity": 0.4166666666666667,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99679889682067,
+        "sensitivity": 0.4150641025641026,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968128422901376,
+        "sensitivity": 0.41346153846153844,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968153107110878,
+        "sensitivity": 0.41185897435897434,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968161191943542,
+        "sensitivity": 0.41025641025641024,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968177098726224,
+        "sensitivity": 0.40865384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968386490350237,
+        "sensitivity": 0.40705128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968466752911479,
+        "sensitivity": 0.40544871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968507905947047,
+        "sensitivity": 0.40384615384615385,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996851842623952,
+        "sensitivity": 0.40224358974358976,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968681697885898,
+        "sensitivity": 0.40064102564102566,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968748985334765,
+        "sensitivity": 0.39903846153846156,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968825417571736,
+        "sensitivity": 0.3974358974358974,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968837439675067,
+        "sensitivity": 0.3958333333333333,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968845426895592,
+        "sensitivity": 0.3942307692307692,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9968895468717408,
+        "sensitivity": 0.3926282051282051,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996900932464086,
+        "sensitivity": 0.391025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.996911210854439,
+        "sensitivity": 0.3894230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9969337039918559,
+        "sensitivity": 0.38782051282051283,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9969365872345243,
+        "sensitivity": 0.38621794871794873,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9969403664981163,
+        "sensitivity": 0.38461538461538464,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9969455991082374,
+        "sensitivity": 0.38301282051282054,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9969816665098897,
+        "sensitivity": 0.3814102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9969949840413111,
+        "sensitivity": 0.3798076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970082761842484,
+        "sensitivity": 0.3782051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970186549487164,
+        "sensitivity": 0.3766025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970320685370422,
+        "sensitivity": 0.375,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970464675394504,
+        "sensitivity": 0.3733974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970559602838673,
+        "sensitivity": 0.3717948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970589164343171,
+        "sensitivity": 0.3701923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970648891411995,
+        "sensitivity": 0.3685897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970861212494456,
+        "sensitivity": 0.36698717948717946,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970866163720948,
+        "sensitivity": 0.36538461538461536,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9970933461102603,
+        "sensitivity": 0.36378205128205127,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971097166462072,
+        "sensitivity": 0.36217948717948717,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997112354040005,
+        "sensitivity": 0.3605769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971161609719262,
+        "sensitivity": 0.358974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971383374610668,
+        "sensitivity": 0.3573717948717949,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971446137266424,
+        "sensitivity": 0.3557692307692308,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971474007270098,
+        "sensitivity": 0.3541666666666667,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971489747724593,
+        "sensitivity": 0.3525641025641026,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971519168667795,
+        "sensitivity": 0.35096153846153844,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971520788641838,
+        "sensitivity": 0.34935897435897434,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971574593265212,
+        "sensitivity": 0.34775641025641024,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971691699856381,
+        "sensitivity": 0.34615384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997169252219698,
+        "sensitivity": 0.34455128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971742426533969,
+        "sensitivity": 0.34294871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9971906791314069,
+        "sensitivity": 0.34134615384615385,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972068303608655,
+        "sensitivity": 0.33974358974358976,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972092421331272,
+        "sensitivity": 0.33814102564102566,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972097985098494,
+        "sensitivity": 0.33653846153846156,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972139583413663,
+        "sensitivity": 0.3349358974358974,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972215989104936,
+        "sensitivity": 0.3333333333333333,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972284630428556,
+        "sensitivity": 0.3317307692307692,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972497177478171,
+        "sensitivity": 0.3301282051282051,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972506154069205,
+        "sensitivity": 0.328525641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972663538926664,
+        "sensitivity": 0.3269230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972852529101948,
+        "sensitivity": 0.32532051282051283,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972894038360891,
+        "sensitivity": 0.32371794871794873,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972905355696768,
+        "sensitivity": 0.32211538461538464,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9972934730448673,
+        "sensitivity": 0.32051282051282054,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973114841403066,
+        "sensitivity": 0.3189102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973114973125636,
+        "sensitivity": 0.3173076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973134139830063,
+        "sensitivity": 0.3157051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973338901492826,
+        "sensitivity": 0.3141025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973378629956212,
+        "sensitivity": 0.3125,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973379608625358,
+        "sensitivity": 0.3108974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973384268546824,
+        "sensitivity": 0.3092948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973403498324792,
+        "sensitivity": 0.3076923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973447899313513,
+        "sensitivity": 0.3060897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973530919533043,
+        "sensitivity": 0.30448717948717946,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973660353379936,
+        "sensitivity": 0.30288461538461536,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997375589520601,
+        "sensitivity": 0.30128205128205127,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9973981478797975,
+        "sensitivity": 0.29967948717948717,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974139081589026,
+        "sensitivity": 0.2980769230769231,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974192174103645,
+        "sensitivity": 0.296474358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974405348998898,
+        "sensitivity": 0.2948717948717949,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974510264182155,
+        "sensitivity": 0.2932692307692308,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974746471813531,
+        "sensitivity": 0.2916666666666667,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974785244776208,
+        "sensitivity": 0.2900641025641026,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974840794424619,
+        "sensitivity": 0.28846153846153844,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974893304710803,
+        "sensitivity": 0.28685897435897434,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974955605531108,
+        "sensitivity": 0.28525641025641024,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9974961975998305,
+        "sensitivity": 0.28365384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975162416357777,
+        "sensitivity": 0.28205128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975466612932411,
+        "sensitivity": 0.28044871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975473776863375,
+        "sensitivity": 0.27884615384615385,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997548807307964,
+        "sensitivity": 0.27724358974358976,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997548880679538,
+        "sensitivity": 0.27564102564102566,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975623383071254,
+        "sensitivity": 0.27403846153846156,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975639496347747,
+        "sensitivity": 0.2724358974358974,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975646910413887,
+        "sensitivity": 0.2708333333333333,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975686940484826,
+        "sensitivity": 0.2692307692307692,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975699826373972,
+        "sensitivity": 0.2676282051282051,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975701657111676,
+        "sensitivity": 0.266025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975864492754619,
+        "sensitivity": 0.2644230769230769,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975894782776598,
+        "sensitivity": 0.26282051282051283,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9975900516452031,
+        "sensitivity": 0.26121794871794873,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976191839826947,
+        "sensitivity": 0.25961538461538464,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976299986458456,
+        "sensitivity": 0.25801282051282054,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976461913367618,
+        "sensitivity": 0.2564102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976461996194277,
+        "sensitivity": 0.2548076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976590549772165,
+        "sensitivity": 0.2532051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976646291800181,
+        "sensitivity": 0.2516025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976678064854967,
+        "sensitivity": 0.25,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976811067951916,
+        "sensitivity": 0.2483974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976830821734917,
+        "sensitivity": 0.2467948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9976877831671433,
+        "sensitivity": 0.24519230769230768,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977066428869341,
+        "sensitivity": 0.24358974358974358,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977112366474171,
+        "sensitivity": 0.2419871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977304354173063,
+        "sensitivity": 0.2403846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977522217679724,
+        "sensitivity": 0.2387820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977551103025855,
+        "sensitivity": 0.23717948717948717,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977560001203253,
+        "sensitivity": 0.23557692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977649876176006,
+        "sensitivity": 0.23397435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977675125914581,
+        "sensitivity": 0.23237179487179488,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977744441795332,
+        "sensitivity": 0.23076923076923078,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9977982411464351,
+        "sensitivity": 0.22916666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978179221824887,
+        "sensitivity": 0.22756410256410256,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978316218370806,
+        "sensitivity": 0.22596153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978610906410269,
+        "sensitivity": 0.22435897435897437,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978633254720272,
+        "sensitivity": 0.22275641025641027,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997864605062885,
+        "sensitivity": 0.22115384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978666438840901,
+        "sensitivity": 0.21955128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978809137138832,
+        "sensitivity": 0.21794871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978812547161814,
+        "sensitivity": 0.21634615384615385,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978833776595575,
+        "sensitivity": 0.21474358974358973,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978914049167736,
+        "sensitivity": 0.21314102564102563,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978967120022617,
+        "sensitivity": 0.21153846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9978971949014531,
+        "sensitivity": 0.20993589743589744,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979040792819861,
+        "sensitivity": 0.20833333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979155935962076,
+        "sensitivity": 0.20673076923076922,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979218077683495,
+        "sensitivity": 0.20512820512820512,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979303957115333,
+        "sensitivity": 0.20352564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.997945564720885,
+        "sensitivity": 0.20192307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979482127486564,
+        "sensitivity": 0.20032051282051283,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979695067253286,
+        "sensitivity": 0.1987179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979714443351394,
+        "sensitivity": 0.1971153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979775513434125,
+        "sensitivity": 0.1955128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979896018316284,
+        "sensitivity": 0.19391025641025642,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979917561522784,
+        "sensitivity": 0.19230769230769232,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9979942515189266,
+        "sensitivity": 0.1907051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980059882545458,
+        "sensitivity": 0.1891025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980072669585269,
+        "sensitivity": 0.1875,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980095537153696,
+        "sensitivity": 0.1858974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980207343923949,
+        "sensitivity": 0.1842948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980278281958902,
+        "sensitivity": 0.18269230769230768,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980339941299857,
+        "sensitivity": 0.18108974358974358,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980360545034238,
+        "sensitivity": 0.1794871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998038712928551,
+        "sensitivity": 0.1778846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980578711814745,
+        "sensitivity": 0.1762820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980662954802224,
+        "sensitivity": 0.17467948717948717,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9980712392761013,
+        "sensitivity": 0.17307692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981056025426395,
+        "sensitivity": 0.17147435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981100419986918,
+        "sensitivity": 0.16987179487179488,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981224095245415,
+        "sensitivity": 0.16826923076923078,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981244831065178,
+        "sensitivity": 0.16666666666666666,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981410744751875,
+        "sensitivity": 0.16506410256410256,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981431815686567,
+        "sensitivity": 0.16346153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981451941934892,
+        "sensitivity": 0.16185897435897437,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981458526887728,
+        "sensitivity": 0.16025641025641027,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981489802335909,
+        "sensitivity": 0.15865384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981614641621335,
+        "sensitivity": 0.15705128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981690707762738,
+        "sensitivity": 0.15544871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9981700591955375,
+        "sensitivity": 0.15384615384615385,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982033485239196,
+        "sensitivity": 0.15224358974358973,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982043421574678,
+        "sensitivity": 0.15064102564102563,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982280603868634,
+        "sensitivity": 0.14903846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982352256428063,
+        "sensitivity": 0.14743589743589744,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982361074992929,
+        "sensitivity": 0.14583333333333334,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982526495621662,
+        "sensitivity": 0.14423076923076922,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982540663097953,
+        "sensitivity": 0.14262820512820512,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982577366773013,
+        "sensitivity": 0.14102564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982666202979589,
+        "sensitivity": 0.13942307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982688054157739,
+        "sensitivity": 0.13782051282051283,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982698361736383,
+        "sensitivity": 0.1362179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982891837447263,
+        "sensitivity": 0.1346153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9982950184848108,
+        "sensitivity": 0.1330128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9983355935615219,
+        "sensitivity": 0.13141025641025642,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998337140926017,
+        "sensitivity": 0.12980769230769232,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9983399489799006,
+        "sensitivity": 0.1282051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9983542658844057,
+        "sensitivity": 0.1266025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9983724075139794,
+        "sensitivity": 0.125,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9983725217786102,
+        "sensitivity": 0.1233974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984017395184922,
+        "sensitivity": 0.12179487179487179,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984021502418278,
+        "sensitivity": 0.1201923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984024922138307,
+        "sensitivity": 0.11858974358974358,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984086418798613,
+        "sensitivity": 0.11698717948717949,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984261355633169,
+        "sensitivity": 0.11538461538461539,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.99842660671696,
+        "sensitivity": 0.11378205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984524272940304,
+        "sensitivity": 0.11217948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984672191140895,
+        "sensitivity": 0.11057692307692307,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984863685464255,
+        "sensitivity": 0.10897435897435898,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984873702554443,
+        "sensitivity": 0.10737179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9984912992044265,
+        "sensitivity": 0.10576923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985152603381586,
+        "sensitivity": 0.10416666666666667,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985276218794885,
+        "sensitivity": 0.10256410256410256,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985396460682177,
+        "sensitivity": 0.10096153846153846,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985397411581183,
+        "sensitivity": 0.09935897435897435,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985410360101247,
+        "sensitivity": 0.09775641025641026,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985430467954749,
+        "sensitivity": 0.09615384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985568163402413,
+        "sensitivity": 0.09455128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985569325089853,
+        "sensitivity": 0.09294871794871795,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985852573945839,
+        "sensitivity": 0.09134615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985884971161348,
+        "sensitivity": 0.08974358974358974,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9985976823929079,
+        "sensitivity": 0.08814102564102565,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986034797213362,
+        "sensitivity": 0.08653846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986065410697225,
+        "sensitivity": 0.08493589743589744,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986084639699073,
+        "sensitivity": 0.08333333333333333,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986192915857312,
+        "sensitivity": 0.08173076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986197521013125,
+        "sensitivity": 0.08012820512820513,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998622078263927,
+        "sensitivity": 0.07852564102564102,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998625070907903,
+        "sensitivity": 0.07692307692307693,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986415053025687,
+        "sensitivity": 0.07532051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986415611725924,
+        "sensitivity": 0.07371794871794872,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986471634888194,
+        "sensitivity": 0.07211538461538461,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986523908395174,
+        "sensitivity": 0.07051282051282051,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986542691036716,
+        "sensitivity": 0.06891025641025642,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986622253303614,
+        "sensitivity": 0.0673076923076923,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986647022010026,
+        "sensitivity": 0.06570512820512821,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986773337242274,
+        "sensitivity": 0.0641025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986789815503223,
+        "sensitivity": 0.0625,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986811122437934,
+        "sensitivity": 0.060897435897435896,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9986860038505891,
+        "sensitivity": 0.05929487179487179,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9987224886969247,
+        "sensitivity": 0.057692307692307696,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9987327672936349,
+        "sensitivity": 0.05608974358974359,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9987486911343658,
+        "sensitivity": 0.05448717948717949,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998749084830913,
+        "sensitivity": 0.052884615384615384,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9987595248886125,
+        "sensitivity": 0.05128205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998782196903068,
+        "sensitivity": 0.049679487179487176,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9987953776537646,
+        "sensitivity": 0.04807692307692308,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9988182842135376,
+        "sensitivity": 0.046474358974358976,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9988292157291895,
+        "sensitivity": 0.04487179487179487,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9988417025369056,
+        "sensitivity": 0.04326923076923077,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.998853625215426,
+        "sensitivity": 0.041666666666666664,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9988802651111176,
+        "sensitivity": 0.04006410256410257,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9988888187080555,
+        "sensitivity": 0.038461538461538464,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9988985072828306,
+        "sensitivity": 0.03685897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989204112452558,
+        "sensitivity": 0.035256410256410256,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989261598875457,
+        "sensitivity": 0.03365384615384615,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989270754055039,
+        "sensitivity": 0.03205128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989436824823303,
+        "sensitivity": 0.030448717948717948,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989735002742034,
+        "sensitivity": 0.028846153846153848,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989747146231885,
+        "sensitivity": 0.027243589743589744,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9989944525776552,
+        "sensitivity": 0.02564102564102564,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.999026182591639,
+        "sensitivity": 0.02403846153846154,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9990324866083663,
+        "sensitivity": 0.022435897435897436,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9990517640071896,
+        "sensitivity": 0.020833333333333332,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9990730065868901,
+        "sensitivity": 0.019230769230769232,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9990822925384062,
+        "sensitivity": 0.017628205128205128,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9991083303314476,
+        "sensitivity": 0.016025641025641024,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9991209548104657,
+        "sensitivity": 0.014423076923076924,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9992329060162936,
+        "sensitivity": 0.01282051282051282,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9992331559225769,
+        "sensitivity": 0.011217948717948718,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9992503345195944,
+        "sensitivity": 0.009615384615384616,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9994494109082507,
+        "sensitivity": 0.008012820512820512,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9995177388567527,
+        "sensitivity": 0.00641025641025641,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9995977363962776,
+        "sensitivity": 0.004807692307692308,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9996057309371922,
+        "sensitivity": 0.003205128205128205,
+        "specificity": 1.0
+      },
+      {
+        "t": 0.9996128772575434,
+        "sensitivity": 0.0016025641025641025,
+        "specificity": 1.0
+      }
+    ],
+    "threshold_file": null
+  },
+  "artifacts": [
+    "reports/metrics/p3_threshold.json",
+    "reports/predictions/P3-CLS-006_val.parquet",
+    "reports/figures/p3_threshold_curve.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "9328bdb5f45989a9646248eba8be7da87c6c56c587c88e91beae8ab502a75703"
+}

@@ -391,3 +391,128 @@ no-aug − final = -0.0065 (escalate if > 0.010: False). No selection is made fr
 | training size | resnet50, 25% of train | P3-CLS-012 | 782 | 1.0000 | 0.9314 | +0.0686 |
 | training size | resnet50, 50% of train | P3-CLS-013 | 1566 | 0.9994 | 0.9454 | +0.0540 |
 <!-- p3-4:end -->
+
+## 2026-11-26 — P3.5 5-fold CV, temperature scaling, threshold candidates, plane classifier
+
+**Decisions:** D-006, D-009, D-011, D-012, D-014, D-017, D-018, D-019. CLAUDE.md L1–L8.
+No internal-test or official image was opened, no `--final` run was made, the test-set log is unchanged. T and every threshold come from the 784 fold-0 val rows only.
+
+### What was done
+- Code committed before the first launch (071699f): `eval/{cv_report,calibration_report,plane_report,p35_docs}.py`, cross-fitted temperature and threshold candidates in `eval/calibration.py`, plane breakdowns and noisy-label predictions in `eval/runner.py`, `tests/test_p3_5.py`. A second small commit (2aeb4f6) moved the reliability-plot legend (it hid a point) and added the replicate record; the calibration and threshold JSONs regenerated with identical `metrics`.
+- Step 0 fix: `p3_regularization_ablation.json` now has `effective_downscale` (final recipe true, no-aug false), asserted against the train transform built from each run's config. All other numbers are identical (asserted).
+- CV runs P3-CLS-014..017 (folds 1–4); fold 0 is P3-CLS-006 reused. The saved configs differ only in `fold` and `run_id`, and `src/btmri/{train,models,data}` and `configs/` had no change between P3-CLS-006's code commit (b033f21) and the commit before this task.
+- Plane classifier P3-PLN-002; `eval --split val` for every new run.
+
+### Problem: the run script was started a second time
+- While the first copy of the run script was still training, a second copy of the same script started at 20:38:53 from another terminal (`pts/3`, no Claude environment variables; process list). This session did not start it. From then until the first copy ended (about 20:50) two GPU jobs ran at once, against the "one GPU job at a time" instruction.
+- The user was asked and chose to stop it and to keep and document the duplicates. It had already exited when the stop command ran; its last training line is from 20:51:57 (P3-CLS-020, fold 3, epoch 4).
+- Result: P3-CLS-018 and 019 are repeats of 014 and 015 with max |logit difference| 0.0 (`reports/metrics/p3_cv_replicates.json`); P3-CLS-020 is partial (model folder only). None is used anywhere.
+- Effect on official runs: only P3-PLN-002 trained while sharing the GPU, so its seconds per epoch are inflated. P3-PLN-002 itself was not repeated; the evidence that sharing does not move numbers is that the two repeats (which also shared the GPU) are bit-identical to the originals. The second copy also overwrote the shared console log; the per-run logs in `logs/` are intact.
+
+### Reading the results (tables below)
+- **CV:** fold 0 has the lowest val macro-F1 of the five folds, so the expected optimism from selecting on fold 0 is not visible; differences between folds are larger. The fold-to-fold std is of the same size as the fold-0 differences that decided the backbone (`p3_backbone_comparison.json` → metrics) and larger than those behind the imbalance and Downscale choices, so those choices rest on pre-registered rules, not on a demonstrated advantage. The five folds share training data, so the std is not an independent-sample error bar.
+- **Calibration:** T < 1 means the raw model was under-confident (a likely, untested reason: label smoothing). The cross-fitted ECE is close to the full-fit ECE. Most images sit in the top confidence bin; the other bins are small and noisy.
+- **Threshold: ESCALATE (Sub-Director → Director).** Plain argmax already has a val tumor sensitivity above the whole D-011 target range [0.97, 0.99], so "highest t with sensitivity ≥ 0.98" moves the dial the wrong way: it adds missed tumors to remove false alarms. A higher target inside the range does not fix it (`p3_threshold.json` → metrics.sweep: the highest t with sensitivity ≥ 0.99 still has sensitivity 0.9904, below argmax). `threshold.json` was not written. **`--final` must wait for the decision:** without that file `btmri.eval` reports argmax only, and a test set is scored once.
+- **Threshold options for the Director** (numbers in the table): (A) t = 0.5 — no missed val tumor, same false alarms as argmax, not tuned on val scores; (B) t_keep — same sensitivity as argmax, no false alarm, but it sits just under the bulk of the tumor scores, so a small downward shift on new data would add misses; (C) keep argmax and report no threshold. **Builder recommendation: A**, because a missed tumor is the worse error and it has the most margin. It was not a pre-registered rule, which must be said if chosen. t_keep's perfect specificity is optimistic because it was picked on the same rows.
+- **Plane:** the best epoch is the last one (no early stop in 30 epochs); the recipe was not changed. Plane accuracy ≥ 99% is exempt from L8; per-class and per-tumor-class checks are in the tables.
+
+### Local choices
+- Report run IDs: P3-REP-008 (CV), 009 (calibration), 010 (threshold), 011 (plane), 012 (replicates).
+- Cross-fitting uses scikit-learn `GroupKFold(5)` (no shuffle, deterministic) over `split_group`.
+- Threshold sweep points = every distinct calibrated P(tumor) of the val images.
+- Plane evaluation: cluster-bootstrap CIs also for per-class precision, per plane and per tumor class; noisy-label images are predicted in the same `btmri.eval` call, so P3.6 reports them for test sets without a second evaluation. The existing plane gate test now supplies the plane columns the real lists have.
+- The plane figure is `p3_plane_cm_val.png` (task name); `06_RUBRIC_MAP.md` lists `p3_plane_cm.png` — to be settled when the test panels are added in P3.6.
+- Okabe-Ito palette and a single-hue scale for the confusion matrix; the dataviz validator script was not run (Node is not installed).
+
+<!-- p3-5:begin -->
+### 5-fold CV of the final recipe (argmax) — `reports/metrics/p3_cv5_resnet50.json`
+| fold | run ID | n train / val | val macro-F1 [95% CI] | balanced acc. | accuracy | tumor sens. | tumor spec. | ECE | best / stop epoch | train macro-F1 | gap |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | P3-CLS-006 | 3136 / 784 | 0.9639 [0.9417, 0.9815] | 0.9639 | 0.9630 | 0.9984 | 0.9812 | 0.0327 | 9 / 14 | 0.9997 | 0.0358 |
+| 1 | P3-CLS-014 | 3136 / 784 | 0.9825 [0.9707, 0.9920] | 0.9826 | 0.9821 | 1.0000 | 1.0000 | 0.0407 | 7 / 12 | 0.9974 | 0.0149 |
+| 2 | P3-CLS-015 | 3135 / 785 | 0.9766 [0.9637, 0.9877] | 0.9766 | 0.9758 | 1.0000 | 1.0000 | 0.0464 | 6 / 11 | 0.9978 | 0.0212 |
+| 3 | P3-CLS-016 | 3136 / 784 | 0.9748 [0.9617, 0.9861] | 0.9747 | 0.9745 | 0.9984 | 0.9938 | 0.0443 | 8 / 13 | 0.9987 | 0.0239 |
+| 4 | P3-CLS-017 | 3137 / 783 | 0.9660 [0.9446, 0.9816] | 0.9662 | 0.9642 | 1.0000 | 0.9688 | 0.0381 | 28 / None | 1.0000 | 0.0340 |
+
+**Per-class F1** (same JSON)
+| fold | glioma | meningioma | pituitary | no tumor |
+|---|---|---|---|---|
+| 0 | 0.9600 | 0.9360 | 0.9723 | 0.9874 |
+| 1 | 0.9702 | 0.9663 | 0.9935 | 1.0000 |
+| 2 | 0.9646 | 0.9571 | 0.9848 | 1.0000 |
+| 3 | 0.9617 | 0.9567 | 0.9871 | 0.9938 |
+| 4 | 0.9731 | 0.9510 | 0.9556 | 0.9841 |
+
+**Mean ± std (ddof = 1)** (same JSON)
+| quantity | all 5 folds | folds 1–4 only |
+|---|---|---|
+| val macro-F1 | 0.9728 ± 0.0077 | 0.9750 ± 0.0069 |
+| balanced accuracy | 0.9728 ± 0.0077 | 0.9750 ± 0.0068 |
+| accuracy | 0.9719 ± 0.0081 | 0.9742 ± 0.0074 |
+| F1 glioma | 0.9659 ± 0.0056 | 0.9674 ± 0.0052 |
+| F1 meningioma | 0.9534 ± 0.0112 | 0.9578 ± 0.0063 |
+| F1 pituitary | 0.9786 ± 0.0150 | 0.9802 ± 0.0169 |
+| F1 no tumor | 0.9931 ± 0.0072 | 0.9945 ± 0.0075 |
+| tumor sensitivity | 0.9994 ± 0.0009 | 0.9996 ± 0.0008 |
+| tumor specificity | 0.9888 ± 0.0136 | 0.9906 ± 0.0149 |
+| ECE | 0.0405 ± 0.0054 | 0.0424 ± 0.0037 |
+| train macro-F1 (eval mode) | 0.9987 ± 0.0011 | 0.9985 ± 0.0012 |
+| train − val | 0.0259 ± 0.0088 | 0.0235 ± 0.0080 |
+
+Fold 0 was also the selection fold (backbone, imbalance and Downscale choices), so its value is slightly optimistic; folds 1-4 took no part in those choices. In every fold the best epoch was chosen on that fold's own validation images (early stopping), so all five values carry that smaller optimism. The CV measures the stability of the recipe; it is not a test result.
+
+Red flag (L8): highest fold val accuracy 0.9821 < 0.99, so no LEAKAGE CHECK paragraph.
+
+### Temperature scaling, fold-0 val (P3-CLS-006) — `reports/metrics/p3_calibration.json`
+| quantity | before (T = 1) | after (T = 0.7758) |
+|---|---|---|
+| NLL | 0.1338 | 0.1205 |
+| ECE (15 bins) | 0.0327 | 0.0112 |
+
+- Cross-fitted ECE (honesty check; GroupKFold(5) over split_group; T fitted on 4 parts, ECE on the pooled held-out parts): **0.0139**; T per part: 0.760, 0.809, 0.786, 0.727, 0.789. The official T is the full-val fit.
+- n = 784 rows, 449 split groups. Argmax unchanged: True. The saved val logits reproduce the checkpoint (max abs difference 0.0).
+- Saved: `models/P3-CLS-006/calibration.json`.
+
+### Tumor threshold candidates on T-scaled fold-0 val — `reports/metrics/p3_threshold.json`
+n = 784 (624 tumor, 160 no tumor); tumor if P(tumor) >= t; then type = argmax over the tumor classes.
+| rule | t | sensitivity | specificity | FN | FP | PPV | NPV | 4-class macro-F1 | balanced acc. |
+|---|---|---|---|---|---|---|---|---|---|
+| plain argmax | — | 0.9984 | 0.9812 | 1 | 3 | 0.9952 | 0.9937 | 0.9639 | 0.9639 |
+| t_rule (sens ≥ 0.98) | 0.9690 | 0.9808 | 1.0000 | 12 | 0 | 1.0000 | 0.9302 | 0.9555 | 0.9580 |
+| t_keep (sens ≥ argmax) | 0.9140 | 0.9984 | 1.0000 | 1 | 0 | 1.0000 | 0.9938 | 0.9682 | 0.9686 |
+| t = 0.5 | 0.5000 | 1.0000 | 0.9812 | 0 | 3 | 0.9952 | 1.0000 | 0.9653 | 0.9651 |
+
+**Status: ESCALATE (Sub-Director → Director)** — sensitivity at t_rule 0.9808 < sensitivity of argmax 0.9984.
+Threshold file: not written.
+
+### Plane classifier P3-PLN-002, fold-0 val — `reports/metrics/p3_plane_eval.json`
+efficientnet_b0; train 3122 images (14 plane_label_noisy dropped), best / early-stop epoch 30 / None, train macro-F1 (eval mode) 1.0000, train − val 0.0025.
+Overall (n = 783, 2 errors): accuracy 0.9974 [0.9932, 1.0000], macro-F1 0.9975 [0.9934, 1.0000], balanced accuracy 0.9972.
+
+| true plane | n | precision | recall (= accuracy) [95% CI] | F1 | → axial | → coronal | → sagittal |
+|---|---|---|---|---|---|---|---|
+| axial | 222 | 1.0000 | 0.9955 [0.9840, 1.0000] | 0.9977 | 221 | 0 | 1 |
+| coronal | 266 | 1.0000 | 0.9962 [0.9871, 1.0000] | 0.9981 | 0 | 265 | 1 |
+| sagittal | 295 | 0.9933 | 1.0000 [1.0000, 1.0000] | 0.9966 | 0 | 0 | 295 |
+
+**Plane accuracy within each tumor class**
+| tumor class | n | correct | accuracy [95% CI] |
+|---|---|---|---|
+| glioma | 184 | 183 | 0.9946 [0.9803, 1.0000] |
+| meningioma | 208 | 208 | 1.0000 [1.0000, 1.0000] |
+| pituitary | 231 | 230 | 0.9957 [0.9855, 1.0000] |
+| no tumor | 160 | 160 | 1.0000 [1.0000, 1.0000] |
+
+**`plane_label_noisy` val images** (n = 1; excluded from every plane metric (D-019))
+| image | tumor class | filename plane | predicted plane | highest probability |
+|---|---|---|---|---|
+| brisc2025_train_01467_me_ax_t1.jpg | meningioma | ax | ax | 0.9763 |
+
+Loader checks: train 3122 / val 783 images, 0 plane_label_noisy, 0 non-dev (so 0 test or excluded) ids.
+plane accuracy is exempt from the >= 99% rule (CLAUDE.md L8); per-class checks are in each section.
+
+### Figure captions
+- `reports/figures/p3_reliability.png` — *Caption:* accuracy against mean confidence in 15 confidence bins on fold-0 val, before and after temperature scaling (T = 0.776; ECE 0.0327 → 0.0112), with the number of images in each bin below; most images sit in the highest bins, so sparse bins move a lot.
+- `reports/figures/p3_threshold_curve.png` — *Caption:* tumor sensitivity and specificity against the threshold on calibrated P(tumor), fold-0 val, with the t_rule, t_keep and 0.5 candidates and the plain-argmax operating point (dotted lines); right panel zoomed. Status of the rule: ESCALATE (Sub-Director → Director).
+- `reports/figures/p3_plane_cm_val.png` — *Caption:* plane classifier confusion matrix on fold-0 val as counts and as shares of each true plane (n = 783, accuracy 0.9974).
+<!-- p3-5:end -->

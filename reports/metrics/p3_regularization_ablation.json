@@ -2,8 +2,8 @@
   "run_id": "P3-REP-005",
   "phase": 3,
   "task": "REP",
-  "timestamp": "2026-11-26T19:54:03+02:00",
-  "git_hash": "c7f9101",
+  "timestamp": "2026-11-26T20:23:03+02:00",
+  "git_hash": "071699f",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -33,6 +33,7 @@
         "enabled": true,
         "downscale": true
       },
+      "effective_downscale": true,
       "val_macro_f1": 0.9639158561685485,
       "val_macro_f1_ci95": {
         "point": 0.9639158561685485,
@@ -76,6 +77,7 @@
         "enabled": false,
         "downscale": true
       },
+      "effective_downscale": false,
       "val_macro_f1": 0.9574573113343031,
       "val_macro_f1_ci95": {
         "point": 0.9574573113343031,
@@ -147,5 +149,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "b73b7b316d0db36253ca105bf9b28c532479a2f3b09a8185857a950fcc4bc9a1"
+  "code_hash": "fd215225212b0f88e3522aca38ca03614e6526f3d06efb8133451cd7ed191278"
 }

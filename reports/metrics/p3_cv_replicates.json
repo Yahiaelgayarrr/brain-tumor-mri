@@ -1,0 +1,96 @@
+{
+  "run_id": "P3-REP-012",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T20:56:39+02:00",
+  "git_hash": "2aeb4f6",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "cv_replicates",
+    "pairs": [
+      [
+        "P3-CLS-018",
+        "P3-CLS-014"
+      ],
+      [
+        "P3-CLS-019",
+        "P3-CLS-015"
+      ]
+    ],
+    "aborted": [
+      "P3-CLS-020"
+    ]
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "why": "the P3.5 run script was started a second time while the first was running; these runs are duplicates and are not used",
+    "used_in_any_result": false,
+    "replicates": [
+      {
+        "replicate": "P3-CLS-018",
+        "original": "P3-CLS-014",
+        "fold": 1,
+        "config_diff": [
+          "run_id"
+        ],
+        "same_val_rows": true,
+        "max_abs_logit_diff": 0.0,
+        "val_macro_f1_original": 0.9825140935254261,
+        "val_macro_f1_replicate": 0.9825140935254261,
+        "best_epoch_original": 7,
+        "best_epoch_replicate": 7,
+        "git_dirty": [
+          false,
+          false
+        ],
+        "git_hash": [
+          "071699f",
+          "071699f"
+        ]
+      },
+      {
+        "replicate": "P3-CLS-019",
+        "original": "P3-CLS-015",
+        "fold": 2,
+        "config_diff": [
+          "run_id"
+        ],
+        "same_val_rows": true,
+        "max_abs_logit_diff": 0.0,
+        "val_macro_f1_original": 0.9766340330099661,
+        "val_macro_f1_replicate": 0.9766340330099661,
+        "best_epoch_original": 6,
+        "best_epoch_replicate": 6,
+        "git_dirty": [
+          false,
+          false
+        ],
+        "git_hash": [
+          "071699f",
+          "071699f"
+        ]
+      }
+    ],
+    "aborted_without_metrics": [
+      "P3-CLS-020"
+    ]
+  },
+  "artifacts": [
+    "reports/metrics/p3_cv_replicates.json",
+    "reports/metrics/P3-CLS-018.json",
+    "reports/metrics/P3-CLS-019.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "9328bdb5f45989a9646248eba8be7da87c6c56c587c88e91beae8ab502a75703"
+}

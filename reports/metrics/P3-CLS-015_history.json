@@ -1,0 +1,349 @@
+{
+  "run_id": "P3-CLS-015",
+  "phase": 3,
+  "task": "CLS",
+  "timestamp": "2026-11-26T20:28:45+02:00",
+  "git_hash": "071699f",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "run_kind": null,
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "dropout": 0.3
+    },
+    "train": {
+      "input_size": 256,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "label_smoothing": 0.05,
+      "batch_size": 32,
+      "epochs": 30,
+      "patience": 5,
+      "warmup_epochs": 1,
+      "imbalance": "none",
+      "num_workers": 6,
+      "train_fraction": 1.0
+    },
+    "aug": {
+      "enabled": true,
+      "downscale": true
+    },
+    "run_id": "P3-CLS-015",
+    "fold": 2
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 2 validation",
+  "metrics": {
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.322743881609022,
+        "train_macro_f1": 0.3195800087311891,
+        "val_loss": 1.177107810974121,
+        "val_macro_f1": 0.33126959377197995,
+        "val_accuracy": 0.41146496815286626,
+        "lr": 0.0002,
+        "seconds": 14.111037254333496,
+        "samples_seen_per_class": {
+          "gl": 731,
+          "me": 831,
+          "pi": 913,
+          "no": 629
+        }
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.6551659420593497,
+        "train_macro_f1": 0.8295403789273287,
+        "val_loss": 0.4003452658653259,
+        "val_macro_f1": 0.9106529333200396,
+        "val_accuracy": 0.9095541401273886,
+        "lr": 0.00019942580857867066,
+        "seconds": 12.66869044303894,
+        "samples_seen_per_class": {
+          "gl": 722,
+          "me": 827,
+          "pi": 917,
+          "no": 638
+        }
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.3970439578454519,
+        "train_macro_f1": 0.919969070839318,
+        "val_loss": 0.32290247082710266,
+        "val_macro_f1": 0.9504556137799587,
+        "val_accuracy": 0.9503184713375796,
+        "lr": 0.00019768600282110552,
+        "seconds": 11.465118169784546,
+        "samples_seen_per_class": {
+          "gl": 728,
+          "me": 828,
+          "pi": 909,
+          "no": 639
+        }
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.3370820584985399,
+        "train_macro_f1": 0.9499132041273548,
+        "val_loss": 0.3207915127277374,
+        "val_macro_f1": 0.9455922262566265,
+        "val_accuracy": 0.9439490445859873,
+        "lr": 0.00019480091799562704,
+        "seconds": 12.765679597854614,
+        "samples_seen_per_class": {
+          "gl": 725,
+          "me": 826,
+          "pi": 918,
+          "no": 635
+        }
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.29252878046527353,
+        "train_macro_f1": 0.9687461682627088,
+        "val_loss": 0.28398317098617554,
+        "val_macro_f1": 0.9736408140421745,
+        "val_accuracy": 0.9732484076433121,
+        "lr": 0.00019080437908395575,
+        "seconds": 12.65617060661316,
+        "samples_seen_per_class": {
+          "gl": 724,
+          "me": 827,
+          "pi": 913,
+          "no": 640
+        }
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.2805031619428359,
+        "train_macro_f1": 0.9738080456137104,
+        "val_loss": 0.27046099305152893,
+        "val_macro_f1": 0.9766340330099661,
+        "val_accuracy": 0.975796178343949,
+        "lr": 0.00018574324185076065,
+        "seconds": 12.63912296295166,
+        "samples_seen_per_class": {
+          "gl": 722,
+          "me": 830,
+          "pi": 915,
+          "no": 637
+        }
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.24718721963695645,
+        "train_macro_f1": 0.9856584919967718,
+        "val_loss": 0.29123836755752563,
+        "val_macro_f1": 0.9620901304510875,
+        "val_accuracy": 0.9605095541401274,
+        "lr": 0.000179676843502659,
+        "seconds": 12.59755253791809,
+        "samples_seen_per_class": {
+          "gl": 726,
+          "me": 830,
+          "pi": 911,
+          "no": 637
+        }
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.24465925161986007,
+        "train_macro_f1": 0.9874895589293484,
+        "val_loss": 0.27283376455307007,
+        "val_macro_f1": 0.9714627601338331,
+        "val_accuracy": 0.9707006369426752,
+        "lr": 0.00017267630701372138,
+        "seconds": 11.645739316940308,
+        "samples_seen_per_class": {
+          "gl": 725,
+          "me": 834,
+          "pi": 912,
+          "no": 633
+        }
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.23640709331969625,
+        "train_macro_f1": 0.9893150866705639,
+        "val_loss": 0.2890075147151947,
+        "val_macro_f1": 0.9641049857412265,
+        "val_accuracy": 0.9630573248407643,
+        "lr": 0.00016482370727362913,
+        "seconds": 12.576953172683716,
+        "samples_seen_per_class": {
+          "gl": 725,
+          "me": 830,
+          "pi": 915,
+          "no": 634
+        }
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.22903976735380507,
+        "train_macro_f1": 0.994773081153677,
+        "val_loss": 0.2635159194469452,
+        "val_macro_f1": 0.9727998422887548,
+        "val_accuracy": 0.9719745222929936,
+        "lr": 0.0001562111088346343,
+        "seconds": 12.56197190284729,
+        "samples_seen_per_class": {
+          "gl": 729,
+          "me": 828,
+          "pi": 911,
+          "no": 636
+        }
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.22891606236856007,
+        "train_macro_f1": 0.9942139251645656,
+        "val_loss": 0.2756321132183075,
+        "val_macro_f1": 0.966556337091492,
+        "val_accuracy": 0.9656050955414013,
+        "lr": 0.0001469394865388603,
+        "seconds": 11.57564640045166,
+        "samples_seen_per_class": {
+          "gl": 727,
+          "me": 832,
+          "pi": 908,
+          "no": 637
+        }
+      }
+    ]
+  },
+  "artifacts": [
+    "reports/metrics/P3-CLS-015.json",
+    "reports/metrics/P3-CLS-015_history.json",
+    "reports/predictions/P3-CLS-015_val.parquet",
+    "models/P3-CLS-015/best.pt"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "fd215225212b0f88e3522aca38ca03614e6526f3d06efb8133451cd7ed191278"
+}
