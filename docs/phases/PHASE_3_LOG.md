@@ -143,3 +143,80 @@ The tables above are generated from `reports/metrics/p3_baselines.json` (run P3-
 Ladder rows only: P3-BAS-001 (majority), P3-BAS-003 (scale_hgb), P3-BAS-005 (thumb8_hgb), P3-BAS-006 (logreg32), P3-BAS-007 (small_cnn). The saved models live in `models/` (git-ignored): do not clean that folder before P3.6.
 
 Metadata probe: not run in P3 (A14); see the reference table.
+
+## 2026-11-26 — P3.3 Backbone comparison and imbalance comparison (fold 0)
+
+**Decisions:** D-008, D-010 (+A12), D-012, D-017, D-018. Fold-0 val only; no internal-test or official image was opened, no `--final` run, test-set log unchanged.
+Code committed before the first launch (b033f21); every run and evaluation JSON of this task has `git_dirty` = False. One GPU job at a time.
+Rules coded in `src/btmri/eval/selection.py` (tests: `tests/test_selection.py`), applied by `btmri.eval.comparison_report`. The tables below were generated from the two comparison JSONs.
+
+### Backbone comparison (imbalance none, Downscale on) — `reports/metrics/p3_backbone_comparison.json`
+| quantity | EfficientNet-B0 | ResNet50 |
+|---|---|---|
+| run ID | P3-CLS-005 | P3-CLS-006 |
+| macro-F1 [95% CI] | 0.9550 [0.9258, 0.9780] | 0.9639 [0.9417, 0.9815] |
+| balanced accuracy [95% CI] | 0.9546 [0.9262, 0.9780] | 0.9639 [0.9440, 0.9815] |
+| accuracy | 0.9528 | 0.9630 |
+| recall gl | 0.9674 | 0.9783 |
+| recall me | 0.9043 | 0.9091 |
+| recall pi | 0.9654 | 0.9870 |
+| recall no | 0.9812 | 0.9812 |
+| tumor sensitivity [95% CI] | 0.9984 [0.9944, 1.0000] | 0.9984 [0.9941, 1.0000] |
+| tumor specificity [95% CI] | 0.9812 [0.9503, 1.0000] | 0.9812 [0.9381, 1.0000] |
+| ECE (uncalibrated) | 0.0246 | 0.0327 |
+| parameters | 4,012,672 | 23,516,228 |
+| s/epoch, mean | 9.3 | 12.5 |
+| peak VRAM (GiB) | 1.86 | 2.17 |
+| best / early-stop epoch | 9 / 14 | 9 / 14 |
+| train macro-F1 (eval mode, no aug) | 1.0000 | 0.9997 |
+| train − val macro-F1 | 0.0450 | 0.0358 |
+
+**Config diff** (saved run configs; JSON key `metrics.config_diff`): only `model.name` (efficientnet_b0 → resnet50), apart from `run_id`.
+
+**Rule:** d = F1_R50 - F1_B0 (fold-0 val macro-F1, argmax). If |d| <= 0.005 -> the model with fewer parameters. Else -> the higher macro-F1. (D-010)
+**Triggered:** d = 0.9639 − 0.9550 = +0.0089; clear difference: |d| > 0.005 -> higher macro-F1. **Winner: resnet50** (P3-CLS-006).
+**Caution:** the two 95% CIs overlap widely, so fold 0 alone does not show that ResNet50 is better in general. The rule compares point estimates and was fixed beforehand, so it is applied as written.
+
+### Imbalance comparison on resnet50 (the "none" run is the reused backbone run) — `reports/metrics/p3_imbalance_comparison.json`
+| quantity | none | class_weighted_ce | weighted_sampler |
+|---|---|---|---|
+| run ID | P3-CLS-006 | P3-CLS-007 | P3-CLS-008 |
+| macro-F1 [95% CI] | 0.9639 [0.9417, 0.9815] | 0.9680 [0.9421, 0.9864] | 0.9650 [0.9421, 0.9833] |
+| balanced accuracy [95% CI] | 0.9639 [0.9440, 0.9815] | 0.9680 [0.9436, 0.9867] | 0.9648 [0.9424, 0.9832] |
+| accuracy | 0.9630 | 0.9668 | 0.9643 |
+| recall gl | 0.9783 | 0.9891 | 0.9837 |
+| recall me | 0.9091 | 0.9234 | 0.9282 |
+| recall pi | 0.9870 | 0.9784 | 0.9784 |
+| recall no | 0.9812 | 0.9812 | 0.9688 |
+| tumor sensitivity [95% CI] | 0.9984 [0.9941, 1.0000] | 0.9984 [0.9947, 1.0000] | 1.0000 [1.0000, 1.0000] |
+| tumor specificity [95% CI] | 0.9812 [0.9381, 1.0000] | 0.9812 [0.9381, 1.0000] | 0.9688 [0.9086, 1.0000] |
+| ECE (uncalibrated) | 0.0327 | 0.0421 | 0.0318 |
+| s/epoch, mean | 12.5 | 12.7 | 12.7 |
+| peak VRAM (GiB) | 2.17 | 2.17 | 2.17 |
+| best / early-stop epoch | 9 / 14 | 6 / 11 | 7 / 12 |
+| train macro-F1 (eval mode, no aug) | 0.9997 | 0.9987 | 0.9988 |
+| train − val macro-F1 | 0.0358 | 0.0307 | 0.0337 |
+| seen per epoch, mean (min–max) | gl 734.0 (734–734), me 837.0 (837–837), pi 923.0 (923–923), no 642.0 (642–642) | gl 734.0 (734–734), me 837.0 (837–837), pi 923.0 (923–923), no 642.0 (642–642) | gl 781.5 (753–837), me 787.4 (765–826), pi 792.1 (750–819), no 775.0 (741–798) |
+| applied weights | none | loss: gl 1.0484, me 0.9194, pi 0.8337, no 1.1986 | draw/image: gl 0.001362, me 0.001195, pi 0.001083, no 0.001558 |
+
+**Rule:** best = max macro-F1 over {none, class_weighted_ce, weighted_sampler}. (i) If F1_best - F1_none <= 0.005 -> 'none'. (ii) Else candidates = non-none strategies with F1 >= F1_best - 0.005; pick the highest val tumor sensitivity (argmax rule); if still tied, the higher macro-F1. (D-008)
+**Triggered:** F1_best = 0.9680, F1_none = 0.9639, difference 0.0040 ≤ 0.005 → branch (i). **Choice: none.**
+**Final-recipe fold-0 run: P3-CLS-006** (ResNet50, imbalance none, Downscale on).
+Class weights come from the 3,136 training-fold rows only. Sampler mean counts per class are within 1.1% of equal shares (`metrics.sampler_max_rel_dev_from_balanced`). Each config differs from the "none" run only in `train.imbalance` (and `run_id`).
+
+**Figure** `reports/figures/p3_imbalance_before_after.png` — *Caption:* images per class in one training epoch of fold 0: no handling (the natural class counts), weighted sampler (mean over epochs, whiskers min–max), and the effective weight of class-weighted CE (count × class weight, gl 769.5, me 769.5, pi 769.5, no 769.5); the sampler and the loss weights both even out the four classes (`reports/metrics/p3_imbalance_comparison.json`).
+
+### Checks
+- Every history is finite; best and early-stop epochs are in the tables.
+- Selection JSONs copy each run's `_val.json`; macro-F1 recomputed with scikit-learn from the prediction parquet differs by 0 (`metrics.*.checks`). Each `btmri.eval --split val` reproduced the training-time logits (max difference 0).
+- Red flag (L8): no run reached val accuracy ≥ 0.99, so no LEAKAGE CHECK paragraph.
+- Train (eval mode) macro-F1 is close to 1.0 in all runs: the models fit the training fold almost completely; the train−val gap is in the tables. The ablations and learning curves of P3.4 examine this.
+
+### Local choices
+- Report run IDs: P3-REP-002 (backbone), P3-REP-003 (imbalance).
+- Exact tie on both tumor sensitivity and macro-F1 in branch (ii) is not covered by D-008: the code raises an error instead of picking.
+- The 0.005 margin is inclusive, with a 1e-12 float tolerance.
+- s/epoch is the mean over all epochs (including the slower first one); the median is also in the JSON.
+- Rubric-map hash b033f21 is the code commit that produced the numbers.
+- Step 6 of the task (writing P3.4 code during training) was not done: new files in `src/` or `tests/` would have made later runs `git_dirty`. The ablation switches and the grouped-subsampling test already exist from P3.1.
+- The palette is Okabe-Ito (as in earlier phases); the dataviz validator script was not run because Node is not installed.

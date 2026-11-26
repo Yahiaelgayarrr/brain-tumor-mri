@@ -1,0 +1,591 @@
+{
+  "run_id": "P3-REP-003",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T19:24:05+02:00",
+  "git_hash": "b033f21",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "run_kind": null,
+    "model": {
+      "name": "efficientnet_b0",
+      "pretrained": true,
+      "dropout": 0.3
+    },
+    "train": {
+      "input_size": 256,
+      "lr": 0.0002,
+      "weight_decay": 0.01,
+      "label_smoothing": 0.05,
+      "batch_size": 32,
+      "epochs": 30,
+      "patience": 5,
+      "warmup_epochs": 1,
+      "imbalance": "none",
+      "num_workers": 6,
+      "train_fraction": 1.0
+    },
+    "aug": {
+      "enabled": true,
+      "downscale": true
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "fold": 0,
+    "decision_rule": "argmax",
+    "backbone": "resnet50",
+    "strategies": {
+      "none": {
+        "run_id": "P3-CLS-006",
+        "model": "resnet50",
+        "imbalance": "none",
+        "val_json": "reports/metrics/P3-CLS-006_val.json",
+        "train_json": "reports/metrics/P3-CLS-006.json",
+        "n_val": 784,
+        "n_clusters": 449,
+        "class_order": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "macro_f1": 0.9639158561685485,
+        "macro_f1_ci95": {
+          "point": 0.9639158561685485,
+          "lo": 0.9417068240129203,
+          "hi": 0.9814647140398215,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": 0.9639036914172783,
+        "balanced_accuracy_ci95": {
+          "point": 0.9639036914172783,
+          "lo": 0.9439879192669439,
+          "hi": 0.9814550908260207,
+          "n_degenerate": 0
+        },
+        "accuracy": 0.9630102040816326,
+        "recall_per_class": {
+          "gl": 0.9782608695652174,
+          "me": 0.9090909090909091,
+          "pi": 0.987012987012987,
+          "no": 0.98125
+        },
+        "tumor_sensitivity": 0.9983974358974359,
+        "tumor_sensitivity_ci95": {
+          "point": 0.9983974358974359,
+          "lo": 0.9941089837997055,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": 0.98125,
+        "tumor_specificity_ci95": {
+          "point": 0.98125,
+          "lo": 0.9381389975115535,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "ece": 0.03273224065888844,
+        "parameters": 23516228,
+        "seconds_per_epoch_mean": 12.457880071231298,
+        "seconds_per_epoch_median": 12.7833913564682,
+        "peak_vram_gb": 2.1714773178100586,
+        "best_epoch": 9,
+        "early_stop_epoch": 14,
+        "epochs_run": 14,
+        "train_eval_no_aug_macro_f1": 0.9996803304540691,
+        "train_minus_val_macro_f1": 0.03576447428552065,
+        "train_class_counts": {
+          "gl": 734,
+          "me": 837,
+          "pi": 923,
+          "no": 642
+        },
+        "class_weights_from_training_rows": {
+          "gl": 1.0483617782592773,
+          "me": 0.9193519353866577,
+          "pi": 0.8336918354034424,
+          "no": 1.198594331741333
+        },
+        "class_weights_applied_to_loss": false,
+        "sampler_draw_weight_per_class": null,
+        "samples_seen_per_class": {
+          "gl": {
+            "mean": 734.0,
+            "min": 734,
+            "max": 734
+          },
+          "me": {
+            "mean": 837.0,
+            "min": 837,
+            "max": 837
+          },
+          "pi": {
+            "mean": 923.0,
+            "min": 923,
+            "max": 923
+          },
+          "no": {
+            "mean": 642.0,
+            "min": 642,
+            "max": 642
+          }
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "b033f21",
+            "b033f21"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        },
+        "applied_weights": {
+          "loss_class_weights": null,
+          "sampler_draw_weight_per_class": null
+        },
+        "effective_weight_count_x_class_weight": null
+      },
+      "class_weighted_ce": {
+        "run_id": "P3-CLS-007",
+        "model": "resnet50",
+        "imbalance": "class_weighted_ce",
+        "val_json": "reports/metrics/P3-CLS-007_val.json",
+        "train_json": "reports/metrics/P3-CLS-007.json",
+        "n_val": 784,
+        "n_clusters": 449,
+        "class_order": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "macro_f1": 0.967952603258281,
+        "macro_f1_ci95": {
+          "point": 0.967952603258281,
+          "lo": 0.9421251886977641,
+          "hi": 0.9864251084636622,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": 0.9680450973035355,
+        "balanced_accuracy_ci95": {
+          "point": 0.9680450973035355,
+          "lo": 0.943576850381914,
+          "hi": 0.9867263195005047,
+          "n_degenerate": 0
+        },
+        "accuracy": 0.9668367346938775,
+        "recall_per_class": {
+          "gl": 0.9891304347826086,
+          "me": 0.9234449760765551,
+          "pi": 0.9783549783549783,
+          "no": 0.98125
+        },
+        "tumor_sensitivity": 0.9983974358974359,
+        "tumor_sensitivity_ci95": {
+          "point": 0.9983974358974359,
+          "lo": 0.9947273602069359,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": 0.98125,
+        "tumor_specificity_ci95": {
+          "point": 0.98125,
+          "lo": 0.9381389975115535,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "ece": 0.0421067396035566,
+        "parameters": 23516228,
+        "seconds_per_epoch_mean": 12.713172327388417,
+        "seconds_per_epoch_median": 12.890480279922485,
+        "peak_vram_gb": 2.171477794647217,
+        "best_epoch": 6,
+        "early_stop_epoch": 11,
+        "epochs_run": 11,
+        "train_eval_no_aug_macro_f1": 0.998696809950908,
+        "train_minus_val_macro_f1": 0.030744206692627007,
+        "train_class_counts": {
+          "gl": 734,
+          "me": 837,
+          "pi": 923,
+          "no": 642
+        },
+        "class_weights_from_training_rows": {
+          "gl": 1.0483617782592773,
+          "me": 0.9193519353866577,
+          "pi": 0.8336918354034424,
+          "no": 1.198594331741333
+        },
+        "class_weights_applied_to_loss": true,
+        "sampler_draw_weight_per_class": null,
+        "samples_seen_per_class": {
+          "gl": {
+            "mean": 734.0,
+            "min": 734,
+            "max": 734
+          },
+          "me": {
+            "mean": 837.0,
+            "min": 837,
+            "max": 837
+          },
+          "pi": {
+            "mean": 923.0,
+            "min": 923,
+            "max": 923
+          },
+          "no": {
+            "mean": 642.0,
+            "min": 642,
+            "max": 642
+          }
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "b033f21",
+            "b033f21"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        },
+        "applied_weights": {
+          "loss_class_weights": {
+            "gl": 1.0483617782592773,
+            "me": 0.9193519353866577,
+            "pi": 0.8336918354034424,
+            "no": 1.198594331741333
+          },
+          "sampler_draw_weight_per_class": null
+        },
+        "effective_weight_count_x_class_weight": {
+          "gl": 769.4975452423096,
+          "me": 769.4975699186325,
+          "pi": 769.4975640773773,
+          "no": 769.4975609779358
+        }
+      },
+      "weighted_sampler": {
+        "run_id": "P3-CLS-008",
+        "model": "resnet50",
+        "imbalance": "weighted_sampler",
+        "val_json": "reports/metrics/P3-CLS-008_val.json",
+        "train_json": "reports/metrics/P3-CLS-008.json",
+        "n_val": 784,
+        "n_clusters": 449,
+        "class_order": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "macro_f1": 0.9650458539915661,
+        "macro_f1_ci95": {
+          "point": 0.9650458539915661,
+          "lo": 0.9420892197484654,
+          "hi": 0.9833162217659354,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": 0.9647575739001655,
+        "balanced_accuracy_ci95": {
+          "point": 0.9647575739001655,
+          "lo": 0.9424064372656352,
+          "hi": 0.9832073999349439,
+          "n_degenerate": 0
+        },
+        "accuracy": 0.9642857142857143,
+        "recall_per_class": {
+          "gl": 0.9836956521739131,
+          "me": 0.9282296650717703,
+          "pi": 0.9783549783549783,
+          "no": 0.96875
+        },
+        "tumor_sensitivity": 1.0,
+        "tumor_sensitivity_ci95": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": 0.96875,
+        "tumor_specificity_ci95": {
+          "point": 0.96875,
+          "lo": 0.9085675091453276,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "ece": 0.031753820569888395,
+        "parameters": 23516228,
+        "seconds_per_epoch_mean": 12.669545392195383,
+        "seconds_per_epoch_median": 12.923445224761963,
+        "peak_vram_gb": 2.1714773178100586,
+        "best_epoch": 7,
+        "early_stop_epoch": 12,
+        "epochs_run": 12,
+        "train_eval_no_aug_macro_f1": 0.9987700527998188,
+        "train_minus_val_macro_f1": 0.033724198808252726,
+        "train_class_counts": {
+          "gl": 734,
+          "me": 837,
+          "pi": 923,
+          "no": 642
+        },
+        "class_weights_from_training_rows": {
+          "gl": 1.0483617782592773,
+          "me": 0.9193519353866577,
+          "pi": 0.8336918354034424,
+          "no": 1.198594331741333
+        },
+        "class_weights_applied_to_loss": false,
+        "sampler_draw_weight_per_class": {
+          "gl": 0.0013623978201634877,
+          "me": 0.0011947431302270011,
+          "pi": 0.0010834236186348862,
+          "no": 0.001557632398753894
+        },
+        "samples_seen_per_class": {
+          "gl": {
+            "mean": 781.5,
+            "min": 753,
+            "max": 837
+          },
+          "me": {
+            "mean": 787.4166666666666,
+            "min": 765,
+            "max": 826
+          },
+          "pi": {
+            "mean": 792.0833333333334,
+            "min": 750,
+            "max": 819
+          },
+          "no": {
+            "mean": 775.0,
+            "min": 741,
+            "max": 798
+          }
+        },
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_val_vs_eval_val_macro_f1_abs_diff": 0.0,
+          "history_finite": true,
+          "git_dirty": [
+            false,
+            false
+          ],
+          "git_hash": [
+            "b033f21",
+            "b033f21"
+          ],
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          },
+          "recipe_out_of_range": [],
+          "red_flag_val_accuracy_ge_99": false
+        },
+        "applied_weights": {
+          "loss_class_weights": null,
+          "sampler_draw_weight_per_class": {
+            "gl": 0.0013623978201634877,
+            "me": 0.0011947431302270011,
+            "pi": 0.0010834236186348862,
+            "no": 0.001557632398753894
+          }
+        },
+        "effective_weight_count_x_class_weight": null
+      }
+    },
+    "config_diffs": {
+      "class_weighted_ce": {
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-007"
+        ],
+        "train.imbalance": [
+          "none",
+          "class_weighted_ce"
+        ]
+      },
+      "weighted_sampler": {
+        "run_id": [
+          "P3-CLS-006",
+          "P3-CLS-008"
+        ],
+        "train.imbalance": [
+          "none",
+          "weighted_sampler"
+        ]
+      }
+    },
+    "sampler_max_rel_dev_from_balanced": 0.011479591836734694,
+    "best_macro_f1": 0.967952603258281,
+    "best_minus_none": 0.004036747089732562,
+    "tie_margin": 0.005,
+    "rule": "best = max macro-F1 over {none, class_weighted_ce, weighted_sampler}. (i) If F1_best - F1_none <= 0.005 -> 'none'. (ii) Else candidates = non-none strategies with F1 >= F1_best - 0.005; pick the highest val tumor sensitivity (argmax rule); if still tied, the higher macro-F1. (D-008)",
+    "branch": "(i)",
+    "candidates": [
+      "none"
+    ],
+    "choice": "none",
+    "final_recipe_fold0_run_id": "P3-CLS-006"
+  },
+  "artifacts": [
+    "reports/metrics/p3_imbalance_comparison.json",
+    "reports/metrics/P3-CLS-006_val.json",
+    "reports/metrics/P3-CLS-007_val.json",
+    "reports/metrics/P3-CLS-008_val.json",
+    "reports/figures/p3_imbalance_before_after.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "3af5601a3fe37b01bac49a81f7b435f01f5b9235749b894e64c401c06b902f6d"
+}

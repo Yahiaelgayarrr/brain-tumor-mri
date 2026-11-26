@@ -57,8 +57,8 @@ not a pipeline action.
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
 | Check class % (70/30 rule) | 4-class: 22.9/26.6/29.1/21.3% train → balanced. Binary: 78.7/21.3 train, 86/14 test → imbalanced. Pixel level: tumor fraction per image | `p1_class_balance.json`; `p1_pixel_balance.json`, `p1_pixel_balance.png` | P1 | Done (P1.5 6786b75) |
-| Handle (SMOTE/undersampling/ADASYN/class weights) | Images: none vs class-weighted CE vs WeightedRandomSampler (D-008); threshold (D-011); Dice+BCE for pixels (D-013). SMOTE/ADASYN on shortcut-probe tabular features (valid use) | `p3_imbalance_comparison.json`; `p1_probe_smote.json` | P1, P3, P4 | P1 part (`p1_probe_smote.json`): Done (P1.6 61eaa26); P3/P4 parts: Planned |
-| Visualize before/after | Samples seen per class per epoch; probe class counts before/after SMOTE | `p3_imbalance_before_after.png`; `p1_probe_smote_before_after.png` | P1, P3 | P1 part (`p1_probe_smote_before_after.png`): Done (P1.6 61eaa26); P3 part: Planned |
+| Handle (SMOTE/undersampling/ADASYN/class weights) | Images: none vs class-weighted CE vs WeightedRandomSampler (D-008); threshold (D-011); Dice+BCE for pixels (D-013). SMOTE/ADASYN on shortcut-probe tabular features (valid use) | `p3_imbalance_comparison.json`; `p1_probe_smote.json` | P1, P3, P4 | P1 part (`p1_probe_smote.json`): Done (P1.6 61eaa26); P3 part (`p3_imbalance_comparison.json`): Done (P3.3 b033f21); P4 part: Planned |
+| Visualize before/after | Samples seen per class per epoch; probe class counts before/after SMOTE | `p3_imbalance_before_after.png`; `p1_probe_smote_before_after.png` | P1, P3 | P1 part (`p1_probe_smote_before_after.png`): Done (P1.6 61eaa26); P3 part (`p3_imbalance_before_after.png`): Done (P3.3 b033f21) |
 
 ## Step 7 — Over/underfitting
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
