@@ -113,6 +113,7 @@ def build_data(cfg: dict, fold: int) -> DataBundle:
             "n_train_dropped_plane_noisy": len(train_rows) - len(train_ds), "n_val_dropped_plane_noisy": len(val_rows_all) - len(val_ds),
             "train_class_counts": {c: int(n) for c, n in zip(spec.order, counts)}, "val_class_counts": _counts(val_ds, spec),
             "class_weights_from_training_rows": {c: float(w) for c, w in zip(spec.order, weights)},
-            "steps_per_epoch": len(train_loader)}
+            "steps_per_epoch": len(train_loader),
+            "sampler_draw_weight_per_class": None if sampler is None else {c: 1.0 / float(n) for c, n in zip(spec.order, counts)}}
     val_rows = val_ds.rows.reset_index(drop=True)
     return DataBundle(spec, train_ds, val_ds, train_loader, val_loader, train_eval_loader, val_rows, weights, info)

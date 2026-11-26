@@ -54,7 +54,7 @@ def train_one_epoch(model: nn.Module, loader, criterion: nn.Module, optimizer, s
     """One pass over the training loader. Returns loss, predictions on the augmented batches, and the class counts actually seen."""
     model.train()
     total_loss, n_seen = 0.0, 0
-    preds, labels = [], []
+    preds, labels, step_losses = [], [], []
     lr = optimizer.param_groups[0]["lr"]
     for step, (x, y, _) in enumerate(loader):
         x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
@@ -69,14 +69,15 @@ def train_one_epoch(model: nn.Module, loader, criterion: nn.Module, optimizer, s
         scaler.step(optimizer)
         scaler.update()
         scheduler.step()
-        total_loss += float(loss.detach()) * len(y)
+        step_losses.append(float(loss.detach()))
+        total_loss += step_losses[-1] * len(y)
         n_seen += len(y)
         preds.append(logits.detach().argmax(1).cpu())
         labels.append(y.cpu())
         if on_step:
             on_step(step)
     preds, labels = torch.cat(preds).numpy(), torch.cat(labels).numpy()
-    return {"loss": total_loss / n_seen, "preds": preds, "labels": labels,
+    return {"loss": total_loss / n_seen, "step_losses": step_losses, "preds": preds, "labels": labels,
             "seen_per_class": np.bincount(labels, minlength=n_classes).tolist(), "lr": lr}
 
 

@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -90,6 +90,11 @@ FOLD ?= 0
 SPLIT ?= val
 CLS_CONFIG ?= configs/cls_base.yaml
 PLANE_CONFIG ?= configs/plane.yaml
+BASELINE_CONFIG ?= configs/baselines.yaml
+
+# Non-torch rungs of the baseline ladder; the small CNN is `make train-cls CLS_CONFIG=configs/cls_small_cnn.yaml`.
+train-baselines:
+	$(PY) -m btmri.train.baselines --config $(BASELINE_CONFIG) --fold $(FOLD)
 
 train-cls:
 	$(PY) -m btmri.train.classify --config $(CLS_CONFIG) --fold $(FOLD) $(TRAIN_ARGS)

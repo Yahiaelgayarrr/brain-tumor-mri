@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+import joblib
 import numpy as np
 import pandas as pd
 import torch
@@ -25,7 +26,7 @@ from btmri.eval.bootstrap import cluster_bootstrap
 from btmri.eval.calibration import apply_temperature, load_calibration
 from btmri.eval.metrics import classification_panel, decide_argmax, decide_threshold, ece
 from btmri.eval.predictions import arrays_from_frame, predictions_frame, sample_info
-from btmri.models import build_model
+from btmri.models import baselines, build_model
 from btmri.train.data import TaskSpec, task_spec
 from btmri.train.engine import amp_dtype, predict
 from btmri.utils.metrics_io import repo_path, write_metrics_json
@@ -76,6 +77,7 @@ class EvalEnv:
     make_dataset: Callable = field(default=make_dataset)
     sample_info: Callable = field(default=sample_info)
     make_counterfactual_dataset: Callable = field(default=make_counterfactual_dataset)
+    baseline_features: Callable = field(default=baselines.baseline_features)
 
 
 def _rel(path: Path) -> str:
@@ -125,8 +127,15 @@ def evaluate_rule(df: pd.DataFrame, pred: np.ndarray, order: list[str], cluster_
 
 
 # ------------------------------------------------------------------ evaluation
-def _load_model(model_dir: Path, cfg: dict, k: int, device: torch.device) -> tuple[torch.nn.Module, str]:
-    ckpt = model_dir / "best.pt"
+def _weights_file(cfg: dict) -> str:
+    return baselines.MODEL_FILE if baselines.is_baseline(cfg) else "best.pt"
+
+
+def _load_model(model_dir: Path, cfg: dict, k: int, device: torch.device) -> tuple[object, str]:
+    """Torch checkpoint, or the fitted scikit-learn baseline (a pickle: only ever our own models/ folder)."""
+    ckpt = model_dir / _weights_file(cfg)
+    if baselines.is_baseline(cfg):
+        return joblib.load(ckpt), hashlib.sha256(ckpt.read_bytes()).hexdigest()
     model = build_model(cfg["model"]["name"], k, pretrained=False, dropout=cfg["model"]["dropout"])
     state = torch.load(ckpt, map_location="cpu", weights_only=True)
     model.load_state_dict(state["state_dict"])
@@ -187,12 +196,17 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
     else:
         bad = rows["basename"].isin(excluded)
         n_removed, rows = int(bad.sum()), rows[~bad].reset_index(drop=True)
-    ds = env.make_dataset(rows, cfg, spec, final)
-    n_noisy = len(rows) - len(ds)                # only the plane dataset drops rows (D-019 plane_label_noisy)
-    rows = rows.set_index("basename").loc[ds.basenames].reset_index()
     dtype = amp_dtype()
-    logits, y, names = predict(model, _loader(ds, cfg), device, dtype)
-    assert names == ds.basenames, "prediction order changed"
+    if baselines.is_baseline(cfg):               # features are computed here, inside the gated call
+        n_noisy, names = 0, rows["basename"].tolist()
+        y = np.array([order.index(c) for c in rows[spec.label_col]])
+        logits = baselines.predict_logits(model, env.baseline_features(cfg, rows, final), k)
+    else:
+        ds = env.make_dataset(rows, cfg, spec, final)
+        n_noisy = len(rows) - len(ds)            # only the plane dataset drops rows (D-019 plane_label_noisy)
+        rows = rows.set_index("basename").loc[ds.basenames].reset_index()
+        logits, y, names = predict(model, _loader(ds, cfg), device, dtype)
+        assert names == ds.basenames, "prediction order changed"
     df = predictions_frame(names, y, logits, order, cluster_col, rows[cluster_col], env.sample_info(names, cfg), temperature)
     if split == "official":
         df["is_excluded"] = rows["is_excluded"].astype(bool).to_numpy()
@@ -244,14 +258,17 @@ def _log_row(run_id: str, split: str, cfg: dict, metrics: dict, json_path: Path)
 
 def run_eval(run_id: str, split: str, *, final: bool = False, counterfactual: bool = False, rule: str | None = None,
              n_boot: int = 1000, env: EvalEnv | None = None) -> tuple[Path, dict]:
-    """Evaluate ``models/<run_id>`` on ``split``; returns (metrics JSON path, metrics). Raises ``gate.GateError`` when refused."""
+    """Evaluate ``models/<run_id>`` (torch checkpoint or scikit-learn baseline) on ``split``; returns (metrics JSON path, metrics). Raises ``gate.GateError`` when refused."""
     gate.check_request(split, final)                                   # lock 1, before anything is opened
     env = env or EvalEnv()
     model_dir = env.models_dir / run_id
-    missing = [f for f in ("config.yaml", "best.pt") if not (model_dir / f).is_file()]
-    if missing:
-        raise FileNotFoundError(f"{model_dir} is missing {missing}")
+    if not (model_dir / "config.yaml").is_file():
+        raise FileNotFoundError(f"{model_dir} is missing config.yaml")
     cfg = yaml.safe_load((model_dir / "config.yaml").read_text())
+    if not (model_dir / _weights_file(cfg)).is_file():
+        raise FileNotFoundError(f"{model_dir} is missing {_weights_file(cfg)}")
+    if counterfactual and baselines.is_baseline(cfg):
+        raise ValueError("the resolution counterfactual is defined for the torch classifier only")
     spec = task_spec(cfg)
     temperature, threshold = load_calibration(model_dir)
     if spec.name != "tumor4":

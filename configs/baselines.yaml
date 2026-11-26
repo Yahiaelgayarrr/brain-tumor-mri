@@ -1,0 +1,12 @@
+# Non-torch rungs of the baseline ladder (D-010, A12, A14). Fitted on the fold's training rows only, fixed, no tuning.
+# Probes use the P2 pipeline (btmri.audit.probes.make_probe: class_weight balanced; LR max_iter 5000; HGB defaults, seed 42).
+data_config: configs/preprocess.yaml
+seed: 42
+task: tumor4
+baselines:
+  majority: {kind: majority}
+  scale_lr: {kind: scale_probe, estimator: lr}
+  scale_hgb: {kind: scale_probe, estimator: hgb}
+  thumb8_lr: {kind: thumb_probe, estimator: lr}
+  thumb8_hgb: {kind: thumb_probe, estimator: hgb}
+  logreg32: {kind: logreg_pixels, size: 32, C: 1.0, max_iter: 2000}   # local choice: no class weights, no tuning

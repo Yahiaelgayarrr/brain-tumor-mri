@@ -1,0 +1,5 @@
+# Small CNN rung of the baseline ladder (D-010): the cls_base recipe, only the model differs (4 conv blocks, from scratch).
+base: cls_base.yaml
+model:
+  name: small_cnn
+  pretrained: false

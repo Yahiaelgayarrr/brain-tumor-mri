@@ -98,6 +98,7 @@ def train_run(cfg: dict, fold: int, dirs: TrainDirs | None = None) -> str:
         torch.cuda.reset_peak_memory_stats()
     t_start = time.time()
     early_stop_epoch = None
+    first_epoch_losses: list[float] = []
 
     for epoch in range(1, tc["epochs"] + 1):
         t0 = time.time()
@@ -109,6 +110,10 @@ def train_run(cfg: dict, fold: int, dirs: TrainDirs | None = None) -> str:
                     "(first steps include loader start-up; early stopping can end sooner)")
 
         tr = train_one_epoch(model, data.train_loader, criterion, optimizer, scheduler, scaler, device, dtype, k, on_step=eta)
+        if epoch == 1:                       # start-of-training check: how the loss falls during warm-up
+            first_epoch_losses = tr["step_losses"]
+            log(f"[{run_id}] epoch 1 train loss, steps 1-10: {[round(v, 4) for v in first_epoch_losses[:10]]}")
+            log(f"[{run_id}] epoch 1 train loss, last 10 steps: {[round(v, 4) for v in first_epoch_losses[-10:]]}")
         logits, labels, _ = predict(model, data.val_loader, device, dtype)
         val_pred = logits.argmax(1)
         rec = {"epoch": epoch, "train_loss": tr["loss"], "train_macro_f1": macro_f1(tr["labels"], tr["preds"], k),
@@ -151,6 +156,7 @@ def train_run(cfg: dict, fold: int, dirs: TrainDirs | None = None) -> str:
     red_flag = spec.name == "tumor4" and val_panel["accuracy"] >= RED_FLAG_ACCURACY
     metrics = {"task": spec.name, "class_order": order, "model": {**cfg["model"], "parameters": n_params}, "decision_rule": "argmax",
                **data.info, "imbalance": {"strategy": tc["imbalance"], "class_weights_applied_to_loss": applied},
+               "epoch1_step_losses": first_epoch_losses,
                "best_epoch": stopper.best_epoch, "early_stop_epoch": early_stop_epoch, "epochs_run": len(history), "max_epochs": tc["epochs"],
                "val": val_panel, "train_eval_no_augmentation": train_panel,
                "train_minus_val_macro_f1": train_panel["macro_f1"] - val_panel["macro_f1"],
