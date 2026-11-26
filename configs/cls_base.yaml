@@ -1,0 +1,25 @@
+# Phase 3 classifier recipe (D-010 + A12). Training keys only: data, transforms, augmentation (incl. Downscale p 0.4, scale
+# 0.5-1.0, zero-preserving photometric ops) and zeroing (d = 10) are merged from `data_config` (single source, P2).
+data_config: configs/preprocess.yaml
+seed: 42
+task: tumor4              # tumor4 | plane
+run_kind: null            # null -> CLS (tumor4), PLN (plane), BAS (small_cnn)
+model:
+  name: efficientnet_b0   # efficientnet_b0 | resnet50 | resnet18 | small_cnn
+  pretrained: true
+  dropout: 0.3
+train:
+  input_size: 256
+  lr: 2.0e-4
+  weight_decay: 1.0e-2
+  label_smoothing: 0.05
+  batch_size: 32
+  epochs: 30
+  patience: 5
+  warmup_epochs: 1
+  imbalance: none         # none | class_weighted_ce | weighted_sampler (D-008)
+  num_workers: 6
+  train_fraction: 1.0
+aug:                      # switches over the P2 augmentation (ablations): --override aug.downscale=false
+  enabled: true
+  downscale: true

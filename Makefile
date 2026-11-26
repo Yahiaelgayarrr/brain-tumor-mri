@@ -84,7 +84,24 @@ groups: preprocess
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.split_groups_after_exclusions --config configs/splits.yaml
 
-train-cls train-plane train-seg eval xai app reproduce:
+# P3: training and evaluation. Examples: `make train-cls FOLD=1`, `make eval RUN=P3-CLS-001 SPLIT=val EVAL_ARGS=--counterfactual`.
+# Test splits need EVAL_ARGS=--final and are scored once per model (CLAUDE.md L5).
+FOLD ?= 0
+SPLIT ?= val
+CLS_CONFIG ?= configs/cls_base.yaml
+PLANE_CONFIG ?= configs/plane.yaml
+
+train-cls:
+	$(PY) -m btmri.train.classify --config $(CLS_CONFIG) --fold $(FOLD) $(TRAIN_ARGS)
+
+train-plane:
+	$(PY) -m btmri.train.classify --config $(PLANE_CONFIG) --fold $(FOLD) $(TRAIN_ARGS)
+
+eval:
+	@test -n "$(RUN)" || { echo "usage: make eval RUN=<run_id> [SPLIT=val] [EVAL_ARGS=...]"; exit 2; }
+	$(PY) -m btmri.eval --run-id $(RUN) --split $(SPLIT) $(EVAL_ARGS)
+
+train-seg xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)

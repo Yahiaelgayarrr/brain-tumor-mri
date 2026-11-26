@@ -1,0 +1,5 @@
+# Plane classifier (D-014): same recipe, 3 classes ax/co/sa, plane_label_noisy excluded by PlaneDataset.
+base: cls_base.yaml
+task: plane
+aug:
+  downscale: false        # local choice: the resolution shortcut concerns tumor vs no-tumor, not the slice plane

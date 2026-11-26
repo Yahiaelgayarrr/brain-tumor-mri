@@ -170,7 +170,9 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 ## P3 — Classification and plane classifier
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
 |---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+| P3-CLS-001 | 2026-11-26 | efficientnet_b0 (pretrained) | smoke: 1 epoch, fold 0, D-010 recipe + Downscale, imbalance none, seed 42 | macro-F1 0.8715 (argmax) | — | — | `reports/metrics/P3-CLS-001.json` | code-path check only, not a candidate model |
+| P3-CLS-001 · eval val + counterfactual | 2026-11-26 | P3-CLS-001 | `btmri.eval --split val --counterfactual`, cluster bootstrap over split_group | macro-F1 0.8715 [0.8342, 0.9031]; non-identity flip rate A1 0.0000, A2 0.0000 | — | — | `reports/metrics/P3-CLS-001_val.json` | evaluation reproduces training-time val logits |
+| P3-ENV-001 | 2026-11-26 | efficientnet_b0, resnet50, small_cnn | step timing, batch 32, 50 steps; no evaluation | — | — | — | `reports/metrics/p3_step_timing.json` | est. s/epoch efficientnet_b0 8.9, resnet50 12.3, small_cnn 3.7; deterministic cost 11.3% |
 
 ## P4 — Segmentation
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

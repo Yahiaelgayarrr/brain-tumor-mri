@@ -1,0 +1,4 @@
+# 1-epoch smoke run of the full recipe (P3.1): code path and timing check, not a model candidate.
+base: cls_base.yaml
+train:
+  epochs: 1
