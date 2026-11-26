@@ -1,7 +1,7 @@
 """Selection rules on invented numbers (D-008, D-010)."""
 import pytest
 
-from btmri.eval.selection import choose_backbone, choose_imbalance
+from btmri.eval.selection import choose_backbone, choose_downscale, choose_imbalance
 
 
 def _m(name, f1, params):
@@ -60,3 +60,14 @@ def test_imbalance_refuses_an_undecidable_tie_and_missing_strategies():
         choose_imbalance(_imb((0.90, 0.95), (0.92, 0.99), (0.92, 0.99)))
     with pytest.raises(ValueError):
         choose_imbalance({"none": {"macro_f1": 0.9, "tumor_sensitivity": 0.9}})
+
+
+@pytest.mark.parametrize("f1_ds,f1_nods,decision", [
+    (0.950, 0.960, "keep"),       # cost exactly 0.010 -> keep
+    (0.950, 0.9601, "drop"),      # cost 0.0101 -> drop
+    (0.960, 0.950, "keep"),       # Downscale helps: negative cost
+    (0.950, 0.950, "keep"),
+])
+def test_downscale_rule(f1_ds, f1_nods, decision):
+    out = choose_downscale(f1_ds, f1_nods)
+    assert out["decision"] == decision and out["cost"] == pytest.approx(f1_nods - f1_ds)

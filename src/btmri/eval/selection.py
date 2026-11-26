@@ -15,6 +15,12 @@ IMBALANCE_RULE = ("best = max macro-F1 over {none, class_weighted_ce, weighted_s
                   "(argmax rule); if still tied, the higher macro-F1. (D-008)")
 STRATEGIES = ("none", "class_weighted_ce", "weighted_sampler")
 
+DOWNSCALE_MARGIN = 0.010           # 1.0 pp of macro-F1: the most accuracy the A12 mitigation may cost
+NOAUG_MARGIN = 0.010               # no-aug beating the recipe by more than this is a question for the Director, not a selection
+FLIP_RATE_ESCALATION = 0.20        # PHASE_3_BRIEF risk table / P3.4: a val counterfactual flip rate above this is escalated
+DOWNSCALE_RULE = ("cost = F1_noDS - F1_DS (fold-0 val macro-F1, argmax). If cost > 0.010 -> drop Downscale; else keep it. "
+                  "(D-010 A12, PHASE_3_BRIEF item 5b)")
+
 
 def choose_backbone(b0: dict, r50: dict) -> dict:
     """``b0`` / ``r50``: {"name", "macro_f1", "parameters"}. Returns d, the triggered branch and the winner's name."""
@@ -45,3 +51,12 @@ def choose_imbalance(results: dict[str, dict]) -> dict:
     if len(winners) != 1:
         raise ValueError(f"exact tie on tumor sensitivity and macro-F1 between {winners}: the rule does not decide (ask)")
     return {**out, "branch": "(ii)", "candidates": cands, "choice": winners[0]}
+
+
+def choose_downscale(f1_ds: float, f1_nods: float) -> dict:
+    """Keep the resolution-randomizing augmentation unless it costs more than 1.0 pp of val macro-F1."""
+    cost = f1_nods - f1_ds
+    drop = cost > DOWNSCALE_MARGIN + _EPS
+    return {"cost": cost, "margin": DOWNSCALE_MARGIN, "rule": DOWNSCALE_RULE,
+            "branch": "cost > 0.010 -> drop Downscale" if drop else "cost <= 0.010 -> keep Downscale",
+            "decision": "drop" if drop else "keep"}

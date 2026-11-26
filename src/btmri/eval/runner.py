@@ -174,6 +174,8 @@ def _counterfactual(env: EvalEnv, model, df: pd.DataFrame, order: list[str], clu
         d = pd.DataFrame({"class_code": tum["true_label"].to_numpy(), "identity": identity.astype(bool), "orig_is_no": orig_is_no,
                           "cf_is_no": cf_pred == no_idx, "p_no_orig": orig_probs[:, no_idx], "p_no_cf": probs[:, no_idx],
                           cluster_col: tum[cluster_col].to_numpy()})
+        if "orig_side_bin" in tum:
+            d["scale_bin"] = tum["orig_side_bin"].astype(str).to_numpy()
         out["variants"][name] = {"jpeg_quality": quality, **cfx.summarize(d, cluster_col, n_boot, seed)}
         for i, c in enumerate(order):
             df.loc[tum.index, f"cf_{name}_logit_{c}"] = logits[:, i]

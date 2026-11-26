@@ -4,7 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from btmri.train.data import build_data
+from btmri.data.datasets import fold_split
+from btmri.train.data import build_data, subsample_groups
 from btmri.utils.config import load_run_config
 from btmri.utils.metrics_io import repo_path
 
@@ -49,3 +50,14 @@ def test_class_weights_and_sampler_use_training_rows_only():
     assert list(d.info["train_class_counts"].values()) == n.astype(int).tolist()
     assert np.allclose(d.class_weights.numpy(), (1 / n) / (1 / n).sum() * 4)
     assert d.train_loader.sampler.num_samples == len(d.train_ds)
+
+
+@pytest.mark.parametrize("fraction", [0.10, 0.25, 0.50])
+def test_train_fraction_keeps_whole_groups_and_every_class_on_fold0(fraction):
+    """Learning curve (P3.4): the subset is part of fold-0 train, no split group is cut, every class is present."""
+    full, _ = fold_split(0)
+    sub = subsample_groups(full, fraction, "class_code", 42)
+    assert set(sub["basename"]) <= set(full["basename"])
+    assert int(full["split_group"].isin(set(sub["split_group"])).sum()) == len(sub)
+    assert set(sub["class_code"]) == set(full["class_code"])
+    assert abs(len(sub) / len(full) - fraction) < 0.02

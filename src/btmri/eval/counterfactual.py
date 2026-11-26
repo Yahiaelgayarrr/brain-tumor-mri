@@ -73,10 +73,17 @@ def _block(d: pd.DataFrame, cluster_col: str, n_boot: int, seed: int) -> dict:
 
 
 def summarize(d: pd.DataFrame, cluster_col: str, n_boot: int = 1000, seed: int = 42) -> dict:
-    """``d``: one row per TUMOR image with class_code, identity, orig_is_no, cf_is_no, p_no_orig, p_no_cf and ``cluster_col``."""
+    """``d``: one row per TUMOR image with class_code, identity, orig_is_no, cf_is_no, p_no_orig, p_no_cf and ``cluster_col``.
+
+    With a ``scale_bin`` column (original-resolution bin), each block also gets ``per_scale_bin``: the resolution shortcut should
+    show most where the original resolution was highest.
+    """
     out = {"n_tumor": int(len(d)), "n_identity": int(d["identity"].sum())}
     for name, sub in (("non_identity", d[~d["identity"]]), ("all", d)):
         out[name] = {"overall": _block(sub, cluster_col, n_boot, seed),
                      "per_class": {c: _block(sub[sub["class_code"] == c], cluster_col, n_boot, seed)
                                    for c in sorted(d["class_code"].unique())}}
+        if "scale_bin" in d:
+            out[name]["per_scale_bin"] = {str(b): _block(sub[sub["scale_bin"] == b], cluster_col, n_boot, seed)
+                                          for b in sorted(d["scale_bin"].unique())}
     return out

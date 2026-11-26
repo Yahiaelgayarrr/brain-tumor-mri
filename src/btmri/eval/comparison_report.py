@@ -22,9 +22,9 @@ import pandas as pd                                                 # noqa: E402
 import yaml                                                         # noqa: E402
 from sklearn.metrics import f1_score                                # noqa: E402
 
-from btmri.eval.selection import STRATEGIES, choose_backbone, choose_imbalance    # noqa: E402
+from btmri.eval.selection import STRATEGIES, TIE_MARGIN, choose_backbone, choose_imbalance    # noqa: E402
 from btmri.utils.config import load_run_config                      # noqa: E402
-from btmri.utils.metrics_io import write_metrics_json               # noqa: E402
+from btmri.utils.metrics_io import json_safe, write_metrics_json    # noqa: E402
 from btmri.utils.paths import METRICS, MODELS, REPORTS              # noqa: E402
 
 BACKBONE_REP_ID, IMBALANCE_REP_ID = "P3-REP-002", "P3-REP-003"
@@ -96,8 +96,24 @@ def _only_differ_in(run_a: str, run_b: str, key: str) -> dict:
     return diff
 
 
-def _write(name: str, rep_id: str, metrics: dict, artifacts: list[str]) -> None:
-    cfg = load_run_config("configs/cls_base.yaml")
+def comparison_config(inputs: dict) -> dict:
+    """``config`` of a report JSON: what the report was computed from, not a training recipe.
+
+    ``seed`` is the bootstrap seed of the copied CIs; ``paths.manifest_csv`` is needed for ``data_manifest_hash``.
+    """
+    base = load_run_config("configs/cls_base.yaml")
+    return {"seed": base["seed"], "paths": {"manifest_csv": base["paths"]["manifest_csv"]}, **inputs}
+
+
+def _write(name: str, rep_id: str, metrics: dict, artifacts: list[str], inputs: dict) -> None:
+    """Write one report JSON. If it already exists, its ``metrics`` must come out identical (regeneration never moves a number)."""
+    cfg = comparison_config(inputs)
+    path = METRICS / name
+    if path.exists():
+        old, new = json.loads(path.read_text())["metrics"], json.loads(json.dumps(json_safe(metrics)))
+        if old != new:
+            raise AssertionError(f"{name}: regenerated metrics differ from the existing file; nothing written")
+        print(f"{name}: regenerated metrics identical to the existing file")
     write_metrics_json(METRICS / name, run_id=rep_id, phase=3, task="REP", cfg=cfg, metrics=metrics,
                        artifacts=[f"reports/metrics/{name}", *artifacts], split="dev fold 0 validation")
 
@@ -113,7 +129,9 @@ def backbone(runs: list[str]) -> dict:
     winner = b0 if sel["winner"] == b0["model"] else r50
     out = {"fold": 0, "decision_rule": "argmax", "runs": {s["model"]: s for s in (b0, r50)}, "config_diff": diff, **sel,
            "winner_run_id": winner["run_id"]}
-    _write("p3_backbone_comparison.json", BACKBONE_REP_ID, out, [b0["val_json"], r50["val_json"]])
+    _write("p3_backbone_comparison.json", BACKBONE_REP_ID, out, [b0["val_json"], r50["val_json"]],
+           {"comparison": "backbone", "run_ids": runs, "rule": sel["rule"], "tie_margin": TIE_MARGIN,
+            "decision_rule": "argmax", "fold": 0})
     return out
 
 
@@ -171,7 +189,9 @@ def imbalance(runs: list[str]) -> dict:
            "final_recipe_fold0_run_id": per[sel["choice"]]["run_id"]}
     figure(per)
     _write("p3_imbalance_comparison.json", IMBALANCE_REP_ID, out,
-           [v["val_json"] for v in per.values()] + ["reports/figures/p3_imbalance_before_after.png"])
+           [v["val_json"] for v in per.values()] + ["reports/figures/p3_imbalance_before_after.png"],
+           {"comparison": "imbalance", "run_ids": runs, "backbone": winner["winner"], "rule": sel["rule"],
+            "tie_margin": TIE_MARGIN, "decision_rule": "argmax", "fold": 0})
     return out
 
 
