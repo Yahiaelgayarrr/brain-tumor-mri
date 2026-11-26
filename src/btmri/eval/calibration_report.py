@@ -94,7 +94,7 @@ def reliability_figure(panels: list[tuple[str, float, list[dict]]]) -> str:
                  markersize=7, label="bin accuracy vs mean confidence")
         top.set_title(f"{title}: ECE = {value:.4f}")
         top.set_ylim(-0.03, 1.05)
-        top.legend(loc="upper left", frameon=False, fontsize=9)
+        top.legend(loc="lower right", frameon=False, fontsize=9)
         _style(top)
         width = bins[0]["hi"] - bins[0]["lo"]
         bars = bottom.bar([(b["lo"] + b["hi"]) / 2 for b in bins], [b["n"] for b in bins], width=width * 0.9, color=ORANGE)

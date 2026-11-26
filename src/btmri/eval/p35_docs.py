@@ -162,6 +162,18 @@ def experiment_rows() -> list[tuple[str, str]]:
     r = thr["candidates"]["t_rule"]
     add("P3-REP-010", thr["model_run_id"], "`calibration_report`: threshold candidates, T-scaled fold-0 val",
         f"t_rule {r['threshold']:.4f}: sens {r['sensitivity']:.4f}, spec {r['specificity']:.4f}", ["p3_threshold.json"], thr["status"])
+    if (METRICS / "p3_cv_replicates.json").exists():
+        d = _read("p3_cv_replicates.json")["metrics"]
+        for r in d["replicates"]:
+            add(r["replicate"], "resnet50 (pretrained)", f"UNPLANNED repeat of {r['original']} (second script launch), fold {r['fold']}",
+                f"macro-F1 {r['val_macro_f1_replicate']:.4f}; max abs logit difference to {r['original']} {r['max_abs_logit_diff']}",
+                [f"{r['replicate']}.json", f"{r['replicate']}_val.json", "p3_cv_replicates.json"], "duplicate, not used")
+        for run in d["aborted_without_metrics"]:
+            add(run, "resnet50 (pretrained)", "UNPLANNED repeat (second script launch), interrupted during training", "—",
+                ["p3_cv_replicates.json"], "aborted, no metrics, not used")
+        add("P3-REP-012", "— (comparison, no fit)", "`cv_report --replicates`",
+            f"{len(d['replicates'])} repeats compared, {len(d['aborted_without_metrics'])} aborted", ["p3_cv_replicates.json"],
+            "record of the second launch")
     pid = plane["model_run_id"]
     add(pid, f"{t['model']} (pretrained)", "plane.yaml, fold 0, plane_label_noisy excluded, Downscale off, seed 42",
         f"accuracy {s['overall']['accuracy']:.4f}, macro-F1 {_ci(s['overall']['macro_f1'], s['ci95']['macro_f1'])}",

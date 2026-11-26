@@ -1,6 +1,7 @@
 """P3.5 cross-validation report: the final recipe on folds 0-4 (rubric step 7).
 
 ``python -m btmri.eval.cv_report --runs <fold-0 run> <fold-1 run> <fold-2 run> <fold-3 run> <fold-4 run>``
+``python -m btmri.eval.cv_report --replicates <replicate run>:<original run> ... [--aborted <run> ...]``  (unplanned repeat runs)
 
 Nothing is fitted or re-scored: numbers are copied from each run's JSONs. Checks (leakage, identical recipe, clean tree, finite
 history, recomputed macro-F1) are recomputed here and fail the script. Dev rows only (``load_folds``).
@@ -19,7 +20,7 @@ from btmri.data.splits import load_folds
 from btmri.eval import comparison_report as cr
 from btmri.utils.paths import METRICS, MODELS, REPORTS
 
-REP_ID = "P3-REP-008"
+REP_ID, REPLICATE_REP_ID = "P3-REP-008", "P3-REP-012"
 RED_FLAG_ACCURACY = 0.99
 FINAL_RECIPE = {"model": "resnet50", "imbalance": "none", "aug": {"enabled": True, "downscale": True}}
 SUMMARY_KEYS = ("val_macro_f1", "val_balanced_accuracy", "val_accuracy", "f1_gl", "f1_me", "f1_pi", "f1_no",
@@ -102,10 +103,44 @@ def report(runs: list[str]) -> dict:
     return out
 
 
+def replicates(pairs: list[tuple[str, str]], aborted: list[str]) -> dict:
+    """Compare unplanned repeat runs with the originals (same config except run_id). They are recorded, never used."""
+    rows = []
+    for rep, orig in pairs:
+        diff = cr.config_diff(orig, rep)
+        if set(diff) != {"run_id"}:
+            raise ValueError(f"{rep} is not a repeat of {orig}: {diff}")
+        a, b = (pd.read_parquet(REPORTS / "predictions" / f"{r}_val.parquet") for r in (orig, rep))
+        cols = [c for c in a.columns if c.startswith("logit_")]
+        ma, mb = (json.loads((METRICS / f"{r}.json").read_text()) for r in (orig, rep))
+        rows.append({"replicate": rep, "original": orig, "fold": mb["metrics"]["fold"], "config_diff": ["run_id"],
+                     "same_val_rows": a["image_id"].tolist() == b["image_id"].tolist(),
+                     "max_abs_logit_diff": float(np.abs(a[cols].to_numpy() - b[cols].to_numpy()).max()),
+                     "val_macro_f1_original": ma["metrics"]["val"]["macro_f1"], "val_macro_f1_replicate": mb["metrics"]["val"]["macro_f1"],
+                     "best_epoch_original": ma["metrics"]["best_epoch"], "best_epoch_replicate": mb["metrics"]["best_epoch"],
+                     "git_dirty": [ma["git_dirty"], mb["git_dirty"]], "git_hash": [ma["git_hash"], mb["git_hash"]]})
+    for run_id in aborted:
+        if (METRICS / f"{run_id}.json").exists():
+            raise ValueError(f"{run_id} has a metrics file, so it was not aborted")
+    out = {"why": "the P3.5 run script was started a second time while the first was running; these runs are duplicates and are not used",
+           "used_in_any_result": False, "replicates": rows, "aborted_without_metrics": aborted}
+    cr._write("p3_cv_replicates.json", REPLICATE_REP_ID, out, [f"reports/metrics/{r['replicate']}.json" for r in rows],
+              {"report": "cv_replicates", "pairs": [list(p) for p in pairs], "aborted": aborted})
+    return out
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs", nargs=5, required=True)
-    out = report(ap.parse_args(argv).runs)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--runs", nargs=5)
+    mode.add_argument("--replicates", nargs="+", metavar="REPLICATE:ORIGINAL")
+    ap.add_argument("--aborted", nargs="*", default=[])
+    a = ap.parse_args(argv)
+    if a.replicates:
+        for r in replicates([tuple(x.split(":")) for x in a.replicates], a.aborted)["replicates"]:
+            print(r["replicate"], "vs", r["original"], "max |logit diff|", r["max_abs_logit_diff"])
+        return
+    out = report(a.runs)
     for r in out["folds"]:
         print(r["fold"], r["run_id"], f"macro-F1 {r['val_macro_f1']:.4f} acc {r['val_accuracy']:.4f}")
     for name in ("summary_all_5_folds", "summary_folds_1_to_4"):
