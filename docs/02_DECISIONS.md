@@ -127,7 +127,9 @@ the shortcut probe proves it by dropping towards chance.
   brain fraction caused by a wide black frame are cropped normally; the 24 images with brain_frac < 0.20 get a dedicated
   before/after review grid in P2.
 - *"Shortcut removed" criterion (Q4).* After standardization, three probes run on dev grouped CV (D-018 groups) and once on
-  the official test (audit, logged). **None runs on the internal-test.**
+  the official test (audit, logged). **None runs on the internal-test** during P2 (scope clarified in A14: this applied to
+  the P2 diagnostic probes while choices were still open; in P3 the fixed scale-only probe is a baseline-ladder model and is
+  evaluated once under `--final` on the internal-test, fitted on dev only).
   1. A file-metadata probe on processed files: a sanity check that should be at chance by construction.
   2. A **source-trace probe**: features from outside the dilated brain mask (background mean/std/noise, fraction of exact
      zeros) plus JPEG-blockiness features measured inside the brain. This is **the criterion**.
@@ -498,7 +500,8 @@ test, clearly labelled, so our numbers can be compared with the paper's.
 class shares differ by > 2 pp.
 **Amendment (2026-11-25, A9).**
 - Bootstrap CIs on internal-test and dev resample **split groups**, not single images (cluster bootstrap), because duplicates
-  inside a set are not independent. The official test uses tier-1 clusters.
+  inside a set are not independent. The official test and clean sets use `split_group_all` (the all-6,000 split-group
+  graph, which contains tier-1). Correction A14 (2026-11-26): earlier text said tier-1; split_group_all is more conservative.
 - Exclusions now come from `data/processed/exclusions.csv` (D-019), which supersedes `label_conflicts.csv` as the list to exclude.
 - P1 inputs for choosing the split-grouping threshold: largest group = 14 images (0.28%) at NCC 0.95 and 22 (0.44%) at 0.93,
   so 0.95 is feasible.

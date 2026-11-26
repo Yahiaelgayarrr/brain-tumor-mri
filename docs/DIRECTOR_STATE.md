@@ -15,7 +15,7 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P0 | Nov 24 PM | Accepted ✅ |
 | P1 | Nov 24 evening – Nov 25 00:05 | Accepted ✅ (tag p1, 8002e15) |
 | P2 | Nov 25 | Accepted ✅ (090487e) |
-| P3 | Nov 26 – Nov 27 18:00 | Brief issued |
+| P3 | Nov 26 – Nov 27 18:00 | In progress |
 | P4 | Nov 28 – 29 | Not started |
 | P5 | Nov 29 | Not started |
 | P6 | Nov 30 | Not started |
@@ -99,6 +99,10 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - **A13** (2026-11-25 ~21:10, P2 review): A12 criterion wording corrected to probe BAs; outlier share 6.96% accepted as justified
   (size/aspect outliers gone, remaining = no-tumor content variety, IForest 2.0%); CT-screen rebuild added to P7; FLAIR check stays
   P8; official 4-class (ii*) 0.338 left undiagnosed (< 0.40, no re-scoring). PHASE_3_BRIEF + Sub-Director prompt issued.
+
+- **A14** (2026-11-26 ~17:55, P3 escalation): Q1 scale-only probe runs once under --final on internal-test (fitted on fold-0
+  train, same as other baselines; thumbnail probe optional likewise; metadata probe not needed); A9 "none on internal-test" scoped
+  to P2. Q2 official/clean bootstrap uses split_group_all (D-018 text corrected).
 
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
