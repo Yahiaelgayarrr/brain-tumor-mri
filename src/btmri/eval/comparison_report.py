@@ -105,13 +105,23 @@ def comparison_config(inputs: dict) -> dict:
     return {"seed": base["seed"], "paths": {"manifest_csv": base["paths"]["manifest_csv"]}, **inputs}
 
 
-def _write(name: str, rep_id: str, metrics: dict, artifacts: list[str], inputs: dict) -> None:
-    """Write one report JSON. If it already exists, its ``metrics`` must come out identical (regeneration never moves a number)."""
+def drop_keys(obj, keys: tuple[str, ...]):
+    """Copy of a JSON-like object without any dict entry named in ``keys``."""
+    if isinstance(obj, dict):
+        return {k: drop_keys(v, keys) for k, v in obj.items() if k not in keys}
+    return [drop_keys(v, keys) for v in obj] if isinstance(obj, list) else obj
+
+
+def _write(name: str, rep_id: str, metrics: dict, artifacts: list[str], inputs: dict, added_keys: tuple[str, ...] = ()) -> None:
+    """Write one report JSON. If it already exists, its ``metrics`` must come out identical (regeneration never moves a number).
+
+    ``added_keys``: new descriptive fields that may be absent from the older file; everything else must still be identical.
+    """
     cfg = comparison_config(inputs)
     path = METRICS / name
     if path.exists():
         old, new = json.loads(path.read_text())["metrics"], json.loads(json.dumps(json_safe(metrics)))
-        if old != new:
+        if drop_keys(old, added_keys) != drop_keys(new, added_keys):
             raise AssertionError(f"{name}: regenerated metrics differ from the existing file; nothing written")
         print(f"{name}: regenerated metrics identical to the existing file")
     write_metrics_json(METRICS / name, run_id=rep_id, phase=3, task="REP", cfg=cfg, metrics=metrics,

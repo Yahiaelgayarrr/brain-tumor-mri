@@ -18,7 +18,7 @@ import yaml
 from torch.utils.data import DataLoader
 
 from btmri.data import splits
-from btmri.data.datasets import fold_split
+from btmri.data.datasets import ClassificationDataset, fold_split
 from btmri.data.transforms import build_transform
 from btmri.eval import counterfactual as cfx
 from btmri.eval import gate
@@ -61,6 +61,11 @@ def make_dataset(rows: pd.DataFrame, cfg: dict, spec: TaskSpec, final: bool):
     return spec.dataset_cls(rows, cfg, build_transform(cfg, train=False), final=final)
 
 
+def make_image_dataset(rows: pd.DataFrame, cfg: dict, final: bool):
+    """Images of exactly these rows, nothing dropped (PlaneDataset would drop the noisy-label ones we want to report)."""
+    return ClassificationDataset(rows, cfg, build_transform(cfg, train=False), final=final)
+
+
 def make_counterfactual_dataset(basenames: list[str], target_side: int, jpeg_quality: int | None, final: bool):
     return cfx.CounterfactualDataset(basenames, target_side, jpeg_quality, final=final)
 
@@ -75,6 +80,7 @@ class EvalEnv:
     load_rows: Callable = field(default=load_rows)
     load_exclusions: Callable = field(default=load_exclusions)
     make_dataset: Callable = field(default=make_dataset)
+    make_image_dataset: Callable = field(default=make_image_dataset)
     sample_info: Callable = field(default=sample_info)
     make_counterfactual_dataset: Callable = field(default=make_counterfactual_dataset)
     baseline_features: Callable = field(default=baselines.baseline_features)
@@ -86,7 +92,7 @@ def _rel(path: Path) -> str:
 
 
 # ------------------------------------------------------------------ metrics of one decision rule
-def _headline_fn(order: list[str]) -> Callable[[pd.DataFrame], dict[str, float]]:
+def _headline_fn(order: list[str], precision_per_class: bool = False) -> Callable[[pd.DataFrame], dict[str, float]]:
     prob_cols = [f"prob_{c}" for c in order]
 
     def fn(d: pd.DataFrame) -> dict[str, float]:
@@ -95,6 +101,8 @@ def _headline_fn(order: list[str]) -> Callable[[pd.DataFrame], dict[str, float]]
         out = {k: p[k] for k in ("accuracy", "balanced_accuracy", "macro_precision", "macro_recall", "macro_f1", "macro_roc_auc_ovr")}
         for c in order:
             out[f"f1_{c}"], out[f"recall_{c}"] = p["per_class"][c]["f1"], p["per_class"][c]["recall"]
+            if precision_per_class:
+                out[f"precision_{c}"] = p["per_class"][c]["precision"]
         for k, v in p.get("binary_tumor", {}).items():
             if k not in ("tp", "fp", "tn", "fn"):
                 out[f"tumor_{k}"] = v
@@ -107,7 +115,7 @@ def _headline_fn(order: list[str]) -> Callable[[pd.DataFrame], dict[str, float]]
 def evaluate_rule(df: pd.DataFrame, pred: np.ndarray, order: list[str], cluster_col: str, task: str, n_boot: int, seed: int) -> dict:
     """Overall panel + cluster-bootstrap CIs, and (tumor task) the per-plane and per-original-scale-bin breakdowns."""
     d = df.assign(_pred=pred)
-    fn, prob_cols = _headline_fn(order), [f"prob_{c}" for c in order]
+    fn, prob_cols = _headline_fn(order, precision_per_class=task == "plane"), [f"prob_{c}" for c in order]
 
     def block(sub: pd.DataFrame) -> dict:
         return {"n": int(len(sub)), "n_clusters": int(sub[cluster_col].nunique()),
@@ -124,6 +132,33 @@ def evaluate_rule(df: pd.DataFrame, pred: np.ndarray, order: list[str], cluster_
                                    for i, c in enumerate(order)}}
             for b, sub in d.groupby("orig_side_bin")}
     return out
+
+
+# ------------------------------------------------------------------ plane breakdowns (D-014)
+def plane_blocks(d: pd.DataFrame, pred: np.ndarray, order: list[str], cluster_col: str, n_boot: int, seed: int) -> dict:
+    """Plane accuracy per true plane and within each tumor class (``tumor_class`` column), with cluster-bootstrap CIs."""
+    d = d.assign(_correct=np.asarray(pred) == d["true_idx"].to_numpy())
+
+    def block(sub: pd.DataFrame) -> dict:
+        return {"n": int(len(sub)), "n_clusters": int(sub[cluster_col].nunique()), "n_correct": int(sub["_correct"].sum()),
+                "accuracy": float(sub["_correct"].mean()),
+                "ci95": cluster_bootstrap(lambda s: float(s["_correct"].mean()), sub, cluster_col, n_boot, seed)}
+
+    return {"per_plane": {c: block(d[d["true_idx"] == i]) for i, c in enumerate(order) if (d["true_idx"] == i).any()},
+            "per_tumor_class": {str(c): block(sub) for c, sub in d.groupby("tumor_class")}}
+
+
+def _noisy_predictions(env: "EvalEnv", model, rows: pd.DataFrame, order: list[str], cfg: dict, final: bool, device, dtype) -> list[dict]:
+    """Predictions of the ``plane_label_noisy`` images, reported separately and in no metric (D-019)."""
+    if not len(rows):
+        return []
+    ds = env.make_image_dataset(rows, cfg, final)
+    logits, _, names = predict(model, _loader(ds, cfg), device, dtype)
+    assert names == rows["basename"].tolist(), "noisy-image order changed"
+    probs = apply_temperature(logits)
+    return [{"image_id": n, "tumor_class": str(r.class_code), "filename_plane": str(r.plane_code), "predicted_plane": order[int(p.argmax())],
+             "agrees_with_filename": order[int(p.argmax())] == r.plane_code, "probs": {c: float(p[i]) for i, c in enumerate(order)}}
+            for n, r, p in zip(names, rows.itertuples(), probs)]
 
 
 # ------------------------------------------------------------------ evaluation
@@ -204,12 +239,16 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
         y = np.array([order.index(c) for c in rows[spec.label_col]])
         logits = baselines.predict_logits(model, env.baseline_features(cfg, rows, final), k)
     else:
+        if spec.name == "plane":
+            noisy_rows = rows[rows["plane_label_noisy"].astype(bool)].reset_index(drop=True)
         ds = env.make_dataset(rows, cfg, spec, final)
         n_noisy = len(rows) - len(ds)            # only the plane dataset drops rows (D-019 plane_label_noisy)
         rows = rows.set_index("basename").loc[ds.basenames].reset_index()
         logits, y, names = predict(model, _loader(ds, cfg), device, dtype)
         assert names == ds.basenames, "prediction order changed"
     df = predictions_frame(names, y, logits, order, cluster_col, rows[cluster_col], env.sample_info(names, cfg), temperature)
+    if spec.name == "plane":
+        df["tumor_class"] = rows["class_code"].to_numpy()
     if split == "official":
         df["is_excluded"] = rows["is_excluded"].astype(bool).to_numpy()
     y, logits, probs = arrays_from_frame(df, order)
@@ -229,6 +268,11 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
                "rules": {r: evaluate_rule(df, p, order, cluster_col, spec.name, n_boot, seed) for r, p in preds.items()},
                "ece": {"n_bins": len(bins_raw), "uncalibrated": ece_raw, "uncalibrated_bins": bins_raw,
                        "temperature_scaled": ece_t, "temperature_scaled_bins": bins_t}}
+    if spec.name == "plane":
+        assert len(noisy_rows) == n_noisy, "the plane dataset must drop exactly the noisy-label rows"
+        metrics["plane"] = {**plane_blocks(df, preds["argmax"], order, cluster_col, n_boot, seed),
+                            "label_noisy": {"n": int(len(noisy_rows)), "note": "excluded from every plane metric (D-019)",
+                                            "images": _noisy_predictions(env, model, noisy_rows, order, cfg, final, device, dtype)}}
     metrics["red_flag_accuracy_ge_99"] = spec.name == "tumor4" and any(
         m["overall"]["panel"]["accuracy"] >= 0.99 for m in metrics["rules"].values())
     if split == "val" and pred_path.exists():     # the training run (or an earlier eval) wrote this: it must be reproduced

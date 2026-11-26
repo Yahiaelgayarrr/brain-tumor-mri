@@ -196,7 +196,14 @@ def test_plane_model_has_no_tumor_block_and_no_sens_spec(env):
             self.basenames = self.rows["basename"].tolist()
             self.labels = np.arange(len(rows)) % 3
 
-    env.make_dataset = lambda rows, cfg, spec, final: FakePlane(rows)
+    env.load_rows = lambda split, fold, final: fake_rows(split, fold, final).assign(
+        plane_code=[("ax", "co", "sa")[i % 3] for i in range(16)], plane_label_noisy=[i in (1, 2) for i in range(16)])
+    env.make_dataset = lambda rows, cfg, spec, final: FakePlane(rows[~rows["plane_label_noisy"]])
+    env.make_image_dataset = lambda rows, cfg, final: FakeDataset(rows, ORDER)
     _, m = run_eval("dummy-plane", "official", final=True, env=env, n_boot=20)
     assert m["class_order"] == ["ax", "co", "sa"] and "binary_tumor" not in m["rules"]["argmax"]["overall"]["panel"]
     assert "per_plane" not in m["rules"]["argmax"] and "tumor sens/spec —" in _rows(env.experiments_md, "dummy-plane")[0]
+    assert m["n"] == 14 and m["n_plane_noisy_dropped"] == 2
+    noisy = m["plane"]["label_noisy"]["images"]
+    assert [x["image_id"] for x in noisy] == ["dummy_01", "dummy_02"]
+    assert not set(pd.read_parquet(env.predictions_dir / "dummy-plane_official.parquet")["image_id"]) & {"dummy_01", "dummy_02"}

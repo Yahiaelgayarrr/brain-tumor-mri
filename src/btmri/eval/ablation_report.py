@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 
+import albumentations as A
 import matplotlib
 
 matplotlib.use("Agg")
@@ -26,7 +27,7 @@ from matplotlib.ticker import NullLocator                           # noqa: E402
 from btmri.data.datasets import fold_split                          # noqa: E402
 from btmri.eval import comparison_report as cr                      # noqa: E402
 from btmri.eval.selection import (FLIP_RATE_ESCALATION, NOAUG_MARGIN, choose_downscale)    # noqa: E402
-from btmri.train.data import subsample_groups                       # noqa: E402
+from btmri.train.data import subsample_groups, train_transform      # noqa: E402
 from btmri.utils.paths import FIGURES, METRICS, MODELS, PHASE_DOCS  # noqa: E402
 
 REP_IDS = {"downscale": "P3-REP-004", "regularization": "P3-REP-005", "curve": "P3-REP-006", "gap": "P3-REP-007"}
@@ -166,6 +167,17 @@ def downscale(recipe: str, nods: str, noaug: str) -> dict:
 
 
 # ------------------------------------------------------------------ regularization
+def effective_downscale(cfg: dict) -> bool:
+    """Whether training really applied Downscale: the switch ``aug.downscale`` means nothing when ``aug.enabled`` is false.
+
+    The answer comes from the switches and is asserted against the train transform actually built from the run's config.
+    """
+    expected = bool(cfg["aug"]["enabled"] and cfg["aug"]["downscale"])
+    built = any(isinstance(op, A.Downscale) for op in train_transform(cfg).transforms)
+    assert built == expected, f"train transform has Downscale={built}, switches say {expected}: {cfg['aug']}"
+    return built
+
+
 def regularization(final: str, noaug: str) -> dict:
     a, b = cr.run_summary(final), cr.run_summary(noaug)
     expected = {"aug.enabled"} if _switches(final)["downscale"] else {"aug.enabled", "aug.downscale"}
@@ -173,7 +185,9 @@ def regularization(final: str, noaug: str) -> dict:
 
     def row(s: dict) -> dict:
         m = _fit(s["run_id"])["metrics"]
+        run_cfg = yaml.safe_load((MODELS / s["run_id"] / "config.yaml").read_text())
         return {"run_id": s["run_id"], "val_json": s["val_json"], "train_json": s["train_json"], "aug": _switches(s["run_id"]),
+                "effective_downscale": effective_downscale(run_cfg),
                 "val_macro_f1": s["macro_f1"], "val_macro_f1_ci95": s["macro_f1_ci95"],
                 "train_eval_no_aug_macro_f1": s["train_eval_no_aug_macro_f1"], "train_minus_val_macro_f1": s["train_minus_val_macro_f1"],
                 "best_epoch": s["best_epoch"], "early_stop_epoch": s["early_stop_epoch"], "epochs_run": s["epochs_run"],
@@ -190,9 +204,9 @@ def regularization(final: str, noaug: str) -> dict:
            "config_diff": diff, "selection": "none is made from this ablation",
            "escalation": {"condition": "no-aug beats the final recipe by > 0.010 val macro-F1", "margin": NOAUG_MARGIN,
                           "escalate": bool(delta > NOAUG_MARGIN + 1e-12)}}
-    _write("p3_regularization_ablation.json", "regularization", out, [a["val_json"], b["val_json"]],
-           {"report": "regularization_ablation", "run_ids": {"final_recipe": final, "no_aug": noaug}, "margin": NOAUG_MARGIN,
-            "decision_rule": "argmax", "fold": 0})
+    cr._write("p3_regularization_ablation.json", REP_IDS["regularization"], out, [a["val_json"], b["val_json"]],
+              {"report": "regularization_ablation", "run_ids": {"final_recipe": final, "no_aug": noaug}, "margin": NOAUG_MARGIN,
+               "decision_rule": "argmax", "fold": 0}, added_keys=("effective_downscale",))
     return out
 
 

@@ -15,12 +15,16 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import minimize_scalar
 from scipy.special import log_softmax, softmax
+from sklearn.model_selection import GroupKFold
 
-from btmri.eval.metrics import binary_metrics, p_tumor
+from btmri.eval.metrics import binary_metrics, classification_panel, decide_argmax, decide_threshold, p_tumor
 
 CALIBRATION_FILE = "calibration.json"
 THRESHOLD_FILE = "threshold.json"
 LOG_T_BOUNDS = (-4.0, 4.0)      # T in [0.018, 55]
+MIN_SPECIFICITY = 0.85          # D-011 revisit trigger
+STATUS_FINAL = "final"
+STATUS_ESCALATE = "ESCALATE (Sub-Director → Director)"
 
 
 def apply_temperature(logits: np.ndarray, temperature: float | None = None) -> np.ndarray:
@@ -67,6 +71,66 @@ def threshold_from_logits(logits: np.ndarray, labels: np.ndarray, no_idx: int, t
     probs = apply_temperature(logits, temperature)
     out = choose_threshold(p_tumor(probs, no_idx), np.asarray(labels) != no_idx, target)
     return {**out, "temperature": float(temperature)}
+
+
+def cross_fit_temperature(logits: np.ndarray, labels: np.ndarray, groups: np.ndarray, n_splits: int = 5) -> tuple[np.ndarray, list[dict]]:
+    """Held-out T-scaled probabilities: fit T on 4 group-disjoint parts, apply it to the 5th, pool.
+
+    Why: ECE measured on the rows that T was fitted on is optimistic; this is the honesty check for that. It never replaces the
+    official T, which is the full-validation fit. Returns (probabilities in the input row order, one record per part).
+    """
+    logits, labels, groups = np.asarray(logits, float), np.asarray(labels, int), np.asarray(groups)
+    probs = np.full(logits.shape, np.nan)
+    parts = []
+    for part, (fit_idx, held_idx) in enumerate(GroupKFold(n_splits=n_splits).split(logits, labels, groups)):
+        t = fit_temperature(logits[fit_idx], labels[fit_idx])
+        probs[held_idx] = apply_temperature(logits[held_idx], t)
+        parts.append({"part": part, "temperature": t, "fit_idx": fit_idx, "held_idx": held_idx})
+    assert not np.isnan(probs).any(), "every row must be held out exactly once"
+    return probs, parts
+
+
+def _operating_point(probs: np.ndarray, labels: np.ndarray, order: list[str], pred: np.ndarray, threshold: float | None) -> dict:
+    """Binary and 4-class numbers of one decision rule."""
+    panel = classification_panel(labels, probs, pred, order)
+    b = panel["binary_tumor"]
+    return {"threshold": threshold, **{k: b[k] for k in ("sensitivity", "specificity", "tp", "fn", "fp", "tn", "ppv", "npv")},
+            "macro_f1": panel["macro_f1"], "balanced_accuracy": panel["balanced_accuracy"]}
+
+
+def threshold_candidates(probs: np.ndarray, labels: np.ndarray, order: list[str], target: float = 0.98,
+                         min_specificity: float = MIN_SPECIFICITY) -> dict:
+    """Every threshold candidate on T-scaled validation probabilities, the status of the D-011 rule, and the full sweep.
+
+    * ``t_rule``: highest t with tumor sensitivity >= ``target`` (D-011);
+    * ``t_keep``: highest t whose sensitivity is not below the sensitivity of plain argmax;
+    * ``argmax`` and ``t_0.5`` for reference.
+    The rule is only accepted ("final") if it does not lose sensitivity against argmax and keeps specificity >= ``min_specificity``.
+    """
+    probs, labels = np.asarray(probs, float), np.asarray(labels, int)
+    no_idx = list(order).index("no")
+    scores, is_tumor = p_tumor(probs, no_idx), labels != no_idx
+
+    def at(t: float) -> dict:
+        return _operating_point(probs, labels, list(order), decide_threshold(probs, t, no_idx), float(t))
+
+    argmax = _operating_point(probs, labels, list(order), decide_argmax(probs), None)
+    cands = {"argmax": argmax,
+             "t_rule": at(choose_threshold(scores, is_tumor, target)["threshold"]),
+             "t_keep": at(choose_threshold(scores, is_tumor, argmax["sensitivity"])["threshold"]),
+             "t_0.5": at(0.5)}
+    rule = cands["t_rule"]
+    reasons = []
+    if rule["sensitivity"] < argmax["sensitivity"]:
+        reasons.append(f"sensitivity at t_rule {rule['sensitivity']:.4f} < sensitivity of argmax {argmax['sensitivity']:.4f}")
+    if rule["specificity"] < min_specificity:
+        reasons.append(f"specificity at t_rule {rule['specificity']:.4f} < {min_specificity:.2f}")
+    sweep = [{"t": float(t), "sensitivity": float(np.mean(scores[is_tumor] >= t)),
+              "specificity": float(np.mean(scores[~is_tumor] < t))} for t in np.unique(scores)]
+    return {"target_sensitivity": float(target), "min_specificity": float(min_specificity),
+            "tie_rule": "tumor if P(tumor) >= t; then type = argmax over the tumor classes", "n": int(len(labels)),
+            "n_tumor": int(is_tumor.sum()), "n_no_tumor": int((~is_tumor).sum()), "candidates": cands,
+            "status": STATUS_ESCALATE if reasons else STATUS_FINAL, "status_reasons": reasons, "sweep": sweep}
 
 
 def load_calibration(model_dir: str | Path) -> tuple[float | None, float | None]:
