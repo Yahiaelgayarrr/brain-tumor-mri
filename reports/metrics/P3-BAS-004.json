@@ -1,0 +1,410 @@
+{
+  "run_id": "P3-BAS-004",
+  "phase": 3,
+  "task": "BAS",
+  "timestamp": "2026-11-26T18:50:01+02:00",
+  "git_hash": "b1b76ca",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "model": {
+      "name": "thumb8_lr",
+      "kind": "thumb_probe",
+      "estimator": "lr"
+    },
+    "run_id": "P3-BAS-004",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "task": "tumor4",
+    "class_order": [
+      "gl",
+      "me",
+      "pi",
+      "no"
+    ],
+    "model": {
+      "name": "thumb8_lr",
+      "kind": "thumb_probe",
+      "estimator": "lr"
+    },
+    "decision_rule": "argmax",
+    "fold": 0,
+    "n_train": 3136,
+    "n_val": 784,
+    "train_class_counts": {
+      "gl": 734,
+      "me": 837,
+      "pi": 923,
+      "no": 642
+    },
+    "val_class_counts": {
+      "gl": 184,
+      "me": 209,
+      "pi": 231,
+      "no": 160
+    },
+    "n_features": 64,
+    "estimator": "Pipeline(steps=[('prep',\n                 ColumnTransformer(sparse_threshold=0.0,\n                                   transformers=[('num',\n                                                  Pipeline(steps=[('impute',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('scale',\n                                                                   StandardScaler())]),\n                                                  ['pt00', 'pt01', 'pt02',\n                                                   'pt03', 'pt04', 'pt05',\n                                                   'pt06', 'pt07', 'pt08',\n                                                   'pt09', 'pt10', 'pt11',\n                                                   'pt12', 'pt13', 'pt14',\n                                                   'pt15', 'pt16', 'pt17',\n                                                   'pt18', 'pt19', 'pt20',\n                                                   'pt21', 'pt22', 'pt23',\n                                                   'pt24', 'pt25', 'pt26',\n                                                   'pt27', 'pt28', 'pt29', ...])])),\n                ('clf',\n                 LogisticRegression(class_weight='balanced', max_iter=5000))])",
+    "sklearn_version": "1.9.1",
+    "converged": true,
+    "n_iter": [
+      79
+    ],
+    "val": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 784,
+      "accuracy": 0.7308673469387755,
+      "balanced_accuracy": 0.7356122674522274,
+      "macro_precision": 0.733409707493873,
+      "macro_recall": 0.7356122674522274,
+      "macro_f1": 0.7336395239485504,
+      "macro_roc_auc_ovr": 0.8976021433152366,
+      "per_class": {
+        "gl": {
+          "precision": 0.678391959798995,
+          "recall": 0.7336956521739131,
+          "f1": 0.7049608355091384,
+          "support": 184,
+          "roc_auc_ovr": 0.9084148550724638
+        },
+        "me": {
+          "precision": 0.6290322580645161,
+          "recall": 0.5598086124401914,
+          "f1": 0.5924050632911393,
+          "support": 209,
+          "roc_auc_ovr": 0.7930767630538798
+        },
+        "pi": {
+          "precision": 0.7717842323651453,
+          "recall": 0.8051948051948052,
+          "f1": 0.788135593220339,
+          "support": 231,
+          "roc_auc_ovr": 0.912644919878193
+        },
+        "no": {
+          "precision": 0.8544303797468354,
+          "recall": 0.84375,
+          "f1": 0.8490566037735849,
+          "support": 160,
+          "roc_auc_ovr": 0.9762720352564103
+        }
+      },
+      "confusion_matrix": [
+        [
+          135,
+          36,
+          12,
+          1
+        ],
+        [
+          35,
+          117,
+          36,
+          21
+        ],
+        [
+          26,
+          18,
+          186,
+          1
+        ],
+        [
+          3,
+          15,
+          7,
+          135
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.7336956521739131,
+          0.1956521739130435,
+          0.06521739130434782,
+          0.005434782608695652
+        ],
+        [
+          0.1674641148325359,
+          0.5598086124401914,
+          0.1722488038277512,
+          0.10047846889952153
+        ],
+        [
+          0.11255411255411256,
+          0.07792207792207792,
+          0.8051948051948052,
+          0.004329004329004329
+        ],
+        [
+          0.01875,
+          0.09375,
+          0.04375,
+          0.84375
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.9631410256410257,
+        "specificity": 0.84375,
+        "ppv": 0.9600638977635783,
+        "npv": 0.8544303797468354,
+        "f1": 0.9616,
+        "tp": 601,
+        "fn": 23,
+        "fp": 25,
+        "tn": 135,
+        "roc_auc": 0.9762720352564103,
+        "pr_auc": 0.9934644134814092
+      }
+    },
+    "train": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 3136,
+      "accuracy": 0.7713647959183674,
+      "balanced_accuracy": 0.7786893114547269,
+      "macro_precision": 0.7777032715385668,
+      "macro_recall": 0.7786893114547269,
+      "macro_f1": 0.7774279480102394,
+      "macro_roc_auc_ovr": 0.9275342438690679,
+      "per_class": {
+        "gl": {
+          "precision": 0.7691342534504392,
+          "recall": 0.8351498637602179,
+          "f1": 0.8007838014369693,
+          "support": 734,
+          "roc_auc_ovr": 0.9550902177340863
+        },
+        "me": {
+          "precision": 0.6618798955613577,
+          "recall": 0.6057347670250897,
+          "f1": 0.6325639426076107,
+          "support": 837,
+          "roc_auc_ovr": 0.8430890164182339
+        },
+        "pi": {
+          "precision": 0.7733473242392445,
+          "recall": 0.7984832069339112,
+          "f1": 0.7857142857142857,
+          "support": 923,
+          "roc_auc_ovr": 0.9375937225074525
+        },
+        "no": {
+          "precision": 0.9064516129032258,
+          "recall": 0.8753894080996885,
+          "f1": 0.8906497622820919,
+          "support": 642,
+          "roc_auc_ovr": 0.9743640188164991
+        }
+      },
+      "confusion_matrix": [
+        [
+          613,
+          83,
+          35,
+          3
+        ],
+        [
+          124,
+          507,
+          154,
+          52
+        ],
+        [
+          53,
+          130,
+          737,
+          3
+        ],
+        [
+          7,
+          46,
+          27,
+          562
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.8351498637602179,
+          0.11307901907356949,
+          0.047683923705722074,
+          0.004087193460490463
+        ],
+        [
+          0.14814814814814814,
+          0.6057347670250897,
+          0.18399044205495818,
+          0.06212664277180406
+        ],
+        [
+          0.05742145178764897,
+          0.14084507042253522,
+          0.7984832069339112,
+          0.0032502708559046588
+        ],
+        [
+          0.010903426791277258,
+          0.07165109034267912,
+          0.04205607476635514,
+          0.8753894080996885
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.9767441860465116,
+        "specificity": 0.8753894080996885,
+        "ppv": 0.9682034976152624,
+        "npv": 0.9064516129032258,
+        "f1": 0.9724550898203593,
+        "tp": 2436,
+        "fn": 58,
+        "fp": 80,
+        "tn": 562,
+        "roc_auc": 0.9743640188164991,
+        "pr_auc": 0.990758032381089
+      }
+    },
+    "train_minus_val_macro_f1": 0.043788424061689035,
+    "red_flag_val_accuracy_ge_99": false,
+    "seconds_total": 3.4651167392730713
+  },
+  "artifacts": [
+    "reports/metrics/P3-BAS-004.json",
+    "reports/predictions/P3-BAS-004_val.parquet",
+    "models/P3-BAS-004/model.joblib"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "5b4fbf746a9a8589af462b3d549b681f3fdea71561785774daa1f18fd9e040a4"
+}

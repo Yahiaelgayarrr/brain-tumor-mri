@@ -1,0 +1,697 @@
+{
+  "run_id": "P3-REP-001",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-26T18:53:31+02:00",
+  "git_hash": "b1b76ca",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "baselines": {
+      "majority": {
+        "kind": "majority"
+      },
+      "scale_lr": {
+        "kind": "scale_probe",
+        "estimator": "lr"
+      },
+      "scale_hgb": {
+        "kind": "scale_probe",
+        "estimator": "hgb"
+      },
+      "thumb8_lr": {
+        "kind": "thumb_probe",
+        "estimator": "lr"
+      },
+      "thumb8_hgb": {
+        "kind": "thumb_probe",
+        "estimator": "hgb"
+      },
+      "logreg32": {
+        "kind": "logreg_pixels",
+        "size": 32,
+        "C": 1.0,
+        "max_iter": 2000
+      }
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "decision_rule": "argmax",
+    "fold": 0,
+    "ladder": [
+      {
+        "run_id": "P3-BAS-001",
+        "model": "majority",
+        "json": "reports/metrics/P3-BAS-001_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.11379310344827587,
+          "lo": 0.09362246692935547,
+          "hi": 0.1310358571821264,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.25,
+          "lo": 0.25,
+          "hi": 0.25,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.29464285714285715,
+          "lo": 0.23038297994363244,
+          "hi": 0.3551452356643592,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.7053571428541425,
+          "lo": 0.6448547643326407,
+          "hi": 0.7696170200533674,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 0.1136979551613698,
+        "train_minus_val_macro_f1": -9.514828690607158e-05,
+        "best_epoch": null,
+        "early_stop_epoch": null,
+        "epochs_run": null,
+        "converged": true,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "majority",
+        "ladder_row": true
+      },
+      {
+        "run_id": "P3-BAS-002",
+        "model": "scale_lr",
+        "json": "reports/metrics/P3-BAS-002_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.4582910465755944,
+          "lo": 0.3979053641132732,
+          "hi": 0.51475845793245,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.4996440737466195,
+          "lo": 0.4588657916044708,
+          "hi": 0.5445167670232809,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.5076530612244898,
+          "lo": 0.4386375126846726,
+          "hi": 0.5731348421181462,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.8974358974358975,
+          "lo": 0.8401065227779548,
+          "hi": 0.9407320205479451,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.71875,
+          "lo": 0.6079342532467532,
+          "hi": 0.8194470551378445,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.11450394735330487,
+          "lo": 0.09186683750671122,
+          "hi": 0.18102286282274777,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 0.4810326137745756,
+        "train_minus_val_macro_f1": 0.02274156719898124,
+        "best_epoch": null,
+        "early_stop_epoch": null,
+        "epochs_run": null,
+        "converged": true,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "scale-only probe",
+        "ladder_row": false
+      },
+      {
+        "run_id": "P3-BAS-003",
+        "model": "scale_hgb",
+        "json": "reports/metrics/P3-BAS-003_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.5424475921418757,
+          "lo": 0.49015277110480127,
+          "hi": 0.586111121511313,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.5475302324487107,
+          "lo": 0.494476153688719,
+          "hi": 0.5960503576947199,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.5522959183673469,
+          "lo": 0.49471996499562443,
+          "hi": 0.6068461682320672,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9294871794871795,
+          "lo": 0.8858002645502646,
+          "hi": 0.9614209548346574,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.6625,
+          "lo": 0.5562886003422873,
+          "hi": 0.7673161060978945,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.07406265717613018,
+          "lo": 0.05391426015906935,
+          "hi": 0.12840307208362534,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 0.6103928572645968,
+        "train_minus_val_macro_f1": 0.06794526512272114,
+        "best_epoch": null,
+        "early_stop_epoch": null,
+        "epochs_run": null,
+        "converged": true,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "scale-only probe",
+        "ladder_row": true
+      },
+      {
+        "run_id": "P3-BAS-004",
+        "model": "thumb8_lr",
+        "json": "reports/metrics/P3-BAS-004_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.7336395239485504,
+          "lo": 0.6892362397542626,
+          "hi": 0.7736626151553688,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.7356122674522274,
+          "lo": 0.6948784505731888,
+          "hi": 0.7777799283733493,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.7308673469387755,
+          "lo": 0.6873299537880782,
+          "hi": 0.776349912274692,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9631410256410257,
+          "lo": 0.9433565689798318,
+          "hi": 0.9815258364516839,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.84375,
+          "lo": 0.7664612333774011,
+          "hi": 0.9130434782608695,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.05918470444310182,
+          "lo": 0.04537531508472082,
+          "hi": 0.10033129504638921,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 0.7774279480102394,
+        "train_minus_val_macro_f1": 0.043788424061689035,
+        "best_epoch": null,
+        "early_stop_epoch": null,
+        "epochs_run": null,
+        "converged": true,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "8x8 thumbnail probe",
+        "ladder_row": false
+      },
+      {
+        "run_id": "P3-BAS-005",
+        "model": "thumb8_hgb",
+        "json": "reports/metrics/P3-BAS-005_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.8304717661880173,
+          "lo": 0.7872003873774734,
+          "hi": 0.8662633536294514,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.8279020488474149,
+          "lo": 0.7897307428529736,
+          "hi": 0.8643706140547002,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.8290816326530612,
+          "lo": 0.785709753444525,
+          "hi": 0.8666728855721393,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9855769230769231,
+          "lo": 0.975819656313621,
+          "hi": 0.9947471997227086,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.8625,
+          "lo": 0.7894573389996731,
+          "hi": 0.9294871794871795,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.09548949285855624,
+          "lo": 0.06630769338404885,
+          "hi": 0.13471732094292654,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 1.0,
+        "train_minus_val_macro_f1": 0.16952823381198268,
+        "best_epoch": null,
+        "early_stop_epoch": null,
+        "epochs_run": null,
+        "converged": true,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "8x8 thumbnail probe",
+        "ladder_row": true
+      },
+      {
+        "run_id": "P3-BAS-006",
+        "model": "logreg32",
+        "json": "reports/metrics/P3-BAS-006_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.7431464701682511,
+          "lo": 0.7015985509098669,
+          "hi": 0.7806837215576241,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.7447024335790068,
+          "lo": 0.7033669373049604,
+          "hi": 0.7837764839696791,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.7423469387755102,
+          "lo": 0.6974276169265033,
+          "hi": 0.7836542187715875,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9551282051282052,
+          "lo": 0.9335518601565473,
+          "hi": 0.9737654320987654,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.84375,
+          "lo": 0.76875,
+          "hi": 0.9096785394265233,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.19117603848918785,
+          "lo": 0.1561389906341185,
+          "hi": 0.23294968711974834,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 1.0,
+        "train_minus_val_macro_f1": 0.2568535298317489,
+        "best_epoch": null,
+        "early_stop_epoch": null,
+        "epochs_run": null,
+        "converged": true,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "logistic regression 32x32",
+        "ladder_row": true
+      },
+      {
+        "run_id": "P3-BAS-007",
+        "model": "small_cnn",
+        "json": "reports/metrics/P3-BAS-007_val.json",
+        "n_train": 3136,
+        "n_val": 784,
+        "n_clusters": 449,
+        "macro_f1": {
+          "point": 0.8674127088363567,
+          "lo": 0.8251497919345935,
+          "hi": 0.8996483713701979,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.861517151326934,
+          "lo": 0.8168455941202148,
+          "hi": 0.8991081845301301,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.8660714285714286,
+          "lo": 0.8228183770927059,
+          "hi": 0.9014633330639875,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9887820512820513,
+          "lo": 0.9795530876329992,
+          "hi": 0.996397834004217,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.8625,
+          "lo": 0.7856497418244406,
+          "hi": 0.9261908659355049,
+          "n_degenerate": 0
+        },
+        "ece": {
+          "point": 0.06659029928461598,
+          "lo": 0.04476515496917729,
+          "hi": 0.10268147931465574,
+          "n_degenerate": 0
+        },
+        "train_macro_f1": 0.9043703663456805,
+        "train_minus_val_macro_f1": 0.03695765750932378,
+        "best_epoch": 27,
+        "early_stop_epoch": null,
+        "epochs_run": 30,
+        "converged": null,
+        "red_flag_val_accuracy_ge_99": false,
+        "checks": {
+          "parquet_rows": 784,
+          "macro_f1_recomputed_abs_diff": 0.0,
+          "fit_json_git_dirty": false,
+          "val_json_git_dirty": false,
+          "reproduces_saved_val": {
+            "same_rows": true,
+            "max_abs_logit_diff": 0.0
+          }
+        },
+        "rung": "small CNN",
+        "ladder_row": true
+      }
+    ],
+    "reference_rows": [
+      {
+        "label": "file-metadata probe (LR)",
+        "note": "P2 dev 5-fold CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.zeroed.configs.i-4class-lr.mean",
+        "mean": {
+          "balanced_accuracy": 0.4438830383846937,
+          "accuracy": 0.46300921464322364,
+          "macro_f1": 0.42023026879853836,
+          "roc_auc": 0.7319015531553806
+        }
+      },
+      {
+        "label": "file-metadata probe (HGB)",
+        "note": "P2 dev 5-fold CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.zeroed.configs.i-4class-hgb.mean",
+        "mean": {
+          "balanced_accuracy": 0.49004105922244223,
+          "accuracy": 0.504077407618244,
+          "macro_f1": 0.48622326183406733,
+          "roc_auc": 0.7396152602931462
+        }
+      },
+      {
+        "label": "scale-only probe (LR)",
+        "note": "P2 dev 5-fold CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.a12.configs.ref_scale-4class-lr.mean",
+        "mean": {
+          "balanced_accuracy": 0.5094392188962329,
+          "accuracy": 0.5145281320913557,
+          "macro_f1": 0.47301493669916106,
+          "roc_auc": 0.7571724370916856
+        }
+      },
+      {
+        "label": "scale-only probe (HGB)",
+        "note": "P2 dev 5-fold CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.a12.configs.ref_scale-4class-hgb.mean",
+        "mean": {
+          "balanced_accuracy": 0.555550698106148,
+          "accuracy": 0.5584102692251951,
+          "macro_f1": 0.5507900692996638,
+          "roc_auc": 0.774238749774053
+        }
+      },
+      {
+        "label": "8x8 thumbnail probe (LR)",
+        "note": "P2 dev 5-fold CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.zeroed.configs.iii-4class-lr.mean",
+        "mean": {
+          "balanced_accuracy": 0.7451841053948616,
+          "accuracy": 0.7380178440070663,
+          "macro_f1": 0.7431825225722497,
+          "roc_auc": 0.9031914705463991
+        }
+      },
+      {
+        "label": "8x8 thumbnail probe (HGB)",
+        "note": "P2 dev 5-fold CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.zeroed.configs.iii-4class-hgb.mean",
+        "mean": {
+          "balanced_accuracy": 0.8404625363281039,
+          "accuracy": 0.8395335507607637,
+          "macro_f1": 0.8421720483401277,
+          "roc_auc": 0.9661424111094321
+        }
+      }
+    ],
+    "metadata_probe": "not run in P3 (A14); see reference_rows"
+  },
+  "artifacts": [
+    "reports/metrics/p3_baselines.json",
+    "reports/metrics/P3-BAS-001_val.json",
+    "reports/metrics/P3-BAS-002_val.json",
+    "reports/metrics/P3-BAS-003_val.json",
+    "reports/metrics/P3-BAS-004_val.json",
+    "reports/metrics/P3-BAS-005_val.json",
+    "reports/metrics/P3-BAS-006_val.json",
+    "reports/metrics/P3-BAS-007_val.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "5b4fbf746a9a8589af462b3d549b681f3fdea71561785774daa1f18fd9e040a4"
+}

@@ -1,0 +1,1386 @@
+{
+  "run_id": "P3-BAS-001",
+  "phase": 3,
+  "task": "BAS",
+  "timestamp": "2026-11-26T18:49:44+02:00",
+  "git_hash": "b1b76ca",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "model": {
+      "name": "majority",
+      "kind": "majority"
+    },
+    "run_id": "P3-BAS-001",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "model_run_id": "P3-BAS-001",
+    "task": "tumor4",
+    "class_order": [
+      "gl",
+      "me",
+      "pi",
+      "no"
+    ],
+    "model": {
+      "name": "majority",
+      "kind": "majority"
+    },
+    "checkpoint_sha256": "a4a24f1115186da46bb45475ff939cfe9626c298672654e428e46e6b28d20a69",
+    "fold": 0,
+    "split": "val",
+    "split_label": "dev fold-0 validation",
+    "cluster_col": "split_group",
+    "n_listed": 784,
+    "n": 784,
+    "n_excluded_removed": 0,
+    "n_excluded_flagged_kept": 0,
+    "n_plane_noisy_dropped": 0,
+    "temperature": null,
+    "threshold": null,
+    "primary_rule": "argmax",
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "level": 0.95
+    },
+    "rules": {
+      "argmax": {
+        "overall": {
+          "n": 784,
+          "n_clusters": 449,
+          "panel": {
+            "class_order": [
+              "gl",
+              "me",
+              "pi",
+              "no"
+            ],
+            "n": 784,
+            "accuracy": 0.29464285714285715,
+            "balanced_accuracy": 0.25,
+            "macro_precision": 0.07366071428571429,
+            "macro_recall": 0.25,
+            "macro_f1": 0.11379310344827587,
+            "macro_roc_auc_ovr": 0.5,
+            "per_class": {
+              "gl": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 184,
+                "roc_auc_ovr": 0.5
+              },
+              "me": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 209,
+                "roc_auc_ovr": 0.5
+              },
+              "pi": {
+                "precision": 0.29464285714285715,
+                "recall": 1.0,
+                "f1": 0.45517241379310347,
+                "support": 231,
+                "roc_auc_ovr": 0.5
+              },
+              "no": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 160,
+                "roc_auc_ovr": 0.5
+              }
+            },
+            "confusion_matrix": [
+              [
+                0,
+                0,
+                184,
+                0
+              ],
+              [
+                0,
+                0,
+                209,
+                0
+              ],
+              [
+                0,
+                0,
+                231,
+                0
+              ],
+              [
+                0,
+                0,
+                160,
+                0
+              ]
+            ],
+            "confusion_matrix_row_normalized": [
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ]
+            ],
+            "binary_tumor": {
+              "sensitivity": 1.0,
+              "specificity": 0.0,
+              "ppv": 0.7959183673469388,
+              "npv": null,
+              "f1": 0.8863636363636364,
+              "tp": 624,
+              "fn": 0,
+              "fp": 160,
+              "tn": 0,
+              "roc_auc": 0.5,
+              "pr_auc": 0.7959183673469388
+            }
+          },
+          "ci95": {
+            "accuracy": {
+              "point": 0.29464285714285715,
+              "lo": 0.23038297994363244,
+              "hi": 0.3551452356643592,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.25,
+              "lo": 0.25,
+              "hi": 0.25,
+              "n_degenerate": 0
+            },
+            "macro_precision": {
+              "point": 0.07366071428571429,
+              "lo": 0.05759574498590811,
+              "hi": 0.0887863089160898,
+              "n_degenerate": 0
+            },
+            "macro_recall": {
+              "point": 0.25,
+              "lo": 0.25,
+              "hi": 0.25,
+              "n_degenerate": 0
+            },
+            "macro_f1": {
+              "point": 0.11379310344827587,
+              "lo": 0.09362246692935547,
+              "hi": 0.1310358571821264,
+              "n_degenerate": 0
+            },
+            "macro_roc_auc_ovr": {
+              "point": 0.5,
+              "lo": 0.5,
+              "hi": 0.5,
+              "n_degenerate": 0
+            },
+            "f1_gl": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "recall_gl": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "f1_me": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "recall_me": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "f1_pi": {
+              "point": 0.45517241379310347,
+              "lo": 0.3744898677174219,
+              "hi": 0.5241434287285056,
+              "n_degenerate": 0
+            },
+            "recall_pi": {
+              "point": 1.0,
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "f1_no": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "recall_no": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 1.0,
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "tumor_ppv": {
+              "point": 0.7959183673469388,
+              "lo": 0.7473750633338964,
+              "hi": 0.8376714816781731,
+              "n_degenerate": 0
+            },
+            "tumor_npv": {
+              "point": null,
+              "lo": null,
+              "hi": null,
+              "n_degenerate": 1000
+            },
+            "tumor_f1": {
+              "point": 0.8863636363636364,
+              "lo": 0.8554260368778318,
+              "hi": 0.9116661928053595,
+              "n_degenerate": 0
+            },
+            "tumor_roc_auc": {
+              "point": 0.5,
+              "lo": 0.5,
+              "hi": 0.5,
+              "n_degenerate": 0
+            },
+            "tumor_pr_auc": {
+              "point": 0.7959183673469388,
+              "lo": 0.7473750633338964,
+              "hi": 0.8376714816781731,
+              "n_degenerate": 0
+            },
+            "ece": {
+              "point": 0.7053571428541425,
+              "lo": 0.6448547643326407,
+              "hi": 0.7696170200533674,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "per_plane": {
+          "ax": {
+            "n": 223,
+            "n_clusters": 92,
+            "panel": {
+              "class_order": [
+                "gl",
+                "me",
+                "pi",
+                "no"
+              ],
+              "n": 223,
+              "accuracy": 0.18834080717488788,
+              "balanced_accuracy": 0.25,
+              "macro_precision": 0.04708520179372197,
+              "macro_recall": 0.25,
+              "macro_f1": 0.07924528301886792,
+              "macro_roc_auc_ovr": 0.5,
+              "per_class": {
+                "gl": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 63,
+                  "roc_auc_ovr": 0.5
+                },
+                "me": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 75,
+                  "roc_auc_ovr": 0.5
+                },
+                "pi": {
+                  "precision": 0.18834080717488788,
+                  "recall": 1.0,
+                  "f1": 0.3169811320754717,
+                  "support": 42,
+                  "roc_auc_ovr": 0.5
+                },
+                "no": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 43,
+                  "roc_auc_ovr": 0.5
+                }
+              },
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  63,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  75,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  42,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  43,
+                  0
+                ]
+              ],
+              "confusion_matrix_row_normalized": [
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "binary_tumor": {
+                "sensitivity": 1.0,
+                "specificity": 0.0,
+                "ppv": 0.8071748878923767,
+                "npv": null,
+                "f1": 0.8933002481389578,
+                "tp": 180,
+                "fn": 0,
+                "fp": 43,
+                "tn": 0,
+                "roc_auc": 0.5,
+                "pr_auc": 0.8071748878923767
+              }
+            },
+            "ci95": {
+              "accuracy": {
+                "point": 0.18834080717488788,
+                "lo": 0.08330696202531646,
+                "hi": 0.31963802166294997,
+                "n_degenerate": 0
+              },
+              "balanced_accuracy": {
+                "point": 0.25,
+                "lo": 0.25,
+                "hi": 0.25,
+                "n_degenerate": 0
+              },
+              "macro_precision": {
+                "point": 0.04708520179372197,
+                "lo": 0.020826740506329114,
+                "hi": 0.07990950541573749,
+                "n_degenerate": 0
+              },
+              "macro_recall": {
+                "point": 0.25,
+                "lo": 0.25,
+                "hi": 0.25,
+                "n_degenerate": 0
+              },
+              "macro_f1": {
+                "point": 0.07924528301886792,
+                "lo": 0.03845029239766082,
+                "hi": 0.12110821913631999,
+                "n_degenerate": 0
+              },
+              "macro_roc_auc_ovr": {
+                "point": 0.5,
+                "lo": 0.5,
+                "hi": 0.5,
+                "n_degenerate": 0
+              },
+              "f1_gl": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_gl": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "f1_me": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_me": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "f1_pi": {
+                "point": 0.3169811320754717,
+                "lo": 0.15380116959064327,
+                "hi": 0.48443287654527994,
+                "n_degenerate": 0
+              },
+              "recall_pi": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "f1_no": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_no": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "tumor_sensitivity": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "tumor_specificity": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "tumor_ppv": {
+                "point": 0.8071748878923767,
+                "lo": 0.6818130860171219,
+                "hi": 0.8947617859815415,
+                "n_degenerate": 0
+              },
+              "tumor_npv": {
+                "point": null,
+                "lo": null,
+                "hi": null,
+                "n_degenerate": 1000
+              },
+              "tumor_f1": {
+                "point": 0.8933002481389578,
+                "lo": 0.8108072072072072,
+                "hi": 0.9444583333333333,
+                "n_degenerate": 0
+              },
+              "tumor_roc_auc": {
+                "point": 0.5,
+                "lo": 0.5,
+                "hi": 0.5,
+                "n_degenerate": 0
+              },
+              "tumor_pr_auc": {
+                "point": 0.8071748878923767,
+                "lo": 0.6818130860171219,
+                "hi": 0.8947617859815415,
+                "n_degenerate": 0
+              },
+              "ece": {
+                "point": 0.8116591928221121,
+                "lo": 0.6803619783340499,
+                "hi": 0.9166930379716833,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "co": {
+            "n": 266,
+            "n_clusters": 153,
+            "panel": {
+              "class_order": [
+                "gl",
+                "me",
+                "pi",
+                "no"
+              ],
+              "n": 266,
+              "accuracy": 0.37218045112781956,
+              "balanced_accuracy": 0.25,
+              "macro_precision": 0.09304511278195489,
+              "macro_recall": 0.25,
+              "macro_f1": 0.13561643835616438,
+              "macro_roc_auc_ovr": 0.5,
+              "per_class": {
+                "gl": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 58,
+                  "roc_auc_ovr": 0.5
+                },
+                "me": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 53,
+                  "roc_auc_ovr": 0.5
+                },
+                "pi": {
+                  "precision": 0.37218045112781956,
+                  "recall": 1.0,
+                  "f1": 0.5424657534246575,
+                  "support": 99,
+                  "roc_auc_ovr": 0.5
+                },
+                "no": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 56,
+                  "roc_auc_ovr": 0.5
+                }
+              },
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  58,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  53,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  99,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  56,
+                  0
+                ]
+              ],
+              "confusion_matrix_row_normalized": [
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "binary_tumor": {
+                "sensitivity": 1.0,
+                "specificity": 0.0,
+                "ppv": 0.7894736842105263,
+                "npv": null,
+                "f1": 0.8823529411764706,
+                "tp": 210,
+                "fn": 0,
+                "fp": 56,
+                "tn": 0,
+                "roc_auc": 0.5,
+                "pr_auc": 0.7894736842105263
+              }
+            },
+            "ci95": {
+              "accuracy": {
+                "point": 0.37218045112781956,
+                "lo": 0.232530212247385,
+                "hi": 0.48525067642845776,
+                "n_degenerate": 0
+              },
+              "balanced_accuracy": {
+                "point": 0.25,
+                "lo": 0.25,
+                "hi": 0.25,
+                "n_degenerate": 0
+              },
+              "macro_precision": {
+                "point": 0.09304511278195489,
+                "lo": 0.05813255306184625,
+                "hi": 0.12131266910711444,
+                "n_degenerate": 0
+              },
+              "macro_recall": {
+                "point": 0.25,
+                "lo": 0.25,
+                "hi": 0.25,
+                "n_degenerate": 0
+              },
+              "macro_f1": {
+                "point": 0.13561643835616438,
+                "lo": 0.09433042285561355,
+                "hi": 0.1633564904990694,
+                "n_degenerate": 0
+              },
+              "macro_roc_auc_ovr": {
+                "point": 0.5,
+                "lo": 0.5,
+                "hi": 0.5,
+                "n_degenerate": 0
+              },
+              "f1_gl": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_gl": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "f1_me": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_me": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "f1_pi": {
+                "point": 0.5424657534246575,
+                "lo": 0.3773216914224542,
+                "hi": 0.6534259619962776,
+                "n_degenerate": 0
+              },
+              "recall_pi": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "f1_no": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_no": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "tumor_sensitivity": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "tumor_specificity": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "tumor_ppv": {
+                "point": 0.7894736842105263,
+                "lo": 0.7086638503892159,
+                "hi": 0.8539741613596722,
+                "n_degenerate": 0
+              },
+              "tumor_npv": {
+                "point": null,
+                "lo": null,
+                "hi": null,
+                "n_degenerate": 1000
+              },
+              "tumor_f1": {
+                "point": 0.8823529411764706,
+                "lo": 0.8294947384861677,
+                "hi": 0.9212362928899894,
+                "n_degenerate": 0
+              },
+              "tumor_roc_auc": {
+                "point": 0.5,
+                "lo": 0.5,
+                "hi": 0.5,
+                "n_degenerate": 0
+              },
+              "tumor_pr_auc": {
+                "point": 0.7894736842105263,
+                "lo": 0.7086638503892159,
+                "hi": 0.8539741613596722,
+                "n_degenerate": 0
+              },
+              "ece": {
+                "point": 0.6278195488691805,
+                "lo": 0.5147493235685423,
+                "hi": 0.7674697877496149,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "sa": {
+            "n": 295,
+            "n_clusters": 204,
+            "panel": {
+              "class_order": [
+                "gl",
+                "me",
+                "pi",
+                "no"
+              ],
+              "n": 295,
+              "accuracy": 0.3050847457627119,
+              "balanced_accuracy": 0.25,
+              "macro_precision": 0.07627118644067797,
+              "macro_recall": 0.25,
+              "macro_f1": 0.11688311688311688,
+              "macro_roc_auc_ovr": 0.5,
+              "per_class": {
+                "gl": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 63,
+                  "roc_auc_ovr": 0.5
+                },
+                "me": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 81,
+                  "roc_auc_ovr": 0.5
+                },
+                "pi": {
+                  "precision": 0.3050847457627119,
+                  "recall": 1.0,
+                  "f1": 0.4675324675324675,
+                  "support": 90,
+                  "roc_auc_ovr": 0.5
+                },
+                "no": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 61,
+                  "roc_auc_ovr": 0.5
+                }
+              },
+              "confusion_matrix": [
+                [
+                  0,
+                  0,
+                  63,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  81,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  90,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  61,
+                  0
+                ]
+              ],
+              "confusion_matrix_row_normalized": [
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ],
+              "binary_tumor": {
+                "sensitivity": 1.0,
+                "specificity": 0.0,
+                "ppv": 0.7932203389830509,
+                "npv": null,
+                "f1": 0.8846880907372401,
+                "tp": 234,
+                "fn": 0,
+                "fp": 61,
+                "tn": 0,
+                "roc_auc": 0.5,
+                "pr_auc": 0.7932203389830509
+              }
+            },
+            "ci95": {
+              "accuracy": {
+                "point": 0.3050847457627119,
+                "lo": 0.2221938775510204,
+                "hi": 0.3806349537324031,
+                "n_degenerate": 0
+              },
+              "balanced_accuracy": {
+                "point": 0.25,
+                "lo": 0.25,
+                "hi": 0.25,
+                "n_degenerate": 0
+              },
+              "macro_precision": {
+                "point": 0.07627118644067797,
+                "lo": 0.0555484693877551,
+                "hi": 0.09515873843310077,
+                "n_degenerate": 0
+              },
+              "macro_recall": {
+                "point": 0.25,
+                "lo": 0.25,
+                "hi": 0.25,
+                "n_degenerate": 0
+              },
+              "macro_f1": {
+                "point": 0.11688311688311688,
+                "lo": 0.09089959483413523,
+                "hi": 0.13784778869343167,
+                "n_degenerate": 0
+              },
+              "macro_roc_auc_ovr": {
+                "point": 0.5,
+                "lo": 0.5,
+                "hi": 0.5,
+                "n_degenerate": 0
+              },
+              "f1_gl": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_gl": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "f1_me": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_me": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "f1_pi": {
+                "point": 0.4675324675324675,
+                "lo": 0.36359837933654093,
+                "hi": 0.5513911547737267,
+                "n_degenerate": 0
+              },
+              "recall_pi": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "f1_no": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "recall_no": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "tumor_sensitivity": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "tumor_specificity": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              },
+              "tumor_ppv": {
+                "point": 0.7932203389830509,
+                "lo": 0.7362469733656175,
+                "hi": 0.8429565047021943,
+                "n_degenerate": 0
+              },
+              "tumor_npv": {
+                "point": null,
+                "lo": null,
+                "hi": null,
+                "n_degenerate": 1000
+              },
+              "tumor_f1": {
+                "point": 0.8846880907372401,
+                "lo": 0.8480901404272152,
+                "hi": 0.9147871931381248,
+                "n_degenerate": 0
+              },
+              "tumor_roc_auc": {
+                "point": 0.5,
+                "lo": 0.5,
+                "hi": 0.5,
+                "n_degenerate": 0
+              },
+              "tumor_pr_auc": {
+                "point": 0.7932203389830509,
+                "lo": 0.7362469733656175,
+                "hi": 0.8429565047021943,
+                "n_degenerate": 0
+              },
+              "ece": {
+                "point": 0.6949152542342882,
+                "lo": 0.6193650462645968,
+                "hi": 0.7778061224459796,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "per_scale_bin": {
+          "Q1": {
+            "n": 204,
+            "accuracy": 0.0196078431372549,
+            "per_class": {
+              "gl": {
+                "n": 38,
+                "recall": 0.0
+              },
+              "me": {
+                "n": 46,
+                "recall": 0.0
+              },
+              "pi": {
+                "n": 4,
+                "recall": 1.0
+              },
+              "no": {
+                "n": 116,
+                "recall": 0.0
+              }
+            }
+          },
+          "Q2": {
+            "n": 170,
+            "accuracy": 0.1,
+            "per_class": {
+              "gl": {
+                "n": 66,
+                "recall": 0.0
+              },
+              "me": {
+                "n": 64,
+                "recall": 0.0
+              },
+              "pi": {
+                "n": 17,
+                "recall": 1.0
+              },
+              "no": {
+                "n": 23,
+                "recall": 0.0
+              }
+            }
+          },
+          "Q3": {
+            "n": 196,
+            "accuracy": 0.32653061224489793,
+            "per_class": {
+              "gl": {
+                "n": 51,
+                "recall": 0.0
+              },
+              "me": {
+                "n": 74,
+                "recall": 0.0
+              },
+              "pi": {
+                "n": 64,
+                "recall": 1.0
+              },
+              "no": {
+                "n": 7,
+                "recall": 0.0
+              }
+            }
+          },
+          "Q4": {
+            "n": 214,
+            "accuracy": 0.6822429906542056,
+            "per_class": {
+              "gl": {
+                "n": 29,
+                "recall": 0.0
+              },
+              "me": {
+                "n": 25,
+                "recall": 0.0
+              },
+              "pi": {
+                "n": 146,
+                "recall": 1.0
+              },
+              "no": {
+                "n": 14,
+                "recall": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "ece": {
+      "n_bins": 15,
+      "uncalibrated": 0.7053571428541425,
+      "uncalibrated_bins": [
+        {
+          "lo": 0.0,
+          "hi": 0.06666666666666667,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.06666666666666667,
+          "hi": 0.13333333333333333,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.13333333333333333,
+          "hi": 0.2,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.2,
+          "hi": 0.26666666666666666,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.26666666666666666,
+          "hi": 0.3333333333333333,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.3333333333333333,
+          "hi": 0.4,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.4,
+          "hi": 0.4666666666666667,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.4666666666666667,
+          "hi": 0.5333333333333333,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.5333333333333333,
+          "hi": 0.6,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.6,
+          "hi": 0.6666666666666666,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.6666666666666666,
+          "hi": 0.7333333333333333,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.7333333333333333,
+          "hi": 0.8,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.8,
+          "hi": 0.8666666666666667,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.8666666666666667,
+          "hi": 0.9333333333333333,
+          "n": 0,
+          "accuracy": null,
+          "confidence": null
+        },
+        {
+          "lo": 0.9333333333333333,
+          "hi": 1.0,
+          "n": 784,
+          "accuracy": 0.29464285714285715,
+          "confidence": 0.9999999999969997
+        }
+      ],
+      "temperature_scaled": null,
+      "temperature_scaled_bins": null
+    },
+    "red_flag_accuracy_ge_99": false,
+    "reproduces_saved_val": {
+      "same_rows": true,
+      "max_abs_logit_diff": 0.0
+    }
+  },
+  "artifacts": [
+    "reports/metrics/P3-BAS-001_val.json",
+    "reports/predictions/P3-BAS-001_val.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "5b4fbf746a9a8589af462b3d549b681f3fdea71561785774daa1f18fd9e040a4"
+}

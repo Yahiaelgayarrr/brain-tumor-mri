@@ -1,0 +1,410 @@
+{
+  "run_id": "P3-BAS-002",
+  "phase": 3,
+  "task": "BAS",
+  "timestamp": "2026-11-26T18:49:44+02:00",
+  "git_hash": "b1b76ca",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "model": {
+      "name": "scale_lr",
+      "kind": "scale_probe",
+      "estimator": "lr"
+    },
+    "run_id": "P3-BAS-002",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "task": "tumor4",
+    "class_order": [
+      "gl",
+      "me",
+      "pi",
+      "no"
+    ],
+    "model": {
+      "name": "scale_lr",
+      "kind": "scale_probe",
+      "estimator": "lr"
+    },
+    "decision_rule": "argmax",
+    "fold": 0,
+    "n_train": 3136,
+    "n_val": 784,
+    "train_class_counts": {
+      "gl": 734,
+      "me": 837,
+      "pi": 923,
+      "no": 642
+    },
+    "val_class_counts": {
+      "gl": 184,
+      "me": 209,
+      "pi": 231,
+      "no": 160
+    },
+    "n_features": 1,
+    "estimator": "Pipeline(steps=[('prep',\n                 ColumnTransformer(sparse_threshold=0.0,\n                                   transformers=[('num',\n                                                  Pipeline(steps=[('impute',\n                                                                   SimpleImputer(strategy='median')),\n                                                                  ('scale',\n                                                                   StandardScaler())]),\n                                                  ['scale'])])),\n                ('clf',\n                 LogisticRegression(class_weight='balanced', max_iter=5000))])",
+    "sklearn_version": "1.9.1",
+    "converged": true,
+    "n_iter": [
+      8
+    ],
+    "val": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 784,
+      "accuracy": 0.5076530612244898,
+      "balanced_accuracy": 0.4996440737466195,
+      "macro_precision": 0.4700610052640264,
+      "macro_recall": 0.4996440737466195,
+      "macro_f1": 0.4582910465755944,
+      "macro_roc_auc_ovr": 0.749485031178127,
+      "per_class": {
+        "gl": {
+          "precision": 0.2894736842105263,
+          "recall": 0.1793478260869565,
+          "f1": 0.2214765100671141,
+          "support": 184,
+          "roc_auc_ovr": 0.6679121376811594
+        },
+        "me": {
+          "precision": 0.4166666666666667,
+          "recall": 0.19138755980861244,
+          "f1": 0.26229508196721313,
+          "support": 209,
+          "roc_auc_ovr": 0.6261951320990222
+        },
+        "pi": {
+          "precision": 0.5316455696202531,
+          "recall": 0.9090909090909091,
+          "f1": 0.670926517571885,
+          "support": 231,
+          "roc_auc_ovr": 0.8716563725605317
+        },
+        "no": {
+          "precision": 0.6424581005586593,
+          "recall": 0.71875,
+          "f1": 0.6784660766961652,
+          "support": 160,
+          "roc_auc_ovr": 0.8321764823717949
+        }
+      },
+      "confusion_matrix": [
+        [
+          33,
+          45,
+          76,
+          30
+        ],
+        [
+          51,
+          40,
+          88,
+          30
+        ],
+        [
+          12,
+          5,
+          210,
+          4
+        ],
+        [
+          18,
+          6,
+          21,
+          115
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.1793478260869565,
+          0.24456521739130435,
+          0.41304347826086957,
+          0.16304347826086957
+        ],
+        [
+          0.24401913875598086,
+          0.19138755980861244,
+          0.42105263157894735,
+          0.14354066985645933
+        ],
+        [
+          0.05194805194805195,
+          0.021645021645021644,
+          0.9090909090909091,
+          0.017316017316017316
+        ],
+        [
+          0.1125,
+          0.0375,
+          0.13125,
+          0.71875
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.8974358974358975,
+        "specificity": 0.71875,
+        "ppv": 0.9256198347107438,
+        "npv": 0.6424581005586593,
+        "f1": 0.9113100081366965,
+        "tp": 560,
+        "fn": 64,
+        "fp": 45,
+        "tn": 115,
+        "roc_auc": 0.8321764823717949,
+        "pr_auc": 0.925393751516436
+      }
+    },
+    "train": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 3136,
+      "accuracy": 0.5191326530612245,
+      "balanced_accuracy": 0.5148324487170727,
+      "macro_precision": 0.4867539851019188,
+      "macro_recall": 0.5148324487170727,
+      "macro_f1": 0.4810326137745756,
+      "macro_roc_auc_ovr": 0.7555611919844641,
+      "per_class": {
+        "gl": {
+          "precision": 0.35714285714285715,
+          "recall": 0.32697547683923706,
+          "f1": 0.3413940256045519,
+          "support": 734,
+          "roc_auc_ovr": 0.7293998302958252
+        },
+        "me": {
+          "precision": 0.37822349570200575,
+          "recall": 0.15770609318996415,
+          "f1": 0.22259696458684655,
+          "support": 837,
+          "roc_auc_ovr": 0.6294383875800761
+        },
+        "pi": {
+          "precision": 0.5701133144475921,
+          "recall": 0.8721560130010835,
+          "f1": 0.6895074946466809,
+          "support": 923,
+          "roc_auc_ovr": 0.8596932143803067
+        },
+        "no": {
+          "precision": 0.6415362731152204,
+          "recall": 0.7024922118380063,
+          "f1": 0.670631970260223,
+          "support": 642,
+          "roc_auc_ovr": 0.8037133356816484
+        }
+      },
+      "confusion_matrix": [
+        [
+          240,
+          184,
+          238,
+          72
+        ],
+        [
+          290,
+          132,
+          255,
+          160
+        ],
+        [
+          84,
+          14,
+          805,
+          20
+        ],
+        [
+          58,
+          19,
+          114,
+          451
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.32697547683923706,
+          0.2506811989100817,
+          0.3242506811989101,
+          0.09809264305177112
+        ],
+        [
+          0.34647550776583036,
+          0.15770609318996415,
+          0.3046594982078853,
+          0.1911589008363202
+        ],
+        [
+          0.09100758396533044,
+          0.015167930660888408,
+          0.8721560130010835,
+          0.021668472372697724
+        ],
+        [
+          0.09034267912772585,
+          0.029595015576323987,
+          0.17757009345794392,
+          0.7024922118380063
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.8989574979951884,
+        "specificity": 0.7024922118380063,
+        "ppv": 0.9214960953555281,
+        "npv": 0.6415362731152204,
+        "f1": 0.9100872742033692,
+        "tp": 2242,
+        "fn": 252,
+        "fp": 191,
+        "tn": 451,
+        "roc_auc": 0.8037133356816484,
+        "pr_auc": 0.9112411458783672
+      }
+    },
+    "train_minus_val_macro_f1": 0.02274156719898124,
+    "red_flag_val_accuracy_ge_99": false,
+    "seconds_total": 0.13683772087097168
+  },
+  "artifacts": [
+    "reports/metrics/P3-BAS-002.json",
+    "reports/predictions/P3-BAS-002_val.parquet",
+    "models/P3-BAS-002/model.joblib"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "5b4fbf746a9a8589af462b3d549b681f3fdea71561785774daa1f18fd9e040a4"
+}

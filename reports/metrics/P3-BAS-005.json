@@ -1,0 +1,410 @@
+{
+  "run_id": "P3-BAS-005",
+  "phase": 3,
+  "task": "BAS",
+  "timestamp": "2026-11-26T18:50:15+02:00",
+  "git_hash": "b1b76ca",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "model": {
+      "name": "thumb8_hgb",
+      "kind": "thumb_probe",
+      "estimator": "hgb"
+    },
+    "run_id": "P3-BAS-005",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "task": "tumor4",
+    "class_order": [
+      "gl",
+      "me",
+      "pi",
+      "no"
+    ],
+    "model": {
+      "name": "thumb8_hgb",
+      "kind": "thumb_probe",
+      "estimator": "hgb"
+    },
+    "decision_rule": "argmax",
+    "fold": 0,
+    "n_train": 3136,
+    "n_val": 784,
+    "train_class_counts": {
+      "gl": 734,
+      "me": 837,
+      "pi": 923,
+      "no": 642
+    },
+    "val_class_counts": {
+      "gl": 184,
+      "me": 209,
+      "pi": 231,
+      "no": 160
+    },
+    "n_features": 64,
+    "estimator": "Pipeline(steps=[('prep',\n                 ColumnTransformer(sparse_threshold=0.0,\n                                   transformers=[('num', 'passthrough',\n                                                  ['pt00', 'pt01', 'pt02',\n                                                   'pt03', 'pt04', 'pt05',\n                                                   'pt06', 'pt07', 'pt08',\n                                                   'pt09', 'pt10', 'pt11',\n                                                   'pt12', 'pt13', 'pt14',\n                                                   'pt15', 'pt16', 'pt17',\n                                                   'pt18', 'pt19', 'pt20',\n                                                   'pt21', 'pt22', 'pt23',\n                                                   'pt24', 'pt25', 'pt26',\n                                                   'pt27', 'pt28', 'pt29', ...])])),\n                ('clf',\n                 HistGradientBoostingClassifier(class_weight='balanced',\n                                                random_state=42))])",
+    "sklearn_version": "1.9.1",
+    "converged": true,
+    "n_iter": [
+      100
+    ],
+    "val": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 784,
+      "accuracy": 0.8290816326530612,
+      "balanced_accuracy": 0.8279020488474149,
+      "macro_precision": 0.8368350419262274,
+      "macro_recall": 0.8279020488474149,
+      "macro_f1": 0.8304717661880173,
+      "macro_roc_auc_ovr": 0.9633261222084981,
+      "per_class": {
+        "gl": {
+          "precision": 0.8054054054054054,
+          "recall": 0.8097826086956522,
+          "f1": 0.8075880758807588,
+          "support": 184,
+          "roc_auc_ovr": 0.9535597826086957
+        },
+        "me": {
+          "precision": 0.7925531914893617,
+          "recall": 0.7129186602870813,
+          "f1": 0.7506297229219143,
+          "support": 209,
+          "roc_auc_ovr": 0.9297607655502392
+        },
+        "pi": {
+          "precision": 0.8106060606060606,
+          "recall": 0.9264069264069265,
+          "f1": 0.8646464646464647,
+          "support": 231,
+          "roc_auc_ovr": 0.9772355432391598
+        },
+        "no": {
+          "precision": 0.9387755102040817,
+          "recall": 0.8625,
+          "f1": 0.8990228013029316,
+          "support": 160,
+          "roc_auc_ovr": 0.9927483974358975
+        }
+      },
+      "confusion_matrix": [
+        [
+          149,
+          24,
+          11,
+          0
+        ],
+        [
+          22,
+          149,
+          29,
+          9
+        ],
+        [
+          12,
+          5,
+          214,
+          0
+        ],
+        [
+          2,
+          10,
+          10,
+          138
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.8097826086956522,
+          0.13043478260869565,
+          0.059782608695652176,
+          0.0
+        ],
+        [
+          0.10526315789473684,
+          0.7129186602870813,
+          0.13875598086124402,
+          0.0430622009569378
+        ],
+        [
+          0.05194805194805195,
+          0.021645021645021644,
+          0.9264069264069265,
+          0.0
+        ],
+        [
+          0.0125,
+          0.0625,
+          0.0625,
+          0.8625
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.9855769230769231,
+        "specificity": 0.8625,
+        "ppv": 0.9654631083202512,
+        "npv": 0.9387755102040817,
+        "f1": 0.9754163362410785,
+        "tp": 615,
+        "fn": 9,
+        "fp": 22,
+        "tn": 138,
+        "roc_auc": 0.9927483974358975,
+        "pr_auc": 0.9980709895757194
+      }
+    },
+    "train": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 3136,
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "macro_roc_auc_ovr": 1.0,
+      "per_class": {
+        "gl": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 734,
+          "roc_auc_ovr": 1.0
+        },
+        "me": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 837,
+          "roc_auc_ovr": 1.0
+        },
+        "pi": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 923,
+          "roc_auc_ovr": 1.0
+        },
+        "no": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 642,
+          "roc_auc_ovr": 1.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          734,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          837,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          923,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          642
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "ppv": 1.0,
+        "npv": 1.0,
+        "f1": 1.0,
+        "tp": 2494,
+        "fn": 0,
+        "fp": 0,
+        "tn": 642,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0
+      }
+    },
+    "train_minus_val_macro_f1": 0.16952823381198268,
+    "red_flag_val_accuracy_ge_99": false,
+    "seconds_total": 7.418553590774536
+  },
+  "artifacts": [
+    "reports/metrics/P3-BAS-005.json",
+    "reports/predictions/P3-BAS-005_val.parquet",
+    "models/P3-BAS-005/model.joblib"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "5b4fbf746a9a8589af462b3d549b681f3fdea71561785774daa1f18fd9e040a4"
+}

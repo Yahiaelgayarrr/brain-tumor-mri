@@ -1,0 +1,410 @@
+{
+  "run_id": "P3-BAS-003",
+  "phase": 3,
+  "task": "BAS",
+  "timestamp": "2026-11-26T18:49:52+02:00",
+  "git_hash": "b1b76ca",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "tumor4",
+    "model": {
+      "name": "scale_hgb",
+      "kind": "scale_probe",
+      "estimator": "hgb"
+    },
+    "run_id": "P3-BAS-003",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "task": "tumor4",
+    "class_order": [
+      "gl",
+      "me",
+      "pi",
+      "no"
+    ],
+    "model": {
+      "name": "scale_hgb",
+      "kind": "scale_probe",
+      "estimator": "hgb"
+    },
+    "decision_rule": "argmax",
+    "fold": 0,
+    "n_train": 3136,
+    "n_val": 784,
+    "train_class_counts": {
+      "gl": 734,
+      "me": 837,
+      "pi": 923,
+      "no": 642
+    },
+    "val_class_counts": {
+      "gl": 184,
+      "me": 209,
+      "pi": 231,
+      "no": 160
+    },
+    "n_features": 1,
+    "estimator": "Pipeline(steps=[('prep',\n                 ColumnTransformer(sparse_threshold=0.0,\n                                   transformers=[('num', 'passthrough',\n                                                  ['scale'])])),\n                ('clf',\n                 HistGradientBoostingClassifier(class_weight='balanced',\n                                                random_state=42))])",
+    "sklearn_version": "1.9.1",
+    "converged": true,
+    "n_iter": [
+      100
+    ],
+    "val": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 784,
+      "accuracy": 0.5522959183673469,
+      "balanced_accuracy": 0.5475302324487107,
+      "macro_precision": 0.5458637080109205,
+      "macro_recall": 0.5475302324487107,
+      "macro_f1": 0.5424475921418757,
+      "macro_roc_auc_ovr": 0.772561177791656,
+      "per_class": {
+        "gl": {
+          "precision": 0.3977272727272727,
+          "recall": 0.3804347826086957,
+          "f1": 0.3888888888888889,
+          "support": 184,
+          "roc_auc_ovr": 0.7012998188405797
+        },
+        "me": {
+          "precision": 0.4634146341463415,
+          "recall": 0.36363636363636365,
+          "f1": 0.4075067024128686,
+          "support": 209,
+          "roc_auc_ovr": 0.6760723944247972
+        },
+        "pi": {
+          "precision": 0.6156462585034014,
+          "recall": 0.7835497835497836,
+          "f1": 0.6895238095238095,
+          "support": 231,
+          "roc_auc_ovr": 0.880525743093555
+        },
+        "no": {
+          "precision": 0.7066666666666667,
+          "recall": 0.6625,
+          "f1": 0.6838709677419355,
+          "support": 160,
+          "roc_auc_ovr": 0.8323467548076923
+        }
+      },
+      "confusion_matrix": [
+        [
+          70,
+          48,
+          47,
+          19
+        ],
+        [
+          62,
+          76,
+          48,
+          23
+        ],
+        [
+          30,
+          18,
+          181,
+          2
+        ],
+        [
+          14,
+          22,
+          18,
+          106
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.3804347826086957,
+          0.2608695652173913,
+          0.2554347826086957,
+          0.10326086956521739
+        ],
+        [
+          0.2966507177033493,
+          0.36363636363636365,
+          0.22966507177033493,
+          0.11004784688995216
+        ],
+        [
+          0.12987012987012986,
+          0.07792207792207792,
+          0.7835497835497836,
+          0.008658008658008658
+        ],
+        [
+          0.0875,
+          0.1375,
+          0.1125,
+          0.6625
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.9294871794871795,
+        "specificity": 0.6625,
+        "ppv": 0.9148264984227129,
+        "npv": 0.7066666666666667,
+        "f1": 0.9220985691573926,
+        "tp": 580,
+        "fn": 44,
+        "fp": 54,
+        "tn": 106,
+        "roc_auc": 0.8323467548076923,
+        "pr_auc": 0.9257179560546756
+      }
+    },
+    "train": {
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "n": 3136,
+      "accuracy": 0.6151147959183674,
+      "balanced_accuracy": 0.6121829590435581,
+      "macro_precision": 0.6144337132672538,
+      "macro_recall": 0.6121829590435581,
+      "macro_f1": 0.6103928572645968,
+      "macro_roc_auc_ovr": 0.8436662731188844,
+      "per_class": {
+        "gl": {
+          "precision": 0.5178807947019868,
+          "recall": 0.5326975476839237,
+          "f1": 0.5251846877098724,
+          "support": 734,
+          "roc_auc_ovr": 0.8114241764923418
+        },
+        "me": {
+          "precision": 0.5394736842105263,
+          "recall": 0.44086021505376344,
+          "f1": 0.48520710059171596,
+          "support": 837,
+          "roc_auc_ovr": 0.7724328743004465
+        },
+        "pi": {
+          "precision": 0.662125340599455,
+          "recall": 0.789815817984832,
+          "f1": 0.7203557312252964,
+          "support": 923,
+          "roc_auc_ovr": 0.8997086554923409
+        },
+        "no": {
+          "precision": 0.738255033557047,
+          "recall": 0.6853582554517134,
+          "f1": 0.7108239095315024,
+          "support": 642,
+          "roc_auc_ovr": 0.8910993861904084
+        }
+      },
+      "confusion_matrix": [
+        [
+          391,
+          169,
+          136,
+          38
+        ],
+        [
+          217,
+          369,
+          145,
+          106
+        ],
+        [
+          103,
+          79,
+          729,
+          12
+        ],
+        [
+          44,
+          67,
+          91,
+          440
+        ]
+      ],
+      "confusion_matrix_row_normalized": [
+        [
+          0.5326975476839237,
+          0.23024523160762944,
+          0.18528610354223432,
+          0.051771117166212535
+        ],
+        [
+          0.25925925925925924,
+          0.44086021505376344,
+          0.17323775388291518,
+          0.12664277180406214
+        ],
+        [
+          0.11159263271939328,
+          0.08559046587215602,
+          0.789815817984832,
+          0.013001083423618635
+        ],
+        [
+          0.06853582554517133,
+          0.1043613707165109,
+          0.14174454828660435,
+          0.6853582554517134
+        ]
+      ],
+      "binary_tumor": {
+        "sensitivity": 0.9374498797113071,
+        "specificity": 0.6853582554517134,
+        "ppv": 0.9204724409448819,
+        "npv": 0.738255033557047,
+        "f1": 0.9288835915772745,
+        "tp": 2338,
+        "fn": 156,
+        "fp": 202,
+        "tn": 440,
+        "roc_auc": 0.8910993861904084,
+        "pr_auc": 0.9627825128172436
+      }
+    },
+    "train_minus_val_macro_f1": 0.06794526512272114,
+    "red_flag_val_accuracy_ge_99": false,
+    "seconds_total": 4.110852003097534
+  },
+  "artifacts": [
+    "reports/metrics/P3-BAS-003.json",
+    "reports/predictions/P3-BAS-003_val.parquet",
+    "models/P3-BAS-003/model.joblib"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "5b4fbf746a9a8589af462b3d549b681f3fdea71561785774daa1f18fd9e040a4"
+}
