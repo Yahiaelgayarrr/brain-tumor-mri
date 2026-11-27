@@ -67,17 +67,17 @@ not a pipeline action.
 | Cross-validation | Grouped 5-fold CV of the chosen recipe | `p3_cv5_<model>.json` | P3 | Done (P3.5 071699f; `p3_cv5_resnet50.json`) |
 | Learning curves | Epoch curves; training-size curve (10/25/50/100%) | `p3_learning_curve_epochs.png`, `p3_learning_curve_size.png`, `p4_learning_curve_epochs.png` | P3, P4 | P3 part (`p3_learning_curve_epochs.png`, `p3_learning_curve_size.png`): Done (P3.4 c7f9101); P4 part: Planned |
 | Regularization (L1/L2, dropout, pruning) | L2 = weight decay; dropout before head; augmentation; early stopping; label smoothing. "Pruning" (trees) → early stopping as the neural-net analogue, stated | `p3_regularization_ablation.json` (aug vs no-aug at minimum) | P3 | Done (P3.4 c7f9101) |
-| Add complexity if underfitting | Baseline ladder → small CNN → B0 → R50 | `p3_baseline_vs_final.json` | P3 | Planned (fold-0 val ladder `p3_baselines.json`: Done, P3.2 b1b76ca; backbones pending) |
+| Add complexity if underfitting | Baseline ladder → small CNN → B0 → R50 | `p3_baseline_vs_final.json` | P3 | Done (P3.6 4d03cea runs, 0975947 summaries); fold-0 val ladder `p3_baselines.json` (P3.2 b1b76ca) |
 
 ## Step 8 — Metrics
 | Rubric requirement | Image-data equivalent | Evidence | Phase | Status |
 |---|---|---|---|---|
-| Accuracy, precision, recall, F1, ROC-AUC | Full panel on the D-018/D-012 test sets — internal-test (headline), official (paper-comparable, leakage-affected), clean-t1, clean-t2 — per class, per plane, bootstrap CIs | `p3_eval_<testset>.json` with testset ∈ {internal_test, official, clean_t1, clean_t2}; official labelled "paper-comparable, leakage-affected" | P3 | Planned |
-| Confusion matrix / ROC curve | Counts + normalized; per-class ROC; binary ROC + PR | `p3_cm_<testset>.png`, `p3_roc_<testset>.png` (testset as above), `p3_pr_binary.png` | P3 | Planned |
-| Baseline vs final | Ladder table | `p3_baseline_vs_final.json` | P3 | Planned (val baselines `p3_baselines.json`: Done, P3.2 b1b76ca) |
-| (Added) Calibration | ECE before/after temperature scaling; reliability diagram | `p3_calibration.json`, `p3_reliability.png` | P3 | Val part: Done (P3.5 2aeb4f6; fold-0 val `p3_calibration.json`, `p3_reliability.png`); test-set ECE: Planned (P3.6) |
+| Accuracy, precision, recall, F1, ROC-AUC | Full panel on the D-018/D-012 test sets — internal-test (headline), official (paper-comparable, leakage-affected), clean-t1, clean-t2 — per class, per plane, bootstrap CIs | `p3_eval_<testset>.json` with testset ∈ {internal_test, official, clean_t1, clean_t2}; official labelled "paper-comparable, leakage-affected" | P3 | Done (P3.6 4d03cea runs, 0975947 summaries) |
+| Confusion matrix / ROC curve | Counts + normalized; per-class ROC; binary ROC + PR | `p3_cm_<testset>.png`, `p3_roc_<testset>.png` (testset as above), `p3_pr_binary.png` | P3 | Done (P3.6 4d03cea runs, 0975947 summaries) |
+| Baseline vs final | Ladder table | `p3_baseline_vs_final.json` | P3 | Done (P3.6 4d03cea runs, 0975947 summaries); val baselines `p3_baselines.json` (P3.2 b1b76ca) |
+| (Added) Calibration | ECE before/after temperature scaling; reliability diagram | `p3_calibration.json`, `p3_reliability.png` | P3 | Val part: Done (P3.5 2aeb4f6; fold-0 val `p3_calibration.json`, `p3_reliability.png`); test-set ECE: Done (P3.6 4d03cea runs, 0975947 summaries; `p3_eval_<testset>.json` → ece) |
 | (Added) Dice / IoU | Per image, per class/plane; BRISC-comparable weighted mIoU; no-tumor FP rate | `p4_seg_metrics.json`, `p4_qualitative.png` | P4 | Planned |
-| (Added) Plane classifier | Accuracy, macro-F1, CM | `p3_plane_eval.json`, `p3_plane_cm.png` | P3 | Val part: Done (P3.5 071699f; `p3_plane_eval.json`, `p3_plane_cm_val.png`); test part: Planned (P3.6) |
+| (Added) Plane classifier | Accuracy, macro-F1, CM | `p3_plane_eval.json`, `p3_plane_cm.png` | P3 | Val part: Done (P3.5 071699f; `p3_plane_eval.json`, `p3_plane_cm_val.png`); test part: Done (P3.6 4d03cea runs, 0975947 summaries; `p3_plane_eval.json` → sections, `p3_plane_cm.png`) |
 | (Added) Grad-CAM vs masks | Pointing game, energy-in-mask vs baselines | `p5_gradcam_eval.json`, `p5_gradcam_overlays.png` | P5 | Planned |
 | (Added) Consolidated | Final table from all JSON | `p7_final_results.json` | P7 | Planned |
 

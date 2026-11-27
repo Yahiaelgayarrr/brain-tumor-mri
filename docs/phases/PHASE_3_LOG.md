@@ -540,3 +540,129 @@ A15 is already in `docs/02_DECISIONS.md` (commit f84ebee). Applied by `btmri.eva
 Before the first `--final` call, all 18 evaluations and every report step were rehearsed on fold-0 **validation** rows standing in for the test sets, with a temporary log (`btmri.eval.rehearsal`, outputs in git-ignored `logs/rehearsal/`).
 
 Note for the report: the official test had been scored earlier by the P1/P2 shortcut-audit probes (logged above), among them a scale-only probe and an 8×8 probe fitted on all dev; the P3 baselines are different fits (fold-0 train). No P3 model had touched any test set.
+
+<!-- p3-6:begin -->
+### Headline results, primary rule — `reports/metrics/p3_eval_<set>.json` → rules.threshold
+| set | n | accuracy | macro-F1 | tumor sens. | tumor spec. | ECE T-scaled | ECE uncal. |
+|---|---|---|---|---|---|---|---|
+| internal-test (headline) | 979 | 0.9704 [0.9569, 0.9829] | 0.9712 [0.9582, 0.9831] | 0.9974 [0.9932, 1.0000] | 0.9950 [0.9839, 1.0000] | 0.0205 | 0.0422 |
+| official (paper-comparable, leakage-affected) | 1000 | 0.9690 [0.9564, 0.9808] | 0.9702 [0.9579, 0.9812] | 0.9965 [0.9918, 1.0000] | 0.9714 [0.9346, 1.0000] | 0.0121 | 0.0389 |
+| clean-t1 | 424 | 0.9693 [0.9499, 0.9858] | 0.9282 [0.8809, 0.9636] | 0.9966 [0.9884, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0135 | 0.0420 |
+| clean-t2 | 294 | 0.9558 [0.9298, 0.9797] | 0.9003 [0.8357, 0.9557] | 0.9947 [0.9835, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0134 | 0.0408 |
+
+Every official row is **paper-comparable, leakage-affected: 56.6% near-duplicates**. All tables of this task: `reports/metrics/p3_headline_table.md`.
+
+### The three decision rules — `p3_eval_<set>.json` → rules.*.overall.panel
+| set | rule | missed tumors (FN) | false alarms (FP) | PPV | NPV | binary F1 | 4-class accuracy | 4-class macro-F1 | images where primary ≠ argmax |
+|---|---|---|---|---|---|---|---|---|---|
+| internal-test (headline) | primary (A15, t = 0.5) | 2 | 1 | 0.9987 | 0.9900 | 0.9981 | 0.9704 | 0.9712 | 0 |
+| internal-test (headline) | argmax | 2 | 1 | 0.9987 | 0.9900 | 0.9981 | 0.9704 | 0.9712 | — |
+| internal-test (headline) | t_rule 0.969 (pre-registered) | 13 | 0 | 1.0000 | 0.9390 | 0.9916 | 0.9612 | 0.9613 | — |
+| official (paper-comparable, leakage-affected) | primary (A15, t = 0.5) | 3 | 4 | 0.9954 | 0.9784 | 0.9959 | 0.9690 | 0.9702 | 0 |
+| official (paper-comparable, leakage-affected) | argmax | 3 | 4 | 0.9954 | 0.9784 | 0.9959 | 0.9690 | 0.9702 | — |
+| official (paper-comparable, leakage-affected) | t_rule 0.969 (pre-registered) | 21 | 1 | 0.9988 | 0.8688 | 0.9871 | 0.9550 | 0.9522 | — |
+| clean-t1 | primary (A15, t = 0.5) | 1 | 0 | 1.0000 | 0.9926 | 0.9983 | 0.9693 | 0.9282 | 0 |
+| clean-t1 | argmax | 1 | 0 | 1.0000 | 0.9926 | 0.9983 | 0.9693 | 0.9282 | — |
+| clean-t1 | t_rule 0.969 (pre-registered) | 7 | 0 | 1.0000 | 0.9504 | 0.9878 | 0.9575 | 0.9137 | — |
+| clean-t2 | primary (A15, t = 0.5) | 1 | 0 | 1.0000 | 0.9906 | 0.9973 | 0.9558 | 0.9003 | 0 |
+| clean-t2 | argmax | 1 | 0 | 1.0000 | 0.9906 | 0.9973 | 0.9558 | 0.9003 | — |
+| clean-t2 | t_rule 0.969 (pre-registered) | 6 | 0 | 1.0000 | 0.9459 | 0.9839 | 0.9422 | 0.8860 | — |
+
+### Reading the results
+- **Official vs internal-test:** Δ macro-F1 -0.0011 [-0.0195, +0.0168], Δ accuracy -0.0014 [-0.0191, +0.0167] (`p3_eval_official.json` → gap_official_minus_internal). No inflation of the official score is visible. Both intervals include zero but do not rule out a small gap either way, and the two sets also differ in class mix.
+- **Why the 56.6% may not show:** of the 566 official images with a near-duplicate in official train, 372 have one among the 3136 images this model was trained on; 106 point only to internal-test and 85 to fold-0 val (`p3_eval_official.json` → near_duplicates_vs_model_training). A model trained on all of official train would have every one of them in its training data. This is a likely explanation, not a tested one: it is a count, and no score was split by it.
+- **With / without a train near-duplicate** (`p3_eval_official.json` → by_train_near_duplicate): tumor-image accuracy 0.9770 [0.9623, 0.9895] (yes, n = 566) vs 0.9524 [0.9238, 0.9774] (no, n = 434). All no-tumor images are in the 'no' group, so the 4-class macro-F1 of the 'yes' group is undefined; the groups differ in class mix and are not a controlled comparison.
+- **Clean sets:** accuracy stays close to internal-test while macro-F1 is lower, mostly through meningioma (and, in clean-t2, pituitary, 20 images): meningioma recall 0.8000 [0.6000, 0.9630] on 25 images (clean-t1) and 0.7826 [0.5832, 0.9566] on 23 (clean-t2), both wide (small n). The clean lists keep the official images without a look-alike in train, which is also a selection of unusual images (D-007), so the drop cannot be attributed to leakage alone.
+- **Bootstrap:** no degenerate resample in any overall interval; per-plane intervals have up to 57 (clean-t1) and 106 (clean-t2) degenerate resamples of 1,000 (a class not drawn), reported per interval as `n_degenerate`.
+- **ROC-AUC, PR-AUC and ECE** use the calibrated (T-scaled) probabilities.
+
+### A12 shortcut checks — `reports/metrics/p3_shortcut_checks.json`
+| variant | n_tumor | n_identity | non-identity n | flip rate (primary) | ΔP(no) |
+|---|---|---|---|---|---|
+| A1 | 779 | 48 | 731 | 0.0000 [0.0000, 0.0000] | +0.0005 [+0.0002, +0.0008] |
+| A2 | 779 | 48 | 731 | 0.0000 [0.0000, 0.0000] | +0.0006 [+0.0004, +0.0009] |
+
+Largest flip rate of any rule, variant, class or bin: 0.0000 (limit 0.20). Shrinking a tumor image to the no-tumor source's resolution never turned a tumor call into 'no tumor'; P(no) rises by a very small amount. The test covers this one direction and this one resolution cue, not every difference between the sources.
+Scale-only probe on internal-test: macro-F1 0.5292 [0.4798, 0.5795], sensitivity 0.9114 [0.8573, 0.9496], specificity 0.6300 [0.5294, 0.7392]. Lowest non-sparse per-class recall by scale bin: 0.8611 (glioma, Q1, n = 36).
+
+### Plane classifier per-class checks — `reports/metrics/p3_plane_eval.json`
+| set | n | accuracy | correct, glioma | correct, meningioma | correct, pituitary | correct, no tumor | plane_label_noisy (in no metric) |
+|---|---|---|---|---|---|---|---|
+| internal-test (headline) | 973 | 0.9990 | 228/228 | 256/256 | 289/289 | 199/200 | 6 (6 agree with the filename) |
+| official (paper-comparable, leakage-affected) | 991 | 0.9970 | 252/252 | 299/301 | 298/298 | 139/140 | 9 (6 agree with the filename) |
+| clean-t1 | 424 | 0.9929 | 185/185 | 23/25 | 80/80 | 133/134 | 0 (0 agree with the filename) |
+| clean-t2 | 294 | 0.9898 | 146/146 | 21/23 | 20/20 | 104/105 | 0 (0 agree with the filename) |
+Accuracy ≥ 99% is exempt from L8 for the plane task. On the official set the parquet holds the metric rows only; with the noisy-label images listed apart they add up to the 1,000 released images.
+
+### Baseline vs final, internal-test and official — `reports/metrics/p3_baseline_vs_final.json`
+| model | internal-test macro-F1 | official macro-F1 (leakage-affected) | internal-test sens. / spec. |
+|---|---|---|---|
+| majority | 0.1140 [0.0963, 0.1309] | 0.1154 [0.1048, 0.1255] | 1.0000 / 0.0000 |
+| scale-only probe | 0.5292 [0.4798, 0.5795] | 0.5270 [0.4918, 0.5614] | 0.9114 / 0.6300 |
+| 8x8 thumbnail probe | 0.8574 [0.8248, 0.8851] | 0.8273 [0.8023, 0.8516] | 0.9820 / 0.8900 |
+| logistic regression 32x32 | 0.7802 [0.7389, 0.8156] | 0.7765 [0.7453, 0.8060] | 0.9679 / 0.8700 |
+| small CNN | 0.9159 [0.8929, 0.9373] | 0.8330 [0.8076, 0.8561] | 0.9923 / 0.9600 |
+| final classifier, primary (A15, t = 0.5) | 0.9712 [0.9582, 0.9831] | 0.9702 [0.9579, 0.9812] | 0.9974 / 0.9950 |
+| final classifier, argmax | 0.9712 [0.9582, 0.9831] | 0.9702 [0.9579, 0.9812] | 0.9974 / 0.9950 |
+
+### LEAKAGE CHECK (L8)
+4-class accuracy is below 0.99 on every set under every rule (highest 0.9704), so the stop and the official-test paragraph of the task are not triggered. The **derived binary** accuracy (tumor vs no tumor, primary rule) is above 0.99: internal-test (headline) 0.9969, official (paper-comparable, leakage-affected) 0.9930, clean-t1 0.9976, clean-t2 0.9966 (`p3_final_checks.json` → red_flags). What was checked:
+- Overlap with training: dev ↔ internal-test duplicate edges: exact 0, NCC raw 0, NCC cropped 0, tier-2 0; clean-list edges to official train: clean-t1 0, clean-t2 0 (`p2_splits.json` → edge_level_audit); no test table holds a dev id (`p3_final_checks.json` → sets). The official set has near-duplicates by release (above).
+- Source confound (the likely reason, not proven): the no-tumor class comes from a different source. On internal-test an 8×8 thumbnail probe already reaches sensitivity / specificity 0.9820 / 0.8900 and the small CNN 0.9923 / 0.9600. So tumor-vs-no-tumor is partly separable from coarse appearance, and the binary figures must not be read as clinical detection performance. No external test has been run (optional P8).
+- The resolution cue was tested in one direction (counterfactual above): lowering a tumor image's resolution flips no tumor call.
+- Earlier tasks applied L8 to 4-class accuracy only; CV folds 1, 2 had tumor sensitivity and specificity of 1.0 on validation (`p3_cv5_resnet50.json`) without a paragraph. Flagged for the Director.
+
+### Disclosure for the report (A15)
+The pre-registered threshold rule (highest t with val sensitivity ≥ 0.98) contradicted its own purpose on validation: it missed more tumors than plain argmax. It was corrected to P(tumor) ≥ 0.5 on validation evidence, before any P3 model was evaluated on a test set. On every test set the corrected rule gives the same predictions as plain argmax (table above), so the correction changes no test number relative to argmax; the literal pre-registered rule is reported beside it.
+
+### Self-checks — `reports/metrics/p3_final_checks.json`, `reports/metrics/p3_preflight.json`
+- Test-set log: 18 rows for this task, 0 duplicates (36 earlier P1/P2 audit rows unchanged): P3-CLS-006 × internal_test; P3-CLS-006 × official; P3-CLS-006 × clean_t1; P3-CLS-006 × clean_t2; P3-PLN-002 × internal_test; P3-PLN-002 × official; P3-PLN-002 × clean_t1; P3-PLN-002 × clean_t2; P3-BAS-001 × internal_test; P3-BAS-001 × official; P3-BAS-003 × internal_test; P3-BAS-003 × official; P3-BAS-005 × internal_test; P3-BAS-005 × official; P3-BAS-006 × internal_test; P3-BAS-006 × official; P3-BAS-007 × internal_test; P3-BAS-007 × official.
+- Every metric of the 18 run JSONs recomputed from its parquet (17210 numbers, plus 906 counterfactual numbers), headline values also with scikit-learn.
+- T = 0.775766 and thresholds {'threshold': 0.5, 't_rule': 0.968970169241228} read from models/P3-CLS-006 (written before the first --final run at 2026-11-27T17:15:16+02:00); nothing fitted on test.
+- Rows per table (dev ids in all: 0): P3-CLS-006_internal_test 979; P3-CLS-006_official 1000; P3-CLS-006_clean_t1 424; P3-CLS-006_clean_t2 294; P3-PLN-002_internal_test 973; P3-PLN-002_official 991; P3-PLN-002_clean_t1 424; P3-PLN-002_clean_t2 294; P3-BAS-001_internal_test 979; P3-BAS-001_official 1000; P3-BAS-003_internal_test 979; P3-BAS-003_official 1000; P3-BAS-005_internal_test 979; P3-BAS-005_official 1000; P3-BAS-006_internal_test 979; P3-BAS-006_official 1000; P3-BAS-007_internal_test 979; P3-BAS-007_official 1000.
+- All 18 --final runs from a clean tree at ['4d03cea'].
+<!-- p3-6:end -->
+
+### What was done (P3.6, in order)
+1. Code committed (bb8e9ba, cfee103): three labelled rules from one inference pass (`eval/runner.py`), `apply_a15`, `--tag` for val dry runs, two-sample cluster bootstrap, `final_report`, `final_figures`, `final_checks`, `preflight`, `rehearsal`; the official log/row label now carries the 56.6%; tests in `tests/test_eval_gate.py`, `tests/test_p3_6.py`.
+2. A15 applied, rehearsal on val rows, pre-flight (above), commit 4d03cea.
+3. `--final`, each exactly once, from the clean tree 4d03cea: classifier on internal-test (with `--counterfactual`; red-flag stop checked: not triggered), official, clean-t1, clean-t2; plane classifier on the four sets; baselines P3-BAS-001/003/005/006/007 on internal-test and official. No crash, no repeat.
+4. Post-processing only (no model loaded): `plane_report --splits internal_test official clean_t1 clean_t2`, `final_report`, `final_figures`, `final_checks`, `p36_docs`. After the runs two things were added to the reports (0975947): near-duplicate partner counts and the derived binary accuracy; the summaries were regenerated from the same saved predictions.
+
+### Files
+- Metrics: `P3-<run>_<split>.json` (18), `p3_eval_<set>.json` (4), `p3_plane_eval.json`, `p3_baseline_vs_final.json`, `p3_shortcut_checks.json`, `p3_threshold.json`, `p3_preflight.json`, `p3_final_checks.json`, `p3_headline_table.md`, `P3-CLS-006_val_a15.json`.
+- Predictions: `reports/predictions/<run_id>_<split>.parquet` for all 18 runs, plus `P3-CLS-006_val_a15.parquet`.
+- `models/P3-CLS-006/threshold.json` (git-ignored).
+
+### Local choices
+- Secondary rule uses the exact pre-registered value from `p3_threshold.json`, not the rounded 0.969.
+- Val dry run writes `_val_a15` outputs (new `--tag`, refused on test splits), so the earlier `P3-CLS-006_val` files are untouched.
+- Gap = official − internal-test; the two sets' clusters are resampled independently (seed 42, 1,000).
+- Near-duplicate split: also tumor-image accuracy and tumor-class macro-F1, because the "yes" group has no no-tumor image.
+- Counterfactual under argmax is summarized from the same inference pass as the primary rule.
+- Added beyond the task: near-duplicate partner counts, derived binary accuracy, the headline table's per-class / gap / near-duplicate / overlap / scale-bin tables.
+- `calibration_report` now keeps the A15-amended `p3_threshold.json` (checks it, does not rewrite it).
+- Report run IDs P3-REP-013..021. ROC panels are zoomed to the corner where the curves differ. Okabe-Ito palette; the dataviz validator script was not run (Node is not installed).
+
+### Problems and how they were handled
+- The saved val JSON predates calibration, so its ROC-AUC differ in the 4th decimal from the A15 dry run (pre-flight table).
+- The test-set log was not empty before this task (36 P1/P2 audit rows); "0 rows" was applied to the models of this task.
+- "The official parquet has 1,000 rows" holds for the classifier and baselines. The plane parquet holds fewer by design (D-019): rows + `plane_label_noisy` images = 1,000.
+- The rehearsal stopped once at the plane report's dirty-tree refusal (code not yet committed); the git state was stubbed inside the rehearsal only.
+- The recompute check allows 1e-6 on probabilities because baseline log-probabilities are stored as float32; every metric still matches within 1e-9.
+- `plane_report` also writes one matrix per split (`p3_plane_cm_<split>.png`); kept and captioned. The four-set figure the rubric map names is `p3_plane_cm.png`.
+
+### Figure captions (P3.6)
+- `reports/figures/p3_cm_internal_test.png` — *Caption:* tumor classifier on internal-test (headline), primary rule, counts and row-normalized; the confusions are mainly between meningioma and the other two tumor types.
+- `reports/figures/p3_cm_official.png` — *Caption:* the same on the official test as released (paper-comparable, leakage-affected: 56.6% near-duplicates).
+- `reports/figures/p3_cm_clean_t1.png` — *Caption:* the same on clean-t1; the meningioma row has few images (wide, small n).
+- `reports/figures/p3_cm_clean_t2.png` — *Caption:* the same on clean-t2; meningioma and pituitary have few images.
+- `reports/figures/p3_roc_internal_test.png` — *Caption:* one-vs-rest ROC per class and binary tumor ROC on internal-test, zoomed, with the primary and argmax operating points.
+- `reports/figures/p3_roc_official.png` — *Caption:* the same on the official test (leakage-affected).
+- `reports/figures/p3_roc_clean_t1.png` — *Caption:* the same on clean-t1.
+- `reports/figures/p3_roc_clean_t2.png` — *Caption:* the same on clean-t2; steps are large because some classes have few images.
+- `reports/figures/p3_pr_binary.png` — *Caption:* binary precision-recall (tumor vs no tumor) on the four sets, full range and zoom; the tumor share differs by set.
+- `reports/figures/p3_plane_cm.png` — *Caption:* plane classifier confusion matrices on the four test sets (count and share of the true plane), noisy-label images excluded.
+- `reports/figures/p3_plane_cm_internal_test.png`, `p3_plane_cm_official.png`, `p3_plane_cm_clean_t1.png`, `p3_plane_cm_clean_t2.png` — *Caption:* the same matrices one set per file (official: leakage-affected).
+- `reports/figures/p3_official_vs_internal.png` — *Caption:* macro-F1, balanced accuracy, tumor sensitivity and specificity with 95% cluster-bootstrap CIs on internal-test, official (leakage-affected) and the clean sets, primary rule; the axis does not start at zero.
+- `reports/figures/p3_counterfactual.png` — *Caption:* internal-test resolution counterfactual, flip rate to "no tumor" and change of P(no tumor), per class and original-scale bin, variants A1 and A2.

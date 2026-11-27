@@ -1,0 +1,863 @@
+{
+  "run_id": "P3-REP-019",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-27T17:23:02+02:00",
+  "git_hash": "0975947",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "baseline_vs_final",
+    "runs": [
+      "P3-BAS-001",
+      "P3-BAS-003",
+      "P3-BAS-005",
+      "P3-BAS-006",
+      "P3-BAS-007",
+      "P3-CLS-006"
+    ]
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation, internal_test, official",
+  "metrics": {
+    "rows": [
+      {
+        "rung": "majority",
+        "run_id": "P3-BAS-001",
+        "model": "majority",
+        "rule": "argmax",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-BAS-001_val.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.11379310344827587,
+              "lo": 0.09362246692935547,
+              "hi": 0.1310358571821264,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.25,
+              "lo": 0.25,
+              "hi": 0.25,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.29464285714285715,
+              "lo": 0.23038297994363244,
+              "hi": 0.3551452356643592,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 1.0,
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-BAS-001_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.1139589905362776,
+              "lo": 0.09630095662278698,
+              "hi": 0.13089981100780418,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.25,
+              "lo": 0.25,
+              "hi": 0.25,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.29519918283963226,
+              "lo": 0.23854640864771806,
+              "hi": 0.3546457448958965,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 1.0,
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-BAS-001_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.11538461538461539,
+              "lo": 0.10476880761225096,
+              "hi": 0.12546511024650517,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.25,
+              "lo": 0.25,
+              "hi": 0.25,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.3,
+              "lo": 0.26508235474438785,
+              "hi": 0.3349891146086798,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 1.0,
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      {
+        "rung": "scale-only probe",
+        "run_id": "P3-BAS-003",
+        "model": "scale_hgb",
+        "rule": "argmax",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-BAS-003_val.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.5424475921418757,
+              "lo": 0.49015277110480127,
+              "hi": 0.586111121511313,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.5475302324487107,
+              "lo": 0.494476153688719,
+              "hi": 0.5960503576947199,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.5522959183673469,
+              "lo": 0.49471996499562443,
+              "hi": 0.6068461682320672,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9294871794871795,
+              "lo": 0.8858002645502646,
+              "hi": 0.9614209548346574,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.6625,
+              "lo": 0.5562886003422873,
+              "hi": 0.7673161060978945,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-BAS-003_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.5291982243430898,
+              "lo": 0.47976164996204457,
+              "hi": 0.5794946388069829,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.5336526426916639,
+              "lo": 0.48334311876216013,
+              "hi": 0.5829823260324958,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.5342185903983657,
+              "lo": 0.4828235788785906,
+              "hi": 0.5866254832876029,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9114249037227214,
+              "lo": 0.8573030228617071,
+              "hi": 0.9495800782212064,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.63,
+              "lo": 0.5293923296190723,
+              "hi": 0.7391754899752195,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-BAS-003_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.5270349268686008,
+              "lo": 0.4917681757753814,
+              "hi": 0.5613516300693013,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.5562128447179396,
+              "lo": 0.5211426542493593,
+              "hi": 0.5897694478957024,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.523,
+              "lo": 0.4900363193689887,
+              "hi": 0.558169250104734,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.8895348837209303,
+              "lo": 0.8651722154359903,
+              "hi": 0.9136109573879359,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.7928571428571428,
+              "lo": 0.7129990814451929,
+              "hi": 0.8677116075437808,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      {
+        "rung": "8x8 thumbnail probe",
+        "run_id": "P3-BAS-005",
+        "model": "thumb8_hgb",
+        "rule": "argmax",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-BAS-005_val.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.8304717661880173,
+              "lo": 0.7872003873774734,
+              "hi": 0.8662633536294514,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.8279020488474149,
+              "lo": 0.7897307428529736,
+              "hi": 0.8643706140547002,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.8290816326530612,
+              "lo": 0.785709753444525,
+              "hi": 0.8666728855721393,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9855769230769231,
+              "lo": 0.975819656313621,
+              "hi": 0.9947471997227086,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.8625,
+              "lo": 0.7894573389996731,
+              "hi": 0.9294871794871795,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-BAS-005_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.8573942785092693,
+              "lo": 0.8248150862671785,
+              "hi": 0.8851022133445928,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.8563064611036227,
+              "lo": 0.8243635316025522,
+              "hi": 0.8848182029593992,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.8549540347293156,
+              "lo": 0.8220850523749565,
+              "hi": 0.8845003655941479,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.982028241335045,
+              "lo": 0.970585403609454,
+              "hi": 0.9920535050346874,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.89,
+              "lo": 0.8273837830617152,
+              "hi": 0.941201972118327,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-BAS-005_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.8273091047001631,
+              "lo": 0.8022721933420778,
+              "hi": 0.8515504151630032,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.8332442268245881,
+              "lo": 0.8083176142413177,
+              "hi": 0.8565454297804046,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.82,
+              "lo": 0.7947666078185147,
+              "hi": 0.8453356821992344,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9767441860465116,
+              "lo": 0.9634860512770866,
+              "hi": 0.9870895802717831,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.9357142857142857,
+              "lo": 0.8865207930367505,
+              "hi": 0.9774519632414369,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      {
+        "rung": "logistic regression 32x32",
+        "run_id": "P3-BAS-006",
+        "model": "logreg32",
+        "rule": "argmax",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-BAS-006_val.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.7431464701682511,
+              "lo": 0.7015985509098669,
+              "hi": 0.7806837215576241,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.7447024335790068,
+              "lo": 0.7033669373049604,
+              "hi": 0.7837764839696791,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.7423469387755102,
+              "lo": 0.6974276169265033,
+              "hi": 0.7836542187715875,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9551282051282052,
+              "lo": 0.9335518601565473,
+              "hi": 0.9737654320987654,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.84375,
+              "lo": 0.76875,
+              "hi": 0.9096785394265233,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-BAS-006_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.7802024278675281,
+              "lo": 0.7388551726224647,
+              "hi": 0.8156489806298413,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.7806042257790533,
+              "lo": 0.7400537454663336,
+              "hi": 0.816395414212919,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.7742594484167518,
+              "lo": 0.7307535885167463,
+              "hi": 0.8112122224077475,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9679075738125802,
+              "lo": 0.9529857153150874,
+              "hi": 0.9809785191767234,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.87,
+              "lo": 0.8052433107909438,
+              "hi": 0.9298347613219095,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-BAS-006_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.7764909020061512,
+              "lo": 0.7453447870716378,
+              "hi": 0.8059547200688879,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.7771977583684391,
+              "lo": 0.7462526304788035,
+              "hi": 0.8068765985353454,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.771,
+              "lo": 0.7414803745421877,
+              "hi": 0.8009723751376239,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9732558139534884,
+              "lo": 0.9608000353354136,
+              "hi": 0.9845072668847432,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.8214285714285714,
+              "lo": 0.7479901289512724,
+              "hi": 0.8943846646311435,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      {
+        "rung": "small CNN",
+        "run_id": "P3-BAS-007",
+        "model": "small_cnn",
+        "rule": "argmax",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-BAS-007_val.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.8674127088363567,
+              "lo": 0.8251497919345935,
+              "hi": 0.8996483713701979,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.861517151326934,
+              "lo": 0.8168455941202148,
+              "hi": 0.8991081845301301,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.8660714285714286,
+              "lo": 0.8228183770927059,
+              "hi": 0.9014633330639875,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9887820512820513,
+              "lo": 0.9795530876329992,
+              "hi": 0.996397834004217,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.8625,
+              "lo": 0.7856497418244406,
+              "hi": 0.9261908659355049,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-BAS-007_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.9159273088533586,
+              "lo": 0.8928519775035624,
+              "hi": 0.9372583457561227,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.9129622425808799,
+              "lo": 0.8886307572127484,
+              "hi": 0.935573017186411,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.9152196118488254,
+              "lo": 0.8921811391665482,
+              "hi": 0.9373807485322896,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9922978177150192,
+              "lo": 0.9837610358685841,
+              "hi": 0.9986726271995352,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.96,
+              "lo": 0.9251336898395722,
+              "hi": 0.9859829384916323,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-BAS-007_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.8330020448471127,
+              "lo": 0.8076393098831396,
+              "hi": 0.8560952745094409,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.8395510671460185,
+              "lo": 0.8152135389566143,
+              "hi": 0.862456185419452,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.829,
+              "lo": 0.804132543894611,
+              "hi": 0.8541692839195979,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9686046511627907,
+              "lo": 0.955734369828974,
+              "hi": 0.9797628066378066,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.9428571428571428,
+              "lo": 0.8936126613184513,
+              "hi": 0.9796020408163265,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      {
+        "rung": "final classifier, primary (A15, t = 0.5)",
+        "run_id": "P3-CLS-006",
+        "model": "resnet50",
+        "rule": "threshold",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-CLS-006_val_a15.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.9653481665177132,
+              "lo": 0.9431842842422734,
+              "hi": 0.983118815749117,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.9650998636660821,
+              "lo": 0.9449765831409971,
+              "hi": 0.9833498021520131,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.9642857142857143,
+              "lo": 0.942253260260441,
+              "hi": 0.9825436408977556,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 1.0,
+              "lo": 1.0,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.98125,
+              "lo": 0.9381389975115535,
+              "hi": 1.0,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-CLS-006_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.9712498858109608,
+              "lo": 0.9582382536298125,
+              "hi": 0.983089337521082,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.9714161024413427,
+              "lo": 0.958607654811779,
+              "hi": 0.9831191375597934,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.9703779366700716,
+              "lo": 0.9568817083532732,
+              "hi": 0.9829056624864492,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9974326059050064,
+              "lo": 0.9932134065199824,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.995,
+              "lo": 0.9838643574828133,
+              "hi": 1.0,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-CLS-006_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.9701681830758445,
+              "lo": 0.9579345140271436,
+              "hi": 0.9811693823286974,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.969211293441261,
+              "lo": 0.9558569803214363,
+              "hi": 0.9810819997337136,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.969,
+              "lo": 0.956434488783564,
+              "hi": 0.9808434906413862,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9965116279069768,
+              "lo": 0.9918410152931181,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.9714285714285714,
+              "lo": 0.9346216172419382,
+              "hi": 1.0,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      {
+        "rung": "final classifier, argmax",
+        "run_id": "P3-CLS-006",
+        "model": "resnet50",
+        "rule": "argmax",
+        "sets": {
+          "val": {
+            "json": "reports/metrics/P3-CLS-006_val.json",
+            "n": 784,
+            "macro_f1": {
+              "point": 0.9639158561685485,
+              "lo": 0.9417068240129203,
+              "hi": 0.9814647140398215,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.9639036914172783,
+              "lo": 0.9439879192669439,
+              "hi": 0.9814550908260207,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.9630102040816326,
+              "lo": 0.9403322691628181,
+              "hi": 0.9813612713912315,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9983974358974359,
+              "lo": 0.9941089837997055,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.98125,
+              "lo": 0.9381389975115535,
+              "hi": 1.0,
+              "n_degenerate": 0
+            }
+          },
+          "internal_test": {
+            "json": "reports/metrics/P3-CLS-006_internal_test.json",
+            "n": 979,
+            "macro_f1": {
+              "point": 0.9712498858109608,
+              "lo": 0.9582382536298125,
+              "hi": 0.983089337521082,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.9714161024413427,
+              "lo": 0.958607654811779,
+              "hi": 0.9831191375597934,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.9703779366700716,
+              "lo": 0.9568817083532732,
+              "hi": 0.9829056624864492,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9974326059050064,
+              "lo": 0.9932134065199824,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.995,
+              "lo": 0.9838643574828133,
+              "hi": 1.0,
+              "n_degenerate": 0
+            }
+          },
+          "official": {
+            "json": "reports/metrics/P3-CLS-006_official.json",
+            "n": 1000,
+            "macro_f1": {
+              "point": 0.9701681830758445,
+              "lo": 0.9579345140271436,
+              "hi": 0.9811693823286974,
+              "n_degenerate": 0
+            },
+            "balanced_accuracy": {
+              "point": 0.969211293441261,
+              "lo": 0.9558569803214363,
+              "hi": 0.9810819997337136,
+              "n_degenerate": 0
+            },
+            "accuracy": {
+              "point": 0.969,
+              "lo": 0.956434488783564,
+              "hi": 0.9808434906413862,
+              "n_degenerate": 0
+            },
+            "tumor_sensitivity": {
+              "point": 0.9965116279069768,
+              "lo": 0.9918410152931181,
+              "hi": 1.0,
+              "n_degenerate": 0
+            },
+            "tumor_specificity": {
+              "point": 0.9714285714285714,
+              "lo": 0.9346216172419382,
+              "hi": 1.0,
+              "n_degenerate": 0
+            }
+          }
+        }
+      }
+    ],
+    "metrics_columns": [
+      "macro_f1",
+      "balanced_accuracy",
+      "accuracy",
+      "tumor_sensitivity",
+      "tumor_specificity"
+    ],
+    "official_label": "paper-comparable, leakage-affected: 56.6% near-duplicates",
+    "reference_rows": [
+      {
+        "label": "file-metadata probe (LR)",
+        "note": "P2 dev CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.zeroed.configs.i-4class-lr.mean",
+        "mean": {
+          "balanced_accuracy": 0.4438830383846937,
+          "accuracy": 0.46300921464322364,
+          "macro_f1": 0.42023026879853836,
+          "roc_auc": 0.7319015531553806
+        }
+      },
+      {
+        "label": "file-metadata probe (HGB)",
+        "note": "P2 dev CV, reference only",
+        "json": "reports/metrics/p2_probe_cv.json",
+        "json_path": "metrics.zeroed.configs.i-4class-hgb.mean",
+        "mean": {
+          "balanced_accuracy": 0.49004105922244223,
+          "accuracy": 0.504077407618244,
+          "macro_f1": 0.48622326183406733,
+          "roc_auc": 0.7396152602931462
+        }
+      }
+    ]
+  },
+  "artifacts": [
+    "reports/metrics/p3_baseline_vs_final.json",
+    "reports/metrics/P3-BAS-001_internal_test.json",
+    "reports/metrics/P3-BAS-001_official.json",
+    "reports/metrics/P3-BAS-001_val.json",
+    "reports/metrics/P3-BAS-003_internal_test.json",
+    "reports/metrics/P3-BAS-003_official.json",
+    "reports/metrics/P3-BAS-003_val.json",
+    "reports/metrics/P3-BAS-005_internal_test.json",
+    "reports/metrics/P3-BAS-005_official.json",
+    "reports/metrics/P3-BAS-005_val.json",
+    "reports/metrics/P3-BAS-006_internal_test.json",
+    "reports/metrics/P3-BAS-006_official.json",
+    "reports/metrics/P3-BAS-006_val.json",
+    "reports/metrics/P3-BAS-007_internal_test.json",
+    "reports/metrics/P3-BAS-007_official.json",
+    "reports/metrics/P3-BAS-007_val.json",
+    "reports/metrics/P3-CLS-006_internal_test.json",
+    "reports/metrics/P3-CLS-006_official.json",
+    "reports/metrics/P3-CLS-006_val.json",
+    "reports/metrics/P3-CLS-006_val_a15.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "adb0fb0dfeecd016051018335c8a10488370c80e181231515cb6e4a8c26a3103"
+}

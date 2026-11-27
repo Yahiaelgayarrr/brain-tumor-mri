@@ -1,0 +1,627 @@
+{
+  "run_id": "P3-REP-021",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-27T17:25:05+02:00",
+  "git_hash": "0975947",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "final_checks"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "internal_test, official, clean_t1, clean_t2",
+  "metrics": {
+    "test_log": {
+      "n_rows": 18,
+      "pairs": [
+        "P3-CLS-006 × internal_test",
+        "P3-CLS-006 × official",
+        "P3-CLS-006 × clean_t1",
+        "P3-CLS-006 × clean_t2",
+        "P3-PLN-002 × internal_test",
+        "P3-PLN-002 × official",
+        "P3-PLN-002 × clean_t1",
+        "P3-PLN-002 × clean_t2",
+        "P3-BAS-001 × internal_test",
+        "P3-BAS-001 × official",
+        "P3-BAS-003 × internal_test",
+        "P3-BAS-003 × official",
+        "P3-BAS-005 × internal_test",
+        "P3-BAS-005 × official",
+        "P3-BAS-006 × internal_test",
+        "P3-BAS-006 × official",
+        "P3-BAS-007 × internal_test",
+        "P3-BAS-007 × official"
+      ],
+      "duplicates": 0,
+      "rows_of_earlier_audit_probes": 36
+    },
+    "runs": [
+      {
+        "run_id": "P3-CLS-006",
+        "split": "internal_test",
+        "rows": 979,
+        "rules": [
+          "argmax",
+          "threshold",
+          "t_rule"
+        ],
+        "numbers_recomputed": 2294,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:15:16+02:00",
+        "temperature": 0.7757658247287939,
+        "rule_thresholds": {
+          "threshold": 0.5,
+          "t_rule": 0.968970169241228
+        },
+        "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "ead3d9f1292781fba56ffdd84f7ed71093291aab5c32a8ed3e309fb8cb6df6c4"
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "split": "official",
+        "rows": 1000,
+        "rules": [
+          "argmax",
+          "threshold",
+          "t_rule"
+        ],
+        "numbers_recomputed": 2294,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:15:43+02:00",
+        "temperature": 0.7757658247287939,
+        "rule_thresholds": {
+          "threshold": 0.5,
+          "t_rule": 0.968970169241228
+        },
+        "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "e61588373d0bbf4fcb286a5727e2aa3222aca7da5eb0ef94bd217e0248d2d2f9"
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "split": "clean_t1",
+        "rows": 424,
+        "rules": [
+          "argmax",
+          "threshold",
+          "t_rule"
+        ],
+        "numbers_recomputed": 2291,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:16:04+02:00",
+        "temperature": 0.7757658247287939,
+        "rule_thresholds": {
+          "threshold": 0.5,
+          "t_rule": 0.968970169241228
+        },
+        "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "1ef0c80620fdd2fa8e2e97bb201bb9ebe4af915aa5a14d927440cb6da98ddd5b"
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "split": "clean_t2",
+        "rows": 294,
+        "rules": [
+          "argmax",
+          "threshold",
+          "t_rule"
+        ],
+        "numbers_recomputed": 2285,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:16:24+02:00",
+        "temperature": 0.7757658247287939,
+        "rule_thresholds": {
+          "threshold": 0.5,
+          "t_rule": 0.968970169241228
+        },
+        "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "97afd30002e2d9848ecb770268db41d5d1a4af2c91cbfc3b6703559a181a1bcc"
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "split": "internal_test",
+        "rows": 973,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 107,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:16:38+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "n_plane_noisy_dropped": 6,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "f3e4e0bb474a5db7717478a7a08cb32f19784f224a13d1a404a4c18e0d52dadf"
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "split": "official",
+        "rows": 991,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 107,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:16:49+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "n_plane_noisy_dropped": 9,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "393e1d1ec9a0426c0b75e7d1ff848e40b8309db53b22eeb8f684ee8a6f2ff3cb"
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "split": "clean_t1",
+        "rows": 424,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 107,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:17:02+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "ceea8b6a4eb96fde916a4924b4bab42139e73b57b6078302365605a91600b44a"
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "split": "clean_t2",
+        "rows": 294,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 107,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:17:11+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "630af618e89b3430308fd7142715687dbc953d0c242f71069a1ee4989ca42d42"
+      },
+      {
+        "run_id": "P3-BAS-001",
+        "split": "internal_test",
+        "rows": 979,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 749,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:17:23+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "a4a24f1115186da46bb45475ff939cfe9626c298672654e428e46e6b28d20a69",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "5b520e67b36d3858986bcdbbd3167fa20b9116b3ea4669e8aad929f04076760f"
+      },
+      {
+        "run_id": "P3-BAS-001",
+        "split": "official",
+        "rows": 1000,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 749,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:17:31+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "a4a24f1115186da46bb45475ff939cfe9626c298672654e428e46e6b28d20a69",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "fc483d151be1caa15051527391f546a7e02838846e246e26e5fb3fddcef1acba"
+      },
+      {
+        "run_id": "P3-BAS-003",
+        "split": "internal_test",
+        "rows": 979,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:17:41+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "d835061e4fee90ceaea363ab4a0bb8dd553620a9dd010e6660ecc4aaed06d965",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "322f5bcf9280826d8372dcec0e9efcb15e5feaea2f1209c47b1ef8ffb8aa0ddf"
+      },
+      {
+        "run_id": "P3-BAS-003",
+        "split": "official",
+        "rows": 1000,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:17:51+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "d835061e4fee90ceaea363ab4a0bb8dd553620a9dd010e6660ecc4aaed06d965",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "744c7f875b1c5db15ca4128dc1b46d255758e4ffd7a8c87a6d283c4a81538b52"
+      },
+      {
+        "run_id": "P3-BAS-005",
+        "split": "internal_test",
+        "rows": 979,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:18:01+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "026bcab439927d5a3f5009616fccb0213768f67d887a4c94b6715f594e4aecc0",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "10c586d0bd30c58a43cc367adb664313e23c2ff13ec6020d6e36521628a01487"
+      },
+      {
+        "run_id": "P3-BAS-005",
+        "split": "official",
+        "rows": 1000,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:18:11+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "026bcab439927d5a3f5009616fccb0213768f67d887a4c94b6715f594e4aecc0",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "de2ed651a25645fe72fe6e345c90ba2aeb23fdcc4f7d01a46694eba16067d6a0"
+      },
+      {
+        "run_id": "P3-BAS-006",
+        "split": "internal_test",
+        "rows": 979,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:18:21+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "363eecf8654bd0655694880d38b92ce0a6c32a1979aa77b3de7cce7b096d9349",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "dca24805a4c053784ea41fba17cb8c4616650aa5f2519b7de6a716c65275d672"
+      },
+      {
+        "run_id": "P3-BAS-006",
+        "split": "official",
+        "rows": 1000,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:18:32+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "363eecf8654bd0655694880d38b92ce0a6c32a1979aa77b3de7cce7b096d9349",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "b7b24eb04f079a90ea612ad3e2a8f9ece413aee872326b0b8d89017c95aa5dbd"
+      },
+      {
+        "run_id": "P3-BAS-007",
+        "split": "internal_test",
+        "rows": 979,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:18:43+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "2de8c64c21c315b7cbf4892ebab133ff1fadf0e1057f5bba3f5794fe1e810daf",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 0,
+        "predictions_sha256": "9feace44b3ea3b0e29a9a86a65cddc7589dbd6ae92ee3e704f2b63f6ccc2b295"
+      },
+      {
+        "run_id": "P3-BAS-007",
+        "split": "official",
+        "rows": 1000,
+        "rules": [
+          "argmax"
+        ],
+        "numbers_recomputed": 765,
+        "git_hash": "4d03cea",
+        "git_dirty": false,
+        "timestamp": "2026-11-27T17:18:54+02:00",
+        "temperature": null,
+        "rule_thresholds": {},
+        "checkpoint_sha256": "2de8c64c21c315b7cbf4892ebab133ff1fadf0e1057f5bba3f5794fe1e810daf",
+        "n_plane_noisy_dropped": 0,
+        "n_excluded_removed": 0,
+        "n_excluded_flagged_kept": 10,
+        "predictions_sha256": "dc8b45ba97d8a72d573288fa24e1f379d5ccd5d50617e039f4403445c88e0e8c"
+      }
+    ],
+    "sets": {
+      "P3-CLS-006_internal_test": {
+        "rows": 979,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-CLS-006_official": {
+        "rows": 1000,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-CLS-006_clean_t1": {
+        "rows": 424,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-CLS-006_clean_t2": {
+        "rows": 294,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-PLN-002_internal_test": {
+        "rows": 973,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 6
+      },
+      "P3-PLN-002_official": {
+        "rows": 991,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 9
+      },
+      "P3-PLN-002_clean_t1": {
+        "rows": 424,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-PLN-002_clean_t2": {
+        "rows": 294,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-001_internal_test": {
+        "rows": 979,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-001_official": {
+        "rows": 1000,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-003_internal_test": {
+        "rows": 979,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-003_official": {
+        "rows": 1000,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-005_internal_test": {
+        "rows": 979,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-005_official": {
+        "rows": 1000,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-006_internal_test": {
+        "rows": 979,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-006_official": {
+        "rows": 1000,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-007_internal_test": {
+        "rows": 979,
+        "dev_ids": 0,
+        "excluded_ids": 0,
+        "plane_noisy_listed_apart": 0
+      },
+      "P3-BAS-007_official": {
+        "rows": 1000,
+        "dev_ids": 0,
+        "excluded_ids": 10,
+        "plane_noisy_listed_apart": 0
+      }
+    },
+    "counterfactual_numbers_recomputed": 906,
+    "fitted_on_val": {
+      "temperature": 0.7757658247287939,
+      "thresholds": {
+        "threshold": 0.5,
+        "t_rule": 0.968970169241228
+      },
+      "files": {
+        "calibration.json": {
+          "written": "2026-11-26T20:56:34+02:00",
+          "sha256": "ee1d081551536ea9fae1d222628fbeeebede4afd1c62b86223c59ee010ceb3d1"
+        },
+        "threshold.json": {
+          "written": "2026-11-27T17:11:04+02:00",
+          "sha256": "93db6d7d54c86ae2bfd3b9d5c07dfb51e55f8aa0ecb502f4702ca7f92bcca7d1"
+        }
+      },
+      "first_final_run": "2026-11-27T17:15:16+02:00",
+      "fitted_on": "dev fold 0 validation (p3_calibration.json); threshold 0.5 is fixed by A15, t_rule from p3_threshold.json"
+    },
+    "checkpoints_sha256": {
+      "P3-BAS-001": "a4a24f1115186da46bb45475ff939cfe9626c298672654e428e46e6b28d20a69",
+      "P3-BAS-003": "d835061e4fee90ceaea363ab4a0bb8dd553620a9dd010e6660ecc4aaed06d965",
+      "P3-BAS-005": "026bcab439927d5a3f5009616fccb0213768f67d887a4c94b6715f594e4aecc0",
+      "P3-BAS-006": "363eecf8654bd0655694880d38b92ce0a6c32a1979aa77b3de7cce7b096d9349",
+      "P3-BAS-007": "2de8c64c21c315b7cbf4892ebab133ff1fadf0e1057f5bba3f5794fe1e810daf",
+      "P3-CLS-006": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+      "P3-PLN-002": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b"
+    },
+    "red_flags": {
+      "classifier_accuracy": {
+        "internal_test": {
+          "argmax": 0.9703779366700716,
+          "threshold": 0.9703779366700716,
+          "t_rule": 0.9611848825331971
+        },
+        "official": {
+          "argmax": 0.969,
+          "threshold": 0.969,
+          "t_rule": 0.955
+        },
+        "clean_t1": {
+          "argmax": 0.9693396226415094,
+          "threshold": 0.9693396226415094,
+          "t_rule": 0.9575471698113207
+        },
+        "clean_t2": {
+          "argmax": 0.95578231292517,
+          "threshold": 0.95578231292517,
+          "t_rule": 0.9421768707482994
+        }
+      },
+      "accuracy_ge_99": [],
+      "derived_binary_accuracy": {
+        "internal_test": {
+          "argmax": 0.9969356486210419,
+          "threshold": 0.9969356486210419,
+          "t_rule": 0.9867211440245148
+        },
+        "official": {
+          "argmax": 0.993,
+          "threshold": 0.993,
+          "t_rule": 0.978
+        },
+        "clean_t1": {
+          "argmax": 0.9976415094339622,
+          "threshold": 0.9976415094339622,
+          "t_rule": 0.9834905660377359
+        },
+        "clean_t2": {
+          "argmax": 0.9965986394557823,
+          "threshold": 0.9965986394557823,
+          "t_rule": 0.9795918367346939
+        }
+      },
+      "derived_binary_accuracy_ge_99": [
+        "internal_test argmax",
+        "internal_test threshold",
+        "official argmax",
+        "official threshold",
+        "clean_t1 argmax",
+        "clean_t1 threshold",
+        "clean_t2 argmax",
+        "clean_t2 threshold"
+      ],
+      "baselines_ge_99": [],
+      "counterfactual_flip_rate": {
+        "flip_rate_limit": 0.2,
+        "max_flip_rate": 0.0,
+        "rule": "threshold",
+        "variant": "A2",
+        "group": "overall",
+        "n": 731,
+        "triggered": false,
+        "scope": "non-identity images; overall, per class and per scale bin; both rules, both variants"
+      },
+      "plane_note": "plane accuracy is exempt from the >= 99% rule (CLAUDE.md L8)"
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p3_final_checks.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "adb0fb0dfeecd016051018335c8a10488370c80e181231515cb6e4a8c26a3103"
+}

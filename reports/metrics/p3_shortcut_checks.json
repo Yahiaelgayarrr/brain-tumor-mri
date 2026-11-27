@@ -1,0 +1,1894 @@
+{
+  "run_id": "P3-REP-020",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-27T17:23:02+02:00",
+  "git_hash": "0975947",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "shortcut_checks",
+    "run_id_model": "P3-CLS-006"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "internal_test",
+  "metrics": {
+    "model_run_id": "P3-CLS-006",
+    "source_json": "reports/metrics/P3-CLS-006_internal_test.json",
+    "counterfactual": {
+      "target_side_px": 344,
+      "temperature": 0.7757658247287939,
+      "definitions": {
+        "flip_rate": "share of images predicted tumor on the original that are predicted no tumor on the counterfactual",
+        "delta_p_no": "mean of P_cf(no) - P_orig(no)",
+        "primary": "non_identity",
+        "identity": "padded crop already <= target side, image unchanged"
+      },
+      "bootstrap": {
+        "cluster_col": "split_group",
+        "n_resamples": 1000,
+        "seed": 42
+      },
+      "threshold_primary": 0.5,
+      "rules": {
+        "threshold": {
+          "variants": {
+            "A1": {
+              "jpeg_quality": null,
+              "n_tumor": 779,
+              "n_identity": 48,
+              "non_identity": {
+                "overall": {
+                  "n": 731,
+                  "n_predicted_tumor_original": 731,
+                  "mean_p_no_original": 0.0054639829615233,
+                  "mean_p_no_counterfactual": 0.005922381414286658,
+                  "pred_no_share_original": 0.0,
+                  "pred_no_share_counterfactual": 0.0,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.00045839845276335675,
+                    "lo": 0.00022801095325695306,
+                    "hi": 0.000754686565007763,
+                    "n_degenerate": 0
+                  },
+                  "sparse": false
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 222,
+                    "n_predicted_tumor_original": 222,
+                    "mean_p_no_original": 0.005639449397480433,
+                    "mean_p_no_counterfactual": 0.006529629436795475,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0008901800393150407,
+                      "lo": 0.00039606909725853253,
+                      "hi": 0.001555669524198783,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "me": {
+                    "n": 223,
+                    "n_predicted_tumor_original": 223,
+                    "mean_p_no_original": 0.005188083476384505,
+                    "mean_p_no_counterfactual": 0.00563589579348243,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0004478123170979237,
+                      "lo": 0.00010031367488355999,
+                      "hi": 0.0008971391789232589,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "pi": {
+                    "n": 286,
+                    "n_predicted_tumor_original": 286,
+                    "mean_p_no_original": 0.005542906165731232,
+                    "mean_p_no_counterfactual": 0.005674399709539755,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00013149354380852357,
+                      "lo": -0.0001492696758916668,
+                      "hi": 0.0004582406266993736,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 60,
+                    "n_predicted_tumor_original": 60,
+                    "mean_p_no_original": 0.007410173029518841,
+                    "mean_p_no_counterfactual": 0.008834928554227997,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0014247555247091563,
+                      "lo": 0.0003013252288528568,
+                      "hi": 0.0029676679009134786,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.00640161823316909,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.000525434666665302,
+                      "lo": 0.00023023237247206415,
+                      "hi": 0.0008471351834960824,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004453676454733619,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 2.0971731413728584e-05,
+                      "lo": -0.00015785932142031083,
+                      "hi": 0.0002014077119738313,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005735607622150692,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00045606359871294,
+                      "lo": -1.615614619544089e-05,
+                      "hi": 0.0010741022744440605,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                }
+              },
+              "all": {
+                "overall": {
+                  "n": 779,
+                  "n_predicted_tumor_original": 777,
+                  "mean_p_no_original": 0.008156045416788748,
+                  "mean_p_no_counterfactual": 0.008586198522013413,
+                  "pred_no_share_original": 0.0025673940949935813,
+                  "pred_no_share_counterfactual": 0.0025673940949935813,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.00043015310522466466,
+                    "lo": 0.00020060741368042203,
+                    "hi": 0.000664558299775788,
+                    "n_degenerate": 0
+                  }
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 229,
+                    "n_predicted_tumor_original": 229,
+                    "mean_p_no_original": 0.006671261468537983,
+                    "mean_p_no_counterfactual": 0.007534230764293178,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0008629692957551923,
+                      "lo": 0.0003759194570752494,
+                      "hi": 0.0015615412403271911,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "me": {
+                    "n": 261,
+                    "n_predicted_tumor_original": 259,
+                    "mean_p_no_original": 0.012245086816367018,
+                    "mean_p_no_counterfactual": 0.012627700405305088,
+                    "pred_no_share_original": 0.007662835249042145,
+                    "pred_no_share_counterfactual": 0.007662835249042145,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0003826135889380728,
+                      "lo": 9.18327759819882e-05,
+                      "hi": 0.0007827164529627532,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "pi": {
+                    "n": 289,
+                    "n_predicted_tumor_original": 289,
+                    "mean_p_no_original": 0.005639698423222993,
+                    "mean_p_no_counterfactual": 0.005769826982147691,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00013012855892469805,
+                      "lo": -0.00016212694442739562,
+                      "hi": 0.0004433256705089162,
+                      "n_degenerate": 0
+                    }
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 108,
+                    "n_predicted_tumor_original": 106,
+                    "mean_p_no_original": 0.02596294644977808,
+                    "mean_p_no_counterfactual": 0.026754477296838716,
+                    "pred_no_share_original": 0.018518518518518517,
+                    "pred_no_share_counterfactual": 0.018518518518518517,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0007915308470606425,
+                      "lo": 0.00011328972018132674,
+                      "hi": 0.001903493341116744,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.00640161823316909,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.000525434666665302,
+                      "lo": 0.00023023237247206415,
+                      "hi": 0.0008471351834960824,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004453676454733619,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 2.0971731413728584e-05,
+                      "lo": -0.00015785932142031083,
+                      "hi": 0.0002014077119738313,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005735607622150692,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00045606359871294,
+                      "lo": -1.615614619544089e-05,
+                      "hi": 0.0010741022744440605,
+                      "n_degenerate": 0
+                    }
+                  }
+                }
+              }
+            },
+            "A2": {
+              "jpeg_quality": 90,
+              "n_tumor": 779,
+              "n_identity": 48,
+              "non_identity": {
+                "overall": {
+                  "n": 731,
+                  "n_predicted_tumor_original": 731,
+                  "mean_p_no_original": 0.0054639829615233,
+                  "mean_p_no_counterfactual": 0.006099245072174234,
+                  "pred_no_share_original": 0.0,
+                  "pred_no_share_counterfactual": 0.0,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.0006352621106509332,
+                    "lo": 0.0004051441944967882,
+                    "hi": 0.0009371880442647234,
+                    "n_degenerate": 0
+                  },
+                  "sparse": false
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 222,
+                    "n_predicted_tumor_original": 222,
+                    "mean_p_no_original": 0.005639449397480433,
+                    "mean_p_no_counterfactual": 0.006776284807242706,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0011368354097622728,
+                      "lo": 0.0005497926932334872,
+                      "hi": 0.0018871182261586586,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "me": {
+                    "n": 223,
+                    "n_predicted_tumor_original": 223,
+                    "mean_p_no_original": 0.005188083476384505,
+                    "mean_p_no_counterfactual": 0.005719235407519626,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0005311519311351208,
+                      "lo": 0.0001553994540551453,
+                      "hi": 0.001032390103461523,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "pi": {
+                    "n": 286,
+                    "n_predicted_tumor_original": 286,
+                    "mean_p_no_original": 0.005542906165731232,
+                    "mean_p_no_counterfactual": 0.005870011974386742,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0003271058086555093,
+                      "lo": 5.6505832770190584e-05,
+                      "hi": 0.0006124650585258777,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 60,
+                    "n_predicted_tumor_original": 60,
+                    "mean_p_no_original": 0.007410173029518841,
+                    "mean_p_no_counterfactual": 0.009101913967150243,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0016917409376314037,
+                      "lo": 0.00030025570239720006,
+                      "hi": 0.0036744120699860987,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.0064802680139664426,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006040844474626525,
+                      "lo": 0.00022315133146279544,
+                      "hi": 0.0011309694097380006,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004689989170579897,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00025728444726000755,
+                      "lo": 3.020611596879865e-05,
+                      "hi": 0.0005039264652859625,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005950110254831688,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006705662313939339,
+                      "lo": 0.00024764009744435183,
+                      "hi": 0.001141676765175177,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                }
+              },
+              "all": {
+                "overall": {
+                  "n": 779,
+                  "n_predicted_tumor_original": 777,
+                  "mean_p_no_original": 0.008156045416788748,
+                  "mean_p_no_counterfactual": 0.008752164290839881,
+                  "pred_no_share_original": 0.0025673940949935813,
+                  "pred_no_share_counterfactual": 0.0025673940949935813,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.0005961188740511324,
+                    "lo": 0.00036082221555586017,
+                    "hi": 0.0008518312933182195,
+                    "n_degenerate": 0
+                  }
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 229,
+                    "n_predicted_tumor_original": 229,
+                    "mean_p_no_original": 0.006671261468537983,
+                    "mean_p_no_counterfactual": 0.007773346450927612,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.001102084982389627,
+                      "lo": 0.0005440537249542264,
+                      "hi": 0.001829481527450971,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "me": {
+                    "n": 261,
+                    "n_predicted_tumor_original": 259,
+                    "mean_p_no_original": 0.012245086816367018,
+                    "mean_p_no_counterfactual": 0.012698906282432658,
+                    "pred_no_share_original": 0.007662835249042145,
+                    "pred_no_share_counterfactual": 0.007662835249042145,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00045381946606563964,
+                      "lo": 0.00012134195124529572,
+                      "hi": 0.00091730522001212,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "pi": {
+                    "n": 289,
+                    "n_predicted_tumor_original": 289,
+                    "mean_p_no_original": 0.005639698423222993,
+                    "mean_p_no_counterfactual": 0.005963408669850937,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00032371024662794344,
+                      "lo": 4.470988468125821e-05,
+                      "hi": 0.0006082192347799122,
+                      "n_degenerate": 0
+                    }
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 108,
+                    "n_predicted_tumor_original": 106,
+                    "mean_p_no_original": 0.02596294644977808,
+                    "mean_p_no_counterfactual": 0.02690280252623997,
+                    "pred_no_share_original": 0.018518518518518517,
+                    "pred_no_share_counterfactual": 0.018518518518518517,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0009398560764618909,
+                      "lo": 0.00017537735225499175,
+                      "hi": 0.002300162755862646,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.0064802680139664426,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006040844474626525,
+                      "lo": 0.00022315133146279544,
+                      "hi": 0.0011309694097380006,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004689989170579897,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00025728444726000755,
+                      "lo": 3.020611596879865e-05,
+                      "hi": 0.0005039264652859625,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005950110254831688,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006705662313939339,
+                      "lo": 0.00024764009744435183,
+                      "hi": 0.001141676765175177,
+                      "n_degenerate": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "argmax": {
+          "variants": {
+            "A1": {
+              "jpeg_quality": null,
+              "n_tumor": 779,
+              "n_identity": 48,
+              "non_identity": {
+                "overall": {
+                  "n": 731,
+                  "n_predicted_tumor_original": 731,
+                  "mean_p_no_original": 0.0054639829615233,
+                  "mean_p_no_counterfactual": 0.005922381414286658,
+                  "pred_no_share_original": 0.0,
+                  "pred_no_share_counterfactual": 0.0,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.00045839845276335675,
+                    "lo": 0.00022801095325695306,
+                    "hi": 0.000754686565007763,
+                    "n_degenerate": 0
+                  },
+                  "sparse": false
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 222,
+                    "n_predicted_tumor_original": 222,
+                    "mean_p_no_original": 0.005639449397480433,
+                    "mean_p_no_counterfactual": 0.006529629436795475,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0008901800393150407,
+                      "lo": 0.00039606909725853253,
+                      "hi": 0.001555669524198783,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "me": {
+                    "n": 223,
+                    "n_predicted_tumor_original": 223,
+                    "mean_p_no_original": 0.005188083476384505,
+                    "mean_p_no_counterfactual": 0.00563589579348243,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0004478123170979237,
+                      "lo": 0.00010031367488355999,
+                      "hi": 0.0008971391789232589,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "pi": {
+                    "n": 286,
+                    "n_predicted_tumor_original": 286,
+                    "mean_p_no_original": 0.005542906165731232,
+                    "mean_p_no_counterfactual": 0.005674399709539755,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00013149354380852357,
+                      "lo": -0.0001492696758916668,
+                      "hi": 0.0004582406266993736,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 60,
+                    "n_predicted_tumor_original": 60,
+                    "mean_p_no_original": 0.007410173029518841,
+                    "mean_p_no_counterfactual": 0.008834928554227997,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0014247555247091563,
+                      "lo": 0.0003013252288528568,
+                      "hi": 0.0029676679009134786,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.00640161823316909,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.000525434666665302,
+                      "lo": 0.00023023237247206415,
+                      "hi": 0.0008471351834960824,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004453676454733619,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 2.0971731413728584e-05,
+                      "lo": -0.00015785932142031083,
+                      "hi": 0.0002014077119738313,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005735607622150692,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00045606359871294,
+                      "lo": -1.615614619544089e-05,
+                      "hi": 0.0010741022744440605,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                }
+              },
+              "all": {
+                "overall": {
+                  "n": 779,
+                  "n_predicted_tumor_original": 777,
+                  "mean_p_no_original": 0.008156045416788748,
+                  "mean_p_no_counterfactual": 0.008586198522013413,
+                  "pred_no_share_original": 0.0025673940949935813,
+                  "pred_no_share_counterfactual": 0.0025673940949935813,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.00043015310522466466,
+                    "lo": 0.00020060741368042203,
+                    "hi": 0.000664558299775788,
+                    "n_degenerate": 0
+                  }
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 229,
+                    "n_predicted_tumor_original": 229,
+                    "mean_p_no_original": 0.006671261468537983,
+                    "mean_p_no_counterfactual": 0.007534230764293178,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0008629692957551923,
+                      "lo": 0.0003759194570752494,
+                      "hi": 0.0015615412403271911,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "me": {
+                    "n": 261,
+                    "n_predicted_tumor_original": 259,
+                    "mean_p_no_original": 0.012245086816367018,
+                    "mean_p_no_counterfactual": 0.012627700405305088,
+                    "pred_no_share_original": 0.007662835249042145,
+                    "pred_no_share_counterfactual": 0.007662835249042145,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0003826135889380728,
+                      "lo": 9.18327759819882e-05,
+                      "hi": 0.0007827164529627532,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "pi": {
+                    "n": 289,
+                    "n_predicted_tumor_original": 289,
+                    "mean_p_no_original": 0.005639698423222993,
+                    "mean_p_no_counterfactual": 0.005769826982147691,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00013012855892469805,
+                      "lo": -0.00016212694442739562,
+                      "hi": 0.0004433256705089162,
+                      "n_degenerate": 0
+                    }
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 108,
+                    "n_predicted_tumor_original": 106,
+                    "mean_p_no_original": 0.02596294644977808,
+                    "mean_p_no_counterfactual": 0.026754477296838716,
+                    "pred_no_share_original": 0.018518518518518517,
+                    "pred_no_share_counterfactual": 0.018518518518518517,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0007915308470606425,
+                      "lo": 0.00011328972018132674,
+                      "hi": 0.001903493341116744,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.00640161823316909,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.000525434666665302,
+                      "lo": 0.00023023237247206415,
+                      "hi": 0.0008471351834960824,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004453676454733619,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 2.0971731413728584e-05,
+                      "lo": -0.00015785932142031083,
+                      "hi": 0.0002014077119738313,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005735607622150692,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00045606359871294,
+                      "lo": -1.615614619544089e-05,
+                      "hi": 0.0010741022744440605,
+                      "n_degenerate": 0
+                    }
+                  }
+                }
+              }
+            },
+            "A2": {
+              "jpeg_quality": 90,
+              "n_tumor": 779,
+              "n_identity": 48,
+              "non_identity": {
+                "overall": {
+                  "n": 731,
+                  "n_predicted_tumor_original": 731,
+                  "mean_p_no_original": 0.0054639829615233,
+                  "mean_p_no_counterfactual": 0.006099245072174234,
+                  "pred_no_share_original": 0.0,
+                  "pred_no_share_counterfactual": 0.0,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.0006352621106509332,
+                    "lo": 0.0004051441944967882,
+                    "hi": 0.0009371880442647234,
+                    "n_degenerate": 0
+                  },
+                  "sparse": false
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 222,
+                    "n_predicted_tumor_original": 222,
+                    "mean_p_no_original": 0.005639449397480433,
+                    "mean_p_no_counterfactual": 0.006776284807242706,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0011368354097622728,
+                      "lo": 0.0005497926932334872,
+                      "hi": 0.0018871182261586586,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "me": {
+                    "n": 223,
+                    "n_predicted_tumor_original": 223,
+                    "mean_p_no_original": 0.005188083476384505,
+                    "mean_p_no_counterfactual": 0.005719235407519626,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0005311519311351208,
+                      "lo": 0.0001553994540551453,
+                      "hi": 0.001032390103461523,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "pi": {
+                    "n": 286,
+                    "n_predicted_tumor_original": 286,
+                    "mean_p_no_original": 0.005542906165731232,
+                    "mean_p_no_counterfactual": 0.005870011974386742,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0003271058086555093,
+                      "lo": 5.6505832770190584e-05,
+                      "hi": 0.0006124650585258777,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 60,
+                    "n_predicted_tumor_original": 60,
+                    "mean_p_no_original": 0.007410173029518841,
+                    "mean_p_no_counterfactual": 0.009101913967150243,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0016917409376314037,
+                      "lo": 0.00030025570239720006,
+                      "hi": 0.0036744120699860987,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.0064802680139664426,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006040844474626525,
+                      "lo": 0.00022315133146279544,
+                      "hi": 0.0011309694097380006,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004689989170579897,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00025728444726000755,
+                      "lo": 3.020611596879865e-05,
+                      "hi": 0.0005039264652859625,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005950110254831688,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006705662313939339,
+                      "lo": 0.00024764009744435183,
+                      "hi": 0.001141676765175177,
+                      "n_degenerate": 0
+                    },
+                    "sparse": false
+                  }
+                }
+              },
+              "all": {
+                "overall": {
+                  "n": 779,
+                  "n_predicted_tumor_original": 777,
+                  "mean_p_no_original": 0.008156045416788748,
+                  "mean_p_no_counterfactual": 0.008752164290839881,
+                  "pred_no_share_original": 0.0025673940949935813,
+                  "pred_no_share_counterfactual": 0.0025673940949935813,
+                  "flip_rate": {
+                    "point": 0.0,
+                    "lo": 0.0,
+                    "hi": 0.0,
+                    "n_degenerate": 0
+                  },
+                  "delta_p_no": {
+                    "point": 0.0005961188740511324,
+                    "lo": 0.00036082221555586017,
+                    "hi": 0.0008518312933182195,
+                    "n_degenerate": 0
+                  }
+                },
+                "per_class": {
+                  "gl": {
+                    "n": 229,
+                    "n_predicted_tumor_original": 229,
+                    "mean_p_no_original": 0.006671261468537983,
+                    "mean_p_no_counterfactual": 0.007773346450927612,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.001102084982389627,
+                      "lo": 0.0005440537249542264,
+                      "hi": 0.001829481527450971,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "me": {
+                    "n": 261,
+                    "n_predicted_tumor_original": 259,
+                    "mean_p_no_original": 0.012245086816367018,
+                    "mean_p_no_counterfactual": 0.012698906282432658,
+                    "pred_no_share_original": 0.007662835249042145,
+                    "pred_no_share_counterfactual": 0.007662835249042145,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00045381946606563964,
+                      "lo": 0.00012134195124529572,
+                      "hi": 0.00091730522001212,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "pi": {
+                    "n": 289,
+                    "n_predicted_tumor_original": 289,
+                    "mean_p_no_original": 0.005639698423222993,
+                    "mean_p_no_counterfactual": 0.005963408669850937,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00032371024662794344,
+                      "lo": 4.470988468125821e-05,
+                      "hi": 0.0006082192347799122,
+                      "n_degenerate": 0
+                    }
+                  }
+                },
+                "per_scale_bin": {
+                  "Q1": {
+                    "n": 108,
+                    "n_predicted_tumor_original": 106,
+                    "mean_p_no_original": 0.02596294644977808,
+                    "mean_p_no_counterfactual": 0.02690280252623997,
+                    "pred_no_share_original": 0.018518518518518517,
+                    "pred_no_share_counterfactual": 0.018518518518518517,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0009398560764618909,
+                      "lo": 0.00017537735225499175,
+                      "hi": 0.002300162755862646,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q2": {
+                    "n": 253,
+                    "n_predicted_tumor_original": 253,
+                    "mean_p_no_original": 0.005876183566503789,
+                    "mean_p_no_counterfactual": 0.0064802680139664426,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006040844474626525,
+                      "lo": 0.00022315133146279544,
+                      "hi": 0.0011309694097380006,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q3": {
+                    "n": 170,
+                    "n_predicted_tumor_original": 170,
+                    "mean_p_no_original": 0.00443270472331989,
+                    "mean_p_no_counterfactual": 0.004689989170579897,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.00025728444726000755,
+                      "lo": 3.020611596879865e-05,
+                      "hi": 0.0005039264652859625,
+                      "n_degenerate": 0
+                    }
+                  },
+                  "Q4": {
+                    "n": 248,
+                    "n_predicted_tumor_original": 248,
+                    "mean_p_no_original": 0.005279544023437753,
+                    "mean_p_no_counterfactual": 0.005950110254831688,
+                    "pred_no_share_original": 0.0,
+                    "pred_no_share_counterfactual": 0.0,
+                    "flip_rate": {
+                      "point": 0.0,
+                      "lo": 0.0,
+                      "hi": 0.0,
+                      "n_degenerate": 0
+                    },
+                    "delta_p_no": {
+                      "point": 0.0006705662313939339,
+                      "lo": 0.00024764009744435183,
+                      "hi": 0.001141676765175177,
+                      "n_degenerate": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "per_scale_bin": {
+      "inner_edges_px": [
+        396,
+        456,
+        487
+      ],
+      "sparse_below_n": 10,
+      "rules": {
+        "argmax": {
+          "Q1": {
+            "n": 245,
+            "accuracy": 0.963265306122449,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 36,
+                "recall": 0.8611111111111112,
+                "sparse": false
+              },
+              "me": {
+                "n": 69,
+                "recall": 0.9420289855072463,
+                "sparse": false
+              },
+              "pi": {
+                "n": 3,
+                "recall": 1.0,
+                "sparse": true
+              },
+              "no": {
+                "n": 137,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q2": {
+            "n": 280,
+            "accuracy": 0.975,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 113,
+                "recall": 1.0,
+                "sparse": false
+              },
+              "me": {
+                "n": 101,
+                "recall": 0.9504950495049505,
+                "sparse": false
+              },
+              "pi": {
+                "n": 39,
+                "recall": 0.9487179487179487,
+                "sparse": false
+              },
+              "no": {
+                "n": 27,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q3": {
+            "n": 191,
+            "accuracy": 0.9633507853403142,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 47,
+                "recall": 0.9574468085106383,
+                "sparse": false
+              },
+              "me": {
+                "n": 60,
+                "recall": 0.95,
+                "sparse": false
+              },
+              "pi": {
+                "n": 63,
+                "recall": 0.9682539682539683,
+                "sparse": false
+              },
+              "no": {
+                "n": 21,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q4": {
+            "n": 263,
+            "accuracy": 0.9771863117870723,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 33,
+                "recall": 0.9696969696969697,
+                "sparse": false
+              },
+              "me": {
+                "n": 31,
+                "recall": 0.9354838709677419,
+                "sparse": false
+              },
+              "pi": {
+                "n": 184,
+                "recall": 0.9891304347826086,
+                "sparse": false
+              },
+              "no": {
+                "n": 15,
+                "recall": 0.9333333333333333,
+                "sparse": false
+              }
+            }
+          }
+        },
+        "threshold": {
+          "Q1": {
+            "n": 245,
+            "accuracy": 0.963265306122449,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 36,
+                "recall": 0.8611111111111112,
+                "sparse": false
+              },
+              "me": {
+                "n": 69,
+                "recall": 0.9420289855072463,
+                "sparse": false
+              },
+              "pi": {
+                "n": 3,
+                "recall": 1.0,
+                "sparse": true
+              },
+              "no": {
+                "n": 137,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q2": {
+            "n": 280,
+            "accuracy": 0.975,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 113,
+                "recall": 1.0,
+                "sparse": false
+              },
+              "me": {
+                "n": 101,
+                "recall": 0.9504950495049505,
+                "sparse": false
+              },
+              "pi": {
+                "n": 39,
+                "recall": 0.9487179487179487,
+                "sparse": false
+              },
+              "no": {
+                "n": 27,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q3": {
+            "n": 191,
+            "accuracy": 0.9633507853403142,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 47,
+                "recall": 0.9574468085106383,
+                "sparse": false
+              },
+              "me": {
+                "n": 60,
+                "recall": 0.95,
+                "sparse": false
+              },
+              "pi": {
+                "n": 63,
+                "recall": 0.9682539682539683,
+                "sparse": false
+              },
+              "no": {
+                "n": 21,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q4": {
+            "n": 263,
+            "accuracy": 0.9771863117870723,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 33,
+                "recall": 0.9696969696969697,
+                "sparse": false
+              },
+              "me": {
+                "n": 31,
+                "recall": 0.9354838709677419,
+                "sparse": false
+              },
+              "pi": {
+                "n": 184,
+                "recall": 0.9891304347826086,
+                "sparse": false
+              },
+              "no": {
+                "n": 15,
+                "recall": 0.9333333333333333,
+                "sparse": false
+              }
+            }
+          }
+        },
+        "t_rule": {
+          "Q1": {
+            "n": 245,
+            "accuracy": 0.9469387755102041,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 36,
+                "recall": 0.8333333333333334,
+                "sparse": false
+              },
+              "me": {
+                "n": 69,
+                "recall": 0.8985507246376812,
+                "sparse": false
+              },
+              "pi": {
+                "n": 3,
+                "recall": 1.0,
+                "sparse": true
+              },
+              "no": {
+                "n": 137,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q2": {
+            "n": 280,
+            "accuracy": 0.9642857142857143,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 113,
+                "recall": 0.9911504424778761,
+                "sparse": false
+              },
+              "me": {
+                "n": 101,
+                "recall": 0.9504950495049505,
+                "sparse": false
+              },
+              "pi": {
+                "n": 39,
+                "recall": 0.8974358974358975,
+                "sparse": false
+              },
+              "no": {
+                "n": 27,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q3": {
+            "n": 191,
+            "accuracy": 0.9581151832460733,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 47,
+                "recall": 0.9574468085106383,
+                "sparse": false
+              },
+              "me": {
+                "n": 60,
+                "recall": 0.95,
+                "sparse": false
+              },
+              "pi": {
+                "n": 63,
+                "recall": 0.9523809523809523,
+                "sparse": false
+              },
+              "no": {
+                "n": 21,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          },
+          "Q4": {
+            "n": 263,
+            "accuracy": 0.973384030418251,
+            "sparse": false,
+            "per_class": {
+              "gl": {
+                "n": 33,
+                "recall": 0.9696969696969697,
+                "sparse": false
+              },
+              "me": {
+                "n": 31,
+                "recall": 0.9354838709677419,
+                "sparse": false
+              },
+              "pi": {
+                "n": 184,
+                "recall": 0.9782608695652174,
+                "sparse": false
+              },
+              "no": {
+                "n": 15,
+                "recall": 1.0,
+                "sparse": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "scale_only_probe_internal_test": {
+      "run_id": "P3-BAS-003",
+      "json": "reports/metrics/P3-BAS-003_internal_test.json",
+      "n": 979,
+      "macro_f1": {
+        "point": 0.5291982243430898,
+        "lo": 0.47976164996204457,
+        "hi": 0.5794946388069829,
+        "n_degenerate": 0
+      },
+      "balanced_accuracy": {
+        "point": 0.5336526426916639,
+        "lo": 0.48334311876216013,
+        "hi": 0.5829823260324958,
+        "n_degenerate": 0
+      },
+      "accuracy": {
+        "point": 0.5342185903983657,
+        "lo": 0.4828235788785906,
+        "hi": 0.5866254832876029,
+        "n_degenerate": 0
+      },
+      "tumor_sensitivity": {
+        "point": 0.9114249037227214,
+        "lo": 0.8573030228617071,
+        "hi": 0.9495800782212064,
+        "n_degenerate": 0
+      },
+      "tumor_specificity": {
+        "point": 0.63,
+        "lo": 0.5293923296190723,
+        "hi": 0.7391754899752195,
+        "n_degenerate": 0
+      }
+    },
+    "cnn_internal_test": {
+      "threshold": {
+        "n": 979,
+        "macro_f1": {
+          "point": 0.9712498858109608,
+          "lo": 0.9582382536298125,
+          "hi": 0.983089337521082,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.9714161024413427,
+          "lo": 0.958607654811779,
+          "hi": 0.9831191375597934,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.9703779366700716,
+          "lo": 0.9568817083532732,
+          "hi": 0.9829056624864492,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9974326059050064,
+          "lo": 0.9932134065199824,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.995,
+          "lo": 0.9838643574828133,
+          "hi": 1.0,
+          "n_degenerate": 0
+        }
+      },
+      "argmax": {
+        "n": 979,
+        "macro_f1": {
+          "point": 0.9712498858109608,
+          "lo": 0.9582382536298125,
+          "hi": 0.983089337521082,
+          "n_degenerate": 0
+        },
+        "balanced_accuracy": {
+          "point": 0.9714161024413427,
+          "lo": 0.958607654811779,
+          "hi": 0.9831191375597934,
+          "n_degenerate": 0
+        },
+        "accuracy": {
+          "point": 0.9703779366700716,
+          "lo": 0.9568817083532732,
+          "hi": 0.9829056624864492,
+          "n_degenerate": 0
+        },
+        "tumor_sensitivity": {
+          "point": 0.9974326059050064,
+          "lo": 0.9932134065199824,
+          "hi": 1.0,
+          "n_degenerate": 0
+        },
+        "tumor_specificity": {
+          "point": 0.995,
+          "lo": 0.9838643574828133,
+          "hi": 1.0,
+          "n_degenerate": 0
+        }
+      }
+    },
+    "red_flag": {
+      "flip_rate_limit": 0.2,
+      "max_flip_rate": 0.0,
+      "rule": "threshold",
+      "variant": "A2",
+      "group": "overall",
+      "n": 731,
+      "triggered": false,
+      "scope": "non-identity images; overall, per class and per scale bin; both rules, both variants"
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p3_shortcut_checks.json",
+    "reports/metrics/P3-CLS-006_internal_test.json",
+    "reports/metrics/P3-BAS-003_internal_test.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "adb0fb0dfeecd016051018335c8a10488370c80e181231515cb6e4a8c26a3103"
+}
