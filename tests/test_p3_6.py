@@ -65,6 +65,20 @@ def test_expected_pairs_are_the_18_evaluations():
     assert {s for r, s in F.EXPECTED_PAIRS if r.startswith("P3-BAS")} == {"internal_test", "official"}
 
 
+def test_partner_location_groups_on_a_toy_example():
+    df = pd.DataFrame({"image_id": list("abcdef"), "true_idx": [0, 1, 2, 3, 3, 0], "g": list("abcdef")})
+    places = pd.Series({"a": "in_model_training_rows", "b": "in_model_training_rows", "c": "else_only_excluded_or_dropped"})
+    out = F.by_partner_location(df, {"argmax": np.array([0, 3, 2, 3, 0, 0])}, places, ORDER, "g", n_boot=20)
+    g = out["groups"]
+    assert g["in_model_training_rows"]["n"] == 2 and g["in_model_training_rows"]["rules"]["argmax"]["accuracy"]["point"] == 0.5
+    assert "rules" not in g["else_only_excluded_or_dropped"] and g["else_only_excluded_or_dropped"]["n"] == 1
+    e = g[F.NO_PARTNER]
+    assert (e["n"], e["n_no_tumor"]) == (3, 2)
+    assert e["rules"]["argmax"]["accuracy"]["point"] == pytest.approx(2 / 3)
+    assert e["rules"]["argmax"]["accuracy_tumor_images"]["point"] == 1.0
+    assert out["comparison"]["rules"]["argmax"]["difference_points"] == pytest.approx(-0.5)
+
+
 # ------------------------------------------------------------------ the generated headline table vs the JSON files
 TABLE = METRICS / F.TABLE_NAME
 SET_OF = {v: k for k, v in F.SET_NAME.items()}
@@ -111,7 +125,7 @@ def test_headline_table_numbers_equal_the_json_values():
             "binary PR-AUC": "tumor_pr_auc"}
     for s in F.SETS:
         rows = tables[f"set:{s}"]
-        assert len(rows) == (4 if s == "official" else 2)
+        assert len(rows) == (6 if s == "official" else 3)  # incl. the t_rule row (A15)
         for row in rows:
             label, _, minus = row["rule"].partition(", minus ")
             rule = RULE_OF[label]
@@ -140,6 +154,17 @@ def test_headline_table_numbers_equal_the_json_values():
     for row, (key, count) in zip(tables["overlap"], over["counts"].items(), strict=True):
         assert row["near-duplicate partner"] == F.OVERLAP_NAMES[key] and int(row["official images"]) == count
     assert sum(over["counts"].values()) == over["n_with_train_near_duplicate"] == 566
+    part = evals["official"]["leakage_by_partner_location"]["groups"]
+    by_label = {g["label"]: g for g in part.values()}
+    assert len(tables["partner"]) == 5 * 3 and sum(g["n"] for g in part.values()) == 1000
+    for row in tables["partner"]:
+        g = by_label[row["partner location"]]
+        assert int(row["n"]) == g["n"] and int(row["of which no tumor"]) == g["n_no_tumor"]
+        if "rules" not in g:
+            assert row["accuracy"] == "counts only"
+            continue
+        rec = g["rules"][RULE_OF[row["rule"]]]
+        n += _ci(row["accuracy"], rec["accuracy"]) + _ci(row["accuracy, tumor images"], rec["accuracy_tumor_images"])
     assert len(tables["ladder"]) == 7 * 3
     by_name = {r["rung"]: r for r in ladder["rows"]}
     set_of = {"fold-0 val": "val", "internal-test": "internal_test", "official (leakage-affected)": "official"}

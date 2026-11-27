@@ -42,6 +42,12 @@ FLIP_RED_FLAG = 0.20
 OVERLAP_NAMES = {"in_model_training_rows": "among the model's training images", "else_in_fold0_val": "else, in fold-0 validation",
                  "else_in_internal_test": "else, in internal-test (never trained on)",
                  "else_only_excluded_or_dropped": "else, only among excluded or dropped images"}
+NO_PARTNER = "no_partner"
+PARTNER_GROUPS = {"in_model_training_rows": "(a) partner among the model's training images",
+                  "else_in_fold0_val": "(b) partner in fold-0 validation only",
+                  "else_in_internal_test": "(c) partner in internal-test only",
+                  "else_only_excluded_or_dropped": "(d) partner excluded or dropped only (counts only)",
+                  NO_PARTNER: "(e) no train partner"}
 REP_IDS = {"internal_test": "P3-REP-015", "official": "P3-REP-016", "clean_t1": "P3-REP-017", "clean_t2": "P3-REP-018"}
 LADDER_REP_ID, SHORTCUT_REP_ID = "P3-REP-019", "P3-REP-020"
 TABLE_NAME = "p3_headline_table.md"
@@ -155,11 +161,11 @@ def official_internal_gap(paths: Paths, order: list[str], thresholds: dict, n_bo
                                                       internal.assign(_pred=p_int[r]), "split_group", n_boot, seed) for r in p_off}}
 
 
-def model_overlap(ref: dict) -> dict:
-    """Where the train near-duplicates of the official test sit, relative to what the final model was trained on. Counts only.
+def partner_locations(ref: dict) -> tuple[pd.Series, int]:
+    """(official basename -> where its tier-1 train partner sits, number of training rows of the final model).
 
-    "Has a train near-duplicate" refers to the whole official train, but the model saw dev folds != 0 only (D-018): a copy of an
-    internal-test or fold-0 image was never trained on. An overlap audit (L1): nothing is scored or fitted by these groups.
+    Images without a partner are absent. One place per image (an OVERLAP_NAMES key): the model's own training rows win over
+    fold-0 val, which wins over internal-test, because contact with training is what could help the score.
     """
     meta = pd.read_parquet(repo_path("data/processed/metadata.parquet"), columns=["basename", "role", "fold"]).set_index("basename")
     trained = set(meta.index[(meta["role"] == "dev") & (meta["fold"] != 0).fillna(False)])
@@ -173,13 +179,74 @@ def model_overlap(ref: dict) -> dict:
                              "train": np.where(test_is_a, pairs["basename_b"], pairs["basename_a"])}).groupby("test")["train"].agg(set)
     if len(partners) != ref["n"]:
         raise ValueError(f"{len(partners)} official images with a train partner, P1 reports {ref['n']}")
-    counts = {name: 0 for name, _ in where} | {"else_only_excluded_or_dropped": 0}
-    for train in partners:
-        counts[next((name for name, ids in where if train & ids), "else_only_excluded_or_dropped")] += 1
+    places = partners.map(lambda train: next((name for name, ids in where if train & ids), "else_only_excluded_or_dropped"))
+    return places, len(trained)
+
+
+def model_overlap(ref: dict) -> dict:
+    """Where the train near-duplicates of the official test sit, relative to what the final model was trained on. Counts only.
+
+    "Has a train near-duplicate" refers to the whole official train, but the model saw dev folds != 0 only (D-018): a copy of an
+    internal-test or fold-0 image was never trained on. An overlap audit (L1): nothing is fitted by these groups.
+    """
+    places, n_trained = partner_locations(ref)
+    counts = {name: int((places == name).sum()) for name in OVERLAP_NAMES}
     return {"definition": "each official test image with a tier-1 near-duplicate in official train, counted once, at the first place that holds one",
             "source": "data/processed/dup_pairs_t1.parquet and metadata.parquet (role, fold)", "model_run_id": CLS_RUN,
-            "n_model_training_rows": len(trained), "n_official": ref["denominator"], "n_with_train_near_duplicate": int(len(partners)),
+            "n_model_training_rows": n_trained, "n_official": ref["denominator"], "n_with_train_near_duplicate": int(len(places)),
             "counts": counts}
+
+
+def partner_group_fn(order: list[str]) -> Callable[[pd.DataFrame], dict[str, float]]:
+    """Accuracy over all images and over tumor images only (no-tumor images never have a partner, so only the latter compares)."""
+    no_idx = order.index("no")
+
+    def fn(d: pd.DataFrame) -> dict[str, float]:
+        y, pred = d["true_idx"].to_numpy(), d["_pred"].to_numpy()
+        is_tumor = y != no_idx
+        return {"accuracy": float((y == pred).mean()),
+                "accuracy_tumor_images": float((y == pred)[is_tumor].mean()) if is_tumor.any() else float("nan")}
+
+    return fn
+
+
+def by_partner_location(df: pd.DataFrame, preds: dict[str, np.ndarray], places: pd.Series, order: list[str], cluster_col: str,
+                        n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+    """Accuracy per partner location, from saved predictions. The excluded-or-dropped group is too small: counts only."""
+    where = places.reindex(df["image_id"]).fillna(NO_PARTNER).to_numpy()
+    groups = {}
+    for group in PARTNER_GROUPS:
+        mask = where == group
+        sub = df[mask]
+        n_no = int((sub["true_idx"] == order.index("no")).sum())
+        rec = {"label": PARTNER_GROUPS[group], "n": int(mask.sum()), "n_tumor": int(mask.sum()) - n_no, "n_no_tumor": n_no,
+               "n_clusters": int(sub[cluster_col].nunique()),
+               "n_per_class": {c: int((sub["true_idx"] == i).sum()) for i, c in enumerate(order)}}
+        if group != "else_only_excluded_or_dropped" and mask.any():
+            rec["rules"] = {r: cluster_bootstrap(partner_group_fn(order), sub.assign(_pred=p[mask]), cluster_col, n_boot, seed)
+                            for r, p in preds.items()}
+        groups[group] = rec
+    if sum(g["n"] for g in groups.values()) != len(df):
+        raise ValueError("partner groups do not add up to the set")
+    return {"groups": groups, "comparison": partner_comparison(groups), "cluster_col": cluster_col,
+            "bootstrap": {"n_resamples": n_boot, "seed": seed, "level": 0.95},
+            "source": "saved predictions of the single official --final run; data/processed/dup_pairs_t1.parquet and metadata.parquet"}
+
+
+def partner_comparison(groups: dict) -> dict:
+    """(a) trained-on partner vs (e) no partner on tumor images: the closest available estimate of the memorization benefit.
+
+    Overlapping intervals are read as "no clear evidence". The groups differ in class mix, so this is not a controlled test.
+    """
+    out = {"a": "in_model_training_rows", "e": NO_PARTNER, "metric": "accuracy_tumor_images", "rules": {}}
+    if not all("rules" in groups[g] for g in (out["a"], out["e"])):
+        return out
+    for r in groups[out["a"]]["rules"]:
+        a, e = (groups[out[k]]["rules"][r][out["metric"]] for k in ("a", "e"))
+        overlap = a["lo"] <= e["hi"] and e["lo"] <= a["hi"]
+        out["rules"][r] = {"difference_points": a["point"] - e["point"], "intervals_overlap": bool(overlap),
+                           "reading": "no clear evidence" if overlap else "intervals do not overlap"}
+    return out
 
 
 # ------------------------------------------------------------------ one summary per set
@@ -208,6 +275,8 @@ def eval_summary(paths: Paths, split: str, ref: dict, flags: pd.Series | None = 
                                           **by_near_duplicate(df, preds, load_flags(flags), order, m["cluster_col"], n_boot)}
         out["gap_official_minus_internal"] = official_internal_gap(paths, order, m["rule_thresholds"], n_boot)
         out["near_duplicates_vs_model_training"] = model_overlap(ref)
+        out["leakage_by_partner_location"] = {"label": official_label(ref), **by_partner_location(
+            df, preds, partner_locations(ref)[0], order, m["cluster_col"], n_boot)}
     return out
 
 
@@ -318,12 +387,12 @@ def headline_table(paths: Paths) -> str:
     for s in SETS:
         m = evals[s]["metrics"]
         ece_cell = f"{num(m['ece']['temperature_scaled'])} ({num(m['ece']['uncalibrated'])})"
-        rows = [rule_row(RULE_SHORT[r], m["rules"][r]["overall"], ece_cell) for r in ("threshold", "argmax")]
+        rows = [rule_row(RULE_SHORT[r], m["rules"][r]["overall"], ece_cell) for r in RULES]
         title = f"{SET_NAME[s]} — n = {m['n']} — `reports/metrics/p3_eval_{s}.json`"
         if s == "official":
             title = f"official, all {m['n']} as released ({off_label}) — `reports/metrics/p3_eval_official.json`"
             sub = m["minus_exclusions"]
-            rows += [rule_row(f"{RULE_SHORT[r]}, minus {sub['n_removed']} exclusions", sub["rules"][r], "—") for r in ("threshold", "argmax")]
+            rows += [rule_row(f"{RULE_SHORT[r]}, minus {sub['n_removed']} exclusions", sub["rules"][r], "—") for r in RULES]
         lines += _table(f"set:{s}", title, head, rows)
 
     degenerate = {s: max(v["n_degenerate"] for r in evals[s]["metrics"]["rules"].values() for v in r["overall"]["ci95"].values()) for s in SETS}
@@ -359,10 +428,24 @@ def headline_table(paths: Paths) -> str:
 
     over = off["near_duplicates_vs_model_training"]
     lines += _table("overlap", f"Where the train near-duplicates sit: of {over['n_official']} official images, {over['n_with_train_near_duplicate']} "
-                    f"have one in official train; {over['model_run_id']} was trained on {over['n_model_training_rows']} of those train images "
+                    f"have one in official train; {over['model_run_id']} was trained on {over['n_model_training_rows']} official-train images "
                     "(counts only) — `reports/metrics/p3_eval_official.json`",
                     ["near-duplicate partner", "official images"],
                     [[OVERLAP_NAMES[k], str(v)] for k, v in over["counts"].items()])
+
+    part = off["leakage_by_partner_location"]
+    rows = []
+    for g in part["groups"].values():
+        for r in RULES:
+            v = g.get("rules", {}).get(r)
+            rows.append([g["label"], RULE_SHORT[r], str(g["n"]), str(g["n_no_tumor"]),
+                         *([ci(v["accuracy"]), ci(v["accuracy_tumor_images"])] if v else ["counts only", "counts only"])])
+    lines += _table("partner", f"Official accuracy by where the P1 tier-1 train partner sits ({off_label}) — "
+                    "`reports/metrics/p3_eval_official.json` → leakage_by_partner_location",
+                    ["partner location", "rule", "n", "of which no tumor", "accuracy", "accuracy, tumor images"], rows)
+    lines += ["(a) against (e), tumor images: " + "; ".join(
+        f"{RULE_SHORT[r]} difference {v['difference_points']:+.4f}, {v['reading']}" for r, v in part["comparison"]["rules"].items())
+        + ". The groups differ in class mix.", ""]
 
     rows = []
     for r in ladder["rows"]:
