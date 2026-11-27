@@ -98,7 +98,33 @@ _Numbers come from `reports/metrics/*.json`; paths are in `docs/04_DATA_AUDIT.md
 11. **Why are 6.96% outliers acceptable?** The rubric asks for < 5% or a justification. 273 of 3,920 dev images (6.96%) are flagged by ≥ 2 methods, mostly no-tumor (15.6%) and meningioma (9.7%) with legitimate contrast and head-size variation; Isolation Forest alone flags 2.0%. None is a corrupt file or non-MRI (those were excluded in D-019), so they stay (`p2_outliers_after.json` → `verdict`).
 12. **Why are clean-t1 / clean-t2 so small for meningioma and pituitary?** Because those classes had the most near-copies across the official split: clean-t1 keeps 25 meningioma and 80 pituitary of 302 / 299; clean-t2 keeps 23 meningioma and 20 pituitary (`p2_splits.json` → `clean.share_kept_vs_non_excluded_official`). Their confidence intervals will be very wide, so we report them with that warning and rely on the internal-test as the headline.
 ### P3 — Classification
-_TBD_
+<!-- p3-defense:begin -->
+**Key concepts (one sentence each)**
+1. **Baseline ladder:** a series of models from "always guess the biggest class" up to ResNet50, so we can say what each step of complexity adds.
+2. **Macro-F1:** the average of the four per-class F1 scores, so a weak class cannot hide behind a large one.
+3. **Grouped cross-validation:** train five times, each time holding out a different fold, with copies and look-alike slices always kept in the same fold.
+4. **Cluster bootstrap CI:** re-draw whole split groups many times to see how much a score could move with a different sample.
+5. **Temperature scaling / ECE:** divide the logits by one number fitted on validation, and measure with ECE how far confidence is from the real hit rate.
+6. **Decision threshold and A15:** call "tumor" when P(tumor) reaches a cut-off; our pre-registered way of choosing it backfired on validation and was corrected to 0.5 before any test run.
+7. **Resolution counterfactual:** re-render a tumor image at the small resolution typical of no-tumor images and see whether the answer flips.
+8. **Internal vs official vs clean tests:** our own grouped hold-out (headline), the released test (comparable with the paper, leaky), and the released test with look-alikes removed.
+9. **Learning curves:** score against training epochs or training-set size, to tell "not enough capacity" from "not enough data".
+10. **Regularization ablation:** switch augmentation off and see how much it was holding back overfitting.
+
+**Examiner Q&A (rehearse under 45 seconds each)**
+1. **Is your 0.971 real?** It is macro-F1 0.9712 [0.9582, 0.9831] on 979 internal-test images that were never used for training, selection, calibration or thresholds, with no duplicate group crossing from dev (`reports/metrics/p3_eval_internal_test.json`). It agrees with 5-fold val 0.9728 ± 0.0077 (`reports/metrics/p3_cv5_resnet50.json`). Limits: same sources as training, one seed, no external test.
+2. **Why ResNet50 if the confidence intervals overlap?** The rule was written before the runs: higher macro-F1 unless within 0.005, then the smaller model. The difference was +0.0089 (`reports/metrics/p3_backbone_comparison.json`). I do not claim ResNet50 is better in general.
+3. **Why did you change the threshold rule?** The rule assumed plain argmax would miss more than 2% of tumors. On validation it did not, so the rule raised the threshold to 0.969 and would have missed 12 tumors to avoid 3 false alarms (`reports/metrics/p3_threshold.json`). It was corrected to 0.5 on validation evidence, before any test access, and the literal rule is still reported: on internal-test it misses 13 against 2 (`reports/metrics/p3_eval_internal_test.json`).
+4. **Why is official ≈ internal-test when 56.6% leaked?** The overall gap is -0.0011 [-0.0195, +0.0168], but it hides an effect. This model saw a partner for only 372 of the 566 leaked images. Those score 1.0000 [1.0000, 1.0000]; tumor images with no partner score 0.9524 [0.9238, 0.9774] (`reports/metrics/p3_eval_official.json`). So leakage does help the images it touches; the class mix of the two groups differs, so the size of the effect is not exact.
+5. **Why did clean-t1 and clean-t2 drop?** Accuracy barely moves in clean-t1 (0.9693 [0.9499, 0.9858]) but macro-F1 does: 0.9282 [0.8809, 0.9636] and 0.9003 [0.8357, 0.9557] (`reports/metrics/p3_eval_clean_t1.json`, `reports/metrics/p3_eval_clean_t2.json`). Mostly meningioma, with only 25 images in clean-t1. Removing look-alikes removes memorized images and also keeps the unusual ones, so I cannot split the two causes.
+6. **Does the model use the resolution shortcut?** Not that I can detect: the largest flip rate in any class or scale bin is 0.0000 over 731 images, and P(no tumor) rises by +0.0005 [+0.0002, +0.0008] (`reports/metrics/p3_shortcut_checks.json`). A scale-only probe gets macro-F1 0.5292. One cue, one direction.
+7. **Is 99.7% tumor detection real?** Internal-test sensitivity is 0.9974 [0.9932, 1.0000], derived binary accuracy 0.9969 (`reports/metrics/p3_final_checks.json`). Treat it with care: no-tumor images come from another source, and an 8×8 thumbnail probe already reaches 0.98 / 0.89 (`reports/metrics/p3_baseline_vs_final.json`). It is not a clinical detection rate.
+8. **Why not train on 100% of the data?** Temperature and threshold need data the model did not train on, and the internal-test must stay unseen (D-011, D-018). The model uses 3,136 images (64.0% of the pool; `reports/metrics/p3_report_facts.json`). The size curve is still rising (0.9454 at half, 0.9639 at full; `reports/metrics/p3_learning_curve.json`), so there is a cost.
+9. **Which classes are confused?** Meningioma with glioma and pituitary. Internal-test: glioma→meningioma 8, meningioma→glioma 6, meningioma→pituitary 6, pituitary→meningioma 5 (`reports/metrics/p3_report_facts.json`).
+10. **Why is T below 1?** T = 0.776 means the raw model was under-confident, so scaling sharpens its probabilities; val ECE goes from 0.0327 to 0.0112 (`reports/metrics/p3_calibration.json`). A likely reason, not tested, is label smoothing.
+11. **Why is 99.9% plane accuracy acceptable?** Plane is visible from the geometry of the head, so it is an easy task and exempt from the red-flag rule. Internal-test: 1 error in 973 images, checked per plane and per tumor class (`reports/metrics/p3_plane_eval.json`). Images with noisy plane codes are excluded and listed.
+12. **Did you solve class imbalance?** The 4 classes are fairly balanced; class-weighted loss and a weighted sampler gained at most 0.0040 macro-F1, inside the pre-set margin, so I kept "none" (`reports/metrics/p3_imbalance_comparison.json`).
+<!-- p3-defense:end -->
 ### P4 — Segmentation
 _TBD_
 ### P5 — Location and explainability

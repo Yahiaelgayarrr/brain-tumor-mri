@@ -1,16 +1,16 @@
 {
-  "run_id": "P3-REP-016",
+  "run_id": "P3-REP-022",
   "phase": 3,
   "task": "REP",
-  "timestamp": "2026-11-27T17:23:02+02:00",
-  "git_hash": "0975947",
+  "timestamp": "2026-11-27T17:53:01+02:00",
+  "git_hash": "6ef5919",
   "git_dirty": false,
   "config": {
     "seed": 42,
     "paths": {
       "manifest_csv": "data/processed/manifest.csv"
     },
-    "report": "eval_summary",
+    "report": "leakage_by_partner_location",
     "run_id_model": "P3-CLS-006",
     "set": "official"
   },
@@ -5156,6 +5156,281 @@
         "else_in_internal_test": 106,
         "else_only_excluded_or_dropped": 3
       }
+    },
+    "leakage_by_partner_location": {
+      "label": "paper-comparable, leakage-affected: 56.6% near-duplicates",
+      "groups": {
+        "in_model_training_rows": {
+          "label": "(a) partner among the model's training images",
+          "n": 372,
+          "n_tumor": 372,
+          "n_no_tumor": 0,
+          "n_clusters": 313,
+          "n_per_class": {
+            "gl": 45,
+            "me": 182,
+            "pi": 145,
+            "no": 0
+          },
+          "rules": {
+            "argmax": {
+              "accuracy": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              }
+            },
+            "threshold": {
+              "accuracy": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 1.0,
+                "lo": 1.0,
+                "hi": 1.0,
+                "n_degenerate": 0
+              }
+            },
+            "t_rule": {
+              "accuracy": {
+                "point": 0.989247311827957,
+                "lo": 0.9734712643678161,
+                "hi": 1.0,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.989247311827957,
+                "lo": 0.9734712643678161,
+                "hi": 1.0,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "else_in_fold0_val": {
+          "label": "(b) partner in fold-0 validation only",
+          "n": 85,
+          "n_tumor": 85,
+          "n_no_tumor": 0,
+          "n_clusters": 75,
+          "n_per_class": {
+            "gl": 9,
+            "me": 45,
+            "pi": 31,
+            "no": 0
+          },
+          "rules": {
+            "argmax": {
+              "accuracy": {
+                "point": 0.9411764705882353,
+                "lo": 0.872093023255814,
+                "hi": 0.988509012539185,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.9411764705882353,
+                "lo": 0.872093023255814,
+                "hi": 0.988509012539185,
+                "n_degenerate": 0
+              }
+            },
+            "threshold": {
+              "accuracy": {
+                "point": 0.9411764705882353,
+                "lo": 0.872093023255814,
+                "hi": 0.988509012539185,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.9411764705882353,
+                "lo": 0.872093023255814,
+                "hi": 0.988509012539185,
+                "n_degenerate": 0
+              }
+            },
+            "t_rule": {
+              "accuracy": {
+                "point": 0.8941176470588236,
+                "lo": 0.8148148148148148,
+                "hi": 0.9629742547425474,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.8941176470588236,
+                "lo": 0.8148148148148148,
+                "hi": 0.9629742547425474,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "else_in_internal_test": {
+          "label": "(c) partner in internal-test only",
+          "n": 106,
+          "n_tumor": 106,
+          "n_no_tumor": 0,
+          "n_clusters": 94,
+          "n_per_class": {
+            "gl": 15,
+            "me": 48,
+            "pi": 43,
+            "no": 0
+          },
+          "rules": {
+            "argmax": {
+              "accuracy": {
+                "point": 0.9245283018867925,
+                "lo": 0.863614081996435,
+                "hi": 0.9714353099730458,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.9245283018867925,
+                "lo": 0.863614081996435,
+                "hi": 0.9714353099730458,
+                "n_degenerate": 0
+              }
+            },
+            "threshold": {
+              "accuracy": {
+                "point": 0.9245283018867925,
+                "lo": 0.863614081996435,
+                "hi": 0.9714353099730458,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.9245283018867925,
+                "lo": 0.863614081996435,
+                "hi": 0.9714353099730458,
+                "n_degenerate": 0
+              }
+            },
+            "t_rule": {
+              "accuracy": {
+                "point": 0.8867924528301887,
+                "lo": 0.8181818181818182,
+                "hi": 0.9459580115830115,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.8867924528301887,
+                "lo": 0.8181818181818182,
+                "hi": 0.9459580115830115,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "else_only_excluded_or_dropped": {
+          "label": "(d) partner excluded or dropped only (counts only)",
+          "n": 3,
+          "n_tumor": 3,
+          "n_no_tumor": 0,
+          "n_clusters": 2,
+          "n_per_class": {
+            "gl": 0,
+            "me": 3,
+            "pi": 0,
+            "no": 0
+          }
+        },
+        "no_partner": {
+          "label": "(e) no train partner",
+          "n": 434,
+          "n_tumor": 294,
+          "n_no_tumor": 140,
+          "n_clusters": 359,
+          "n_per_class": {
+            "gl": 185,
+            "me": 28,
+            "pi": 81,
+            "no": 140
+          },
+          "rules": {
+            "argmax": {
+              "accuracy": {
+                "point": 0.9585253456221198,
+                "lo": 0.9360189573459715,
+                "hi": 0.9781217296165922,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.9523809523809523,
+                "lo": 0.9238286568059626,
+                "hi": 0.9773631708097728,
+                "n_degenerate": 0
+              }
+            },
+            "threshold": {
+              "accuracy": {
+                "point": 0.9585253456221198,
+                "lo": 0.9360189573459715,
+                "hi": 0.9781217296165922,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.9523809523809523,
+                "lo": 0.9238286568059626,
+                "hi": 0.9773631708097728,
+                "n_degenerate": 0
+              }
+            },
+            "t_rule": {
+              "accuracy": {
+                "point": 0.9539170506912442,
+                "lo": 0.9302203039050161,
+                "hi": 0.974002866706436,
+                "n_degenerate": 0
+              },
+              "accuracy_tumor_images": {
+                "point": 0.935374149659864,
+                "lo": 0.9023523276240668,
+                "hi": 0.9650843253968254,
+                "n_degenerate": 0
+              }
+            }
+          }
+        }
+      },
+      "comparison": {
+        "a": "in_model_training_rows",
+        "e": "no_partner",
+        "metric": "accuracy_tumor_images",
+        "rules": {
+          "argmax": {
+            "difference_points": 0.04761904761904767,
+            "intervals_overlap": false,
+            "reading": "intervals do not overlap"
+          },
+          "threshold": {
+            "difference_points": 0.04761904761904767,
+            "intervals_overlap": false,
+            "reading": "intervals do not overlap"
+          },
+          "t_rule": {
+            "difference_points": 0.053873162168093014,
+            "intervals_overlap": false,
+            "reading": "intervals do not overlap"
+          }
+        }
+      },
+      "cluster_col": "split_group_all",
+      "bootstrap": {
+        "n_resamples": 1000,
+        "seed": 42,
+        "level": 0.95
+      },
+      "source": "saved predictions of the single official --final run; data/processed/dup_pairs_t1.parquet and metadata.parquet"
     }
   },
   "artifacts": [
@@ -5169,5 +5444,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "adb0fb0dfeecd016051018335c8a10488370c80e181231515cb6e4a8c26a3103"
+  "code_hash": "bf568f9dd8941142975c93d87f07daee4887deedf20e8f1a1a4b75ce3998c749"
 }

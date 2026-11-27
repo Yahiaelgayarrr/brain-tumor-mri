@@ -10,6 +10,7 @@ Every row marked official is **paper-comparable, leakage-affected: 56.6% near-du
 |---|---|---|---|---|---|---|---|---|---|
 | primary (A15, t = 0.5) | 0.9704 [0.9569, 0.9829] | 0.9714 [0.9586, 0.9831] | 0.9712 [0.9582, 0.9831] | 0.9974 [0.9932, 1.0000] | 0.9950 [0.9839, 1.0000] | 0.9991 [0.9982, 0.9997] | 0.9999 [0.9998, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0205 (0.0422) |
 | argmax | 0.9704 [0.9569, 0.9829] | 0.9714 [0.9586, 0.9831] | 0.9712 [0.9582, 0.9831] | 0.9974 [0.9932, 1.0000] | 0.9950 [0.9839, 1.0000] | 0.9991 [0.9982, 0.9997] | 0.9999 [0.9998, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0205 (0.0422) |
+| t_rule 0.969 (pre-registered) | 0.9612 [0.9456, 0.9757] | 0.9633 [0.9482, 0.9761] | 0.9613 [0.9456, 0.9752] | 0.9833 [0.9727, 0.9923] | 1.0000 [1.0000, 1.0000] | 0.9991 [0.9982, 0.9997] | 0.9999 [0.9998, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0205 (0.0422) |
 
 <!-- table:set:official -->
 **official, all 1000 as released (paper-comparable, leakage-affected: 56.6% near-duplicates) — `reports/metrics/p3_eval_official.json`**
@@ -18,8 +19,10 @@ Every row marked official is **paper-comparable, leakage-affected: 56.6% near-du
 |---|---|---|---|---|---|---|---|---|---|
 | primary (A15, t = 0.5) | 0.9690 [0.9564, 0.9808] | 0.9692 [0.9559, 0.9811] | 0.9702 [0.9579, 0.9812] | 0.9965 [0.9918, 1.0000] | 0.9714 [0.9346, 1.0000] | 0.9976 [0.9952, 0.9992] | 0.9995 [0.9985, 1.0000] | 0.9999 [0.9997, 1.0000] | 0.0121 (0.0389) |
 | argmax | 0.9690 [0.9564, 0.9808] | 0.9692 [0.9559, 0.9811] | 0.9702 [0.9579, 0.9812] | 0.9965 [0.9918, 1.0000] | 0.9714 [0.9346, 1.0000] | 0.9976 [0.9952, 0.9992] | 0.9995 [0.9985, 1.0000] | 0.9999 [0.9997, 1.0000] | 0.0121 (0.0389) |
+| t_rule 0.969 (pre-registered) | 0.9550 [0.9408, 0.9681] | 0.9601 [0.9478, 0.9718] | 0.9522 [0.9368, 0.9660] | 0.9756 [0.9642, 0.9861] | 0.9929 [0.9762, 1.0000] | 0.9976 [0.9952, 0.9992] | 0.9995 [0.9985, 1.0000] | 0.9999 [0.9997, 1.0000] | 0.0121 (0.0389) |
 | primary (A15, t = 0.5), minus 10 exclusions | 0.9737 [0.9619, 0.9840] | 0.9770 [0.9669, 0.9860] | 0.9759 [0.9648, 0.9855] | 0.9965 [0.9918, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9981 [0.9957, 0.9994] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | — |
 | argmax, minus 10 exclusions | 0.9737 [0.9619, 0.9840] | 0.9770 [0.9669, 0.9860] | 0.9759 [0.9648, 0.9855] | 0.9965 [0.9918, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9981 [0.9957, 0.9994] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | — |
+| t_rule 0.969 (pre-registered), minus 10 exclusions | 0.9566 [0.9418, 0.9702] | 0.9625 [0.9496, 0.9742] | 0.9535 [0.9372, 0.9684] | 0.9754 [0.9633, 0.9865] | 1.0000 [1.0000, 1.0000] | 0.9981 [0.9957, 0.9994] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | — |
 
 <!-- table:set:clean_t1 -->
 **clean-t1 — n = 424 — `reports/metrics/p3_eval_clean_t1.json`**
@@ -28,6 +31,7 @@ Every row marked official is **paper-comparable, leakage-affected: 56.6% near-du
 |---|---|---|---|---|---|---|---|---|---|
 | primary (A15, t = 0.5) | 0.9693 [0.9499, 0.9858] | 0.9374 [0.8847, 0.9797] | 0.9282 [0.8809, 0.9636] | 0.9966 [0.9884, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9974 [0.9948, 0.9993] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0135 (0.0420) |
 | argmax | 0.9693 [0.9499, 0.9858] | 0.9374 [0.8847, 0.9797] | 0.9282 [0.8809, 0.9636] | 0.9966 [0.9884, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9974 [0.9948, 0.9993] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0135 (0.0420) |
+| t_rule 0.969 (pre-registered) | 0.9575 [0.9355, 0.9764] | 0.9202 [0.8640, 0.9699] | 0.9137 [0.8622, 0.9546] | 0.9759 [0.9557, 0.9929] | 1.0000 [1.0000, 1.0000] | 0.9974 [0.9948, 0.9993] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0135 (0.0420) |
 
 <!-- table:set:clean_t2 -->
 **clean-t2 — n = 294 — `reports/metrics/p3_eval_clean_t2.json`**
@@ -36,6 +40,7 @@ Every row marked official is **paper-comparable, leakage-affected: 56.6% near-du
 |---|---|---|---|---|---|---|---|---|---|
 | primary (A15, t = 0.5) | 0.9558 [0.9298, 0.9797] | 0.9212 [0.8613, 0.9748] | 0.9003 [0.8357, 0.9557] | 0.9947 [0.9835, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9955 [0.9903, 0.9990] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0134 (0.0408) |
 | argmax | 0.9558 [0.9298, 0.9797] | 0.9212 [0.8613, 0.9748] | 0.9003 [0.8357, 0.9557] | 0.9947 [0.9835, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.9955 [0.9903, 0.9990] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0134 (0.0408) |
+| t_rule 0.969 (pre-registered) | 0.9422 [0.9113, 0.9696] | 0.9052 [0.8409, 0.9615] | 0.8860 [0.8169, 0.9441] | 0.9683 [0.9418, 0.9899] | 1.0000 [1.0000, 1.0000] | 0.9955 [0.9903, 0.9990] | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] | 0.0134 (0.0408) |
 
 Most degenerate bootstrap resamples (`n_degenerate`) of any overall interval above: internal-test (headline) 0, official (paper-comparable, leakage-affected) 0, clean-t1 0, clean-t2 0.
 
@@ -80,7 +85,7 @@ Most degenerate bootstrap resamples (`n_degenerate`) of any overall interval abo
 | no | argmax | 434 | 140 | 0.9585 [0.9360, 0.9781] | 0.9134 [0.8697, 0.9517] | 0.9524 [0.9238, 0.9774] | 0.8905 [0.8343, 0.9385] |
 
 <!-- table:overlap -->
-**Where the train near-duplicates sit: of 1000 official images, 566 have one in official train; P3-CLS-006 was trained on 3136 of those train images (counts only) — `reports/metrics/p3_eval_official.json`**
+**Where the train near-duplicates sit: of 1000 official images, 566 have one in official train; P3-CLS-006 was trained on 3136 official-train images (counts only) — `reports/metrics/p3_eval_official.json`**
 
 | near-duplicate partner | official images |
 |---|---|
@@ -88,6 +93,29 @@ Most degenerate bootstrap resamples (`n_degenerate`) of any overall interval abo
 | else, in fold-0 validation | 85 |
 | else, in internal-test (never trained on) | 106 |
 | else, only among excluded or dropped images | 3 |
+
+<!-- table:partner -->
+**Official accuracy by where the P1 tier-1 train partner sits (paper-comparable, leakage-affected: 56.6% near-duplicates) — `reports/metrics/p3_eval_official.json` → leakage_by_partner_location**
+
+| partner location | rule | n | of which no tumor | accuracy | accuracy, tumor images |
+|---|---|---|---|---|---|
+| (a) partner among the model's training images | primary (A15, t = 0.5) | 372 | 0 | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] |
+| (a) partner among the model's training images | argmax | 372 | 0 | 1.0000 [1.0000, 1.0000] | 1.0000 [1.0000, 1.0000] |
+| (a) partner among the model's training images | t_rule 0.969 (pre-registered) | 372 | 0 | 0.9892 [0.9735, 1.0000] | 0.9892 [0.9735, 1.0000] |
+| (b) partner in fold-0 validation only | primary (A15, t = 0.5) | 85 | 0 | 0.9412 [0.8721, 0.9885] | 0.9412 [0.8721, 0.9885] |
+| (b) partner in fold-0 validation only | argmax | 85 | 0 | 0.9412 [0.8721, 0.9885] | 0.9412 [0.8721, 0.9885] |
+| (b) partner in fold-0 validation only | t_rule 0.969 (pre-registered) | 85 | 0 | 0.8941 [0.8148, 0.9630] | 0.8941 [0.8148, 0.9630] |
+| (c) partner in internal-test only | primary (A15, t = 0.5) | 106 | 0 | 0.9245 [0.8636, 0.9714] | 0.9245 [0.8636, 0.9714] |
+| (c) partner in internal-test only | argmax | 106 | 0 | 0.9245 [0.8636, 0.9714] | 0.9245 [0.8636, 0.9714] |
+| (c) partner in internal-test only | t_rule 0.969 (pre-registered) | 106 | 0 | 0.8868 [0.8182, 0.9460] | 0.8868 [0.8182, 0.9460] |
+| (d) partner excluded or dropped only (counts only) | primary (A15, t = 0.5) | 3 | 0 | counts only | counts only |
+| (d) partner excluded or dropped only (counts only) | argmax | 3 | 0 | counts only | counts only |
+| (d) partner excluded or dropped only (counts only) | t_rule 0.969 (pre-registered) | 3 | 0 | counts only | counts only |
+| (e) no train partner | primary (A15, t = 0.5) | 434 | 140 | 0.9585 [0.9360, 0.9781] | 0.9524 [0.9238, 0.9774] |
+| (e) no train partner | argmax | 434 | 140 | 0.9585 [0.9360, 0.9781] | 0.9524 [0.9238, 0.9774] |
+| (e) no train partner | t_rule 0.969 (pre-registered) | 434 | 140 | 0.9539 [0.9302, 0.9740] | 0.9354 [0.9024, 0.9651] |
+
+(a) against (e), tumor images: argmax difference +0.0476, intervals do not overlap; primary (A15, t = 0.5) difference +0.0476, intervals do not overlap; t_rule 0.969 (pre-registered) difference +0.0539, intervals do not overlap. The groups differ in class mix.
 
 <!-- table:ladder -->
 **Baseline vs final (baselines: argmax) — `reports/metrics/p3_baseline_vs_final.json`**

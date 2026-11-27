@@ -1,0 +1,371 @@
+{
+  "run_id": "P3-REP-023",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-27T17:57:14+02:00",
+  "git_hash": "ac680b4",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "phase_3_facts",
+    "runs": [
+      "P3-CLS-006",
+      "P3-PLN-002"
+    ]
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "no evaluation (collected from saved JSON files and model files)",
+  "metrics": {
+    "bundle": [
+      {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/best.pt",
+        "bytes": 94367661,
+        "mb": 94.367661,
+        "sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/calibration.json",
+        "bytes": 36,
+        "mb": 3.6e-05,
+        "sha256": "ee1d081551536ea9fae1d222628fbeeebede4afd1c62b86223c59ee010ceb3d1",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/config.yaml",
+        "bytes": 2057,
+        "mb": 0.002057,
+        "sha256": "e2596c465fb2b602728b8a58a7ca1757045e18d8d3d027b406191979202bfe5d",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/metrics.json",
+        "bytes": 12479,
+        "mb": 0.012479,
+        "sha256": "7ca7e4bfa199b41e5beb25a62687a762498cfcffa09bc5687e9dc8f03f432be6",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/threshold.json",
+        "bytes": 345,
+        "mb": 0.000345,
+        "sha256": "93db6d7d54c86ae2bfd3b9d5c07dfb51e55f8aa0ecb502f4702ca7f92bcca7d1",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "file": "models/P3-PLN-002/best.pt",
+        "bytes": 16321253,
+        "mb": 16.321253,
+        "sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "file": "models/P3-PLN-002/config.yaml",
+        "bytes": 2064,
+        "mb": 0.002064,
+        "sha256": "23c2b505add96ffe40d6fc3434b81af1bc04498b8c770aa35ad78759e6098241",
+        "over_github_limit": false
+      },
+      {
+        "run_id": "P3-PLN-002",
+        "file": "models/P3-PLN-002/metrics.json",
+        "bytes": 10590,
+        "mb": 0.01059,
+        "sha256": "73d685c8270ce543a462e01eb5a643afe0bd23e7ca63949c8128cef348c05439",
+        "over_github_limit": false
+      }
+    ],
+    "bundle_by_name": {
+      "P3-CLS-006__best.pt": {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/best.pt",
+        "bytes": 94367661,
+        "mb": 94.367661,
+        "sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "over_github_limit": false
+      },
+      "P3-CLS-006__calibration.json": {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/calibration.json",
+        "bytes": 36,
+        "mb": 3.6e-05,
+        "sha256": "ee1d081551536ea9fae1d222628fbeeebede4afd1c62b86223c59ee010ceb3d1",
+        "over_github_limit": false
+      },
+      "P3-CLS-006__config.yaml": {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/config.yaml",
+        "bytes": 2057,
+        "mb": 0.002057,
+        "sha256": "e2596c465fb2b602728b8a58a7ca1757045e18d8d3d027b406191979202bfe5d",
+        "over_github_limit": false
+      },
+      "P3-CLS-006__metrics.json": {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/metrics.json",
+        "bytes": 12479,
+        "mb": 0.012479,
+        "sha256": "7ca7e4bfa199b41e5beb25a62687a762498cfcffa09bc5687e9dc8f03f432be6",
+        "over_github_limit": false
+      },
+      "P3-CLS-006__threshold.json": {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/threshold.json",
+        "bytes": 345,
+        "mb": 0.000345,
+        "sha256": "93db6d7d54c86ae2bfd3b9d5c07dfb51e55f8aa0ecb502f4702ca7f92bcca7d1",
+        "over_github_limit": false
+      },
+      "P3-PLN-002__best.pt": {
+        "run_id": "P3-PLN-002",
+        "file": "models/P3-PLN-002/best.pt",
+        "bytes": 16321253,
+        "mb": 16.321253,
+        "sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "over_github_limit": false
+      },
+      "P3-PLN-002__config.yaml": {
+        "run_id": "P3-PLN-002",
+        "file": "models/P3-PLN-002/config.yaml",
+        "bytes": 2064,
+        "mb": 0.002064,
+        "sha256": "23c2b505add96ffe40d6fc3434b81af1bc04498b8c770aa35ad78759e6098241",
+        "over_github_limit": false
+      },
+      "P3-PLN-002__metrics.json": {
+        "run_id": "P3-PLN-002",
+        "file": "models/P3-PLN-002/metrics.json",
+        "bytes": 10590,
+        "mb": 0.01059,
+        "sha256": "73d685c8270ce543a462e01eb5a643afe0bd23e7ca63949c8128cef348c05439",
+        "over_github_limit": false
+      }
+    },
+    "val_derived_binary_ge_99": [
+      {
+        "run_id": "P3-CLS-005",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9948979591836735,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.98125,
+        "four_class_accuracy": 0.9528061224489796,
+        "json": "reports/metrics/P3-CLS-005_val.json"
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9948979591836735,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.98125,
+        "four_class_accuracy": 0.9630102040816326,
+        "json": "reports/metrics/P3-CLS-006_val.json"
+      },
+      {
+        "run_id": "P3-CLS-006",
+        "rule": "threshold",
+        "n": 784,
+        "accuracy": 0.9961734693877551,
+        "sensitivity": 1.0,
+        "specificity": 0.98125,
+        "four_class_accuracy": 0.9642857142857143,
+        "json": "reports/metrics/P3-CLS-006_val_a15.json"
+      },
+      {
+        "run_id": "P3-CLS-007",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9948979591836735,
+        "sensitivity": 0.9983974358974359,
+        "specificity": 0.98125,
+        "four_class_accuracy": 0.9668367346938775,
+        "json": "reports/metrics/P3-CLS-007_val.json"
+      },
+      {
+        "run_id": "P3-CLS-008",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9936224489795918,
+        "sensitivity": 1.0,
+        "specificity": 0.96875,
+        "four_class_accuracy": 0.9642857142857143,
+        "json": "reports/metrics/P3-CLS-008_val.json"
+      },
+      {
+        "run_id": "P3-CLS-009",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9961734693877551,
+        "sensitivity": 0.9951923076923077,
+        "specificity": 1.0,
+        "four_class_accuracy": 0.9553571428571429,
+        "json": "reports/metrics/P3-CLS-009_val.json"
+      },
+      {
+        "run_id": "P3-CLS-010",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "four_class_accuracy": 0.9642857142857143,
+        "json": "reports/metrics/P3-CLS-010_val.json"
+      },
+      {
+        "run_id": "P3-CLS-013",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9910714285714286,
+        "sensitivity": 0.9935897435897436,
+        "specificity": 0.98125,
+        "four_class_accuracy": 0.9438775510204082,
+        "json": "reports/metrics/P3-CLS-013_val.json"
+      },
+      {
+        "run_id": "P3-CLS-014",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "four_class_accuracy": 0.9821428571428571,
+        "json": "reports/metrics/P3-CLS-014_val.json"
+      },
+      {
+        "run_id": "P3-CLS-015",
+        "rule": "argmax",
+        "n": 785,
+        "accuracy": 1.0,
+        "sensitivity": 1.0,
+        "specificity": 1.0,
+        "four_class_accuracy": 0.975796178343949,
+        "json": "reports/metrics/P3-CLS-015_val.json"
+      },
+      {
+        "run_id": "P3-CLS-016",
+        "rule": "argmax",
+        "n": 784,
+        "accuracy": 0.9974489795918368,
+        "sensitivity": 0.9983948635634029,
+        "specificity": 0.9937888198757764,
+        "four_class_accuracy": 0.9744897959183674,
+        "json": "reports/metrics/P3-CLS-016_val.json"
+      },
+      {
+        "run_id": "P3-CLS-017",
+        "rule": "argmax",
+        "n": 783,
+        "accuracy": 0.9936143039591315,
+        "sensitivity": 1.0,
+        "specificity": 0.96875,
+        "four_class_accuracy": 0.9642401021711366,
+        "json": "reports/metrics/P3-CLS-017_val.json"
+      }
+    ],
+    "n_val_derived_binary_ge_99": 12,
+    "n_model_training_rows": 3136,
+    "train_pool": 4899,
+    "share_of_train_pool": 0.6401306389058992,
+    "confusions": {
+      "internal_test": {
+        "gl_as_gl": 221,
+        "gl_as_me": 8,
+        "gl_as_pi": 0,
+        "gl_as_no": 0,
+        "me_as_gl": 6,
+        "me_as_me": 247,
+        "me_as_pi": 6,
+        "me_as_no": 2,
+        "pi_as_gl": 1,
+        "pi_as_me": 5,
+        "pi_as_pi": 283,
+        "pi_as_no": 0,
+        "no_as_gl": 1,
+        "no_as_me": 0,
+        "no_as_pi": 0,
+        "no_as_no": 199,
+        "n_errors": 29
+      },
+      "official": {
+        "gl_as_gl": 245,
+        "gl_as_me": 8,
+        "gl_as_pi": 1,
+        "gl_as_no": 0,
+        "me_as_gl": 2,
+        "me_as_me": 293,
+        "me_as_pi": 8,
+        "me_as_no": 3,
+        "pi_as_gl": 1,
+        "pi_as_me": 4,
+        "pi_as_pi": 295,
+        "pi_as_no": 0,
+        "no_as_gl": 0,
+        "no_as_me": 4,
+        "no_as_pi": 0,
+        "no_as_no": 136,
+        "n_errors": 31
+      },
+      "clean_t1": {
+        "gl_as_gl": 178,
+        "gl_as_me": 6,
+        "gl_as_pi": 1,
+        "gl_as_no": 0,
+        "me_as_gl": 1,
+        "me_as_me": 20,
+        "me_as_pi": 3,
+        "me_as_no": 1,
+        "pi_as_gl": 0,
+        "pi_as_me": 1,
+        "pi_as_pi": 79,
+        "pi_as_no": 0,
+        "no_as_gl": 0,
+        "no_as_me": 0,
+        "no_as_pi": 0,
+        "no_as_no": 134,
+        "n_errors": 13
+      },
+      "clean_t2": {
+        "gl_as_gl": 139,
+        "gl_as_me": 6,
+        "gl_as_pi": 1,
+        "gl_as_no": 0,
+        "me_as_gl": 1,
+        "me_as_me": 18,
+        "me_as_pi": 3,
+        "me_as_no": 1,
+        "pi_as_gl": 0,
+        "pi_as_me": 1,
+        "pi_as_pi": 19,
+        "pi_as_no": 0,
+        "no_as_gl": 0,
+        "no_as_me": 0,
+        "no_as_pi": 0,
+        "no_as_no": 105,
+        "n_errors": 13
+      }
+    },
+    "p3_test_log_rows": 18
+  },
+  "artifacts": [
+    "reports/metrics/p3_report_facts.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "164bcae4bcb54088eb9118b9edcf9dd9f69e91c0be8e95e44d1385443e4c11df"
+}

@@ -178,7 +178,7 @@ Full per-task lists: `docs/phases/PHASE_3_LOG.md`.
 - Tumor-vs-no-tumor detection may ride source differences: an 8×8 thumbnail probe already reaches sensitivity {{p3_baseline_vs_final:rows/2/sets/internal_test/tumor_sensitivity/point|d2}} and specificity {{p3_baseline_vs_final:rows/2/sets/internal_test/tumor_specificity/point|d2}} on internal-test (`p3_baseline_vs_final.json`).
 - No external test set: internal-test shares BRISC's sources.
 - Clean subsets are tiny for some classes: meningioma {{p3_eval_clean_t1:rules/threshold/overall/panel/per_class/me/support}} in clean-t1; meningioma {{p3_eval_clean_t2:rules/threshold/overall/panel/per_class/me/support}} and pituitary {{p3_eval_clean_t2:rules/threshold/overall/panel/per_class/pi/support}} in clean-t2.
-- The plane model (best epoch {{p3_plane_eval:training/best_epoch}} of {{p3_plane_eval:training/max_epochs}}) and CV fold 4 (best epoch {{p3_cv5_resnet50:folds/4/best_epoch}}) hit the epoch cap without early stopping; so did the 10% training-size run.
+- The plane model (best epoch {{p3_plane_eval:training/best_epoch}} of {{p3_plane_eval:training/max_epochs}}) and CV fold 4 (best epoch {{p3_cv5_resnet50:folds/4/best_epoch}}) hit the epoch cap without early stopping; so did the 10% training-size run and the small CNN baseline.
 - Single seed; the selection differences are of the size of the fold-to-fold std.
 - The final model is trained on {{p3_report_facts:n_model_training_rows|int}} images, {{p3_report_facts:share_of_train_pool|pct1}} of the {{p3_report_facts:train_pool|int}}-image train pool, and the size curve is still rising.
 - Fold-0 val served early stopping, model selection, temperature and threshold, so val numbers are optimistic.
@@ -194,7 +194,7 @@ Full per-task lists: `docs/phases/PHASE_3_LOG.md`.
 
 ## 10. Open questions for the Director
 1. **L8 reading:** does "tumor-classification accuracy" include the derived binary accuracy? If yes, criterion 9 was not met at P3.6 (no stop for internal-test), and the paragraph in PHASE_3_LOG is the leakage check on record.
-2. **Leakage by partner:** group (a) has accuracy {{p3_eval_official:leakage_by_partner_location/groups/in_model_training_rows/rules/threshold/accuracy}}. Accept §3.11's wording as the headline reading of the leakage effect?
+2. **Leakage by partner:** group (a) has accuracy {{p3_eval_official:leakage_by_partner_location/groups/in_model_training_rows/rules/threshold/accuracy/point}}. Accept §3.11's wording as the headline reading of the leakage effect?
 3. The P3.7 task text says the model was trained on {{p3_report_facts:share_of_train_pool|pct1}} of official train; that figure is the share of the train pool after exclusions and duplicate drops. Which wording goes in the final report?
 
 ## 11. Final model bundle

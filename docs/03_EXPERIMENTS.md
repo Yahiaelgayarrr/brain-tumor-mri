@@ -210,9 +210,9 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P3-REP-008 | 2026-11-26 | — (aggregation, no fit) | `cv_report` folds 0–4 | CV macro-F1 0.9728 ± 0.0077 (folds 1–4: 0.9750 ± 0.0069) | — | — | `reports/metrics/p3_cv5_resnet50.json` | recipe stability |
 | P3-REP-009 | 2026-11-26 | P3-CLS-006 | `calibration_report`: temperature scaling on fold-0 val | T 0.7758; ECE 0.0327 → 0.0112 (cross-fitted 0.0139) | — | — | `reports/metrics/p3_calibration.json` | calibration.json written |
 | P3-REP-010 | 2026-11-26 | P3-CLS-006 | `calibration_report`: threshold candidates, T-scaled fold-0 val | t_rule 0.9690: sens 0.9808, spec 1.0000 | — | — | `reports/metrics/p3_threshold.json` | ESCALATE (Sub-Director → Director) |
-| P3-CLS-018 | 2026-11-26 | resnet50 (pretrained) | UNPLANNED repeat of P3-CLS-014 (second script launch), fold 1 | macro-F1 0.9825; max abs logit difference to P3-CLS-014 0.0 | — | — | `reports/metrics/P3-CLS-018.json`, `reports/metrics/P3-CLS-018_val.json`, `reports/metrics/p3_cv_replicates.json` | duplicate, not used |
-| P3-CLS-019 | 2026-11-26 | resnet50 (pretrained) | UNPLANNED repeat of P3-CLS-015 (second script launch), fold 2 | macro-F1 0.9766; max abs logit difference to P3-CLS-015 0.0 | — | — | `reports/metrics/P3-CLS-019.json`, `reports/metrics/P3-CLS-019_val.json`, `reports/metrics/p3_cv_replicates.json` | duplicate, not used |
-| P3-CLS-020 | 2026-11-26 | resnet50 (pretrained) | UNPLANNED repeat (second script launch), interrupted during training | — | — | — | `reports/metrics/p3_cv_replicates.json` | aborted, no metrics, not used |
+| P3-CLS-018 | 2026-11-26 | resnet50 (pretrained) | UNPLANNED repeat of P3-CLS-014 (second script launch), fold 1 | macro-F1 0.9825; max abs logit difference to P3-CLS-014 0.0 | — | — | `reports/metrics/P3-CLS-018.json`, `reports/metrics/P3-CLS-018_val.json`, `reports/metrics/p3_cv_replicates.json` | VOID — duplicate, not used |
+| P3-CLS-019 | 2026-11-26 | resnet50 (pretrained) | UNPLANNED repeat of P3-CLS-015 (second script launch), fold 2 | macro-F1 0.9766; max abs logit difference to P3-CLS-015 0.0 | — | — | `reports/metrics/P3-CLS-019.json`, `reports/metrics/P3-CLS-019_val.json`, `reports/metrics/p3_cv_replicates.json` | VOID — duplicate, not used |
+| P3-CLS-020 | 2026-11-26 | resnet50 (pretrained) | UNPLANNED repeat (second script launch), interrupted during training | — | — | — | `reports/metrics/p3_cv_replicates.json` | VOID — aborted, no metrics, not used |
 | P3-REP-012 | 2026-11-26 | — (comparison, no fit) | `cv_report --replicates` | 2 repeats compared, 1 aborted | — | — | `reports/metrics/p3_cv_replicates.json` | record of the second launch |
 | P3-PLN-002 | 2026-11-26 | efficientnet_b0 (pretrained) | plane.yaml, fold 0, plane_label_noisy excluded, Downscale off, seed 42 | accuracy 0.9974, macro-F1 0.9975 [0.9934, 1.0000] | — | — | `reports/metrics/P3-PLN-002.json`, `reports/metrics/P3-PLN-002_val.json`, `reports/metrics/p3_plane_eval.json` | plane classifier (D-014); val only |
 | P3-REP-011 | 2026-11-26 | P3-PLN-002 | `plane_report --splits val` | val section | — | — | `reports/metrics/p3_plane_eval.json` | test sections follow in P3.6 |
@@ -237,6 +237,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P3-REP-020 | 2026-11-27 | — (no fit) | `final_report` shortcut checks | — | — | — | `reports/metrics/p3_shortcut_checks.json` | no model scored |
 | P3-REP-021 | 2026-11-27 | — (no fit) | `final_checks` | — | — | — | `reports/metrics/p3_final_checks.json` | no model scored |
 <!-- p3-6-runs:end -->
+| P3-REP-022 | 2026-11-27 | — (no fit; saved predictions of P3-CLS-006 official) | `btmri.eval.leakage_partner` | — | leakage by partner location (paper-comparable, leakage-affected) | — | `reports/metrics/p3_eval_official.json` → leakage_by_partner_location | no model scored; no test-log row |
+| P3-REP-023 | 2026-11-27 | — (no fit) | `btmri.eval.phase_report` (model bundle hashes, val derived binary accuracy, confusion counts) | — | — | — | `reports/metrics/p3_report_facts.json` | no model scored |
 
 ## P4 — Segmentation
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
