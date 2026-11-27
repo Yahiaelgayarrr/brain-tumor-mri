@@ -136,6 +136,10 @@ def test_headline_table_numbers_equal_the_json_values():
         for c, k in (("accuracy", "accuracy"), ("macro-F1 (4-class)", "macro_f1"), ("accuracy, tumor images", "accuracy_tumor_images"),
                      ("macro-F1, tumor classes", "macro_f1_tumor_classes")):
             n += _ci(row[c], rec[k]) if rec[k]["point"] is not None else int(row[c] != "undefined")
+    over = evals["official"]["near_duplicates_vs_model_training"]
+    for row, (key, count) in zip(tables["overlap"], over["counts"].items(), strict=True):
+        assert row["near-duplicate partner"] == F.OVERLAP_NAMES[key] and int(row["official images"]) == count
+    assert sum(over["counts"].values()) == over["n_with_train_near_duplicate"] == 566
     assert len(tables["ladder"]) == 7 * 3
     by_name = {r["rung"]: r for r in ladder["rows"]}
     set_of = {"fold-0 val": "val", "internal-test": "internal_test", "official (leakage-affected)": "official"}

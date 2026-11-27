@@ -199,7 +199,14 @@ def red_flags(paths: F.Paths) -> dict:
     base = {f"{r} {s}": F.run_json(paths, r, s)["metrics"]["rules"]["argmax"]["overall"]["panel"]["accuracy"]
             for r, _ in F.LADDER for s in F.BASELINE_SETS}
     short = F.read(paths, "p3_shortcut_checks.json")["metrics"]["red_flag"]
+    binary = {}
+    for s in F.SETS:
+        for r, v in F.run_json(paths, F.CLS_RUN, s)["metrics"]["rules"].items():
+            b = v["overall"]["panel"]["binary_tumor"]
+            binary.setdefault(s, {})[r] = (b["tp"] + b["tn"]) / (b["tp"] + b["tn"] + b["fp"] + b["fn"])
     return {"classifier_accuracy": acc, "accuracy_ge_99": [f"{s} {r}" for s, v in acc.items() for r, a in v.items() if a >= 0.99],
+            "derived_binary_accuracy": binary,
+            "derived_binary_accuracy_ge_99": [f"{s} {r}" for s, v in binary.items() for r, a in v.items() if a >= 0.99],
             "baselines_ge_99": [k for k, a in base.items() if a >= 0.99], "counterfactual_flip_rate": short,
             "plane_note": "plane accuracy is exempt from the >= 99% rule (CLAUDE.md L8)"}
 
@@ -229,6 +236,7 @@ def main() -> None:
     print("T / thresholds:", out["fitted_on_val"]["temperature"], out["fitted_on_val"]["thresholds"])
     print("red flags: accuracy >= 99%:", out["red_flags"]["accuracy_ge_99"] or "none", "| baselines:", out["red_flags"]["baselines_ge_99"] or "none",
           "| max flip rate:", out["red_flags"]["counterfactual_flip_rate"]["max_flip_rate"])
+    print("derived binary (tumor vs no tumor) accuracy:", out["red_flags"]["derived_binary_accuracy"])
     print("->", F.rel(path))
 
 

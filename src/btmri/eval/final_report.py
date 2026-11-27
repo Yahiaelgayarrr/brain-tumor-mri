@@ -39,6 +39,9 @@ CORE = ("macro_f1", "balanced_accuracy", "accuracy", "tumor_sensitivity", "tumor
 GAP_KEYS = ("macro_f1", "accuracy", "balanced_accuracy")
 CLASS_NAMES = {"gl": "glioma", "me": "meningioma", "pi": "pituitary", "no": "no tumor"}
 FLIP_RED_FLAG = 0.20
+OVERLAP_NAMES = {"in_model_training_rows": "among the model's training images", "else_in_fold0_val": "else, in fold-0 validation",
+                 "else_in_internal_test": "else, in internal-test (never trained on)",
+                 "else_only_excluded_or_dropped": "else, only among excluded or dropped images"}
 REP_IDS = {"internal_test": "P3-REP-015", "official": "P3-REP-016", "clean_t1": "P3-REP-017", "clean_t2": "P3-REP-018"}
 LADDER_REP_ID, SHORTCUT_REP_ID = "P3-REP-019", "P3-REP-020"
 TABLE_NAME = "p3_headline_table.md"
@@ -152,6 +155,33 @@ def official_internal_gap(paths: Paths, order: list[str], thresholds: dict, n_bo
                                                       internal.assign(_pred=p_int[r]), "split_group", n_boot, seed) for r in p_off}}
 
 
+def model_overlap(ref: dict) -> dict:
+    """Where the train near-duplicates of the official test sit, relative to what the final model was trained on. Counts only.
+
+    "Has a train near-duplicate" refers to the whole official train, but the model saw dev folds != 0 only (D-018): a copy of an
+    internal-test or fold-0 image was never trained on. An overlap audit (L1): nothing is scored or fitted by these groups.
+    """
+    meta = pd.read_parquet(repo_path("data/processed/metadata.parquet"), columns=["basename", "role", "fold"]).set_index("basename")
+    trained = set(meta.index[(meta["role"] == "dev") & (meta["fold"] != 0).fillna(False)])
+    where = (("in_model_training_rows", trained),
+             ("else_in_fold0_val", set(meta.index[(meta["role"] == "dev") & (meta["fold"] == 0).fillna(False)])),
+             ("else_in_internal_test", set(meta.index[meta["role"] == "internal_test"])))
+    pairs = pd.read_parquet(repo_path("data/processed/dup_pairs_t1.parquet"), columns=["basename_a", "basename_b", "split_a", "split_b", "ncc"])
+    pairs = pairs[(pairs["ncc"] >= ref["threshold"]) & (pairs["split_a"] != pairs["split_b"])]
+    test_is_a = pairs["split_a"] == "test"
+    partners = pd.DataFrame({"test": np.where(test_is_a, pairs["basename_a"], pairs["basename_b"]),
+                             "train": np.where(test_is_a, pairs["basename_b"], pairs["basename_a"])}).groupby("test")["train"].agg(set)
+    if len(partners) != ref["n"]:
+        raise ValueError(f"{len(partners)} official images with a train partner, P1 reports {ref['n']}")
+    counts = {name: 0 for name, _ in where} | {"else_only_excluded_or_dropped": 0}
+    for train in partners:
+        counts[next((name for name, ids in where if train & ids), "else_only_excluded_or_dropped")] += 1
+    return {"definition": "each official test image with a tier-1 near-duplicate in official train, counted once, at the first place that holds one",
+            "source": "data/processed/dup_pairs_t1.parquet and metadata.parquet (role, fold)", "model_run_id": CLS_RUN,
+            "n_model_training_rows": len(trained), "n_official": ref["denominator"], "n_with_train_near_duplicate": int(len(partners)),
+            "counts": counts}
+
+
 # ------------------------------------------------------------------ one summary per set
 def eval_summary(paths: Paths, split: str, ref: dict, flags: pd.Series | None = None, n_boot: int = N_BOOT) -> dict:
     """p3_eval_<set>.json metrics: the classifier's run JSON plus, for the official set, the rows derived from its predictions."""
@@ -177,6 +207,7 @@ def eval_summary(paths: Paths, split: str, ref: dict, flags: pd.Series | None = 
         out["by_train_near_duplicate"] = {"label": official_label(ref), "source": "metadata.parquet test_has_train_match_t1 (P1 tier-1)",
                                           **by_near_duplicate(df, preds, load_flags(flags), order, m["cluster_col"], n_boot)}
         out["gap_official_minus_internal"] = official_internal_gap(paths, order, m["rule_thresholds"], n_boot)
+        out["near_duplicates_vs_model_training"] = model_overlap(ref)
     return out
 
 
@@ -325,6 +356,13 @@ def headline_table(paths: Paths) -> str:
                     "`reports/metrics/p3_eval_official.json`",
                     ["train near-duplicate", "rule", "n", "of which no tumor", "accuracy", "macro-F1 (4-class)", "accuracy, tumor images",
                      "macro-F1, tumor classes"], rows)
+
+    over = off["near_duplicates_vs_model_training"]
+    lines += _table("overlap", f"Where the train near-duplicates sit: of {over['n_official']} official images, {over['n_with_train_near_duplicate']} "
+                    f"have one in official train; {over['model_run_id']} was trained on {over['n_model_training_rows']} of those train images "
+                    "(counts only) — `reports/metrics/p3_eval_official.json`",
+                    ["near-duplicate partner", "official images"],
+                    [[OVERLAP_NAMES[k], str(v)] for k, v in over["counts"].items()])
 
     rows = []
     for r in ladder["rows"]:
