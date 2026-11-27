@@ -104,6 +104,13 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   train, same as other baselines; thumbnail probe optional likewise; metadata probe not needed); A9 "none on internal-test" scoped
   to P2. Q2 official/clean bootstrap uses split_group_all (D-018 text corrected).
 
+- **A15** (2026-11-27 ~16:55, P3 escalation): D-011 rule failed its own intent (argmax val sens 0.9984 > target) → primary
+  rule P(tumor) ≥ 0.5 after T-scaling; argmax and pre-registered t = 0.969 as labelled secondary rows from the same --final
+  predictions; t_keep rejected. P3 deadline slips ~3 h (escalation waited overnight) → P3 report ~21:00 Nov 27, within buffer.
+- **P3 interim facts (val):** ResNet50 chosen (0.9639 vs B0 0.9550), imbalance none, Downscale kept (cost 0.003); CV 0.9728 ± 0.0077;
+  T = 0.776, ECE 0.0327 → 0.0112; val counterfactual flip 0/594, ΔP(no tumor) +0.0012 (no reliance on resolution on val);
+  plane val acc 0.9974; final models P3-CLS-006, P3-PLN-002.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.

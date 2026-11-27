@@ -156,3 +156,7 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-24 | P0 accepted (commit 3824139 + env provenance fix, tag p0); amendment A7 (project .venv); P1 starts |
 | 2026-11-24 | P1 escalation: 56.6% of official test has a train near-duplicate → D-018 internal grouped hold-out as headline test (amendment A8) |
 | 2026-11-25 | P1 accepted (~00:20; tag p1 had been pushed before review — ratified); amendment A9: D-004 fallback + shortcut criterion, D-018 correction + cluster bootstrap, D-019 exclusions/label policy, CLAUDE.md acceptance rule; PHASE_2_BRIEF issued |
+| 2026-11-25 | P2 escalations: A10/A11 CT exclusion (67 images), A12 resolution fingerprint → criterion redefined, residual documented, counterfactual test + Downscale aug in P3 |
+| 2026-11-25 | P2 accepted (~21:10); A13: A12 wording fix, outlier share 6.96% accepted as justified, CT-screen rebuild → P7, FLAIR check stays P8; PHASE_3_BRIEF issued |
+| 2026-11-26 | A14: scale-only probe once on internal-test (fitted on fold-0 train); bootstrap clusters = split_group_all for official/clean |
+| 2026-11-27 | A15: D-011 threshold rule corrected on val evidence (P(tumor) ≥ 0.5 primary; argmax + pre-registered t as secondary rows); P3 report expected ~21:00 (≈ 3 h past 18:00, within buffer) |

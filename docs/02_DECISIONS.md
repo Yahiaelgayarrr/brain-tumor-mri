@@ -16,7 +16,7 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-008 | Class imbalance strategy for images | accepted |
 | D-009 | Single 4-class classifier vs cascade | accepted |
 | D-010 | Backbones, baselines and training recipe | accepted |
-| D-011 | Final model, calibration and tumor threshold | accepted |
+| D-011 | Final model, calibration and tumor threshold | accepted; amended A15 (threshold rule) |
 | D-012 | Metrics and reporting | accepted |
 | D-013 | Segmentation design | accepted |
 | D-014 | Plane classifier | accepted |
@@ -316,6 +316,19 @@ difference is due to the architecture. The baseline ladder shows how much each s
   about 90% of the time; it never changes which class wins.
 - *The threshold* is a dial: we turn it towards catching every tumor, because a missed tumor is worse than a false alarm.
 **Revisit if.** The threshold makes specificity on val < 85%.
+**Amendment (2026-11-27, A15, P3 escalation): threshold rule corrected before any test evaluation.** The pre-registered
+rule ("highest t with val sensitivity ≥ 0.98") assumed argmax would fall below the target. On fold-0 val (T = 0.776;
+624 tumor / 160 no-tumor) argmax already gives sensitivity 0.9984, so the rule *raised* t to 0.969 and missed 12 tumors to
+avoid 3 false alarms, which contradicts the rule's own purpose. Corrected rule, decided on validation evidence only:
+- **Primary decision rule:** tumor if calibrated P(tumor) = 1 − P(no tumor) ≥ **0.5**, i.e. whenever tumor is the more likely
+  binary outcome. This is not tuned to the validation scores. On val: sensitivity 1.000, specificity 0.9812 (FN 0, FP 3).
+  Type = argmax over the three tumor classes.
+- **Secondary rows (labelled), from the same single `--final` predictions, with no re-evaluation:** plain 4-class argmax
+  (D-011 already required it) and the original pre-registered t = 0.969, so readers can see what the literal rule would have done.
+- **Rejected:** t_keep = 0.914 (0 val false alarms, but fitted to 784 rows and close to the bulk of tumor scores, so likely
+  to miss more on new data).
+- **General principle for the report:** a pre-registered rule is followed unless it contradicts its own stated purpose;
+  any such correction is made on validation data, before test, and disclosed.
 
 ### D-012 Metrics and reporting   (accepted)
 **Context.** Rubric Step 8 plus segmentation, calibration and leakage-aware reporting.
