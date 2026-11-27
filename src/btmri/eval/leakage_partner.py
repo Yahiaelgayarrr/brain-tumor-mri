@@ -23,7 +23,7 @@ def main() -> None:
     path = METRICS / "p3_eval_official.json"
     old = json.loads(path.read_text())["metrics"]
     new = F.eval_summary(paths, "official", F.leakage_reference())
-    rebuilt = json.loads(json.dumps(new))
+    rebuilt = json.loads(json.dumps(new), parse_constant=lambda _: None)  # the writer stores NaN ("undefined") as null
     changed = [k for k in old if k != NEW_KEY and json.dumps(old[k], sort_keys=True) != json.dumps(rebuilt.get(k), sort_keys=True)]
     if changed:
         raise SystemExit(f"sections of {path.name} would change: {changed}")
