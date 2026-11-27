@@ -41,3 +41,31 @@ def cluster_bootstrap(fn: Callable[[pd.DataFrame], float | dict[str, float]], df
         lo, hi = (np.percentile(ok, [2.5, 97.5]) if len(ok) else (np.nan, np.nan))
         out[k] = {"point": float(point[k]), "lo": float(lo), "hi": float(hi), "n_degenerate": int(n - len(ok))}
     return out["value"] if scalar else out
+
+
+def cluster_bootstrap_difference(fn: Callable[[pd.DataFrame], dict[str, float]], a: pd.DataFrame, cluster_a: str, b: pd.DataFrame,
+                                 cluster_b: str, n: int = 1000, seed: int = 42) -> dict:
+    """``fn(a) - fn(b)`` for two separate samples, with a percentile interval.
+
+    Each resample draws the clusters of ``a`` and of ``b`` independently: the two sets share no image, so there is no pairing to keep.
+    Returns {key: {"point", "lo", "hi", "n_degenerate"}}.
+    """
+    sides = []
+    for df, col in ((a, cluster_a), (b, cluster_b)):
+        if df[col].isna().any():
+            raise ValueError(f"missing values in cluster column {col!r}")
+        codes, uniques = pd.factorize(df[col])
+        sides.append((df, [np.flatnonzero(codes == i) for i in range(len(uniques))]))
+    point = {k: va - vb for (k, va), vb in zip(fn(a).items(), fn(b).values())}
+    draws = {k: np.full(n, np.nan) for k in point}
+    rng = np.random.default_rng(seed)
+    for i in range(n):
+        ra, rb = (fn(df.iloc[np.concatenate([m[j] for j in rng.integers(0, len(m), size=len(m))])]) for df, m in sides)
+        for k in point:
+            draws[k][i] = ra[k] - rb[k]
+    out = {}
+    for k, v in draws.items():
+        ok = v[~np.isnan(v)]
+        lo, hi = (np.percentile(ok, [2.5, 97.5]) if len(ok) else (np.nan, np.nan))
+        out[k] = {"point": float(point[k]), "lo": float(lo), "hi": float(hi), "n_degenerate": int(n - len(ok))}
+    return out

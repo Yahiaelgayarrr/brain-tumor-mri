@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 HEADING = "## Test-set evaluation log"
 TEST_SPLITS = ("internal_test", "official", "clean_t1", "clean_t2")
 SPLITS = ("val", *TEST_SPLITS)
-SPLIT_LABELS = {"internal_test": "internal_test (headline, D-018)", "official": "official — paper-comparable, leakage-affected",
+SPLIT_LABELS = {"internal_test": "internal_test (headline, D-018)", "official": "official — paper-comparable, leakage-affected: 56.6% near-duplicates",
                 "clean_t1": "clean_t1 (sensitivity analysis)", "clean_t2": "clean_t2 (sensitivity analysis)"}
 
 

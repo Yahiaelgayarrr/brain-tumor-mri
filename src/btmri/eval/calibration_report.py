@@ -7,6 +7,7 @@
 3. lists the threshold candidates on the T-scaled probabilities and applies the pre-registered status logic.
 
 Writes models/<run>/calibration.json always; models/<run>/threshold.json only when the status is "final". No test set is read.
+The Director's correction (A15) is applied afterwards by ``btmri.eval.apply_a15``: run it again after re-running this script.
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ from btmri.eval.metrics import ece                                  # noqa: E402
 from btmri.eval.predictions import arrays_from_frame                # noqa: E402
 from btmri.train.data import task_spec                              # noqa: E402
 from btmri.train.engine import amp_dtype, predict                   # noqa: E402
+from btmri.utils.metrics_io import json_safe                        # noqa: E402
 from btmri.utils.paths import FIGURES, METRICS, MODELS, REPORTS     # noqa: E402
 from btmri.utils.seed import set_seed                               # noqa: E402
 
@@ -179,6 +181,20 @@ def threshold_figure(res: dict) -> str:
     return _save(fig, "p3_threshold_curve.png")
 
 
+def amended_record(res: dict) -> dict | None:
+    """p3_threshold.json after A15 is not rewritten: only checked, number by number, against what is recomputed now."""
+    path = METRICS / "p3_threshold.json"
+    old = json.loads(path.read_text())["metrics"] if path.exists() else {}
+    if "director_decision" not in old:
+        return None
+    new = json.loads(json.dumps(json_safe(res)))
+    different = [k for k in new if k != "status" and old[k] != new[k]] + ([] if old["pre_registered_status"] == new["status"] else ["status"])
+    if different:
+        raise AssertionError(f"p3_threshold.json: recomputed {different} differ from the amended file; nothing written")
+    print("p3_threshold.json: amended by A15; the recomputed candidates are identical, file kept")
+    return old
+
+
 def choose(run_id: str, probs: np.ndarray, y: np.ndarray, order: list[str], temperature: float) -> dict:
     """Candidates, status, p3_threshold.json, the figure and (only if final) models/<run>/threshold.json."""
     res = C.threshold_candidates(probs, y, order, TARGET_SENSITIVITY)
@@ -186,9 +202,12 @@ def choose(run_id: str, probs: np.ndarray, y: np.ndarray, order: list[str], temp
     if res["status"] == C.STATUS_FINAL:
         th_file.write_text(json.dumps({"threshold": res["candidates"]["t_rule"]["threshold"], "temperature": temperature,
                                        "target": TARGET_SENSITIVITY}) + "\n")
-    elif th_file.exists():
+    elif th_file.exists() and not json.loads(th_file.read_text()).get("rule", "").startswith("A15"):
         raise RuntimeError(f"{th_file} exists but the status is {res['status']}; it must not be there")
     fig = threshold_figure(res)
+    amended = amended_record(res)
+    if amended is not None:
+        return amended
     out = {"model_run_id": run_id, "fold": 0, "split": "val", "temperature": temperature, **res,
            "threshold_file": f"models/{run_id}/{C.THRESHOLD_FILE}" if th_file.exists() else None}
     cr._write("p3_threshold.json", THR_REP_ID, out, [f"reports/predictions/{run_id}_val.parquet", fig],

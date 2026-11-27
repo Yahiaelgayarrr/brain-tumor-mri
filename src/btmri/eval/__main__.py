@@ -19,9 +19,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--counterfactual", action="store_true", help="A12 resolution counterfactual on the tumor images")
     ap.add_argument("--rule", choices=("argmax", "threshold"), default=None,
                     help="primary decision rule (default: threshold if models/<run>/threshold.json exists, else argmax)")
+    ap.add_argument("--tag", default=None, help="val only: write <run>_val_<tag> outputs, leaving the earlier val outputs untouched")
     a = ap.parse_args(argv)
     try:
-        path, m = run_eval(a.run_id, a.split, final=a.final, counterfactual=a.counterfactual, rule=a.rule)
+        path, m = run_eval(a.run_id, a.split, final=a.final, counterfactual=a.counterfactual, rule=a.rule, tag=a.tag)
     except GateError as e:
         print(f"REFUSED: {e}")
         return 2

@@ -5,7 +5,8 @@ which class wins. The threshold is the dial that favours catching tumors; it is 
 same number applied to unscaled probabilities would be a different operating point.
 
 Files in ``models/<run_id>/`` (read by ``btmri.eval``): ``calibration.json`` {"temperature"} and ``threshold.json``
-{"threshold", "temperature"}.
+{"threshold", "temperature"}, optionally {"rule", "secondary_rules", "t_rule"} (D-011 amendment A15: the primary threshold plus
+labelled secondary rows computed from the same predictions).
 """
 from __future__ import annotations
 
@@ -144,3 +145,24 @@ def load_calibration(model_dir: str | Path) -> tuple[float | None, float | None]
     if temperature is None or abs(float(rec["temperature"]) - temperature) > 1e-9:
         raise ValueError(f"{th_file}: threshold was chosen at T={rec['temperature']} but {CALIBRATION_FILE} gives T={temperature}")
     return temperature, float(rec["threshold"])
+
+
+def load_rule_set(model_dir: str | Path) -> dict:
+    """Labels and extra thresholds of the decision rules saved with a model.
+
+    Returns {"labels": {rule: label}, "extra_thresholds": {rule: t}}. Without a threshold file only argmax exists. A secondary
+    rule named "t_rule ..." needs its exact number in the file: the rounded value in its label is not the operating point.
+    """
+    path = Path(model_dir) / THRESHOLD_FILE
+    labels, extra = {"argmax": "plain argmax"}, {}
+    if path.exists():
+        rec = json.loads(path.read_text())
+        labels["threshold"] = f"primary: {rec['rule']}" if rec.get("rule") else f"threshold t = {rec['threshold']}"
+        for name in rec.get("secondary_rules", []):
+            if name.startswith("t_rule"):
+                if "t_rule" not in rec:
+                    raise ValueError(f"{path}: secondary rule {name!r} is listed but the exact 't_rule' value is missing")
+                labels["t_rule"], extra["t_rule"] = name, float(rec["t_rule"])
+            elif name != "argmax":
+                raise ValueError(f"{path}: unknown secondary rule {name!r}")
+    return {"labels": labels, "extra_thresholds": extra}

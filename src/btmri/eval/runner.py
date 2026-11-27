@@ -23,7 +23,7 @@ from btmri.data.transforms import build_transform
 from btmri.eval import counterfactual as cfx
 from btmri.eval import gate
 from btmri.eval.bootstrap import cluster_bootstrap
-from btmri.eval.calibration import apply_temperature, load_calibration
+from btmri.eval.calibration import apply_temperature, load_calibration, load_rule_set
 from btmri.eval.metrics import classification_panel, decide_argmax, decide_threshold, ece
 from btmri.eval.predictions import arrays_from_frame, predictions_frame, sample_info
 from btmri.models import baselines, build_model
@@ -37,6 +37,8 @@ from btmri.utils.seed import set_seed
 CLUSTER_COL = {"val": "split_group", "internal_test": "split_group", "official": "split_group_all",
                "clean_t1": "split_group_all", "clean_t2": "split_group_all"}          # D-018 A9/A14
 PROCESSED = "data/processed"
+SMALL_N_CLASS = 30        # a per-class CI over fewer true images is marked "wide (small n)"
+SPARSE_N_BIN = 10         # an original-scale bin (or class within it) with fewer images is marked "sparse"
 
 
 # ------------------------------------------------------------------ real data sources (tests inject fakes)
@@ -112,25 +114,32 @@ def _headline_fn(order: list[str], precision_per_class: bool = False) -> Callabl
     return fn
 
 
+def _scale_bin(sub: pd.DataFrame, order: list[str]) -> dict:
+    """Accuracy and per-class recall of one original-scale bin, with the sparse flags."""
+    per_class = {}
+    for i, c in enumerate(order):
+        mine = sub[sub["true_idx"] == i]
+        per_class[c] = {"n": int(len(mine)), "recall": float((mine["_pred"] == i).mean()) if len(mine) else None,
+                        "sparse": len(mine) < SPARSE_N_BIN}
+    return {"n": int(len(sub)), "accuracy": float((sub["true_idx"] == sub["_pred"]).mean()), "sparse": len(sub) < SPARSE_N_BIN,
+            "per_class": per_class}
+
+
 def evaluate_rule(df: pd.DataFrame, pred: np.ndarray, order: list[str], cluster_col: str, task: str, n_boot: int, seed: int) -> dict:
     """Overall panel + cluster-bootstrap CIs, and (tumor task) the per-plane and per-original-scale-bin breakdowns."""
     d = df.assign(_pred=pred)
-    fn, prob_cols = _headline_fn(order, precision_per_class=task == "plane"), [f"prob_{c}" for c in order]
+    fn, prob_cols = _headline_fn(order, precision_per_class=True), [f"prob_{c}" for c in order]
 
     def block(sub: pd.DataFrame) -> dict:
-        return {"n": int(len(sub)), "n_clusters": int(sub[cluster_col].nunique()),
-                "panel": classification_panel(sub["true_idx"], sub[prob_cols], sub["_pred"], order),
+        panel = classification_panel(sub["true_idx"], sub[prob_cols], sub["_pred"], order)
+        return {"n": int(len(sub)), "n_clusters": int(sub[cluster_col].nunique()), "panel": panel,
+                "small_n_classes": [c for c in order if panel["per_class"][c]["support"] < SMALL_N_CLASS],
                 "ci95": cluster_bootstrap(fn, sub, cluster_col, n_boot, seed)}
 
     out = {"overall": block(d)}
     if task == "tumor4":
         out["per_plane"] = {str(p): block(sub) for p, sub in d.groupby("plane")}
-        out["per_scale_bin"] = {
-            str(b): {"n": int(len(sub)), "accuracy": float((sub["true_idx"] == sub["_pred"]).mean()),
-                     "per_class": {c: {"n": int((sub["true_idx"] == i).sum()),
-                                       "recall": float((sub.loc[sub["true_idx"] == i, "_pred"] == i).mean()) if (sub["true_idx"] == i).any() else None}
-                                   for i, c in enumerate(order)}}
-            for b, sub in d.groupby("orig_side_bin")}
+        out["per_scale_bin"] = {str(b): _scale_bin(sub, order) for b, sub in d.groupby("orig_side_bin")}
     return out
 
 
@@ -188,17 +197,20 @@ def _counterfactual(env: EvalEnv, model, df: pd.DataFrame, order: list[str], clu
     if cfg["data"]["image_variant"] != "zeroed":
         raise ValueError("the counterfactual renders zeroed images; the model was trained on another variant")
     no_idx = order.index("no")
-    decide = (lambda p: decide_threshold(p, threshold, no_idx)) if rule == "threshold" else decide_argmax
+    deciders = {"argmax": decide_argmax}
+    if rule == "threshold":
+        deciders["threshold"] = lambda p: decide_threshold(p, threshold, no_idx)
+    decide, others = deciders[rule], [r for r in deciders if r != rule]
     target, variants = cfx.settings()
     tum = df[df["true_idx"] != no_idx]
     names = tum["image_id"].tolist()
     orig_probs = tum[[f"prob_{c}" for c in order]].to_numpy()
-    orig_is_no = decide(orig_probs) == no_idx
     out = {"rule": rule, "target_side_px": target, "temperature": temperature or 1.0, "threshold": threshold if rule == "threshold" else None,
            "definitions": {"flip_rate": "share of images predicted tumor on the original that are predicted no tumor on the counterfactual",
                            "delta_p_no": "mean of P_cf(no) - P_orig(no)", "primary": "non_identity",
                            "identity": "padded crop already <= target side, image unchanged"},
-           "bootstrap": {"cluster_col": cluster_col, "n_resamples": n_boot, "seed": seed}, "variants": {}}
+           "bootstrap": {"cluster_col": cluster_col, "n_resamples": n_boot, "seed": seed}, "variants": {},
+           "other_rules": {r: {"variants": {}} for r in others}}
     df = df.copy()
     for name, quality in variants.items():
         ds = env.make_counterfactual_dataset(names, target, quality, final)
@@ -206,12 +218,19 @@ def _counterfactual(env: EvalEnv, model, df: pd.DataFrame, order: list[str], clu
         assert got == names, "counterfactual order changed"
         probs = apply_temperature(logits, temperature)
         cf_pred = decide(probs)
-        d = pd.DataFrame({"class_code": tum["true_label"].to_numpy(), "identity": identity.astype(bool), "orig_is_no": orig_is_no,
-                          "cf_is_no": cf_pred == no_idx, "p_no_orig": orig_probs[:, no_idx], "p_no_cf": probs[:, no_idx],
-                          cluster_col: tum[cluster_col].to_numpy()})
-        if "orig_side_bin" in tum:
-            d["scale_bin"] = tum["orig_side_bin"].astype(str).to_numpy()
-        out["variants"][name] = {"jpeg_quality": quality, **cfx.summarize(d, cluster_col, n_boot, seed)}
+
+        def summary(fn: Callable) -> dict:
+            d = pd.DataFrame({"class_code": tum["true_label"].to_numpy(), "identity": identity.astype(bool),
+                              "orig_is_no": fn(orig_probs) == no_idx, "cf_is_no": fn(probs) == no_idx,
+                              "p_no_orig": orig_probs[:, no_idx], "p_no_cf": probs[:, no_idx], cluster_col: tum[cluster_col].to_numpy()})
+            if "orig_side_bin" in tum:
+                d["scale_bin"] = tum["orig_side_bin"].astype(str).to_numpy()
+            return {"jpeg_quality": quality, **cfx.summarize(d, cluster_col, n_boot, seed)}
+
+        out["variants"][name] = summary(decide)
+        for r in others:
+            out["other_rules"][r]["variants"][name] = summary(deciders[r])
+            df.loc[tum.index, f"cf_{name}_pred_{r}"] = [order[i] for i in deciders[r](probs)]
         for i, c in enumerate(order):
             df.loc[tum.index, f"cf_{name}_logit_{c}"] = logits[:, i]
         df.loc[tum.index, f"cf_{name}_prob_no"] = probs[:, no_idx]
@@ -254,9 +273,11 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
     y, logits, probs = arrays_from_frame(df, order)
 
     preds = {"argmax": decide_argmax(probs)}
-    if threshold is not None:
-        preds["threshold"] = decide_threshold(probs, threshold, order.index("no"))
-        df["pred_threshold"] = [order[i] for i in preds["threshold"]]
+    rule_set = {"labels": {"argmax": "plain argmax"}, "extra_thresholds": {}} if threshold is None else load_rule_set(env.models_dir / run_id)
+    thresholds = {} if threshold is None else {"threshold": threshold, **rule_set["extra_thresholds"]}
+    for name, t in thresholds.items():
+        preds[name] = decide_threshold(probs, t, order.index("no"))
+        df[f"pred_{name}"] = [order[i] for i in preds[name]]
 
     ece_raw, bins_raw = ece(apply_temperature(logits), y)
     ece_t, bins_t = ece(probs, y) if temperature else (None, None)
@@ -264,10 +285,17 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
                "fold": fold, "split": split, "split_label": gate.SPLIT_LABELS.get(split, f"dev fold-{fold} validation"),
                "cluster_col": cluster_col, "n_listed": n_listed, "n": int(len(df)), "n_excluded_removed": n_removed,
                "n_excluded_flagged_kept": n_flagged, "n_plane_noisy_dropped": n_noisy, "temperature": temperature, "threshold": threshold,
-               "primary_rule": rule, "bootstrap": {"n_resamples": n_boot, "seed": seed, "level": 0.95},
+               "primary_rule": rule, "rule_labels": rule_set["labels"], "rule_thresholds": thresholds,
+               "bootstrap": {"n_resamples": n_boot, "seed": seed, "level": 0.95},
                "rules": {r: evaluate_rule(df, p, order, cluster_col, spec.name, n_boot, seed) for r, p in preds.items()},
                "ece": {"n_bins": len(bins_raw), "uncalibrated": ece_raw, "uncalibrated_bins": bins_raw,
                        "temperature_scaled": ece_t, "temperature_scaled_bins": bins_t}}
+    if spec.name == "tumor4":
+        metrics["ece"]["per_plane"] = {
+            str(p): {"n": int(len(sub)),
+                     "uncalibrated": ece(apply_temperature(sub[[f"logit_{c}" for c in order]].to_numpy(np.float32)), sub["true_idx"])[0],
+                     "temperature_scaled": ece(sub[[f"prob_{c}" for c in order]].to_numpy(float), sub["true_idx"])[0] if temperature else None}
+            for p, sub in df.groupby("plane")}
     if spec.name == "plane":
         assert len(noisy_rows) == n_noisy, "the plane dataset must drop exactly the noisy-label rows"
         metrics["plane"] = {**plane_blocks(df, preds["argmax"], order, cluster_col, n_boot, seed),
@@ -275,8 +303,9 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
                                             "images": _noisy_predictions(env, model, noisy_rows, order, cfg, final, device, dtype)}}
     metrics["red_flag_accuracy_ge_99"] = spec.name == "tumor4" and any(
         m["overall"]["panel"]["accuracy"] >= 0.99 for m in metrics["rules"].values())
-    if split == "val" and pred_path.exists():     # the training run (or an earlier eval) wrote this: it must be reproduced
-        old = pd.read_parquet(pred_path)
+    saved_val = env.predictions_dir / f"{run_id}_val.parquet"
+    if split == "val" and saved_val.exists():     # the training run (or an earlier eval) wrote this: it must be reproduced
+        old = pd.read_parquet(saved_val)
         same = old["image_id"].tolist() == names
         metrics["reproduces_saved_val"] = {"same_rows": same, "max_abs_logit_diff": float(
             np.abs(old[[f"logit_{c}" for c in order]].to_numpy(float) - logits).max()) if same else None}
@@ -296,16 +325,21 @@ def _log_row(run_id: str, split: str, cfg: dict, metrics: dict, json_path: Path)
     b = panel.get("binary_tumor")
     sens_spec = f"{b['sensitivity']:.4f} / {b['specificity']:.4f}" if b else "—"
     git_hash, dirty = git_state()
-    reason = (f"final evaluation (--final); n={metrics['n']}; git {git_hash}{'+dirty' if dirty else ''}; rule {metrics['primary_rule']}: "
+    rule = metrics["primary_rule"]
+    if rule == "threshold":
+        rule += f" (t = {metrics['rule_thresholds'][rule]:g})"
+    reason = (f"final evaluation (--final); n={metrics['n']}; git {git_hash}{'+dirty' if dirty else ''}; rule {rule}: "
               f"macro-F1 {panel['macro_f1']:.4f}, bal-acc {panel['balanced_accuracy']:.4f}, tumor sens/spec {sens_spec}")
     return gate.make_row(gate.now(), run_id, f"{cfg['model']['name']} ({metrics['task']}), trained on dev folds != {metrics['fold']}",
                          gate.SPLIT_LABELS[split], reason, f"`{_rel(json_path)}`", "first evaluation (gate)")
 
 
 def run_eval(run_id: str, split: str, *, final: bool = False, counterfactual: bool = False, rule: str | None = None,
-             n_boot: int = 1000, env: EvalEnv | None = None) -> tuple[Path, dict]:
+             n_boot: int = 1000, env: EvalEnv | None = None, tag: str | None = None) -> tuple[Path, dict]:
     """Evaluate ``models/<run_id>`` (torch checkpoint or scikit-learn baseline) on ``split``; returns (metrics JSON path, metrics). Raises ``gate.GateError`` when refused."""
     gate.check_request(split, final)                                   # lock 1, before anything is opened
+    if tag and split != "val":
+        raise gate.GateError("--tag is for validation dry runs only: a test set has one fixed output name per model")
     env = env or EvalEnv()
     model_dir = env.models_dir / run_id
     if not (model_dir / "config.yaml").is_file():
@@ -327,7 +361,7 @@ def run_eval(run_id: str, split: str, *, final: bool = False, counterfactual: bo
     set_seed(int(cfg["seed"]))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model, ckpt_sha = _load_model(model_dir, cfg, len(spec.order), device)   # everything that can fail early fails before the claim
-    suffix = f"{run_id}_{split}"
+    suffix = f"{run_id}_{split}" + (f"_{tag}" if tag else "")
     json_path, pred_path = env.metrics_dir / f"{suffix}.json", env.predictions_dir / f"{suffix}.parquet"
 
     ticket = None

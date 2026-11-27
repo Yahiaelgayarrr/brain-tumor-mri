@@ -207,3 +207,44 @@ def test_plane_model_has_no_tumor_block_and_no_sens_spec(env):
     noisy = m["plane"]["label_noisy"]["images"]
     assert [x["image_id"] for x in noisy] == ["dummy_01", "dummy_02"]
     assert not set(pd.read_parquet(env.predictions_dir / "dummy-plane_official.parquet")["image_id"]) & {"dummy_01", "dummy_02"}
+
+
+A15_FILE = ('{"temperature": 1.3, "threshold": 0.5, "rule": "A15: tumor if P(tumor) >= 0.5", '
+            '"secondary_rules": ["argmax", "t_rule 0.969 (pre-registered)"], "t_rule": 0.8}')
+
+
+def test_a15_three_labelled_rules_from_one_run(env):
+    model_dir = env.models_dir / "dummy-run"
+    (model_dir / "calibration.json").write_text('{"temperature": 1.3}')
+    (model_dir / "threshold.json").write_text(A15_FILE)
+    _, m = run_eval("dummy-run", "official", final=True, env=env, n_boot=20)
+    assert m["primary_rule"] == "threshold" and set(m["rules"]) == {"argmax", "threshold", "t_rule"}
+    assert m["rule_thresholds"] == {"threshold": 0.5, "t_rule": 0.8} and m["rule_labels"]["t_rule"] == "t_rule 0.969 (pre-registered)"
+    df = pd.read_parquet(env.predictions_dir / "dummy-run_official.parquet")
+    for name, t in m["rule_thresholds"].items():
+        assert ((df[f"pred_{name}"] != "no") == (1 - df["prob_no"] >= t)).all()
+    overall = m["rules"]["t_rule"]["overall"]
+    assert overall["small_n_classes"] == ORDER                      # 4 images per class, all below 30
+    assert {"precision_gl", "recall_no", "f1_pi"} <= set(overall["ci95"])
+    assert all(v["sparse"] for v in m["rules"]["argmax"]["per_scale_bin"]["Q2"]["per_class"].values())
+    assert set(m["ece"]["per_plane"]) == {"ax", "co"}
+    row = _rows(env.experiments_md)[0]
+    assert "rule threshold (t = 0.5)" in row and "paper-comparable, leakage-affected: 56.6% near-duplicates" in row
+    assert gate.logged_pairs(env.experiments_md)[-1] == ("dummy-run", "official")
+    assert len(_rows(env.experiments_md)) == 1                      # three rules, one evaluation, one row
+
+
+def test_tag_is_refused_on_a_test_split(env):
+    before = env.experiments_md.read_text()
+    with pytest.raises(gate.GateError, match="--tag"):
+        run_eval("dummy-run", "official", final=True, env=env, tag="again")
+    assert env.experiments_md.read_text() == before
+
+
+def test_tagged_val_run_leaves_the_untagged_outputs_alone(env):
+    env.load_rows = lambda split, fold, final: fake_rows("internal_test", fold, True)
+    path, _ = run_eval("dummy-run", "val", env=env, n_boot=20)
+    saved = path.read_text()
+    tagged, m = run_eval("dummy-run", "val", env=env, n_boot=20, tag="a15")
+    assert tagged.name == "dummy-run_val_a15.json" and path.read_text() == saved
+    assert m["reproduces_saved_val"] == {"same_rows": True, "max_abs_logit_diff": 0.0}
