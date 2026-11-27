@@ -516,3 +516,27 @@ plane accuracy is exempt from the >= 99% rule (CLAUDE.md L8); per-class checks a
 - `reports/figures/p3_threshold_curve.png` — *Caption:* tumor sensitivity and specificity against the threshold on calibrated P(tumor), fold-0 val, with the t_rule, t_keep and 0.5 candidates and the plain-argmax operating point (dotted lines); right panel zoomed. Status of the rule: ESCALATE (Sub-Director → Director).
 - `reports/figures/p3_plane_cm_val.png` — *Caption:* plane classifier confusion matrix on fold-0 val as counts and as shares of each true plane (n = 783, accuracy 0.9974).
 <!-- p3-5:end -->
+
+## 2026-11-27 — P3.6 Final evaluation (`--final`, once per model × set), baselines, A12 shortcut checks
+
+**Decisions:** D-004/A12, D-009, D-011 (amended A15), D-012 (+A12), D-014, D-017, D-018 (+A9, A14), D-019. CLAUDE.md L1–L8.
+
+### Director decision A15 (quoted verbatim from the task; also in `reports/metrics/p3_threshold.json` → metrics.director_decision)
+> "Option A ACCEPTED. D-011 amended: primary decision rule = tumor if calibrated P(tumor) = 1 − P(no tumor) ≥ 0.5; type = argmax over the three tumor classes. Secondary labelled rows from the same single --final predictions (no re-evaluation): plain 4-class argmax and the pre-registered t = 0.969. t_keep rejected (fitted to val). In the report, state openly that the pre-registered rule contradicted its own purpose on val and was corrected on val evidence before any test access."
+
+A15 is already in `docs/02_DECISIONS.md` (commit f84ebee). Applied by `btmri.eval.apply_a15` (P3-REP-013): `models/P3-CLS-006/threshold.json` written (threshold 0.5, T, rule text, secondary rules; plus the exact pre-registered value `t_rule` = 0.968970169241228, because the rounded 0.969 is not the same operating point), `p3_threshold.json` status "final (A15)", val sensitivity 1.0000 / specificity 0.9812 at 0.5 (`p3_threshold.json` → metrics.val_at_chosen_threshold).
+
+### Pre-flight (no test row, image or label read) — `reports/metrics/p3_preflight.json`
+| check | result |
+|---|---|
+| a) A15 dry run on fold-0 val (`btmri.eval --split val --counterfactual --tag a15`, clean tree bb8e9ba) | primary rule sensitivity 1.0, specificity 0.98125 (FN 0, FP 3) = `p3_threshold.json`; saved val logits reproduced (max diff 0.0) |
+| a) argmax against `P3-CLS-006_val.json` | per-image argmax predictions identical; the whole saved panel is identical on the dry run's logits at T = 1 (70 numbers); uncalibrated ECE identical |
+| a) one expected difference | the saved val JSON was written before calibration existed (T = 1). With T-scaled probabilities the one-vs-rest ROC-AUC of gl/me/pi and its macro mean move in the 4th decimal (values in `p3_preflight.json`), and ECE is the calibrated one. Temperature scaling cannot change an argmax but does change the ranking across images. Judged expected, not a failed check; flagged in the SUMMARY |
+| b) checkpoint sha256 | P3-CLS-006, P3-PLN-002 and the five baselines equal the values recorded at their val evaluation |
+| c) test-set log | 0 rows for any P3 model. The table was not empty: it holds 36 rows of the P1/P2 shortcut-audit probes (official), so "0 rows" is read as "no row for a model of this task" |
+| c) pytest | 360 passed, 1 skipped (the headline-table test, which has no table yet) |
+| c) commits | code committed before any run: bb8e9ba, cfee103 |
+
+Before the first `--final` call, all 18 evaluations and every report step were rehearsed on fold-0 **validation** rows standing in for the test sets, with a temporary log (`btmri.eval.rehearsal`, outputs in git-ignored `logs/rehearsal/`).
+
+Note for the report: the official test had been scored earlier by the P1/P2 shortcut-audit probes (logged above), among them a scale-only probe and an 8×8 probe fitted on all dev; the P3 baselines are different fits (fold-0 train). No P3 model had touched any test set.

@@ -1,9 +1,9 @@
 {
-  "run_id": "P3-REP-010",
+  "run_id": "P3-REP-013",
   "phase": 3,
   "task": "REP",
-  "timestamp": "2026-11-26T20:56:35+02:00",
-  "git_hash": "2aeb4f6",
+  "timestamp": "2026-11-27T17:11:04+02:00",
+  "git_hash": "bb8e9ba",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -14,7 +14,9 @@
     "run_id_model": "P3-CLS-006",
     "fold": 0,
     "target_sensitivity": 0.98,
-    "min_specificity": 0.85
+    "min_specificity": 0.85,
+    "amendment": "A15",
+    "primary_threshold": 0.5
   },
   "seed": 42,
   "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
@@ -84,7 +86,7 @@
         "balanced_accuracy": 0.9650998636660821
       }
     },
-    "status": "ESCALATE (Sub-Director → Director)",
+    "status": "final (A15)",
     "status_reasons": [
       "sensitivity at t_rule 0.9808 < sensitivity of argmax 0.9984"
     ],
@@ -4010,7 +4012,26 @@
         "specificity": 1.0
       }
     ],
-    "threshold_file": null
+    "threshold_file": "models/P3-CLS-006/threshold.json",
+    "pre_registered_status": "ESCALATE (Sub-Director → Director)",
+    "chosen_rule": "A15: tumor if calibrated P(tumor) >= 0.5, type = argmax(gl, me, pi)",
+    "chosen_threshold": 0.5,
+    "secondary_rules": [
+      "argmax",
+      "t_rule 0.969 (pre-registered)"
+    ],
+    "val_at_chosen_threshold": {
+      "sensitivity": 1.0,
+      "specificity": 0.98125,
+      "tp": 624,
+      "fn": 0,
+      "fp": 3,
+      "tn": 157
+    },
+    "director_decision": {
+      "id": "A15",
+      "quote": "Option A ACCEPTED. D-011 amended: primary decision rule = tumor if calibrated P(tumor) = 1 − P(no tumor) ≥ 0.5; type = argmax over the three tumor classes. Secondary labelled rows from the same single --final predictions (no re-evaluation): plain 4-class argmax and the pre-registered t = 0.969. t_keep rejected (fitted to val). In the report, state openly that the pre-registered rule contradicted its own purpose on val and was corrected on val evidence before any test access."
+    }
   },
   "artifacts": [
     "reports/metrics/p3_threshold.json",
@@ -4023,5 +4044,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "9328bdb5f45989a9646248eba8be7da87c6c56c587c88e91beae8ab502a75703"
+  "code_hash": "46915d64251e13a447d0d2f301ac1af4a3a9adff9d580102c5843b9e60b00f41"
 }

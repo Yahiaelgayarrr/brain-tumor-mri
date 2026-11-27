@@ -1,0 +1,111 @@
+{
+  "run_id": "P3-REP-014",
+  "phase": 3,
+  "task": "REP",
+  "timestamp": "2026-11-27T17:12:17+02:00",
+  "git_hash": "cfee103",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "report": "preflight"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "dry_run": {
+      "json": "reports/metrics/P3-CLS-006_val_a15.json",
+      "git_hash": "bb8e9ba",
+      "git_dirty": false,
+      "primary_val": {
+        "sensitivity": 1.0,
+        "specificity": 0.98125,
+        "fn": 0,
+        "fp": 3
+      },
+      "primary_equals_p3_threshold": true,
+      "argmax_predictions_identical": true,
+      "argmax_panel_at_T1_identical": true,
+      "argmax_numbers_compared": 70,
+      "uncalibrated_ece_identical": true,
+      "probability_ranking_metrics_saved_T1_vs_calibrated": {
+        "macro_roc_auc_ovr": [
+          0.9963193743839363,
+          0.9963503378114978
+        ],
+        "roc_auc_ovr_gl": [
+          0.9978804347826087,
+          0.9980072463768116
+        ],
+        "roc_auc_ovr_me": [
+          0.9906053671728728,
+          0.9905554399833576
+        ],
+        "roc_auc_ovr_pi": [
+          0.9968217436571867,
+          0.9968687129627455
+        ]
+      },
+      "reproduces_saved_val": {
+        "same_rows": true,
+        "max_abs_logit_diff": 0.0
+      }
+    },
+    "checkpoints": {
+      "P3-BAS-001": {
+        "sha256": "a4a24f1115186da46bb45475ff939cfe9626c298672654e428e46e6b28d20a69",
+        "recorded_in": "reports/metrics/P3-BAS-001_val.json",
+        "equal": true
+      },
+      "P3-BAS-003": {
+        "sha256": "d835061e4fee90ceaea363ab4a0bb8dd553620a9dd010e6660ecc4aaed06d965",
+        "recorded_in": "reports/metrics/P3-BAS-003_val.json",
+        "equal": true
+      },
+      "P3-BAS-005": {
+        "sha256": "026bcab439927d5a3f5009616fccb0213768f67d887a4c94b6715f594e4aecc0",
+        "recorded_in": "reports/metrics/P3-BAS-005_val.json",
+        "equal": true
+      },
+      "P3-BAS-006": {
+        "sha256": "363eecf8654bd0655694880d38b92ce0a6c32a1979aa77b3de7cce7b096d9349",
+        "recorded_in": "reports/metrics/P3-BAS-006_val.json",
+        "equal": true
+      },
+      "P3-BAS-007": {
+        "sha256": "2de8c64c21c315b7cbf4892ebab133ff1fadf0e1057f5bba3f5794fe1e810daf",
+        "recorded_in": "reports/metrics/P3-BAS-007_val.json",
+        "equal": true
+      },
+      "P3-CLS-006": {
+        "sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "recorded_in": "reports/metrics/P3-CLS-006_val.json",
+        "equal": true
+      },
+      "P3-PLN-002": {
+        "sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "recorded_in": "reports/metrics/P3-PLN-002_val.json",
+        "equal": true
+      }
+    },
+    "test_set_log": {
+      "rows_for_the_models_of_this_task": 0,
+      "rows_for_any_p3_model": 0,
+      "rows_of_p1_p2_audit_probes": 36
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p3_preflight.json",
+    "reports/metrics/P3-CLS-006_val_a15.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "c35f5653f214f13ecaac323670fdaa0902409e0e12185552d32d190870b65633"
+}
