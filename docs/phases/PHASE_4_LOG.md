@@ -621,3 +621,5 @@ Descriptive only; the class cells of groups (b) and (c) are small.
 <!-- p4-6:end -->
 
 **2026-11-28 06:39 — P4.6-fix1 (docs only).** `docs/DEFENSE.md` Part B Q6 rewritten to match amendment A15 (D-011); numbers from `p3_threshold.json` and `p3_eval_internal_test.json`; no inference, no `--final`, no tag.
+
+P4 accepted by Director 2026-11-28 ~07:00 (written ACCEPT received)
