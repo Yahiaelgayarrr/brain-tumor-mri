@@ -91,6 +91,13 @@ def val_binary_ge_limit() -> list[dict]:
             if accuracy >= L8_LIMIT:
                 out.append({"run_id": f"P4-SEG-{number:03d}", "row": label, "n": n, "tumor_empty": empty, "no_tumor_fp": fp,
                             "accuracy": accuracy, "json": str(path.relative_to(REPO_ROOT))})
+    # the chosen min_area was applied to the val masks after that run's JSON was written
+    chosen = metrics("p4_postprocess")["at_chosen"]
+    n = chosen["n_tumor"] + chosen["n_no_tumor"]
+    accuracy = (n - chosen["n_tumor_empty"] - chosen["n_fp"]) / n
+    if accuracy >= L8_LIMIT:
+        out.append({"run_id": RUN, "row": f"min_area {chosen['min_area']}", "n": n, "tumor_empty": chosen["n_tumor_empty"],
+                    "no_tumor_fp": chosen["n_fp"], "accuracy": accuracy, "json": "reports/metrics/p4_postprocess.json"})
     return out
 
 
