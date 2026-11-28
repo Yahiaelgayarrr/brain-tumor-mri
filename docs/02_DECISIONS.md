@@ -501,7 +501,8 @@ Evidence: `reports/metrics/p1_duplicates_near.json`, `p1_duplicates_exact.json`,
 7. **Segmentation and plane classifier** use the same dev/internal-test split, matched by basename.
 8. **The leakage finding is a headline result** of the project (report, slides, defense), with a random (not boundary-selected)
    sample grid of matched pairs as evidence.
-**Consequences.** The fold-0 model trains on ≈ 3,200 images (64% of official train); the training-size learning curve (P3)
+**Consequences.** The fold-0 model trains on ≈ 3,200 images (P3 actual: 3,136 = 64% of the 4,899-image usable train pool,
+62.7% of the 5,000 official train); the training-size learning curve (P3)
 shows what that costs. The internal test shares BRISC's sources, so it is "leakage-reduced", not external; the shortcut-probe
 results apply to it. Headline numbers will be lower than the paper's. Charter §2, §8, §9, CLAUDE.md L1/L2/L5 and the plan's
 P2/P3 criteria are updated (amendment A8).
@@ -511,6 +512,12 @@ neighbouring slice crosses over, and never touch them until the end — that is 
 test, clearly labelled, so our numbers can be compared with the paper's.
 **Revisit if.** Split groups chain (largest > 2% of train), any internal-test class has < 150 images, or the dev/internal-test
 class shares differ by > 2 pp.
+**Outcome note (2026-11-28, A16, P3).** Headline internal-test macro-F1 0.9712 [0.9582, 0.9831] vs official 0.9702 (Δ −0.0011,
+CI spans 0). The official score is *not* higher overall, which agrees with arXiv 2610.00421 (deduplication barely moves the
+score). A post-hoc, exploratory split of official tumor images by where their near-copy lives shows memorization where it
+can act: accuracy 1.000 (n = 372) when the copy was among the model's training images vs 0.952 [0.924, 0.977] with no copy.
+The split was defined after the overall score was known and is reported as exploratory, not as a pre-registered test.
+Any later model (e.g. a P8 retrain on the full dev pool) is reported as an ablation; the headline model stays P3-CLS-006.
 **Amendment (2026-11-25, A9).**
 - Bootstrap CIs on internal-test and dev resample **split groups**, not single images (cluster bootstrap), because duplicates
   inside a set are not independent. The official test and clean sets use `split_group_all` (the all-6,000 split-group

@@ -15,8 +15,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P0 | Nov 24 PM | Accepted ✅ |
 | P1 | Nov 24 evening – Nov 25 00:05 | Accepted ✅ (tag p1, 8002e15) |
 | P2 | Nov 25 | Accepted ✅ (090487e) |
-| P3 | Nov 26 – Nov 27 18:00 | In progress |
-| P4 | Nov 28 – 29 | Not started |
+| P3 | Nov 26 – Nov 27 18:08 | Accepted ✅ (1093eef) |
+| P4 | Nov 28 – Nov 29 12:00 | Brief issued |
 | P5 | Nov 29 | Not started |
 | P6 | Nov 30 | Not started |
 | P7 | Nov 30 – Dec 1 | Not started |
@@ -61,6 +61,14 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   (229 / 261 / 289 / 200); clean-t1 424 (185/25/80/134); clean-t2 294 (146/23/20/105); A12 criterion PASS (0.529/0.549 binary);
   residual scale-only probe 0.781/0.804; zeroing d = 10; Downscale p 0.4; outliers ≥ 2 methods 6.96% (IForest 2.0%), accepted as
   justified; annotation agreement on 29 identical images Dice 0.978 (useful upper reference for P4).
+- **P3 results (accepted 2026-11-28):** final classifier P3-CLS-006 = ResNet50, fold 0, imbalance none, aug + Downscale p 0.4,
+  lr 2e-4, wd 1e-2, dropout 0.3, ls 0.05; T = 0.776; rule P(tumor) ≥ 0.5 (A15). Internal-test macro-F1 0.9712 [0.9582, 0.9831],
+  bal. acc 0.9714, acc 0.9704, tumor sens 0.9974, spec 0.9950, ECE 0.0422 → 0.0205. Official 0.9702 (Δ −0.0011); official
+  by copy location: seen copy 1.000 (n 372) vs no copy 0.952. Clean-t1 0.928, clean-t2 0.900 (tiny me/pi). Counterfactual 0
+  flips / 731, ΔP +0.0005. Ladder (internal): majority 0.114, scale-only 0.529, thumb8 0.857, LR32 0.780, small CNN 0.916,
+  R50 0.971. CV 0.9728 ± 0.0077. Size curve still rising (0.868/0.931/0.945/0.964). Plane P3-PLN-002 (B0) internal 0.9990.
+  Meningioma weakest (F1 0.948). Derived binary ≥ 99% → likely partly source confound (thumb8 binary high) — framed as
+  dataset-bound, not clinical. Checkpoint ≈ 94 MB.
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -111,11 +119,17 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   T = 0.776, ECE 0.0327 → 0.0112; val counterfactual flip 0/594, ΔP(no tumor) +0.0012 (no reliance on resolution on val);
   plane val acc 0.9974; final models P3-CLS-006, P3-PLN-002.
 
+- **A16** (2026-11-28 ~02:45, P3 review): CLAUDE.md L8 scope (stop = 4-class internal ≥ 99%; others incl. binary and Dice ≥ 0.95
+  → leakage paragraph) + L9 one Builder session; D-018 wording 64% of 4,899 pool + outcome note (partner-location split =
+  post-hoc exploratory; headline model fixed as P3-CLS-006). PHASE_4_BRIEF + Sub-Director prompt issued.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
 - Process: P1 tag/acceptance was recorded by the Builder before Director review (ratified); rule added to CLAUDE.md §9.
 - 06_RUBRIC_MAP step-8 wording for D-018 test names — check done in P1.7, verify in P2 report.
+- Duplicate P3.5 launch origin unconfirmed (likely a second Claude Code session) → L9 rule.
+- Hosting candidates for the 94 MB checkpoint: GitHub Release asset or Hugging Face Hub model repo (user has an HF account) — P6.
 - Model hosting (Git LFS vs release) — decide P6. Repo visibility (private → public?) — decide P7.
 - Final model size vs GitHub's 100 MB limit.
 - Kaggle token format: if Kaggle issues a token string instead of `kaggle.json`, P1 task 1 handles it (user installs; Builder never reads it).
@@ -127,6 +141,6 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User applies docs_A13.zip, pastes the Director ACCEPT for P2 to the Builder (tag p2).
-2. Phase 3 Sub-Director chat (Opus 5.5, high) → P3 short report by Nov 27 18:00 (aim Nov 26 night).
-3. Director writes PHASE_4_BRIEF (segmentation, D-013, D-018 rows, BRISC-comparable mIoU, Dice 0.978 annotation reference) after P3 review.
+1. User applies docs_A16.zip, pastes Director ACCEPT for P3 to the Builder (tag p3).
+2. Phase 4 Sub-Director chat (Opus 5.5, high) → P4 short report by Nov 29 12:00 (aim Nov 28 night).
+3. Director writes PHASE_5_BRIEF (location logic D-015 + Grad-CAM eval D-016, incl. no-tumor images per P3 recommendation) after P4 review.

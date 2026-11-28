@@ -116,8 +116,12 @@ docs/, docs/phases/ documentation
 - **L6 Augmentation.** Train only. Geometric transforms applied identically to image and mask (albumentations `image=..., mask=...`).
   No vertical flips. No augmentation on val/test.
 - **L7 Same splits for baselines.** Baselines and shortcut probes use the same folds and test sets as the main models.
-- **L8 Red flag.** Any tumor-classification accuracy ≥ 99% (val or test) → write a LEAKAGE CHECK paragraph (what overlap
-  exists, what was checked) in the phase log and flag it in the SUMMARY. Plane-classifier accuracy is exempt but still gets per-class checks.
+- **L8 Red flag.** 4-class tumor-classification accuracy ≥ 99% on the internal-test → **stop and escalate**. Any other
+  accuracy ≥ 99% (official test, val, derived tumor/no-tumor binary, segmentation Dice ≥ 0.95 mean) → write a LEAKAGE CHECK
+  paragraph (what overlap or source confound exists, what was checked) in the phase log and flag it in the SUMMARY (A16).
+  Plane-classifier accuracy is exempt but still gets per-class checks.
+- **L9 One Builder session.** Only one Claude Code session works in this repo at a time; close any other terminal or VS Code
+  Claude panel before launching runs (A16).
 
 ---------------------------------------------------------------------------------------------------
 ## 7. Results rules
