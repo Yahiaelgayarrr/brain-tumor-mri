@@ -1,0 +1,1411 @@
+{
+  "run_id": "P4-SEG-005",
+  "phase": 4,
+  "task": "SEG",
+  "timestamp": "2026-11-28T04:12:11+02:00",
+  "git_hash": "033bcf2",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "seg",
+    "label": "P4.2 fold 0, tumor + empty masks, bce",
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "train": {
+      "input_size": 256,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "max_epochs": 60,
+      "warmup_epochs": 1,
+      "patience": 8,
+      "num_workers": 6,
+      "include_empty": true,
+      "deterministic": false
+    },
+    "loss": {
+      "name": "bce",
+      "bce_weight": 0.5
+    },
+    "eval": {
+      "threshold": 0.5,
+      "min_area": 0,
+      "brain_area_source": "nonzero"
+    },
+    "run_id": "P4-SEG-005",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "model_run_id": "P4-SEG-005",
+    "task": "seg",
+    "label": "P4.2 fold 0, tumor + empty masks, bce",
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "checkpoint_sha256": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+    "fold": 0,
+    "split": "val",
+    "split_label": "dev fold-0 validation",
+    "cluster_col": "split_group",
+    "n_listed": 784,
+    "n": 784,
+    "n_tumor": 624,
+    "n_no_tumor": 160,
+    "n_excluded_removed": 0,
+    "n_excluded_flagged_kept": 0,
+    "n_tumor_with_empty_gt": 0,
+    "sigmoid_threshold": 0.5,
+    "min_area": 0,
+    "min_area_source": "config eval.min_area",
+    "brain_area_source": "nonzero",
+    "size_tertiles": {
+      "size_tertile_cutpoints_px": [
+        693.0,
+        1485.0
+      ],
+      "n_train_tumor_masks": 2494,
+      "source": "fold-0 TRAIN tumor mask areas (processed 256x256 masks > 127)",
+      "rule": "small: area <= c1; medium: c1 < area <= c2; large: area > c2"
+    },
+    "raw": {
+      "n_images": 784,
+      "tumor": {
+        "overall": {
+          "n": 624,
+          "dice": {
+            "mean": 0.8571286417409693,
+            "median": 0.9159624189619191,
+            "q25": 0.8469972451790633,
+            "q75": 0.9522857225990617,
+            "iqr": 0.10528847741999847
+          },
+          "iou": {
+            "mean": 0.777911935253401,
+            "median": 0.8449544877508576,
+            "q25": 0.734601280377898,
+            "q75": 0.9089174006603636,
+            "iqr": 0.17431612028246568
+          },
+          "n_empty_prediction": 3
+        },
+        "per_class": {
+          "gl": {
+            "n": 184,
+            "dice": {
+              "mean": 0.7577744344345426,
+              "median": 0.8560595802301962,
+              "q25": 0.6590348544163205,
+              "q75": 0.9233723522414866,
+              "iqr": 0.26433749782516613
+            },
+            "iou": {
+              "mean": 0.6593536761915265,
+              "median": 0.7483443708609272,
+              "q25": 0.49146368765937665,
+              "q75": 0.8576524620645786,
+              "iqr": 0.3661887744052019
+            },
+            "n_empty_prediction": 2
+          },
+          "me": {
+            "n": 209,
+            "dice": {
+              "mean": 0.9335673555541287,
+              "median": 0.9535689535689535,
+              "q25": 0.9253731343283582,
+              "q75": 0.9656945306267175,
+              "iqr": 0.04032139629835929
+            },
+            "iou": {
+              "mean": 0.8818223219655885,
+              "median": 0.9112582781456954,
+              "q25": 0.8611111111111112,
+              "q75": 0.9336647240315392,
+              "iqr": 0.07255361292042806
+            },
+            "n_empty_prediction": 0
+          },
+          "pi": {
+            "n": 231,
+            "dice": {
+              "mean": 0.867109087444139,
+              "median": 0.9002695417789758,
+              "q25": 0.8476719576719577,
+              "q75": 0.9327386532681843,
+              "iqr": 0.0850666955962266
+            },
+            "iou": {
+              "mean": 0.7783337917232613,
+              "median": 0.8186274509803921,
+              "q25": 0.7356181995919755,
+              "q75": 0.8739553859730302,
+              "iqr": 0.13833718638105474
+            },
+            "n_empty_prediction": 1
+          }
+        },
+        "per_plane": {
+          "ax": {
+            "n": 180,
+            "dice": {
+              "mean": 0.8346393911911448,
+              "median": 0.9223622167895972,
+              "q25": 0.8442531401165058,
+              "q75": 0.9551176130084723,
+              "iqr": 0.11086447289196655
+            },
+            "iou": {
+              "mean": 0.7594134449751964,
+              "median": 0.8559159389693887,
+              "q25": 0.7304840927192027,
+              "q75": 0.9140914351851852,
+              "iqr": 0.18360734246598254
+            },
+            "n_empty_prediction": 2
+          },
+          "co": {
+            "n": 210,
+            "dice": {
+              "mean": 0.8713291227991985,
+              "median": 0.9078045011107891,
+              "q25": 0.844251395905715,
+              "q75": 0.9482406810562317,
+              "iqr": 0.10398928515051675
+            },
+            "iou": {
+              "mean": 0.7882396924443346,
+              "median": 0.831174089068826,
+              "q25": 0.7304801420334379,
+              "q75": 0.9015758277216611,
+              "iqr": 0.1710956856882232
+            },
+            "n_empty_prediction": 0
+          },
+          "sa": {
+            "n": 234,
+            "dice": {
+              "mean": 0.8616840437783206,
+              "median": 0.9175821636920234,
+              "q25": 0.8510348031425607,
+              "q75": 0.95097261929323,
+              "iqr": 0.09993781615066921
+            },
+            "iou": {
+              "mean": 0.7828730431165668,
+              "median": 0.8477154857920373,
+              "q25": 0.7406973805488657,
+              "q75": 0.9065286743531276,
+              "iqr": 0.16583129380426187
+            },
+            "n_empty_prediction": 1
+          }
+        },
+        "per_size_tertile": {
+          "small": {
+            "n": 201,
+            "dice": {
+              "mean": 0.8206784562488761,
+              "median": 0.8832951945080092,
+              "q25": 0.8139880952380952,
+              "q75": 0.9242970439798125,
+              "iqr": 0.11030894874171726
+            },
+            "iou": {
+              "mean": 0.7291223303080623,
+              "median": 0.7909836065573771,
+              "q25": 0.6863237139272271,
+              "q75": 0.8592493297587132,
+              "iqr": 0.17292561583148602
+            },
+            "n_empty_prediction": 3
+          },
+          "medium": {
+            "n": 228,
+            "dice": {
+              "mean": 0.8640268182086346,
+              "median": 0.9209235209235209,
+              "q25": 0.8521345296832037,
+              "q75": 0.9461262790242942,
+              "iqr": 0.09399174934109056
+            },
+            "iou": {
+              "mean": 0.7853574734826727,
+              "median": 0.8534368803701256,
+              "q25": 0.7423644879188812,
+              "q75": 0.89776061804559,
+              "iqr": 0.15539613012670883
+            },
+            "n_empty_prediction": 0
+          },
+          "large": {
+            "n": 195,
+            "dice": {
+              "mean": 0.8866348112244717,
+              "median": 0.9494223363286265,
+              "q25": 0.8669915402419847,
+              "q75": 0.9666669696509318,
+              "iqr": 0.09967542940894714
+            },
+            "iou": {
+              "mean": 0.8194972064212939,
+              "median": 0.9037145650048876,
+              "q25": 0.765218454055466,
+              "q75": 0.9354844463181107,
+              "iqr": 0.17026599226264472
+            },
+            "n_empty_prediction": 0
+          }
+        }
+      },
+      "size_tertile_cutpoints_px": [
+        693.0,
+        1485.0
+      ],
+      "no_tumor": {
+        "overall": {
+          "n": 160,
+          "n_fp": 3,
+          "n_tn": 157,
+          "fp_rate": 0.01875,
+          "mean_false_area_px_all": 2.40625,
+          "mean_false_area_pct_brain_all": 0.005483224332283062,
+          "mean_false_area_px_fp_only": 128.33333333333334,
+          "mean_false_area_pct_brain_fp_only": 0.29243863105509665
+        },
+        "per_plane": {
+          "ax": {
+            "n": 43,
+            "n_fp": 3,
+            "n_tn": 40,
+            "fp_rate": 0.06976744186046512,
+            "mean_false_area_px_all": 8.953488372093023,
+            "mean_false_area_pct_brain_all": 0.020402695189890466,
+            "mean_false_area_px_fp_only": 128.33333333333334,
+            "mean_false_area_pct_brain_fp_only": 0.29243863105509665
+          },
+          "co": {
+            "n": 56,
+            "n_fp": 0,
+            "n_tn": 56,
+            "fp_rate": 0.0,
+            "mean_false_area_px_all": 0.0,
+            "mean_false_area_pct_brain_all": 0.0,
+            "mean_false_area_px_fp_only": null,
+            "mean_false_area_pct_brain_fp_only": null
+          },
+          "sa": {
+            "n": 61,
+            "n_fp": 0,
+            "n_tn": 61,
+            "fp_rate": 0.0,
+            "mean_false_area_px_all": 0.0,
+            "mean_false_area_pct_brain_all": 0.0,
+            "mean_false_area_px_fp_only": null,
+            "mean_false_area_pct_brain_fp_only": null
+          }
+        }
+      },
+      "brisc_weighted_miou": {
+        "per_image_weighted_miou": 0.7779119352534011,
+        "pooled_pixel_weighted_miou": 0.7834274797043043,
+        "weights": "tumor-class image counts of the evaluated set",
+        "n_tumor": 624,
+        "per_class": {
+          "gl": {
+            "n": 184,
+            "mean_per_image_iou": 0.6593536761915265,
+            "pooled_pixel_iou": 0.6547639635942607
+          },
+          "me": {
+            "n": 209,
+            "mean_per_image_iou": 0.8818223219655885,
+            "pooled_pixel_iou": 0.8981626280227772
+          },
+          "pi": {
+            "n": 231,
+            "mean_per_image_iou": 0.7783337917232613,
+            "pooled_pixel_iou": 0.7821047133219974
+          }
+        }
+      }
+    },
+    "post_processed": {
+      "n_images": 784,
+      "tumor": {
+        "overall": {
+          "n": 624,
+          "dice": {
+            "mean": 0.8571286417409693,
+            "median": 0.9159624189619191,
+            "q25": 0.8469972451790633,
+            "q75": 0.9522857225990617,
+            "iqr": 0.10528847741999847
+          },
+          "iou": {
+            "mean": 0.777911935253401,
+            "median": 0.8449544877508576,
+            "q25": 0.734601280377898,
+            "q75": 0.9089174006603636,
+            "iqr": 0.17431612028246568
+          },
+          "n_empty_prediction": 3
+        },
+        "per_class": {
+          "gl": {
+            "n": 184,
+            "dice": {
+              "mean": 0.7577744344345426,
+              "median": 0.8560595802301962,
+              "q25": 0.6590348544163205,
+              "q75": 0.9233723522414866,
+              "iqr": 0.26433749782516613
+            },
+            "iou": {
+              "mean": 0.6593536761915265,
+              "median": 0.7483443708609272,
+              "q25": 0.49146368765937665,
+              "q75": 0.8576524620645786,
+              "iqr": 0.3661887744052019
+            },
+            "n_empty_prediction": 2
+          },
+          "me": {
+            "n": 209,
+            "dice": {
+              "mean": 0.9335673555541287,
+              "median": 0.9535689535689535,
+              "q25": 0.9253731343283582,
+              "q75": 0.9656945306267175,
+              "iqr": 0.04032139629835929
+            },
+            "iou": {
+              "mean": 0.8818223219655885,
+              "median": 0.9112582781456954,
+              "q25": 0.8611111111111112,
+              "q75": 0.9336647240315392,
+              "iqr": 0.07255361292042806
+            },
+            "n_empty_prediction": 0
+          },
+          "pi": {
+            "n": 231,
+            "dice": {
+              "mean": 0.867109087444139,
+              "median": 0.9002695417789758,
+              "q25": 0.8476719576719577,
+              "q75": 0.9327386532681843,
+              "iqr": 0.0850666955962266
+            },
+            "iou": {
+              "mean": 0.7783337917232613,
+              "median": 0.8186274509803921,
+              "q25": 0.7356181995919755,
+              "q75": 0.8739553859730302,
+              "iqr": 0.13833718638105474
+            },
+            "n_empty_prediction": 1
+          }
+        },
+        "per_plane": {
+          "ax": {
+            "n": 180,
+            "dice": {
+              "mean": 0.8346393911911448,
+              "median": 0.9223622167895972,
+              "q25": 0.8442531401165058,
+              "q75": 0.9551176130084723,
+              "iqr": 0.11086447289196655
+            },
+            "iou": {
+              "mean": 0.7594134449751964,
+              "median": 0.8559159389693887,
+              "q25": 0.7304840927192027,
+              "q75": 0.9140914351851852,
+              "iqr": 0.18360734246598254
+            },
+            "n_empty_prediction": 2
+          },
+          "co": {
+            "n": 210,
+            "dice": {
+              "mean": 0.8713291227991985,
+              "median": 0.9078045011107891,
+              "q25": 0.844251395905715,
+              "q75": 0.9482406810562317,
+              "iqr": 0.10398928515051675
+            },
+            "iou": {
+              "mean": 0.7882396924443346,
+              "median": 0.831174089068826,
+              "q25": 0.7304801420334379,
+              "q75": 0.9015758277216611,
+              "iqr": 0.1710956856882232
+            },
+            "n_empty_prediction": 0
+          },
+          "sa": {
+            "n": 234,
+            "dice": {
+              "mean": 0.8616840437783206,
+              "median": 0.9175821636920234,
+              "q25": 0.8510348031425607,
+              "q75": 0.95097261929323,
+              "iqr": 0.09993781615066921
+            },
+            "iou": {
+              "mean": 0.7828730431165668,
+              "median": 0.8477154857920373,
+              "q25": 0.7406973805488657,
+              "q75": 0.9065286743531276,
+              "iqr": 0.16583129380426187
+            },
+            "n_empty_prediction": 1
+          }
+        },
+        "per_size_tertile": {
+          "small": {
+            "n": 201,
+            "dice": {
+              "mean": 0.8206784562488761,
+              "median": 0.8832951945080092,
+              "q25": 0.8139880952380952,
+              "q75": 0.9242970439798125,
+              "iqr": 0.11030894874171726
+            },
+            "iou": {
+              "mean": 0.7291223303080623,
+              "median": 0.7909836065573771,
+              "q25": 0.6863237139272271,
+              "q75": 0.8592493297587132,
+              "iqr": 0.17292561583148602
+            },
+            "n_empty_prediction": 3
+          },
+          "medium": {
+            "n": 228,
+            "dice": {
+              "mean": 0.8640268182086346,
+              "median": 0.9209235209235209,
+              "q25": 0.8521345296832037,
+              "q75": 0.9461262790242942,
+              "iqr": 0.09399174934109056
+            },
+            "iou": {
+              "mean": 0.7853574734826727,
+              "median": 0.8534368803701256,
+              "q25": 0.7423644879188812,
+              "q75": 0.89776061804559,
+              "iqr": 0.15539613012670883
+            },
+            "n_empty_prediction": 0
+          },
+          "large": {
+            "n": 195,
+            "dice": {
+              "mean": 0.8866348112244717,
+              "median": 0.9494223363286265,
+              "q25": 0.8669915402419847,
+              "q75": 0.9666669696509318,
+              "iqr": 0.09967542940894714
+            },
+            "iou": {
+              "mean": 0.8194972064212939,
+              "median": 0.9037145650048876,
+              "q25": 0.765218454055466,
+              "q75": 0.9354844463181107,
+              "iqr": 0.17026599226264472
+            },
+            "n_empty_prediction": 0
+          }
+        }
+      },
+      "size_tertile_cutpoints_px": [
+        693.0,
+        1485.0
+      ],
+      "no_tumor": {
+        "overall": {
+          "n": 160,
+          "n_fp": 3,
+          "n_tn": 157,
+          "fp_rate": 0.01875,
+          "mean_false_area_px_all": 2.40625,
+          "mean_false_area_pct_brain_all": 0.005483224332283062,
+          "mean_false_area_px_fp_only": 128.33333333333334,
+          "mean_false_area_pct_brain_fp_only": 0.29243863105509665
+        },
+        "per_plane": {
+          "ax": {
+            "n": 43,
+            "n_fp": 3,
+            "n_tn": 40,
+            "fp_rate": 0.06976744186046512,
+            "mean_false_area_px_all": 8.953488372093023,
+            "mean_false_area_pct_brain_all": 0.020402695189890466,
+            "mean_false_area_px_fp_only": 128.33333333333334,
+            "mean_false_area_pct_brain_fp_only": 0.29243863105509665
+          },
+          "co": {
+            "n": 56,
+            "n_fp": 0,
+            "n_tn": 56,
+            "fp_rate": 0.0,
+            "mean_false_area_px_all": 0.0,
+            "mean_false_area_pct_brain_all": 0.0,
+            "mean_false_area_px_fp_only": null,
+            "mean_false_area_pct_brain_fp_only": null
+          },
+          "sa": {
+            "n": 61,
+            "n_fp": 0,
+            "n_tn": 61,
+            "fp_rate": 0.0,
+            "mean_false_area_px_all": 0.0,
+            "mean_false_area_pct_brain_all": 0.0,
+            "mean_false_area_px_fp_only": null,
+            "mean_false_area_pct_brain_fp_only": null
+          }
+        }
+      },
+      "brisc_weighted_miou": {
+        "per_image_weighted_miou": 0.7779119352534011,
+        "pooled_pixel_weighted_miou": 0.7834274797043043,
+        "weights": "tumor-class image counts of the evaluated set",
+        "n_tumor": 624,
+        "per_class": {
+          "gl": {
+            "n": 184,
+            "mean_per_image_iou": 0.6593536761915265,
+            "pooled_pixel_iou": 0.6547639635942607
+          },
+          "me": {
+            "n": 209,
+            "mean_per_image_iou": 0.8818223219655885,
+            "pooled_pixel_iou": 0.8981626280227772
+          },
+          "pi": {
+            "n": 231,
+            "mean_per_image_iou": 0.7783337917232613,
+            "pooled_pixel_iou": 0.7821047133219974
+          }
+        }
+      }
+    },
+    "ci95_raw": {
+      "cluster_col": "split_group",
+      "n_resamples": 1000,
+      "seed": 42,
+      "level": 0.95,
+      "tumor": {
+        "overall": {
+          "n": 624,
+          "n_clusters": 318,
+          "mean_dice": {
+            "point": 0.8571286417409693,
+            "lo": 0.8366481516536063,
+            "hi": 0.8774954061692862,
+            "n_degenerate": 0
+          },
+          "median_dice": {
+            "point": 0.9159624189619191,
+            "lo": 0.9053356282271945,
+            "hi": 0.9253731343283582,
+            "n_degenerate": 0
+          },
+          "mean_iou": {
+            "point": 0.777911935253401,
+            "lo": 0.7539324683957108,
+            "hi": 0.800817661034824,
+            "n_degenerate": 0
+          },
+          "median_iou": {
+            "point": 0.8449544877508576,
+            "lo": 0.8270440251572327,
+            "hi": 0.8611111111111112,
+            "n_degenerate": 0
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n": 184,
+            "n_clusters": 127,
+            "mean_dice": {
+              "point": 0.7577744344345426,
+              "lo": 0.7237124355818513,
+              "hi": 0.7971827009120326,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.8560595802301962,
+              "lo": 0.8270814272644099,
+              "hi": 0.881918260382589,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.6593536761915265,
+              "lo": 0.625084765760077,
+              "hi": 0.7016916827519623,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.7483443708609272,
+              "lo": 0.7051482059282371,
+              "hi": 0.7887784027533511,
+              "n_degenerate": 0
+            }
+          },
+          "me": {
+            "n": 209,
+            "n_clusters": 111,
+            "mean_dice": {
+              "point": 0.9335673555541287,
+              "lo": 0.9211932565878812,
+              "hi": 0.9432328532154365,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9535689535689535,
+              "lo": 0.945906432748538,
+              "hi": 0.9579229467397439,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8818223219655885,
+              "lo": 0.8663242870554669,
+              "hi": 0.8955216148706286,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.9112582781456954,
+              "lo": 0.897364771151179,
+              "hi": 0.9192438733615973,
+              "n_degenerate": 0
+            }
+          },
+          "pi": {
+            "n": 231,
+            "n_clusters": 80,
+            "mean_dice": {
+              "point": 0.867109087444139,
+              "lo": 0.8485863118034254,
+              "hi": 0.8830165572384155,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9002695417789758,
+              "lo": 0.881697564521992,
+              "hi": 0.910295616717635,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7783337917232613,
+              "lo": 0.7545165365812934,
+              "hi": 0.8006272316578408,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8186274509803921,
+              "lo": 0.7884257644459947,
+              "hi": 0.8353601496725912,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "per_plane": {
+          "ax": {
+            "n": 180,
+            "n_clusters": 63,
+            "mean_dice": {
+              "point": 0.8346393911911448,
+              "lo": 0.7813996174262926,
+              "hi": 0.8906256742330203,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9223622167895972,
+              "lo": 0.901376908262954,
+              "hi": 0.9443204307085131,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7594134449751964,
+              "lo": 0.7011712672037778,
+              "hi": 0.8268984649084239,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8559159389693887,
+              "lo": 0.8204605935437802,
+              "hi": 0.8945160894129207,
+              "n_degenerate": 0
+            }
+          },
+          "co": {
+            "n": 210,
+            "n_clusters": 106,
+            "mean_dice": {
+              "point": 0.8713291227991985,
+              "lo": 0.8496232650827702,
+              "hi": 0.890087410587048,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9078045011107891,
+              "lo": 0.8880190065083249,
+              "hi": 0.9234042553191489,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7882396924443346,
+              "lo": 0.75928082558367,
+              "hi": 0.8133161451753965,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.831174089068826,
+              "lo": 0.7985919091509243,
+              "hi": 0.857707509881423,
+              "n_degenerate": 0
+            }
+          },
+          "sa": {
+            "n": 234,
+            "n_clusters": 149,
+            "mean_dice": {
+              "point": 0.8616840437783206,
+              "lo": 0.837871127872291,
+              "hi": 0.8810812241931628,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9175821636920234,
+              "lo": 0.9023638232271326,
+              "hi": 0.926829268292683,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7828730431165668,
+              "lo": 0.7564162629972289,
+              "hi": 0.8071313440813017,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8477154857920373,
+              "lo": 0.8220973782771536,
+              "hi": 0.8636363636363636,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "per_size_tertile": {
+          "small": {
+            "n": 201,
+            "n_clusters": 106,
+            "mean_dice": {
+              "point": 0.8206784562488761,
+              "lo": 0.7873486665894962,
+              "hi": 0.8530511888883093,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.8832951945080092,
+              "lo": 0.8734177215189873,
+              "hi": 0.9001381401617251,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7291223303080623,
+              "lo": 0.6943183697378565,
+              "hi": 0.7617302964012963,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.7909836065573771,
+              "lo": 0.7752808988764045,
+              "hi": 0.8184102049910873,
+              "n_degenerate": 0
+            }
+          },
+          "medium": {
+            "n": 228,
+            "n_clusters": 131,
+            "mean_dice": {
+              "point": 0.8640268182086346,
+              "lo": 0.8382797712567622,
+              "hi": 0.886815953252011,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9209235209235209,
+              "lo": 0.9089584850691915,
+              "hi": 0.9304659498207886,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7853574734826727,
+              "lo": 0.7545016566189847,
+              "hi": 0.8136528951213485,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8534368803701256,
+              "lo": 0.8331108144192256,
+              "hi": 0.8699731903485255,
+              "n_degenerate": 0
+            }
+          },
+          "large": {
+            "n": 195,
+            "n_clusters": 119,
+            "mean_dice": {
+              "point": 0.8866348112244717,
+              "lo": 0.8642009129170743,
+              "hi": 0.9103801781588102,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9494223363286265,
+              "lo": 0.9329721155142587,
+              "hi": 0.9577391755250194,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8194972064212939,
+              "lo": 0.7891525895116808,
+              "hi": 0.8510620360169453,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.9037145650048876,
+              "lo": 0.8743652620987943,
+              "hi": 0.9189054726368159,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      "no_tumor": {
+        "overall": {
+          "n": 160,
+          "n_clusters": 131,
+          "fp_rate": {
+            "point": 0.01875,
+            "lo": 0.0,
+            "hi": 0.049697204968944086,
+            "n_degenerate": 0
+          },
+          "mean_false_area_px_all": {
+            "point": 2.40625,
+            "lo": 0.0,
+            "hi": 7.16277922077922,
+            "n_degenerate": 0
+          },
+          "mean_false_area_pct_brain_all": {
+            "point": 0.005483224332283062,
+            "lo": 0.0,
+            "hi": 0.01646626350952631,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "brisc_weighted_miou": {
+        "n": 624,
+        "n_clusters": 318,
+        "per_image_weighted_miou": {
+          "point": 0.7779119352534011,
+          "lo": 0.7539324683957109,
+          "hi": 0.800817661034824,
+          "n_degenerate": 0
+        },
+        "pooled_pixel_weighted_miou": {
+          "point": 0.7834274797043043,
+          "lo": 0.7579149741166573,
+          "hi": 0.8082853615227915,
+          "n_degenerate": 0
+        }
+      }
+    },
+    "ci95_post_processed": {
+      "cluster_col": "split_group",
+      "n_resamples": 1000,
+      "seed": 42,
+      "level": 0.95,
+      "tumor": {
+        "overall": {
+          "n": 624,
+          "n_clusters": 318,
+          "mean_dice": {
+            "point": 0.8571286417409693,
+            "lo": 0.8366481516536063,
+            "hi": 0.8774954061692862,
+            "n_degenerate": 0
+          },
+          "median_dice": {
+            "point": 0.9159624189619191,
+            "lo": 0.9053356282271945,
+            "hi": 0.9253731343283582,
+            "n_degenerate": 0
+          },
+          "mean_iou": {
+            "point": 0.777911935253401,
+            "lo": 0.7539324683957108,
+            "hi": 0.800817661034824,
+            "n_degenerate": 0
+          },
+          "median_iou": {
+            "point": 0.8449544877508576,
+            "lo": 0.8270440251572327,
+            "hi": 0.8611111111111112,
+            "n_degenerate": 0
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n": 184,
+            "n_clusters": 127,
+            "mean_dice": {
+              "point": 0.7577744344345426,
+              "lo": 0.7237124355818513,
+              "hi": 0.7971827009120326,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.8560595802301962,
+              "lo": 0.8270814272644099,
+              "hi": 0.881918260382589,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.6593536761915265,
+              "lo": 0.625084765760077,
+              "hi": 0.7016916827519623,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.7483443708609272,
+              "lo": 0.7051482059282371,
+              "hi": 0.7887784027533511,
+              "n_degenerate": 0
+            }
+          },
+          "me": {
+            "n": 209,
+            "n_clusters": 111,
+            "mean_dice": {
+              "point": 0.9335673555541287,
+              "lo": 0.9211932565878812,
+              "hi": 0.9432328532154365,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9535689535689535,
+              "lo": 0.945906432748538,
+              "hi": 0.9579229467397439,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8818223219655885,
+              "lo": 0.8663242870554669,
+              "hi": 0.8955216148706286,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.9112582781456954,
+              "lo": 0.897364771151179,
+              "hi": 0.9192438733615973,
+              "n_degenerate": 0
+            }
+          },
+          "pi": {
+            "n": 231,
+            "n_clusters": 80,
+            "mean_dice": {
+              "point": 0.867109087444139,
+              "lo": 0.8485863118034254,
+              "hi": 0.8830165572384155,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9002695417789758,
+              "lo": 0.881697564521992,
+              "hi": 0.910295616717635,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7783337917232613,
+              "lo": 0.7545165365812934,
+              "hi": 0.8006272316578408,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8186274509803921,
+              "lo": 0.7884257644459947,
+              "hi": 0.8353601496725912,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "per_plane": {
+          "ax": {
+            "n": 180,
+            "n_clusters": 63,
+            "mean_dice": {
+              "point": 0.8346393911911448,
+              "lo": 0.7813996174262926,
+              "hi": 0.8906256742330203,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9223622167895972,
+              "lo": 0.901376908262954,
+              "hi": 0.9443204307085131,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7594134449751964,
+              "lo": 0.7011712672037778,
+              "hi": 0.8268984649084239,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8559159389693887,
+              "lo": 0.8204605935437802,
+              "hi": 0.8945160894129207,
+              "n_degenerate": 0
+            }
+          },
+          "co": {
+            "n": 210,
+            "n_clusters": 106,
+            "mean_dice": {
+              "point": 0.8713291227991985,
+              "lo": 0.8496232650827702,
+              "hi": 0.890087410587048,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9078045011107891,
+              "lo": 0.8880190065083249,
+              "hi": 0.9234042553191489,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7882396924443346,
+              "lo": 0.75928082558367,
+              "hi": 0.8133161451753965,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.831174089068826,
+              "lo": 0.7985919091509243,
+              "hi": 0.857707509881423,
+              "n_degenerate": 0
+            }
+          },
+          "sa": {
+            "n": 234,
+            "n_clusters": 149,
+            "mean_dice": {
+              "point": 0.8616840437783206,
+              "lo": 0.837871127872291,
+              "hi": 0.8810812241931628,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9175821636920234,
+              "lo": 0.9023638232271326,
+              "hi": 0.926829268292683,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7828730431165668,
+              "lo": 0.7564162629972289,
+              "hi": 0.8071313440813017,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8477154857920373,
+              "lo": 0.8220973782771536,
+              "hi": 0.8636363636363636,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "per_size_tertile": {
+          "small": {
+            "n": 201,
+            "n_clusters": 106,
+            "mean_dice": {
+              "point": 0.8206784562488761,
+              "lo": 0.7873486665894962,
+              "hi": 0.8530511888883093,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.8832951945080092,
+              "lo": 0.8734177215189873,
+              "hi": 0.9001381401617251,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7291223303080623,
+              "lo": 0.6943183697378565,
+              "hi": 0.7617302964012963,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.7909836065573771,
+              "lo": 0.7752808988764045,
+              "hi": 0.8184102049910873,
+              "n_degenerate": 0
+            }
+          },
+          "medium": {
+            "n": 228,
+            "n_clusters": 131,
+            "mean_dice": {
+              "point": 0.8640268182086346,
+              "lo": 0.8382797712567622,
+              "hi": 0.886815953252011,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9209235209235209,
+              "lo": 0.9089584850691915,
+              "hi": 0.9304659498207886,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.7853574734826727,
+              "lo": 0.7545016566189847,
+              "hi": 0.8136528951213485,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.8534368803701256,
+              "lo": 0.8331108144192256,
+              "hi": 0.8699731903485255,
+              "n_degenerate": 0
+            }
+          },
+          "large": {
+            "n": 195,
+            "n_clusters": 119,
+            "mean_dice": {
+              "point": 0.8866348112244717,
+              "lo": 0.8642009129170743,
+              "hi": 0.9103801781588102,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9494223363286265,
+              "lo": 0.9329721155142587,
+              "hi": 0.9577391755250194,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8194972064212939,
+              "lo": 0.7891525895116808,
+              "hi": 0.8510620360169453,
+              "n_degenerate": 0
+            },
+            "median_iou": {
+              "point": 0.9037145650048876,
+              "lo": 0.8743652620987943,
+              "hi": 0.9189054726368159,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      "no_tumor": {
+        "overall": {
+          "n": 160,
+          "n_clusters": 131,
+          "fp_rate": {
+            "point": 0.01875,
+            "lo": 0.0,
+            "hi": 0.049697204968944086,
+            "n_degenerate": 0
+          },
+          "mean_false_area_px_all": {
+            "point": 2.40625,
+            "lo": 0.0,
+            "hi": 7.16277922077922,
+            "n_degenerate": 0
+          },
+          "mean_false_area_pct_brain_all": {
+            "point": 0.005483224332283062,
+            "lo": 0.0,
+            "hi": 0.01646626350952631,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "brisc_weighted_miou": {
+        "n": 624,
+        "n_clusters": 318,
+        "per_image_weighted_miou": {
+          "point": 0.7779119352534011,
+          "lo": 0.7539324683957109,
+          "hi": 0.800817661034824,
+          "n_degenerate": 0
+        },
+        "pooled_pixel_weighted_miou": {
+          "point": 0.7834274797043043,
+          "lo": 0.7579149741166573,
+          "hi": 0.8082853615227915,
+          "n_degenerate": 0
+        }
+      }
+    },
+    "red_flag_mean_dice_ge_95": false,
+    "masks": {
+      "path": "reports/predictions/P4-SEG-005_val_seg_masks.npz",
+      "bytes": 302170,
+      "n_masks": 784,
+      "format": "np.packbits per image, savez_compressed"
+    },
+    "predictions_bytes": 78772
+  },
+  "artifacts": [
+    "reports/metrics/P4-SEG-005_val_seg.json",
+    "reports/predictions/P4-SEG-005_val_seg.parquet",
+    "reports/predictions/P4-SEG-005_val_seg_masks.npz"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "2a5d94df223a19c97ecde02582355d8de65fc22ca906767cd194af7c946f2fef"
+}
