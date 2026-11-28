@@ -619,3 +619,5 @@ Descriptive only; the class cells of groups (b) and (c) are small.
 
 **Status.** No `p4` tag and no acceptance entry. Waiting for the Director (open questions in `PHASE_4_REPORT.md` §10).
 <!-- p4-6:end -->
+
+**2026-11-28 06:39 — P4.6-fix1 (docs only).** `docs/DEFENSE.md` Part B Q6 rewritten to match amendment A15 (D-011); numbers from `p3_threshold.json` and `p3_eval_internal_test.json`; no inference, no `--final`, no tag.

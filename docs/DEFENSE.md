@@ -22,8 +22,13 @@ Headline numbers: _TBD (P7)_.
    image of no real brain. We used class weights / weighted sampling for images and showed SMOTE where it is valid — on tabular probe features (D-008).
 5. **Your classes are balanced — why talk about imbalance?** The 4 classes are, but tumor vs no-tumor is 79/21 in train
    and 86/14 in test, and tumor pixels are a tiny share of each image (D-008, D-013).
-6. **How did you choose the tumor threshold, and why not 0.5?** On validation only, for ≥ 98% sensitivity, because
-   missing a tumor is worse than a false alarm (D-011).
+6. **How did you choose the tumor threshold, and why 0.5?** The primary rule is: call "tumor" if the calibrated
+   P(tumor) = 1 − P(no tumor) ≥ 0.5, then take the most likely of the three tumor types (D-011, amended A15). It was
+   decided on fold-0 validation, before any test access. Our pre-registered rule (highest t with val sensitivity ≥ 0.98,
+   which gave t = 0.969) contradicted its own purpose: meant to protect against missed tumors, it would have missed 12
+   on val to avoid 3 false alarms (`reports/metrics/p3_threshold.json`). It is still reported as a labelled secondary
+   row, next to plain argmax. On internal-test it misses 13 tumors with 0 false alarms; the primary rule and argmax
+   each miss 2 with 1 false alarm (`reports/metrics/p3_eval_internal_test.json`).
 7. **What does temperature scaling do?** It rescales the model's confidence so "90% sure" is right about 90% of the
    time; it never changes the predicted class (D-011).
 8. **Does Grad-CAM prove the model looks at the tumor?** No. We measure it: how often the heatmap's peak falls inside
