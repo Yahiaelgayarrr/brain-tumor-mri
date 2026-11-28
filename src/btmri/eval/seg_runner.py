@@ -239,7 +239,8 @@ def _store_masks(env: SegEvalEnv, run_id: str, stem: str, masks: dict[str, np.nd
 
 
 def _evaluate(env: SegEvalEnv, run_id: str, split: str, final: bool, counterfactual: bool, cfg: dict, seg_meta: dict, model, ckpt_sha: str,
-              min_area: int, min_area_source: str, n_boot: int, device, json_path: Path, pred_path: Path, stem: str) -> dict:
+              min_area: int, min_area_source: str, n_boot: int, device, json_path: Path, pred_path: Path, stem: str,
+              pp_sha: str | None) -> dict:
     seed, fold = int(cfg["seed"]), int(cfg["fold"])
     cluster_col = runner.CLUSTER_COL[split]
     rows = env.load_rows(split, fold, final).reset_index(drop=True)
@@ -263,7 +264,7 @@ def _evaluate(env: SegEvalEnv, run_id: str, split: str, final: bool, counterfact
         df["is_excluded"] = [flags[n] for n in names]
     masks = dict(zip(names, preds))
     cutpoints = seg_meta["size_tertile_cutpoints_px"]
-    metrics = {"model_run_id": run_id, "task": "seg", "label": cfg.get("label"), "model": cfg["model"], "checkpoint_sha256": ckpt_sha, "fold": fold,
+    metrics = {"model_run_id": run_id, "task": "seg", "label": cfg.get("label"), "model": cfg["model"], "checkpoint_sha256": ckpt_sha, "postprocess_sha256": pp_sha, "fold": fold,
                "split": split, "split_label": gate.SPLIT_LABELS.get(split, f"dev fold-{fold} validation"), "cluster_col": cluster_col,
                "n_listed": n_listed, "n": int(len(df)), "n_tumor": int(df["is_tumor"].sum()), "n_no_tumor": int((~df["is_tumor"]).sum()),
                "n_excluded_removed": n_removed, "n_excluded_flagged_kept": n_flagged,
@@ -327,6 +328,8 @@ def run_seg_eval(run_id: str, split: str, *, final: bool = False, counterfactual
     model.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True)["state_dict"])
     model = model.to(device).eval()                                    # everything that can fail early fails before the claim
     ckpt_sha = hashlib.sha256(ckpt.read_bytes()).hexdigest()
+    pp_file = model_dir / POSTPROCESS
+    pp_sha = hashlib.sha256(pp_file.read_bytes()).hexdigest() if pp_file.is_file() else None
     stem = f"{run_id}_{split}" + (f"_{tag}" if tag else "") + "_seg"
     json_path, pred_path = env.metrics_dir / f"{stem}.json", env.predictions_dir / f"{stem}.parquet"
 
@@ -336,7 +339,7 @@ def run_seg_eval(run_id: str, split: str, *, final: bool = False, counterfactual
         ticket = gate.claim(env.experiments_md, run_id, split, outputs)
     try:
         metrics = _evaluate(env, run_id, split, final, counterfactual, cfg, seg_meta, model, ckpt_sha, min_area, min_area_source,
-                            n_boot, device, json_path, pred_path, stem)
+                            n_boot, device, json_path, pred_path, stem, pp_sha)
     except BaseException as e:
         if ticket:
             gate.replace_row(env.experiments_md, ticket, gate.make_row(
