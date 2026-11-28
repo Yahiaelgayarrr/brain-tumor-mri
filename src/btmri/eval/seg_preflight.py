@@ -152,13 +152,13 @@ def rehearse_reports(cfg: dict, hashes: dict, dev_share: dict) -> dict:
             (paths.metrics / f"{RUN}_{split}_seg.json").write_text(json.dumps(copy))
             table.to_parquet(paths.predictions / f"{RUN}_{split}_seg.parquet", index=False)
             shutil.copy(masks, paths.predictions / f"{RUN}_{split}_seg_masks.npz")
-        total = seg_final.build(paths, cfg, hashes, dev_share, n_boot=50, force_partner=True)
+        total = seg_final.build(paths, cfg, hashes, dev_share, force_partner=True)
         figures = seg_final_figures.make_figures(paths)
         written = sorted(p.name for p in paths.metrics.iterdir())
         n_lines = len((paths.metrics / seg_final.TABLE_NAME).read_text().splitlines())
         assert set(total["sets"]) == set(seg_final.SETS)
         return {"ok": True, "files_written": written, "figures": [Path(f).name for f in figures], "table_lines": n_lines,
-                "note": "bootstrap with 50 resamples; outputs discarded"}
+                "note": "same code and 1,000 resamples as the real report; outputs discarded"}
 
 
 def main(argv: list[str] | None = None) -> None:
