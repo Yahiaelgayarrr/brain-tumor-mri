@@ -16,8 +16,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P1 | Nov 24 evening – Nov 25 00:05 | Accepted ✅ (tag p1, 8002e15) |
 | P2 | Nov 25 | Accepted ✅ (090487e) |
 | P3 | Nov 26 – Nov 27 18:08 | Accepted ✅ (1093eef) |
-| P4 | Nov 28 – Nov 29 12:00 | Brief issued |
-| P5 | Nov 29 | Not started |
+| P4 | Nov 28 | Accepted ✅ (f74f73a) |
+| P5 | Nov 28 PM – Nov 29 18:00 | Brief issued |
 | P6 | Nov 30 | Not started |
 | P7 | Nov 30 – Dec 1 | Not started |
 | P8 | Dec 2 – 15 | Not started |
@@ -69,6 +69,12 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   R50 0.971. CV 0.9728 ± 0.0077. Size curve still rising (0.868/0.931/0.945/0.964). Plane P3-PLN-002 (B0) internal 0.9990.
   Meningioma weakest (F1 0.948). Derived binary ≥ 99% → likely partly source confound (thumb8 binary high) — framed as
   dataset-bound, not clinical. Checkpoint ≈ 94 MB.
+- **P4 results (accepted 2026-11-28):** final segmenter P4-SEG-005 = U-Net R34, plain BCE, tumor + empty masks, min-area 42.
+  Internal-test Dice 0.8611 [0.8427, 0.8757], median 0.918, IoU 0.784; gl 0.771 / me 0.920 / pi 0.880; FP 2/200. Official
+  0.8534; BRISC-style mIoU 77.98 / 78.94 vs 75.7. Clean-t1/t2 0.760 / 0.744 (class mix explains half+). G6 counterfactual 0/731
+  masks lost. Pipeline (A15 gate → U-Net): Dice 0.8586, useful (≥ 0.5) 95.9%, false masks 1/200, 32 lost (gl 24). Seed check:
+  loss rule within noise. 26 internal-test images linked to dev only via official-test bridges → limitation. Checkpoints
+  seg 97.9 MB + cls 94.4 MB.
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -123,6 +129,10 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   → leakage paragraph) + L9 one Builder session; D-018 wording 64% of 4,899 pool + outcome note (partner-location split =
   post-hoc exploratory; headline model fixed as P3-CLS-006). PHASE_4_BRIEF + Sub-Director prompt issued.
 
+- **A17** (2026-11-28 ~07:00, P4 review): D-013 outcome (plain BCE won by pre-registered rule; seed noise stated; min-area 42 kept
+  fixed; min-area-0 rows for transparency); D-008 pixel wording; Q4 indirect links = limitation; Q5 DEFENSE fix confirmed.
+  Builder to update 06_RUBRIC_MAP step-6 pixel row. PHASE_5_BRIEF + Sub-Director prompt issued.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -141,6 +151,6 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User applies docs_A16.zip, pastes Director ACCEPT for P3 to the Builder (tag p3).
-2. Phase 4 Sub-Director chat (Opus 5.5, high) → P4 short report by Nov 29 12:00 (aim Nov 28 night).
-3. Director writes PHASE_5_BRIEF (location logic D-015 + Grad-CAM eval D-016, incl. no-tumor images per P3 recommendation) after P4 review.
+1. User applies docs_A17.zip, pastes Director ACCEPT for P4 to the Builder (tag p4, rubric step-6 wording).
+2. Phase 5 Sub-Director chat (Opus 5.5, high) → P5 short report by Nov 29 18:00 (aim Nov 28 night).
+3. Director writes PHASE_6_BRIEF (inference pipeline + Streamlit app + tests + model hosting decision) after P5 review.

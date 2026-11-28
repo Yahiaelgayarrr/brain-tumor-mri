@@ -18,7 +18,7 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-010 | Backbones, baselines and training recipe | accepted |
 | D-011 | Final model, calibration and tumor threshold | accepted; amended A15 (threshold rule) |
 | D-012 | Metrics and reporting | accepted |
-| D-013 | Segmentation design | accepted |
+| D-013 | Segmentation design | accepted; outcome A17 (BCE, + empty masks, min-area 42) |
 | D-014 | Plane classifier | accepted |
 | D-015 | Location description scope | accepted |
 | D-016 | Explainability evaluation | accepted |
@@ -241,7 +241,8 @@ is a small fraction of each image.
 **Decision.**
 - P3 compares **none vs class-weighted CE vs WeightedRandomSampler** on fold 0, same augmentation for all; chosen
   by val macro-F1, then tumor sensitivity.
-- The binary operating point is handled by the threshold (D-011). Pixel imbalance is handled by Dice + BCE (D-013).
+- The binary operating point is handled by the threshold (D-011). Pixel imbalance: Dice + BCE vs plain BCE compared in P4;
+  plain BCE + empty-mask training won (D-013/A17) — the comparison itself is the rubric step-6 pixel-level evidence.
 - SMOTE/ADASYN shown only on tabular shortcut-probe features (valid use).
 - Before/after plot: class counts actually seen per epoch.
 **Consequences.** If all three tie within 0.5 pp macro-F1, choose "none" (simplest).
@@ -377,6 +378,20 @@ U-Net will still draw a tumor.
 predicting "all background"; BCE keeps training stable. Showing the network healthy brains with empty masks
 teaches it that "nothing" is a valid answer.
 **Revisit if.** Val mean Dice < 0.75.
+**Outcome / amendment (2026-11-28, A17, P4).** The pre-registered rules selected the final segmenter P4-SEG-005:
+- **Loss = plain BCE**: BCE 0.8571 vs Dice + BCE 0.8196 on fold-0 val (+0.0375 [+0.025, +0.051] > 1 pp rule). Dice + BCE was
+  evaluated as the imbalance-aware option and lost.
+- **Training set = tumor + empty masks**: equal tumor Dice (0.8571), false masks on val no-tumor 3/160 vs 97/160 tumor-only.
+- **Min component area = 42 px**, chosen on val; it is kept fixed even though it removed no test false positives and deleted
+  3 internal-test tumor predictions, because changing it after seeing test results would be test-based selection.
+  Min-area-0 rows are reported for transparency.
+- **Seed check (reported only, seeds 42/0/1):** BCE − Dice + BCE +0.020 ± 0.019; tumor-only − empty +0.0065 ± 0.0073; both rules
+  would flip at seed 0. The selection stays with seed 42 because it was the pre-registered single run (trained first, not
+  picked), and the report states that the two loss options are within seed noise.
+- **Headline (internal-test):** Dice 0.861 [0.843, 0.876], IoU 0.784; glioma weakest (0.771, largest train–val gap);
+  false masks on healthy brains 2/200; resolution counterfactual 0/731 masks lost.
+- **Official:** Dice 0.853, BRISC-style weighted mIoU 77.98 (per-image) / 78.94 (pooled) vs BRISC U-Net 75.7, reported as
+  "comparable or slightly above, not like-for-like".
 
 ### D-014 Plane classifier   (accepted)
 **Context.** Uploaded images have no filename, but location text depends on the plane.
