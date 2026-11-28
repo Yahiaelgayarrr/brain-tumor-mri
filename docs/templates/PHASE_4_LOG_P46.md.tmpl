@@ -1,0 +1,23 @@
+## 2026-11-28 — P4.6: phase-final documents and per-class partner groups (saved files only)
+
+**Done.** (0) Post-hoc per-class analysis inside official partner groups a, b, c, e, with each group re-weighted to group (e)'s class mix, added to `p4_seg_exploratory.json` → partner_by_class (the earlier sections are unchanged). (1) `PHASE_4_REPORT.md`, the DEFENSE P4 section and this entry generated from `docs/templates/` by `python -m btmri.eval.p4_report`. (2) GLOSSARY terms; rubric map rows for steps 6, 7 and 8 (Dice / IoU) set to Done. No inference, no `--final` run, no new test-log row.
+
+**Files.** `src/btmri/eval/{seg_exploratory,p4_report}.py`, `tests/{test_pipeline,test_p4_report}.py`, `docs/templates/{PHASE_4_REPORT,DEFENSE_P4,PHASE_4_LOG_P46}.md.tmpl`, `reports/metrics/{p4_seg_exploratory,p4_report_facts}.json`, the documents named above.
+
+**Decisions used.** D-012, D-013, D-018, D-019; CLAUDE.md L1–L9. D-013, D-008 and every Director-owned file are unchanged.
+
+**Concepts.** *Re-weighting to a common class mix* gives each group's score as if all groups held the three tumor classes in the same shares.
+
+**Partner groups per class** ({{p4_seg_metrics:sets/official/set_label}}):
+
+{{table:partner_by_class}}
+
+Descriptive only; the class cells of groups (b) and (c) are small.
+
+**LEAKAGE CHECK.** `PHASE_4_REPORT.md` §3.12 restates the test and pipeline checks with the G6 counterfactual and the P3 8×8-thumbnail probe, and adds the validation paragraph that P4.2/P4.3 did not write ({{p4_report_facts:n_val_derived_binary_ge_99}} val evaluations with derived accuracy at 0.99 or more; `p4_report_facts.json`).
+
+**Phase 4 tasks and commits.** P4.1 033bcf2 · P4.2 fe4dbd9 · P4.3 c62b54d · P4.4 cabad35, 782ea4e, 0b3ef37, 7a55d93 · P4.5 da9be94, 541fd3f · P4.6 0de5adc, a report-code prep commit, and the commit carrying this entry.
+
+**Local choices and deviations.** Code was committed before the JSON files were written (prep commits), as in P3.7 and P4.4/P4.5, so one task has more than one commit.
+
+**Status.** No `p4` tag and no acceptance entry. Waiting for the Director (open questions in `PHASE_4_REPORT.md` §10).
