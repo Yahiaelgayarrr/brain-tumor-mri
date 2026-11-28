@@ -104,3 +104,19 @@ def test_shortest_path_through_a_bridge():
     assert X.shortest_path(adj, 0, {2}) == [0, 1, 2]
     assert X.shortest_path({0: set()}, 0, {2}) is None
     assert kinds[(0, 1)] == ["exact"]
+
+
+def test_partner_by_class_reweights_to_group_e_mix():
+    rows = [("a1", "gl", 0.2), ("a2", "me", 0.8), ("a3", "me", 0.6), ("a4", "pi", 0.5),
+            ("e1", "gl", 0.4), ("e2", "gl", 0.6), ("e3", "me", 0.9), ("e4", "pi", 0.7)]
+    rows += [("b1", "gl", 0.1), ("b2", "me", 0.2), ("b3", "pi", 0.3), ("c1", "gl", 0.1), ("c2", "me", 0.2), ("c3", "pi", 0.3)]
+    df = pd.DataFrame(rows, columns=["image_id", "class_code", "pp_dice"])
+    df["is_tumor"], df["split_group_all"] = True, df["image_id"]
+    names = {"a": "in_model_training_rows", "b": "else_in_fold0_val", "c": "else_in_internal_test"}
+    places = pd.Series({i: names[i[0]] for i in df["image_id"] if i[0] in names})
+    out = X.partner_by_class_table(df, places, n_boot=20)
+    a, e = out["groups"]["in_model_training_rows"], out["groups"][X.p3.NO_PARTNER]
+    assert out["reference_mix"]["n_per_class"] == {"gl": 2, "me": 1, "pi": 1}
+    assert a["per_class"]["me"]["n"] == 2 and a["per_class"]["me"]["mean_dice"]["point"] == pytest.approx(0.7)
+    assert a["mean_dice_at_group_e_mix"]["point"] == pytest.approx(0.5 * 0.2 + 0.25 * 0.7 + 0.25 * 0.5)
+    assert e["mean_dice_at_group_e_mix"]["point"] == pytest.approx(e["mean_dice"]["point"])

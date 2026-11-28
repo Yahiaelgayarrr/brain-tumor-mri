@@ -8,7 +8,8 @@ changes no choice. No model is loaded: inputs are the saved per-image prediction
 a. class-standardized comparison: each set's per-class mean Dice re-weighted to the internal-test class mix, which separates
    "the set has more of the hard class" (class mix) from "the same class scores lower" (within class);
 b. official Dice by where the image's tier-1 train partner sits (P3 groups a-e);
-c. internal-test images whose ``split_group_all`` group also holds a training image: how they are linked, and their Dice.
+c. internal-test images whose ``split_group_all`` group also holds a training image: how they are linked, and their Dice;
+d. (P4.6) per-class Dice inside partner groups a, b, c, e, and each group re-weighted to group e's class mix.
 """
 from __future__ import annotations
 
@@ -102,6 +103,45 @@ def partner_location(official: pd.DataFrame, n_boot: int = N_BOOT, seed: int = S
     return {**out, "status": STATUS, "row_label": p3.official_label(p3.leakage_reference()),
             "note": "recommended in PHASE_3_REPORT §9; P4.4's trigger (positive official-minus-internal gap) did not fire; "
                     "group assignment is the P3 code (final_report.partner_locations); group sizes equal P3's"}
+
+
+# ------------------------------------------------------------------ d. per class inside the partner groups (P4.6)
+PARTNER_BY_CLASS_GROUPS = ("in_model_training_rows", "else_in_fold0_val", "else_in_internal_test", p3.NO_PARTNER)
+
+
+def partner_by_class_table(official: pd.DataFrame, places: pd.Series, n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+    """Because the groups differ in class mix, show each class separately and every group at one common mix (group e's).
+
+    The weights are group e's observed class shares and are held fixed while resampling.
+    """
+    where = places.reindex(official["image_id"]).fillna(p3.NO_PARTNER).to_numpy()
+    tumor = {g: official[(where == g) & official["is_tumor"].to_numpy()] for g in PARTNER_BY_CLASS_GROUPS}
+    _, n_ref = class_means(tumor[p3.NO_PARTNER], PREFIX + "dice")
+    weights = {c: n_ref[c] / sum(n_ref.values()) for c in TUMOR_CLASSES}
+    groups = {}
+    for g, t in tumor.items():
+        per_class = {}
+        for c in TUMOR_CLASSES:
+            sub = t[t["class_code"] == c]
+            per_class[c] = {"n": int(len(sub)), "n_clusters": int(sub["split_group_all"].nunique()),
+                            "mean_dice": cluster_bootstrap(lambda d: {"mean_dice": float(d[PREFIX + "dice"].mean())},
+                                                           sub, "split_group_all", n_boot, seed)["mean_dice"]}
+
+        def fn(d: pd.DataFrame) -> dict[str, float]:
+            return {"observed": float(d[PREFIX + "dice"].mean()),
+                    "at_group_e_mix": standardize(class_means(d, PREFIX + "dice")[0], weights)}
+
+        ci = cluster_bootstrap(fn, t, "split_group_all", n_boot, seed)
+        groups[g] = {"label": p3.PARTNER_GROUPS[g], "n_tumor": int(len(t)), "per_class": per_class,
+                     "mean_dice": ci["observed"], "mean_dice_at_group_e_mix": ci["at_group_e_mix"]}
+    return {"status": STATUS, "descriptive_only": True, "row": "primary (min_area 42), official tumor images",
+            "cluster_col": "split_group_all", "reference_mix": {"group": p3.NO_PARTNER, "n_per_class": n_ref, "share": weights},
+            "groups": groups}
+
+
+def partner_by_class(official: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED) -> dict:
+    ref = p3.leakage_reference()
+    return {**partner_by_class_table(official, p3.partner_locations(ref)[0], n_boot, seed), "row_label": p3.official_label(ref)}
 
 
 # ------------------------------------------------------------------ c. internal-test images linked to training through split_group_all
@@ -250,6 +290,7 @@ def build(n_boot: int = N_BOOT) -> dict:
             "model_run_id": seg_final.RUN, "bootstrap": {"n_resamples": n_boot, "seed": SEED, "level": 0.95},
             "class_standardized": class_standardized(tumor, n_boot),
             "official_partner_location": partner_location(preds["official"], n_boot),
+            "partner_by_class": partner_by_class(preds["official"], n_boot),
             "internal_linked_through_split_group_all": linked_internal(preds["internal_test"], n_boot)}
 
 
