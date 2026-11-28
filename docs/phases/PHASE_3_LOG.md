@@ -732,3 +732,5 @@ Source: `reports/metrics/p3_report_facts.json`
 ### Problems and fixes
 - The first rebuild of `p3_eval_official.json` refused to write: an existing section looked changed. Cause: undefined values are `null` in the file and `NaN` in memory. The check now treats them as equal; no value differed.
 <!-- p3-7:end -->
+
+P3 accepted by Director 2026-11-28 ~02:45 (written ACCEPT received)
