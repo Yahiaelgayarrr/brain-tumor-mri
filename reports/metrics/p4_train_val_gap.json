@@ -1,0 +1,321 @@
+{
+  "run_id": "P4-REP-004",
+  "phase": 4,
+  "task": "REP",
+  "timestamp": "2026-11-28T05:27:38+02:00",
+  "git_hash": "fe4dbd9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "seg",
+    "label": null,
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "train": {
+      "input_size": 256,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "max_epochs": 60,
+      "warmup_epochs": 1,
+      "patience": 8,
+      "num_workers": 6,
+      "include_empty": false,
+      "deterministic": false
+    },
+    "loss": {
+      "name": "dice_bce",
+      "bce_weight": 0.5
+    },
+    "eval": {
+      "threshold": 0.5,
+      "min_area": 0,
+      "brain_area_source": "nonzero"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 train and validation",
+  "metrics": {
+    "definition": "best checkpoint, eval mode, no augmentation, threshold 0.5, min_area 0; mean per-image Dice over tumor images (empty prediction = 0); FP = any predicted pixel on a no-tumor image; gap = train − val",
+    "sigmoid_threshold": 0.5,
+    "min_area": 0,
+    "augmentation": "none (normalise only)",
+    "fold": 0,
+    "runs": {
+      "P4-SEG-003": {
+        "loss": "bce",
+        "include_empty": false,
+        "best_epoch": 36,
+        "checkpoint_epoch": 36,
+        "train": {
+          "n_tumor": 2494,
+          "mean_dice": 0.9247939892992038,
+          "median_dice": 0.9410222613337045,
+          "mean_iou": 0.865662196327099,
+          "mean_dice_per_class": {
+            "gl": 0.9104182059431342,
+            "me": 0.9494849771373552,
+            "pi": 0.9138356666153706
+          },
+          "n_no_tumor": 642,
+          "n_fp": 347,
+          "fp_rate": 0.5404984423676013
+        },
+        "val": {
+          "n_tumor": 624,
+          "mean_dice": 0.8570809189051,
+          "median_dice": 0.9175707977307475,
+          "mean_iou": 0.7813874514567112,
+          "mean_dice_per_class": {
+            "gl": 0.7580253809899129,
+            "me": 0.931380161324688,
+            "pi": 0.8687591756613797
+          },
+          "n_no_tumor": 160,
+          "n_fp": 97,
+          "fp_rate": 0.60625
+        },
+        "gap_mean_dice": 0.06771307039410379,
+        "gap_mean_iou": 0.08427474487038777,
+        "gap_fp_rate": -0.0657515576323987,
+        "gap_mean_dice_per_class": {
+          "gl": 0.15239282495322126,
+          "me": 0.018104815812667208,
+          "pi": 0.04507649095399091
+        },
+        "train_no_tumor_images_seen_in_training": false,
+        "train_fp_label": "unseen: fold-0 train no-tumor images, not used to train this tumor-only model",
+        "train_dice_augmented_at_best_epoch": 0.908837080001831,
+        "val_reproduces_saved_abs_diff_dice": 0.0
+      },
+      "P4-SEG-004": {
+        "loss": "dice_bce",
+        "include_empty": false,
+        "best_epoch": 11,
+        "checkpoint_epoch": 11,
+        "train": {
+          "n_tumor": 2494,
+          "mean_dice": 0.8464513273243486,
+          "median_dice": 0.9173642171417755,
+          "mean_iou": 0.7693793036845079,
+          "mean_dice_per_class": {
+            "gl": 0.7490977897238571,
+            "me": 0.9133321245035173,
+            "pi": 0.8632208499243449
+          },
+          "n_no_tumor": 642,
+          "n_fp": 537,
+          "fp_rate": 0.8364485981308412
+        },
+        "val": {
+          "n_tumor": 624,
+          "mean_dice": 0.819617886384349,
+          "median_dice": 0.9055665189653987,
+          "mean_iou": 0.7406285574104058,
+          "mean_dice_per_class": {
+            "gl": 0.68342900923328,
+            "me": 0.9205631991483642,
+            "pi": 0.8367658648610481
+          },
+          "n_no_tumor": 160,
+          "n_fp": 135,
+          "fp_rate": 0.84375
+        },
+        "gap_mean_dice": 0.02683344093999962,
+        "gap_mean_iou": 0.028750746274102124,
+        "gap_fp_rate": -0.007301401869158841,
+        "gap_mean_dice_per_class": {
+          "gl": 0.06566878049057712,
+          "me": -0.007231074644846847,
+          "pi": 0.0264549850632968
+        },
+        "train_no_tumor_images_seen_in_training": false,
+        "train_fp_label": "unseen: fold-0 train no-tumor images, not used to train this tumor-only model",
+        "train_dice_augmented_at_best_epoch": 0.82711261510849,
+        "val_reproduces_saved_abs_diff_dice": 0.0
+      },
+      "P4-SEG-005": {
+        "loss": "bce",
+        "include_empty": true,
+        "best_epoch": 36,
+        "checkpoint_epoch": 36,
+        "train": {
+          "n_tumor": 2494,
+          "mean_dice": 0.9163141302195665,
+          "median_dice": 0.9360411552611765,
+          "mean_iou": 0.8528136981666462,
+          "mean_dice_per_class": {
+            "gl": 0.8932264845395428,
+            "me": 0.944724692070797,
+            "pi": 0.9089107625702247
+          },
+          "n_no_tumor": 642,
+          "n_fp": 1,
+          "fp_rate": 0.001557632398753894
+        },
+        "val": {
+          "n_tumor": 624,
+          "mean_dice": 0.8571286417409693,
+          "median_dice": 0.9159624189619191,
+          "mean_iou": 0.777911935253401,
+          "mean_dice_per_class": {
+            "gl": 0.7577744344345426,
+            "me": 0.9335673555541287,
+            "pi": 0.867109087444139
+          },
+          "n_no_tumor": 160,
+          "n_fp": 3,
+          "fp_rate": 0.01875
+        },
+        "gap_mean_dice": 0.05918548847859728,
+        "gap_mean_iou": 0.07490176291324524,
+        "gap_fp_rate": -0.017192367601246105,
+        "gap_mean_dice_per_class": {
+          "gl": 0.13545205010500017,
+          "me": 0.011157336516668281,
+          "pi": 0.04180167512608579
+        },
+        "train_no_tumor_images_seen_in_training": true,
+        "train_fp_label": "no-tumor images the model was trained on",
+        "train_dice_augmented_at_best_epoch": 0.9030202627182007,
+        "val_reproduces_saved_abs_diff_dice": 0.0
+      }
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p4_train_val_gap.json",
+    "reports/metrics/P4-SEG-003_val_seg.json",
+    "reports/metrics/P4-SEG-004_val_seg.json",
+    "reports/metrics/P4-SEG-005_val_seg.json",
+    "reports/figures/p4_train_val_gap.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "ebc2a5651aaac2a09819c6def92328c5f1f97d23649128585b2855cb7f47ab33"
+}

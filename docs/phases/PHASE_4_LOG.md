@@ -188,3 +188,162 @@ Mean Dice / mean IoU of tumor images per group (n):
 None: no crash, no non-finite value in any history, all four runs scored the same 784 val images, runs did not overlap in time
 (`checks` in the three JSONs). The run JSONs have `git_dirty: true` (code committed after the runs, as in P4.1); their `code_hash`
 matches the committed code.
+
+## 2026-11-28 05:28 — P4.3: min-area post-processing, epoch curves, train–val gap, seed variance (fold 0, validation only)
+
+**Done.** (1) Train-set inference without augmentation for P4-SEG-003/004/005 (`btmri.eval.seg_gap`). (2) Six seed repeats
+P4-SEG-007…012 in one background job (`btmri.train.seg_p43`, log `logs/p4_3_seeds.log`). (3) Min-area sweep for P4-SEG-005
+(`btmri.eval.seg_postprocess`, CPU, saved val masks). (4–6) Epoch curves, gap figure, seed summary (`btmri.eval.seg_p43_report`).
+No test set was read; no `--final`.
+
+**Files.** The four modules above, `tests/test_seg_p43.py`; `reports/metrics/p4_{postprocess,train_val_gap,epoch_curves,seed_variance}.json`,
+`P4-SEG-007…012{,_val_seg}.json`; `reports/predictions/P4-SEG-007…012_val_seg{.parquet,_masks.npz}`;
+`models/P4-SEG-005/postprocess.json` and `models/P4-SEG-007…012/` (git-ignored).
+
+**Decisions used.** D-013, D-012, D-017, D-018; CLAUDE.md L1–L9 (only this session's `claude` process before launch, GPU idle,
+GPU jobs one at a time).
+
+**Concepts.** *Post-processing* edits the predicted mask after the network, here by deleting connected blobs smaller than
+`min_area`. The *train–val gap* is how much better the model does on images it learned from than on unseen ones. *Seed variance*
+is how much a result moves when only the random seed (weight initialisation of the new layers, batch order, augmentation draws)
+changes.
+
+### Min-area for P4-SEG-005 (`reports/metrics/p4_postprocess.json`)
+Rule: choose the min_area in 0..50 px that maximizes val mean Dice over tumor images; values equal at the 4th decimal tie and the larger min_area wins; the no-tumor FP rate must not rise (non-increasing in min_area by construction, verified).
+
+**Chosen: min_area = 42 px** (tied at the 4th decimal: [41, 42]; not at the edge of the range).
+
+| quantity | min_area 0 | min_area 42 |
+|---|---|---|
+| val mean Dice (tumor, n=624) | 0.8571 | 0.8575 |
+| val mean IoU | 0.7779 | 0.7787 |
+| tumor images with an empty prediction | 3 | 4 |
+| no-tumor FP | 3/160 | 1/160 |
+| mean false area, px, all no-tumor images (% brain) | 2.41 (0.0055%) | 2.17 (0.0050%) |
+
+Selected rows of the sweep (all 51 values are in the JSON):
+
+| min_area | val mean Dice | tumor images made empty | FP | false area px |
+|---|---|---|---|---|
+| 0 | 0.857129 | 0 | 3/160 | 2.41 |
+| 10 | 0.857163 | 0 | 3/160 | 2.41 |
+| 13 | 0.857232 | 0 | 2/160 | 2.33 |
+| 20 | 0.857345 | 0 | 2/160 | 2.33 |
+| 21 | 0.857388 | 0 | 2/160 | 2.33 |
+| 22 | 0.857297 | 1 | 2/160 | 2.33 |
+| 27 | 0.857278 | 1 | 1/160 | 2.17 |
+| 30 | 0.857252 | 1 | 1/160 | 2.17 |
+| 40 | 0.857424 | 1 | 1/160 | 2.17 |
+| 41 | 0.857474 | 1 | 1/160 | 2.17 |
+| 42 | 0.857474 | 1 | 1/160 | 2.17 |
+| 43 | 0.857124 | 1 | 1/160 | 2.17 |
+| 50 | 0.857133 | 1 | 1/160 | 2.17 |
+
+- The FP count is non-increasing in min_area (checked, `fp_non_increasing_verified`), so the D-013 side condition cannot bind (G5).
+- **The Dice effect is negligible:** +0.000345 at the chosen value; the whole sweep spans
+  0.000350. The choice of 42 over any other value is therefore not a stable finding; it is what the
+  pre-registered rule returns. The visible effect is on the FP count (3 → 1), and that rests on 2 images.
+- **Cost to state:** one tumor image loses its whole prediction (`brisc2025_train_00107_gl_ax_t1.jpg`, gl, tumor 650 px,
+  prediction 37 px, Dice 0.1077). A correct prediction smaller than 42 px would also
+  be deleted; the smallest val tumor mask has 6 px and 1 val tumor mask(s) are below the threshold.
+- The value is fitted on these val images, so the val Dice at 42 is slightly optimistic.
+
+Figure `reports/figures/p4_postprocess_sweep.png` — caption: *val mean tumor Dice and no-tumor false-positive rate of P4-SEG-005
+against the minimum component area; the chosen value (42 px) is marked. The Dice axis is very narrow.*
+
+### Epoch curves and the Dice+BCE early stop
+Figure `reports/figures/p4_learning_curve_epochs.png` — caption: *loss (own scale per panel) and mean tumor Dice per epoch for
+P4-SEG-003, 004 and 005, with best and stop epochs; train values are averages over augmented batches during the epoch, val values are
+measured after it. For the tumor-only runs the val loss includes the no-tumor images they never trained on.*
+
+Val Dice at equal epochs (histories in `P4-SEG-003.json`, `P4-SEG-004.json`; collected in `p4_epoch_curves.json`):
+
+| epoch | 003 (BCE) | 004 (Dice+BCE) | BCE − Dice+BCE |
+|---|---|---|---|
+| 5 | 0.8085 | 0.7797 | +0.0288 |
+| 10 | 0.8175 | 0.8004 | +0.0171 |
+| 11 | 0.8349 | 0.8196 | +0.0153 |
+| 15 | 0.8101 | 0.7597 | +0.0503 |
+| 19 | 0.8201 | 0.7941 | +0.0260 |
+
+004 val Dice, epochs 11–19: 11: 0.8196, 12: 0.8114, 13: 0.8109, 14: 0.7975, 15: 0.7597, 16: 0.8165, 17: 0.8059, 18: 0.8172, 19: 0.7941.
+
+**Was it still trending up when it stopped? No clear upward trend in val Dice.** No epoch after 11 beat its
+0.8196 (highest later value 0.8172). Least-squares slope per epoch:
+-0.00126 over epochs 11–19, -0.00009 over
+12–19. The later half of the epochs after the best averaged more than the earlier half
+(0.8084 vs 0.7949), but the earlier half holds the dip at epoch 15.
+The model was still improving on the training data: train Dice rose 0.8271 → 0.8403, train loss fell
+0.0856 → 0.0763, and the learning rate was still 79% of its peak.
+What a longer run would have reached cannot be read from this history. Descriptive only.
+
+### Train–val gap (`reports/metrics/p4_train_val_gap.json`; best checkpoints, no augmentation, threshold 0.5, min_area 0)
+| run | train Dice | val Dice | gap | gap gl / me / pi | train FP | val FP |
+|---|---|---|---|---|---|---|
+| P4-SEG-003 | 0.9248 | 0.8571 | +0.0677 | +0.1524 / +0.0181 / +0.0451 | 347/642 (unseen) | 97/160 |
+| P4-SEG-004 | 0.8465 | 0.8196 | +0.0268 | +0.0657 / -0.0072 / +0.0265 | 537/642 (unseen) | 135/160 |
+| P4-SEG-005 | 0.9163 | 0.8571 | +0.0592 | +0.1355 / +0.0112 / +0.0418 | 1/642 (seen) | 3/160 |
+
+- Gap = train − val. P4-SEG-005 has a moderate gap in tumor Dice; most of it is glioma, the hardest class.
+- 004 has the smallest gap but also the lowest train and val Dice: it stopped earlier and fits less, it does not generalise better.
+- For 003/004 the 642 train no-tumor images are unseen, so their two FP figures are two samples of unseen images.
+  For 005 they were trained on (label in the JSON), so its train FP is not evidence about new healthy brains; use the val figure.
+- Check: re-predicting val through this code path gave the saved val mean Dice and FP counts for all three runs.
+
+Figure `reports/figures/p4_train_val_gap.png` — caption: *mean tumor Dice on train (no augmentation) and val images for
+P4-SEG-003/004/005 with the gap, and the false-positive rate of P4-SEG-005 on seen (train) and unseen (val) no-tumor images.*
+
+### Seed variance (`reports/metrics/p4_seed_variance.json`) — reported only
+Cells: val mean Dice, no-tumor FP, best/stop epoch (run number). min_area 0.
+
+| config | seed 42 | seed 0 | seed 1 | mean ± std (ddof 1) |
+|---|---|---|---|---|
+| BCE, tumor-only | 0.8571, FP 97/160, ep 36/44 (003) | 0.8421, FP 125/160, ep 16/24 (007) | 0.8595, FP 103/160, ep 51/59 (008) | Dice 0.8529 ± 0.0094; FP 108.3 ± 14.7 |
+| Dice+BCE, tumor-only | 0.8196, FP 135/160, ep 11/19 (004) | 0.8428, FP 60/160, ep 19/27 (009) | 0.8375, FP 85/160, ep 16/24 (010) | Dice 0.8333 ± 0.0121; FP 93.3 ± 38.2 |
+| BCE, + empty masks | 0.8571, FP 3/160, ep 36/44 (005) | 0.8279, FP 5/160, ep 10/18 (011) | 0.8544, FP 2/160, ep 56/60 (012) | Dice 0.8465 ± 0.0162; FP 3.3 ± 1.5 |
+
+| comparison | seed 42 | seed 0 | seed 1 | mean ± std | same outcome at every seed |
+|---|---|---|---|---|---|
+| bce_minus_dice_bce | +0.0375 → bce | -0.0006 → dice_bce | +0.0220 → bce | +0.0196 ± 0.0192 | NO |
+| arm_a_minus_include_empty | -0.0000 → include_empty | +0.0143 → tumor_only | +0.0051 → include_empty | +0.0065 ± 0.0073 | NO |
+
+Dice+BCE seed runs, best/stop epoch: P4-SEG-009 19/27,
+P4-SEG-010 16/24 (004: 11/19).
+
+- **Selection is unchanged: P4-SEG-005 (seed 42), as pre-registered.** Nothing below re-decides a rule.
+- **Neither rule outcome is the same at every seed.** Loss rule: dice_bce at seed 0 (difference
+  -0.0006), bce at seeds 42 and 1. Training-set rule: tumor_only at seed 0
+  (+0.0143), include_empty at seeds 42 and 1.
+- Seed-to-seed std of val mean Dice is 0.0094 to 0.0162 (n = 3 each, a rough estimate), i.e. about the size of
+  the 0.010 rule margin or larger. One run per arm cannot resolve differences of this size.
+- **Consequence for P4.2:** the +0.0375 BCE advantage is the largest of the three seeds, and seed 42 was the weakest Dice+BCE
+  run. "BCE beats Dice+BCE" is not supported as a general statement; the supported one is "no consistent tumor-Dice advantage for
+  either loss in three seeds, mean difference +0.0196 ± 0.0192".
+- **What is consistent:** with empty masks the val no-tumor FP count is far lower at every seed than BCE tumor-only (table above).
+  Mean tumor Dice of the empty-mask runs is 0.0065 ± 0.0073 below the BCE tumor-only runs.
+- Post-hoc observation, not a rule: best epochs range widely (10 to 56), and within each config the seed with the earliest best
+  epoch has the lowest val Dice. This suggests patience 8 on a noisy val curve contributes to the spread; not tested.
+  P4-SEG-012 reached the 60-epoch cap (best 56), so it did not stop by patience.
+- The final model is the seed-42 run, which is also the highest of its three seeds: its val Dice is likely optimistic as an
+  estimate of the recipe.
+- The P4-SEG-007…012 intervals in `03_EXPERIMENTS.md` use the run's own seed for the bootstrap (point estimates unaffected).
+
+### Builder local choices
+- Train-set gap includes IoU and per-class Dice besides the requested numbers; the val side is re-predicted as a check.
+- One extra JSON, `p4_epoch_curves.json`, so that the early-stop slopes and means are code-produced (not named in the task).
+- "Trending up" is described with least-squares slopes and half-window means; no threshold was set.
+- Seed std = sample std (ddof 1). The training-set comparison at each seed is BCE tumor-only minus BCE + empty masks, because
+  the empty-mask arm was only trained with BCE; at seed 0, where the loss rule would have kept Dice+BCE, it is conditional on BCE.
+- JSON IDs P4-REP-004…007. `postprocess.json` also lists the image emptied by the filter and the smallest val tumor area.
+
+### Checks
+- min_area chosen from fold-0 val only; the loader refuses a prediction set that is not exactly the fold-0 val images; the
+  recomputed per-image numbers at min_area 0 equal the saved ones.
+- Seed runs: resolved config differs from the original only in `seed` and `run_id` (checked before launch and after each run);
+  same data manifest hash; all histories finite.
+- L8: no val mean Dice at or above 0.95 → none. Test set touched: no.
+
+### Problems and fixes
+- The gap figure's right-hand title was clipped. Fixed before the first seed run wrote its JSON; the affected CPU outputs were
+  rebuilt, and the gap inference was re-run after the seed job so that all P4.3 JSONs carry the same `code_hash`.
+- `git_dirty: true` in the run JSONs (code staged, committed after the runs, as in P4.1/P4.2).

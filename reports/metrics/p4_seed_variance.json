@@ -1,0 +1,516 @@
+{
+  "run_id": "P4-REP-007",
+  "phase": 4,
+  "task": "REP",
+  "timestamp": "2026-11-28T05:27:42+02:00",
+  "git_hash": "fe4dbd9",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "seg",
+    "label": null,
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "train": {
+      "input_size": 256,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "max_epochs": 60,
+      "warmup_epochs": 1,
+      "patience": 8,
+      "num_workers": 6,
+      "include_empty": false,
+      "deterministic": false
+    },
+    "loss": {
+      "name": "dice_bce",
+      "bce_weight": 0.5
+    },
+    "eval": {
+      "threshold": 0.5,
+      "min_area": 0,
+      "brain_area_source": "nonzero"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold 0 validation",
+  "metrics": {
+    "statement": "Reported only. Selection stays the seed-42 run P4-SEG-005, as pre-registered; no rule is re-decided here.",
+    "selected_p4_model": "P4-SEG-005",
+    "seeds": [
+      42,
+      0,
+      1
+    ],
+    "split": "dev fold 0 validation, threshold 0.5, min_area 0",
+    "configs": {
+      "P4-SEG-003": {
+        "label": "BCE, tumor-only",
+        "runs_by_seed": {
+          "42": {
+            "run_id": "P4-SEG-003",
+            "seed": 42,
+            "val_mean_dice": 0.8570809189051,
+            "n_tumor": 624,
+            "n_fp": 97,
+            "n_no_tumor": 160,
+            "fp_rate": 0.60625,
+            "best_epoch": 36,
+            "stop_epoch": 44,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          },
+          "0": {
+            "run_id": "P4-SEG-007",
+            "seed": 0,
+            "val_mean_dice": 0.8421403165866923,
+            "n_tumor": 624,
+            "n_fp": 125,
+            "n_no_tumor": 160,
+            "fp_rate": 0.78125,
+            "best_epoch": 16,
+            "stop_epoch": 24,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          },
+          "1": {
+            "run_id": "P4-SEG-008",
+            "seed": 1,
+            "val_mean_dice": 0.8595354373756848,
+            "n_tumor": 624,
+            "n_fp": 103,
+            "n_no_tumor": 160,
+            "fp_rate": 0.64375,
+            "best_epoch": 51,
+            "stop_epoch": 59,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          }
+        },
+        "val_mean_dice": {
+          "mean": 0.8529188909558257,
+          "std_ddof1": 0.009414850731892412,
+          "min": 0.8421403165866923,
+          "max": 0.8595354373756848,
+          "n": 3
+        },
+        "n_fp": {
+          "mean": 108.33333333333333,
+          "std_ddof1": 14.742229591663987,
+          "min": 97.0,
+          "max": 125.0,
+          "n": 3
+        },
+        "best_epoch": {
+          "mean": 34.333333333333336,
+          "std_ddof1": 17.559422921421234,
+          "min": 16.0,
+          "max": 51.0,
+          "n": 3
+        }
+      },
+      "P4-SEG-004": {
+        "label": "Dice+BCE, tumor-only",
+        "runs_by_seed": {
+          "42": {
+            "run_id": "P4-SEG-004",
+            "seed": 42,
+            "val_mean_dice": 0.819617886384349,
+            "n_tumor": 624,
+            "n_fp": 135,
+            "n_no_tumor": 160,
+            "fp_rate": 0.84375,
+            "best_epoch": 11,
+            "stop_epoch": 19,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          },
+          "0": {
+            "run_id": "P4-SEG-009",
+            "seed": 0,
+            "val_mean_dice": 0.8427785577422492,
+            "n_tumor": 624,
+            "n_fp": 60,
+            "n_no_tumor": 160,
+            "fp_rate": 0.375,
+            "best_epoch": 19,
+            "stop_epoch": 27,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          },
+          "1": {
+            "run_id": "P4-SEG-010",
+            "seed": 1,
+            "val_mean_dice": 0.8375001059544736,
+            "n_tumor": 624,
+            "n_fp": 85,
+            "n_no_tumor": 160,
+            "fp_rate": 0.53125,
+            "best_epoch": 16,
+            "stop_epoch": 24,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          }
+        },
+        "val_mean_dice": {
+          "mean": 0.833298850027024,
+          "std_ddof1": 0.01213845492487051,
+          "min": 0.819617886384349,
+          "max": 0.8427785577422492,
+          "n": 3
+        },
+        "n_fp": {
+          "mean": 93.33333333333333,
+          "std_ddof1": 38.18813079129867,
+          "min": 60.0,
+          "max": 135.0,
+          "n": 3
+        },
+        "best_epoch": {
+          "mean": 15.333333333333334,
+          "std_ddof1": 4.041451884327381,
+          "min": 11.0,
+          "max": 19.0,
+          "n": 3
+        }
+      },
+      "P4-SEG-005": {
+        "label": "BCE, + empty masks",
+        "runs_by_seed": {
+          "42": {
+            "run_id": "P4-SEG-005",
+            "seed": 42,
+            "val_mean_dice": 0.8571286417409693,
+            "n_tumor": 624,
+            "n_fp": 3,
+            "n_no_tumor": 160,
+            "fp_rate": 0.01875,
+            "best_epoch": 36,
+            "stop_epoch": 44,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          },
+          "0": {
+            "run_id": "P4-SEG-011",
+            "seed": 0,
+            "val_mean_dice": 0.8278637969709232,
+            "n_tumor": 624,
+            "n_fp": 5,
+            "n_no_tumor": 160,
+            "fp_rate": 0.03125,
+            "best_epoch": 10,
+            "stop_epoch": 18,
+            "early_stopped": true,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          },
+          "1": {
+            "run_id": "P4-SEG-012",
+            "seed": 1,
+            "val_mean_dice": 0.8543947993709585,
+            "n_tumor": 624,
+            "n_fp": 2,
+            "n_no_tumor": 160,
+            "fp_rate": 0.0125,
+            "best_epoch": 56,
+            "stop_epoch": 60,
+            "early_stopped": false,
+            "history_finite": true,
+            "red_flag_val_dice_ge_95": false,
+            "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66"
+          }
+        },
+        "val_mean_dice": {
+          "mean": 0.8464624126942836,
+          "std_ddof1": 0.016164771994833096,
+          "min": 0.8278637969709232,
+          "max": 0.8571286417409693,
+          "n": 3
+        },
+        "n_fp": {
+          "mean": 3.3333333333333335,
+          "std_ddof1": 1.5275252316519465,
+          "min": 2.0,
+          "max": 5.0,
+          "n": 3
+        },
+        "best_epoch": {
+          "mean": 34.0,
+          "std_ddof1": 23.065125189341593,
+          "min": 10.0,
+          "max": 56.0,
+          "n": 3
+        }
+      }
+    },
+    "comparisons": {
+      "bce_minus_dice_bce": {
+        "rule": "keep dice_bce unless val mean Dice(P4-SEG-003, bce) - val mean Dice(P4-SEG-004, dice_bce) > 0.010 (strict); the winner is L*",
+        "per_seed": {
+          "42": {
+            "difference": 0.037463032520751005,
+            "rule_outcome": "bce"
+          },
+          "0": {
+            "difference": -0.0006382411555568845,
+            "rule_outcome": "dice_bce"
+          },
+          "1": {
+            "difference": 0.02203533142121128,
+            "rule_outcome": "bce"
+          }
+        },
+        "difference_summary": {
+          "mean": 0.0196200409288018,
+          "std_ddof1": 0.01916512418590787,
+          "min": -0.0006382411555568845,
+          "max": 0.037463032520751005,
+          "n": 3
+        },
+        "same_outcome_at_every_seed": false,
+        "seed_42_outcome": "bce",
+        "sign_changes_across_seeds": true
+      },
+      "arm_a_minus_include_empty": {
+        "rule": "D-013: choose include_empty (P4-SEG-005) unless val mean Dice(arm a) - val mean Dice(P4-SEG-005) > 0.010 (strict), arm a = the tumor-only run with loss L*",
+        "per_seed": {
+          "42": {
+            "difference": -4.772283586929049e-05,
+            "rule_outcome": "include_empty"
+          },
+          "0": {
+            "difference": 0.014276519615769145,
+            "rule_outcome": "tumor_only"
+          },
+          "1": {
+            "difference": 0.005140638004726306,
+            "rule_outcome": "include_empty"
+          }
+        },
+        "difference_summary": {
+          "mean": 0.0064564782615420535,
+          "std_ddof1": 0.007252210500214598,
+          "min": -4.772283586929049e-05,
+          "max": 0.014276519615769145,
+          "n": 3
+        },
+        "same_outcome_at_every_seed": false,
+        "seed_42_outcome": "include_empty",
+        "sign_changes_across_seeds": true
+      },
+      "loss_rule_picks_bce_at_every_seed": false
+    },
+    "dice_bce_seed_runs_best_stop_epochs": {
+      "P4-SEG-004": {
+        "best_epoch": 11,
+        "stop_epoch": 19
+      },
+      "P4-SEG-009": {
+        "best_epoch": 19,
+        "stop_epoch": 27
+      },
+      "P4-SEG-010": {
+        "best_epoch": 16,
+        "stop_epoch": 24
+      }
+    },
+    "checks": {
+      "config_keys_that_differ_from_original": {
+        "P4-SEG-007": [
+          "run_id",
+          "seed"
+        ],
+        "P4-SEG-008": [
+          "run_id",
+          "seed"
+        ],
+        "P4-SEG-009": [
+          "run_id",
+          "seed"
+        ],
+        "P4-SEG-010": [
+          "run_id",
+          "seed"
+        ],
+        "P4-SEG-011": [
+          "run_id",
+          "seed"
+        ],
+        "P4-SEG-012": [
+          "run_id",
+          "seed"
+        ]
+      },
+      "only_seed_and_run_id_differ": true,
+      "same_data_manifest_hash": true,
+      "all_histories_finite": true,
+      "any_red_flag_val_dice_ge_95": false
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p4_seed_variance.json",
+    "reports/metrics/P4-SEG-003.json",
+    "reports/metrics/P4-SEG-003_val_seg.json",
+    "reports/metrics/P4-SEG-007.json",
+    "reports/metrics/P4-SEG-007_val_seg.json",
+    "reports/metrics/P4-SEG-008.json",
+    "reports/metrics/P4-SEG-008_val_seg.json",
+    "reports/metrics/P4-SEG-004.json",
+    "reports/metrics/P4-SEG-004_val_seg.json",
+    "reports/metrics/P4-SEG-009.json",
+    "reports/metrics/P4-SEG-009_val_seg.json",
+    "reports/metrics/P4-SEG-010.json",
+    "reports/metrics/P4-SEG-010_val_seg.json",
+    "reports/metrics/P4-SEG-005.json",
+    "reports/metrics/P4-SEG-005_val_seg.json",
+    "reports/metrics/P4-SEG-011.json",
+    "reports/metrics/P4-SEG-011_val_seg.json",
+    "reports/metrics/P4-SEG-012.json",
+    "reports/metrics/P4-SEG-012_val_seg.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "ebc2a5651aaac2a09819c6def92328c5f1f97d23649128585b2855cb7f47ab33"
+}
