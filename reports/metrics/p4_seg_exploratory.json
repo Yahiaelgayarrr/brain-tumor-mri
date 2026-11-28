@@ -2,8 +2,8 @@
   "run_id": "P4-REP-016",
   "phase": 4,
   "task": "REP",
-  "timestamp": "2026-11-28T06:19:05+02:00",
-  "git_hash": "da9be94",
+  "timestamp": "2026-11-28T06:26:33+02:00",
+  "git_hash": "0de5adc",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -934,6 +934,220 @@
       },
       "row_label": "paper-comparable, leakage-affected: 56.6% near-duplicates",
       "note": "recommended in PHASE_3_REPORT §9; P4.4's trigger (positive official-minus-internal gap) did not fire; group assignment is the P3 code (final_report.partner_locations); group sizes equal P3's"
+    },
+    "partner_by_class": {
+      "status": "post-hoc exploratory",
+      "descriptive_only": true,
+      "row": "primary (min_area 42), official tumor images",
+      "cluster_col": "split_group_all",
+      "reference_mix": {
+        "group": "no_partner",
+        "n_per_class": {
+          "gl": 185,
+          "me": 28,
+          "pi": 81
+        },
+        "share": {
+          "gl": 0.6292517006802721,
+          "me": 0.09523809523809523,
+          "pi": 0.2755102040816326
+        }
+      },
+      "groups": {
+        "in_model_training_rows": {
+          "label": "(a) partner among the model's training images",
+          "n_tumor": 372,
+          "per_class": {
+            "gl": {
+              "n": 45,
+              "n_clusters": 40,
+              "mean_dice": {
+                "point": 0.8299037293766746,
+                "lo": 0.7749204365176834,
+                "hi": 0.8806819036358163,
+                "n_degenerate": 0
+              }
+            },
+            "me": {
+              "n": 182,
+              "n_clusters": 159,
+              "mean_dice": {
+                "point": 0.9503868841880535,
+                "lo": 0.9447994773519505,
+                "hi": 0.9554990232909779,
+                "n_degenerate": 0
+              }
+            },
+            "pi": {
+              "n": 145,
+              "n_clusters": 116,
+              "mean_dice": {
+                "point": 0.8841399926625564,
+                "lo": 0.8626799677279111,
+                "hi": 0.9009034217158821,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "mean_dice": {
+            "point": 0.9099902679576527,
+            "lo": 0.8981530553353336,
+            "hi": 0.921068299144715,
+            "n_degenerate": 0
+          },
+          "mean_dice_at_group_e_mix": {
+            "point": 0.8563209595157053,
+            "lo": 0.818311976785039,
+            "hi": 0.8918940944801945,
+            "n_degenerate": 0
+          }
+        },
+        "else_in_fold0_val": {
+          "label": "(b) partner in fold-0 validation only",
+          "n_tumor": 85,
+          "per_class": {
+            "gl": {
+              "n": 9,
+              "n_clusters": 8,
+              "mean_dice": {
+                "point": 0.834094345978356,
+                "lo": 0.7172676735172482,
+                "hi": 0.9111459176590062,
+                "n_degenerate": 0
+              }
+            },
+            "me": {
+              "n": 45,
+              "n_clusters": 40,
+              "mean_dice": {
+                "point": 0.9413209659564721,
+                "lo": 0.9244646523100504,
+                "hi": 0.9544699448934608,
+                "n_degenerate": 0
+              }
+            },
+            "pi": {
+              "n": 31,
+              "n_clusters": 27,
+              "mean_dice": {
+                "point": 0.8262359435602937,
+                "lo": 0.7847563430412632,
+                "hi": 0.8698539888464394,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "mean_dice": {
+            "point": 0.8879953744966532,
+            "lo": 0.8619423667083762,
+            "hi": 0.9120942416369993,
+            "n_degenerate": 0
+          },
+          "mean_dice_at_group_e_mix": {
+            "point": 0.8421413349699349,
+            "lo": 0.7650472064199424,
+            "hi": 0.8942661342409648,
+            "n_degenerate": 0
+          }
+        },
+        "else_in_internal_test": {
+          "label": "(c) partner in internal-test only",
+          "n_tumor": 106,
+          "per_class": {
+            "gl": {
+              "n": 15,
+              "n_clusters": 13,
+              "mean_dice": {
+                "point": 0.8114233645209608,
+                "lo": 0.6680682852909047,
+                "hi": 0.9266586125457623,
+                "n_degenerate": 0
+              }
+            },
+            "me": {
+              "n": 48,
+              "n_clusters": 44,
+              "mean_dice": {
+                "point": 0.9018558235644861,
+                "lo": 0.8518216411265246,
+                "hi": 0.937854527153003,
+                "n_degenerate": 0
+              }
+            },
+            "pi": {
+              "n": 43,
+              "n_clusters": 37,
+              "mean_dice": {
+                "point": 0.878674467109237,
+                "lo": 0.8568287928067039,
+                "hi": 0.9008137617623636,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "mean_dice": {
+            "point": 0.879655019666103,
+            "lo": 0.846530249056137,
+            "hi": 0.905927384864031,
+            "n_degenerate": 0
+          },
+          "mean_dice_at_group_e_mix": {
+            "point": 0.8385643446667739,
+            "lo": 0.741054041089497,
+            "hi": 0.9134456127682332,
+            "n_degenerate": 0
+          }
+        },
+        "no_partner": {
+          "label": "(e) no train partner",
+          "n_tumor": 294,
+          "per_class": {
+            "gl": {
+              "n": 185,
+              "n_clusters": 164,
+              "mean_dice": {
+                "point": 0.7057863003515128,
+                "lo": 0.6610924762863789,
+                "hi": 0.7499126247782575,
+                "n_degenerate": 0
+              }
+            },
+            "me": {
+              "n": 28,
+              "n_clusters": 25,
+              "mean_dice": {
+                "point": 0.8938792128112624,
+                "lo": 0.8518329333868746,
+                "hi": 0.9307424018663092,
+                "n_degenerate": 0
+              }
+            },
+            "pi": {
+              "n": 81,
+              "n_clusters": 53,
+              "mean_dice": {
+                "point": 0.8452066725463693,
+                "lo": 0.8051236131946652,
+                "hi": 0.8779529547370085,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "mean_dice": {
+            "point": 0.7621116462585074,
+            "lo": 0.7313480706292504,
+            "hi": 0.7957928136752109,
+            "n_degenerate": 0
+          },
+          "mean_dice_at_group_e_mix": {
+            "point": 0.7621116462585071,
+            "lo": 0.7333428588870539,
+            "hi": 0.7926001174048916,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "row_label": "paper-comparable, leakage-affected: 56.6% near-duplicates"
     },
     "internal_linked_through_split_group_all": {
       "status": "post-hoc exploratory",
@@ -3823,5 +4037,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "d4772edc369dc5ebbd860075647fcbf096b7192b46a94d08b4d73c68bcff75f4"
+  "code_hash": "e4598b44f8e78d177b509d09d45a170854a631a05761f75fb1a787a68ab5dce6"
 }

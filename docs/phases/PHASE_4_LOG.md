@@ -586,3 +586,36 @@ A **split group** is a set of images treated as related; `split_group` was built
 
 - First test run: 2 failures from a test fixture (a column also used as index name); fixture fixed, no source change.
 - As in P4.4, the code was committed first (`da9be94`) so the JSON files record `git_dirty: false`; outputs and docs follow in the task commit.
+
+<!-- p4-6:begin -->
+## 2026-11-28 — P4.6: phase-final documents and per-class partner groups (saved files only)
+
+**Done.** (0) Post-hoc per-class analysis inside official partner groups a, b, c, e, with each group re-weighted to group (e)'s class mix, added to `p4_seg_exploratory.json` → partner_by_class (the earlier sections are unchanged). (1) `PHASE_4_REPORT.md`, the DEFENSE P4 section and this entry generated from `docs/templates/` by `python -m btmri.eval.p4_report`. (2) GLOSSARY terms; rubric map rows for steps 6, 7 and 8 (Dice / IoU) set to Done. No inference, no `--final` run, no new test-log row.
+
+**Files.** `src/btmri/eval/{seg_exploratory,p4_report}.py`, `tests/{test_pipeline,test_p4_report}.py`, `docs/templates/{PHASE_4_REPORT,DEFENSE_P4,PHASE_4_LOG_P46}.md.tmpl`, `reports/metrics/{p4_seg_exploratory,p4_report_facts}.json`, the documents named above.
+
+**Decisions used.** D-012, D-013, D-018, D-019; CLAUDE.md L1–L9. D-013, D-008 and every Director-owned file are unchanged.
+
+**Concepts.** *Re-weighting to a common class mix* gives each group's score as if all groups held the three tumor classes in the same shares.
+
+**Partner groups per class** (official — paper-comparable, leakage-affected: 56.6% near-duplicates):
+
+Source: `reports/metrics/p4_seg_exploratory.json` → partner_by_class
+
+| set · partner group | glioma | meningioma | pituitary | group mean Dice (own mix) | re-weighted to group (e)'s class mix |
+|---|---|---|---|---|---|
+| official — paper-comparable, leakage-affected: 56.6% near-duplicates · (a) partner among the model's training images | 0.8299 [0.7749, 0.8807] (n=45) | 0.9504 [0.9448, 0.9555] (n=182) | 0.8841 [0.8627, 0.9009] (n=145) | 0.9100 [0.8982, 0.9211] | 0.8563 [0.8183, 0.8919] |
+| official — paper-comparable, leakage-affected: 56.6% near-duplicates · (b) partner in fold-0 validation only | 0.8341 [0.7173, 0.9111] (n=9) | 0.9413 [0.9245, 0.9545] (n=45) | 0.8262 [0.7848, 0.8699] (n=31) | 0.8880 [0.8619, 0.9121] | 0.8421 [0.7650, 0.8943] |
+| official — paper-comparable, leakage-affected: 56.6% near-duplicates · (c) partner in internal-test only | 0.8114 [0.6681, 0.9267] (n=15) | 0.9019 [0.8518, 0.9379] (n=48) | 0.8787 [0.8568, 0.9008] (n=43) | 0.8797 [0.8465, 0.9059] | 0.8386 [0.7411, 0.9134] |
+| official — paper-comparable, leakage-affected: 56.6% near-duplicates · (e) no train partner | 0.7058 [0.6611, 0.7499] (n=185) | 0.8939 [0.8518, 0.9307] (n=28) | 0.8452 [0.8051, 0.8780] (n=81) | 0.7621 [0.7313, 0.7958] | 0.7621 [0.7333, 0.7926] |
+
+Descriptive only; the class cells of groups (b) and (c) are small.
+
+**LEAKAGE CHECK.** `PHASE_4_REPORT.md` §3.12 restates the test and pipeline checks with the G6 counterfactual and the P3 8×8-thumbnail probe, and adds the validation paragraph that P4.2/P4.3 did not write (3 val rows with derived accuracy at 0.99 or more; `p4_report_facts.json`).
+
+**Phase 4 tasks and commits.** P4.1 033bcf2 · P4.2 fe4dbd9 · P4.3 c62b54d · P4.4 cabad35, 782ea4e, 0b3ef37, 7a55d93 · P4.5 da9be94, 541fd3f · P4.6 0de5adc, b4129f3, 7cc4dbb (prep) and the commit carrying this entry.
+
+**Local choices and deviations.** Code was committed before the JSON files were written (prep commits), as in P3.7 and P4.4/P4.5, so one task has more than one commit.
+
+**Status.** No `p4` tag and no acceptance entry. Waiting for the Director (open questions in `PHASE_4_REPORT.md` §10).
+<!-- p4-6:end -->

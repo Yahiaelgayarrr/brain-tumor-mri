@@ -16,18 +16,22 @@
 | Balanced accuracy | Average of the per-class recalls; fair when classes have different sizes. |
 | Baseline | A simple model used as a yardstick, so we can see what the complex model really adds. |
 | Baseline ladder | Models ordered from trivial to complex (majority, probes, logistic regression, small CNN, final CNN) to show what each step adds. |
+| BCE (binary cross-entropy) | A loss that scores each pixel's tumor probability on its own and averages over all pixels. |
 | Bootstrap confidence interval | Re-sample the test set many times and recompute the metric, to see how much it could move by chance. |
 | Bright-bone-ring score | Share of pixels ≥ 230 in a 12-px band just inside the head outline; a CT skull is a bright closed ring (score near 1), an MRI head is not. |
 | Calibration | Whether a model's confidence matches how often it is actually right. |
 | Chroma subsampling | How much colour detail a JPEG keeps compared with brightness (4:4:4 = full, 4:2:0 = a quarter); an export setting that can identify the source of a file. |
+| Class standardization | Re-weighting each set's per-class scores to one common class mix, to separate "more hard cases" from "same cases scored lower". |
 | Class weights | Making mistakes on rare classes cost more in the loss, so the model doesn't ignore them. |
 | Class-blind screen | Looking for CT images using only image scores (ring score, similarity to confirmed CT), never the class label, so the search cannot be steered by which class we hope to find. |
 | Class-weighted cross-entropy | The standard classification loss with mistakes on rare classes counted more. |
+| Classifier gate | The rule that the segmenter's mask is shown only when the classifier says there is a tumor. |
 | Clean test set | Test images with no near-copy (tier 1) or look-alike (tier 2) in the training data. |
 | Clean-t1 / clean-t2 | Reported rows of the official test, final definitions: clean-t1 = non-excluded official-test images whose tier-1 (NCC) cluster contains no official-train image; clean-t2 = non-excluded images whose split group over all 6,000 images (NCC plus tier-2) contains no official-train image, so clean-t2 ⊆ clean-t1 (D-007, D-018). |
 | Closure rule | The stopping rule of the CT screen (A11): keep reviewing the next highest-scoring unreviewed candidates in rounds of at least 50 until a round finds 0 new CT (rounds found 45, 18, 0). |
 | Cluster bootstrap | A bootstrap that resamples whole split groups instead of single images, because images in one group are not independent; gives honest, wider confidence intervals. |
 | Confusion matrix | Table of true class vs predicted class; shows which classes get mixed up. |
+| Connected component | One blob of touching predicted pixels. |
 | Contour crop | Cutting the image to the brain's outline to remove black margins and size differences. |
 | Cosine schedule with warm-up | The learning rate starts near zero, rises for one epoch, then falls smoothly like a cosine curve. |
 | Cramér's V | A 0–1 score for how strongly two categorical variables are associated (0 = independent); we use it for file property vs class. |
@@ -38,6 +42,7 @@
 | Degenerate resample | A bootstrap draw in which a metric is undefined, for example because a class was not drawn. |
 | Dev folds | The 3,920 images left after the internal-test is removed, split into 5 grouped, class-stratified folds (`folds.csv`); fold 0 is the selection fold and all training and validation use them. |
 | Dice coefficient | Overlap between predicted and true mask: 2 × overlap / (size of both); 1 = perfect. |
+| Dice loss | A loss that falls as the predicted and true tumor areas overlap more, so the large background cannot dominate it. |
 | Dihedral transforms | The 8 flips/rotations of a square image; used to catch mirrored or rotated duplicates. |
 | Downscale augmentation | A training-only augmentation that shrinks an image to 50–100% of its size and scales it back up (probability 0.4), so the model cannot rely on the original resolution. |
 | Dropout | Randomly switching off some features during training so the model cannot lean on any single one. |
@@ -45,12 +50,16 @@
 | Early stopping | Stop training when validation stops improving, to avoid memorizing the training set. |
 | ECE (expected calibration error) | Average gap between confidence and actual accuracy; lower is better. |
 | EfficientNet-B0 / ResNet50 | Two standard pretrained image networks; B0 is the small one, ResNet50 the larger one (parameter counts in `p3_backbone_comparison.json`). |
+| Empty mask | An all-zero mask we generate for a no-tumor image; our addition, not a BRISC label. |
 | Encoder (pretrained) | The feature-extracting half of a network, first trained on ImageNet, reused for our task. |
+| End-to-end pipeline | The classifier and the segmenter run one after the other and judged together, as a user would see them. |
 | Energy inside mask | Share of a heatmap's total "heat" that falls inside the tumor mask. |
 | Epoch | One full pass over the training data. |
 | Evaluation gate | The code that lets a model see a test set only with --final, and logs it, once. |
 | F1 score | Harmonic mean of precision and recall; high only if both are high. |
+| False mask | Any predicted tumor area on an image that has no tumor. |
 | Fine-tuning | Continuing to train a pretrained model on our data. |
+| Fully correct | A tumor image with both the right tumor type and a mask with Dice of at least 0.5. |
 | Grad-CAM | A heatmap showing which image regions most influenced a CNN's decision. |
 | Group k-fold | Cross-validation that keeps every group (e.g., a duplicate cluster) inside one fold. |
 | Grouped cross-validation (StratifiedGroupKFold) | Cross-validation that keeps every group (e.g. a duplicate cluster) in one fold while keeping class shares similar across folds. |
@@ -62,19 +71,26 @@
 | Label noise | Wrong labels in the dataset. |
 | Label smoothing | Training towards targets slightly below 100% so the model does not become over-certain. |
 | Learning curve | Plot of performance vs epochs or training-set size; reveals over- or underfitting. |
+| Loss ablation | Training the same recipe with only the loss changed, to see what that part contributes. |
 | Macro average | Average a metric over classes, each class counting equally. |
 | Macro-F1 | The unweighted average of the per-class F1 scores. |
 | Majority baseline | Always predicting the most frequent training class; the floor any model must beat. |
 | MCAR | Missing completely at random: which cells are missing does not depend on any value; used in our imputation demonstration. |
 | Memorization benefit | Extra score a model gets on test images because near-copies of them were in its training data. |
+| Min-area filter | Post-processing that deletes predicted blobs smaller than a set number of pixels. |
+| Mixed precision | Doing parts of the arithmetic with 16-bit numbers to save memory and time. |
 | Mixed precision (AMP) | Using 16-bit numbers where safe to train faster with less GPU memory. |
 | NCC (normalized cross-correlation) | A pixel-similarity score from −1 to 1; ≥ 0.98 means "practically the same image". |
 | Near-duplicate | A picture that is the same image after a flip, rescale or re-save (NCC ≥ 0.98), as opposed to a similar-looking neighbouring slice. |
 | Normalized RMSE | Root-mean-square error of imputed values divided by the feature's spread; about 1 means no better than guessing a constant. |
 | Overfitting | The model memorizes training data and does worse on new data. |
+| Patience (early stopping) | How many epochs without improvement are allowed before training stops. |
 | Patient leakage | Different slices of the same patient appearing in both training and test. |
+| Per-image vs pooled IoU | Per-image averages one IoU per image; pooled sums all overlap and union pixels first and divides once. |
 | Pixel imbalance | Tumor pixels are a tiny share of each image (61.5 background pixels per tumor pixel on train tumor images), so plain pixel accuracy is misleading. |
 | Pointing game | Does the hottest point of the heatmap fall inside the true tumor? Hit rate over images. |
+| Post-hoc exploratory | An analysis thought of after the test results were seen; it describes and proves nothing, and changes no choice. |
+| Post-processing | Fixed edits to a model's output after it has run, here removing very small blobs. |
 | PR-AUC | Area under the precision-recall curve; summarizes the trade-off between missed cases and false alarms. |
 | Pre-registered rule | A decision rule written down before the results are seen, so it cannot be bent to them. |
 | Precision | Of everything predicted as class X, the share that really is X. |
@@ -89,9 +105,12 @@
 | ROC-AUC | Probability the model ranks a random positive above a random negative; 0.5 = chance. |
 | Seed | A fixed starting number for randomness so runs can be repeated exactly. |
 | Seed replicate | A repeat of a run with the same seed; identical outputs show the training is deterministic. |
+| Seed variance | How much a result changes when only the random seed changes. |
 | Segmentation mask | A pixel-by-pixel map marking which pixels are tumor. |
 | Shortcut learning | A model using an irrelevant clue (image size, source) instead of the real signal. |
 | Shortcut probe | A model given only non-anatomical features; if it scores well, the data contains a shortcut. |
+| Sigmoid threshold | The probability above which a pixel is called tumor. |
+| Size tertile | One of three equal-count groups of tumors by mask area: small, medium, large. |
 | SMOTE / ADASYN | Create synthetic minority samples by interpolating between neighbours; valid for tabular data. |
 | Source-trace probe (A12) | The probe that decides whether the processed images still reveal their source: a simple model sees only the black background and the 8-px JPEG block grid at the image's own resolution; criterion (A12) ≤ 0.65 binary and ≤ 0.40 four-class balanced accuracy. |
 | Specificity | Of all real no-tumor cases, the share correctly called no-tumor. |
@@ -109,7 +128,9 @@
 | U-Net | An encoder–decoder network with skip connections, standard for medical segmentation. |
 | Union-find | A simple algorithm to merge pairwise "same" links into groups (clusters); see also *union-find bridge*. |
 | Union-find bridge | An excluded or dropped image that stays in the similarity graph so it can still link two images that would otherwise land in different groups. |
+| Useful localization | The share of tumor images whose mask has Dice of at least 0.5 with the true mask. |
 | Weight decay (L2) | A penalty on large weights that discourages overfitting. |
+| Weighted mIoU | Per-class mean IoU averaged with the number of test images of each class as weights. |
 | Weighted sampler | Drawing images of rare classes more often so each epoch is balanced. |
 | Z-score | How many standard deviations a value is from the mean; > 3 is unusual. |
 | Zero-preserving augmentation | Brightness and contrast changes (and the downscale) are undone on pixels that were exactly 0 after the geometric step, so the zeroed background stays exactly 0 and cannot become a new cue. |

@@ -7,9 +7,9 @@ Terms used below: **Dice** is twice the overlap of the predicted and true tumor 
 ## 1. Summary
 - **Model:** U-Net with a ResNet34 encoder, 256×256, run P4-SEG-005: BCE loss, tumor images plus no-tumor images with empty masks, fold 0, seed 42, threshold 0.5, min_area {{p4_postprocess:chosen_min_area}}.
 - **Headline (internal-test, {{p4_seg_metrics:sets/internal_test/n_tumor}} tumor images):** mean Dice {{p4_seg_metrics:sets/internal_test/rows/primary/ci95/mean_dice|ci}}, median {{p4_seg_metrics:sets/internal_test/rows/primary/ci95/median_dice|ci}}, mean IoU {{p4_seg_metrics:sets/internal_test/rows/primary/ci95/mean_iou|ci}}; no-tumor false masks {{p4_seg_metrics:sets/internal_test/rows/primary/no_tumor/n_fp}}/{{p4_seg_metrics:sets/internal_test/rows/primary/n_no_tumor}} (`p4_seg_metrics.json`).
-- **Official test:** {{p4_seg_metrics:sets/official/set_label}}: mean Dice {{p4_seg_metrics:sets/official/rows/primary/ci95/mean_dice|ci}}, FP {{p4_seg_metrics:sets/official/rows/primary/no_tumor/n_fp}}/{{p4_seg_metrics:sets/official/rows/primary/n_no_tumor}} (`p4_seg_metrics.json`).
+- **{{p4_seg_metrics:sets/official/set_label}}:** mean Dice {{p4_seg_metrics:sets/official/rows/primary/ci95/mean_dice|ci}}, FP {{p4_seg_metrics:sets/official/rows/primary/no_tumor/n_fp}}/{{p4_seg_metrics:sets/official/rows/primary/n_no_tumor}} (`p4_seg_metrics.json`).
 - **Clean rows (sensitivity analyses):** clean-t1 mean Dice {{p4_seg_metrics:sets/clean_t1/rows/primary/ci95/mean_dice|ci}}; clean-t2 {{p4_seg_metrics:sets/clean_t2/rows/primary/ci95/mean_dice|ci}} (`p4_seg_metrics.json`).
-- **BRISC comparison:** comparable to or slightly above the BRISC U-Net ({{p4_brisc_comparison:reference/weighted_miou}}) on the official test, under the caveats listed; not a like-for-like comparison and not a claim of outperforming it. Ours there: {{p4_brisc_comparison:sets/official/primary/per_image|ci2}} per-image, {{p4_brisc_comparison:sets/official/primary/pooled_pixel|ci2}} pooled (`p4_brisc_comparison.json`; §3.8).
+- **BRISC comparison:** comparable to or slightly above the BRISC U-Net ({{p4_brisc_comparison:reference/weighted_miou|d1}}) on the official test, under the caveats listed; not a like-for-like comparison and not a claim of outperforming it. Our official row (leakage-affected): {{p4_brisc_comparison:sets/official/primary/per_image|ci2}} per-image, {{p4_brisc_comparison:sets/official/primary/pooled_pixel|ci2}} pooled (`p4_brisc_comparison.json`; §3.8).
 - **Pipeline (classifier gate, then U-Net; internal-test):** useful localization {{p4_pipeline_metrics:rows/primary_A15/tumor/overall/stats/useful_0.5|ci}}, fully correct (type and Dice ≥ 0.5) {{p4_pipeline_metrics:rows/primary_A15/tumor/overall/counts/fully_correct}}/{{p4_pipeline_metrics:rows/primary_A15/tumor/overall/n}}, false masks {{p4_pipeline_metrics:rows/primary_A15/no_tumor/k_false_mask}}/{{p4_pipeline_metrics:rows/primary_A15/no_tumor/n}} (`p4_pipeline_metrics.json`).
 - **Resolution counterfactual (G6):** {{p4_seg_eval_internal_test:counterfactual/primary/overall/n_became_empty}} masks disappeared out of {{p4_seg_eval_internal_test:counterfactual/primary/overall/n}} tumor images at the primary row ({{p4_seg_eval_internal_test:counterfactual/min_area_0/overall/n_became_empty}} at min_area 0); Δ mean Dice {{p4_seg_eval_internal_test:counterfactual/primary/overall/delta_mean_dice|sci}} (`p4_seg_eval_internal_test.json`).
 - **Gap to the annotation ceiling:** the ceiling is {{p4_seg_metrics:annotation_ceiling/mean_dice}} (agreement of two masks of the same image, {{p4_seg_metrics:annotation_ceiling/n_pairs}} pairs; not a model result); internal-test is {{p4_seg_metrics:sets/internal_test/rows/primary/distance_to_annotation_ceiling}} below it (`p4_seg_metrics.json`).
@@ -25,7 +25,7 @@ Terms used below: **Dice** is twice the overlap of the predicted and true tumor 
 | P4.3 | min-area post-processing, epoch curves, train–val gap, seed variance (fold-0 val) | c62b54d |
 | P4.4 | final evaluation on four test sets, BRISC comparison, counterfactual | cabad35, 782ea4e, 0b3ef37, 7a55d93 |
 | P4.5 | end-to-end pipeline metrics and exploratory analyses (saved files only) | da9be94, 541fd3f |
-| P4.6 | per-class partner groups, this report, defense, glossary, rubric map | 0de5adc and a report-code prep commit; the commit carrying this report |
+| P4.6 | per-class partner groups, this report, defense, glossary, rubric map | 0de5adc, b4129f3, 7cc4dbb (prep); the commit carrying this report |
 
 Code: `src/btmri/train/{segment,seg_loss,seg_p42,seg_p43,seg_timing}.py`, `src/btmri/eval/{seg_*,pipeline,p4_report}.py`, `src/btmri/models/seg.py`, `configs/{seg_base,seg_smoke}.yaml`, `tests/test_{seg_metrics,seg_train,seg_p42,seg_p43,seg_final,pipeline,p4_report,eval_gate}.py`. Runs are listed in `docs/03_EXPERIMENTS.md`; the test-set log has {{p4_report_facts:p4_test_log_rows}} rows for P4-SEG-005, one per set (`p4_report_facts.json`).
 
@@ -50,7 +50,7 @@ Rule: choose the empty-mask arm unless tumor-only is more than {{p4_trainset_com
 
 {{table:seed_rules}}
 
-Selection stayed seed 42 as pre-registered (trained first, not chosen among seeds). Its val Dice is above the same recipe's other two seeds, so it is likely optimistic as an estimate of the recipe. Seed-to-seed std is about the size of the rule margin, so one run per arm cannot resolve differences of that size. The seed-42 replicate of the Dice+BCE run reproduced it (|Δ mean Dice| {{p4_seg_replicate:abs_diff_mean_dice}}, `p4_seg_replicate.json`): that is run-to-run repeatability, not seed variation.
+Selection stayed seed 42 as pre-registered (trained first, not chosen among seeds). Its val Dice is above the same recipe's other two seeds, so it is likely optimistic as an estimate of the recipe. Seed-to-seed std is about the size of the rule margin, so one run per arm cannot resolve differences of that size. The seed-42 replicate of the Dice+BCE run reproduced it (|Δ mean Dice| {{p4_seg_replicate:abs_delta_mean_dice}}, `p4_seg_replicate.json`): that is run-to-run repeatability, not seed variation.
 
 ### 3.4 Minimum component area (fold-0 val)
 **min_area** deletes predicted blobs smaller than that many pixels. Rule: the value in 0..50 px with the highest val mean tumor Dice (ties at the 4th decimal → larger), without raising the no-tumor FP rate. The FP side condition cannot bind, because a larger value only removes blobs.
@@ -102,7 +102,7 @@ The same number of images has a false mask with and without the filter on every 
 
 {{table:brisc}}
 
-Comparable to or slightly above the BRISC U-Net ({{p4_brisc_comparison:reference/weighted_miou}}) on the official test, under the caveats listed; not a like-for-like comparison and not a claim of outperforming it. The caveats, from `p4_brisc_comparison.json`:
+Comparable to or slightly above the BRISC U-Net ({{p4_brisc_comparison:reference/weighted_miou|d1}}) on the official test, under the caveats listed; not a like-for-like comparison and not a claim of outperforming it. The caveats, from `p4_brisc_comparison.json`:
 1. {{p4_brisc_comparison:caveats/0}}.
 2. {{p4_brisc_comparison:caveats/1}}.
 3. {{p4_brisc_comparison:caveats/2}}.
@@ -166,7 +166,7 @@ No data here can separate "no tumor" from "other source". The derived accuracy i
 
 **Pipeline.** Derived accuracy of "non-empty pipeline mask = tumor" at the primary row: {{p4_pipeline_metrics:rows/primary_A15/derived_binary/accuracy}} (largest over the rows {{p4_pipeline_metrics:red_flags/max_derived_binary_accuracy}}). Same internal-test overlap and same source confound as above; it adds no new test evidence.
 
-**Validation.** {{p4_report_facts:n_val_derived_binary_ge_99}} fold-0 val evaluations also reach 0.99. P4.2 and P4.3 checked mean Dice only and wrote no paragraph; this is that paragraph.
+**Validation.** {{p4_report_facts:n_val_derived_binary_ge_99}} fold-0 val rows (run and post-processing) also reach 0.99. P4.2 and P4.3 checked mean Dice only and wrote no paragraph; this is that paragraph.
 
 {{table:val_binary}}
 
@@ -176,7 +176,7 @@ What overlaps: val shares no split group with the training folds (L3, tested). W
 1. **Does Dice + BCE beat BCE alone?** No at seed 42: BCE is {{p4_loss_ablation:difference_bce_minus_dice_bce/point|pp1}} pp higher and was selected by the rule. Over three seeds the difference is {{p4_seed_variance:comparisons/bce_minus_dice_bce/difference_summary/mean|spp1}} ± {{p4_seed_variance:comparisons/bce_minus_dice_bce/difference_summary/std_ddof1|pp1}} pp and flips at seed 0, so no general claim for either loss is supported.
 2. **Do empty masks reduce false masks, and at what cost?** Yes: val {{p4_trainset_comparison:val_no_tumor_fp/P4-SEG-003/n_fp}} → {{p4_trainset_comparison:val_no_tumor_fp/P4-SEG-005/n_fp}} of {{p4_trainset_comparison:val_no_tumor_fp/P4-SEG-005/n}}, held at every seed; mean tumor-Dice cost {{p4_seed_variance:comparisons/arm_a_minus_include_empty/difference_summary/mean|pp1}} ± {{p4_seed_variance:comparisons/arm_a_minus_include_empty/difference_summary/std_ddof1|pp1}} pp over 3 seeds.
 3. **Headline and distance to the ceiling?** Internal-test mean Dice {{p4_seg_metrics:sets/internal_test/rows/primary/ci95/mean_dice|ci}}, IoU {{p4_seg_metrics:sets/internal_test/rows/primary/ci95/mean_iou|ci}}; glioma {{p4_seg_eval_internal_test:rows/primary/ci95/tumor/per_class/gl/mean_dice|ci}}, meningioma {{p4_seg_eval_internal_test:rows/primary/ci95/tumor/per_class/me/mean_dice|ci}}, pituitary {{p4_seg_eval_internal_test:rows/primary/ci95/tumor/per_class/pi/mean_dice|ci}} (planes in §3.6); {{p4_seg_metrics:sets/internal_test/rows/primary/distance_to_annotation_ceiling}} below the ceiling of {{p4_seg_metrics:annotation_ceiling/mean_dice}}.
-4. **Weighted mIoU against BRISC, and how fair?** {{p4_brisc_comparison:sets/official/primary/per_image|ci2}} per-image and {{p4_brisc_comparison:sets/official/primary/pooled_pixel|ci2}} pooled on the official test ({{p4_seg_metrics:sets/official/set_label}}) against {{p4_brisc_comparison:reference/weighted_miou}}: comparable to or slightly above the BRISC U-Net ({{p4_brisc_comparison:reference/weighted_miou}}) on the official test, under the caveats listed; not a like-for-like comparison and not a claim of outperforming it.
+4. **Weighted mIoU against BRISC, and how fair?** {{p4_brisc_comparison:sets/official/primary/per_image|ci2}} per-image and {{p4_brisc_comparison:sets/official/primary/pooled_pixel|ci2}} pooled on the official test ({{p4_seg_metrics:sets/official/set_label}}) against {{p4_brisc_comparison:reference/weighted_miou|d1}}: comparable to or slightly above the BRISC U-Net ({{p4_brisc_comparison:reference/weighted_miou|d1}}) on the official test, under the caveats listed; not a like-for-like comparison and not a claim of outperforming it.
 5. **End to end?** Useful mask on {{p4_pipeline_metrics:rows/primary_A15/tumor/overall/counts/useful_0.5}}/{{p4_pipeline_metrics:rows/primary_A15/tumor/overall/n}} internal-test tumor images; false mask on {{p4_pipeline_metrics:rows/primary_A15/no_tumor/k_false_mask}}/{{p4_pipeline_metrics:rows/primary_A15/no_tumor/n}} no-tumor images.
 
 ## 5. Acceptance checklist (Brief criteria)

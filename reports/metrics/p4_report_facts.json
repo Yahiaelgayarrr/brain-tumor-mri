@@ -1,0 +1,584 @@
+{
+  "run_id": "P4-REP-017",
+  "phase": 4,
+  "task": "REP",
+  "timestamp": "2026-11-28T06:31:52+02:00",
+  "git_hash": "7cc4dbb",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "seg",
+    "label": "P4.2 fold 0, tumor + empty masks, bce",
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "train": {
+      "input_size": 256,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "max_epochs": 60,
+      "warmup_epochs": 1,
+      "patience": 8,
+      "num_workers": 6,
+      "include_empty": true,
+      "deterministic": false
+    },
+    "loss": {
+      "name": "bce",
+      "bce_weight": 0.5
+    },
+    "eval": {
+      "threshold": 0.5,
+      "min_area": 0,
+      "brain_area_source": "nonzero"
+    },
+    "run_id": "P4-SEG-005",
+    "fold": 0,
+    "report": "phase_4_facts"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "no evaluation (collected from saved JSON files and model files)",
+  "metrics": {
+    "bundle": [
+      {
+        "file": "models/P4-SEG-005/best.pt",
+        "bytes": 97903999,
+        "mb": 97.903999,
+        "mib": 93.36852931976318,
+        "sha256": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+        "over_github_limit": false,
+        "near_github_limit": true
+      },
+      {
+        "file": "models/P4-SEG-005/config.yaml",
+        "bytes": 2172,
+        "mb": 0.002172,
+        "mib": 0.002071380615234375,
+        "sha256": "c0cdf5adb4a4f50ee35475b38e5372f817681fe41a474f580961ac33a286642b",
+        "over_github_limit": false,
+        "near_github_limit": false
+      },
+      {
+        "file": "models/P4-SEG-005/postprocess.json",
+        "bytes": 341,
+        "mb": 0.000341,
+        "mib": 0.00032520294189453125,
+        "sha256": "61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890",
+        "over_github_limit": false,
+        "near_github_limit": false
+      },
+      {
+        "file": "models/P4-SEG-005/metrics.json",
+        "bytes": 36781,
+        "mb": 0.036781,
+        "mib": 0.03507709503173828,
+        "sha256": "8f914b27b1e22cea0aa38ecaf1b8a71986c6ae3d882170b86e2aeb482a9df110",
+        "over_github_limit": false,
+        "near_github_limit": false
+      }
+    ],
+    "bundle_by_name": {
+      "best_pt": {
+        "file": "models/P4-SEG-005/best.pt",
+        "bytes": 97903999,
+        "mb": 97.903999,
+        "mib": 93.36852931976318,
+        "sha256": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+        "over_github_limit": false,
+        "near_github_limit": true
+      },
+      "config_yaml": {
+        "file": "models/P4-SEG-005/config.yaml",
+        "bytes": 2172,
+        "mb": 0.002172,
+        "mib": 0.002071380615234375,
+        "sha256": "c0cdf5adb4a4f50ee35475b38e5372f817681fe41a474f580961ac33a286642b",
+        "over_github_limit": false,
+        "near_github_limit": false
+      },
+      "postprocess_json": {
+        "file": "models/P4-SEG-005/postprocess.json",
+        "bytes": 341,
+        "mb": 0.000341,
+        "mib": 0.00032520294189453125,
+        "sha256": "61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890",
+        "over_github_limit": false,
+        "near_github_limit": false
+      },
+      "metrics_json": {
+        "file": "models/P4-SEG-005/metrics.json",
+        "bytes": 36781,
+        "mb": 0.036781,
+        "mib": 0.03507709503173828,
+        "sha256": "8f914b27b1e22cea0aa38ecaf1b8a71986c6ae3d882170b86e2aeb482a9df110",
+        "over_github_limit": false,
+        "near_github_limit": false
+      }
+    },
+    "min_area_tumor_predictions_emptied": {
+      "internal_test": 3,
+      "official": 5,
+      "clean_t1": 4,
+      "clean_t2": 2
+    },
+    "min_area_false_masks_removed": {
+      "internal_test": 0,
+      "official": 0,
+      "clean_t1": 0,
+      "clean_t2": 0
+    },
+    "min_area_false_masks_removed_total": 0,
+    "val_derived_binary_ge_99": [
+      {
+        "run_id": "P4-SEG-005",
+        "row": "min_area 0",
+        "n": 784,
+        "tumor_empty": 3,
+        "no_tumor_fp": 3,
+        "accuracy": 0.9923469387755102,
+        "json": "reports/metrics/P4-SEG-005_val_seg.json"
+      },
+      {
+        "run_id": "P4-SEG-012",
+        "row": "min_area 0",
+        "n": 784,
+        "tumor_empty": 5,
+        "no_tumor_fp": 2,
+        "accuracy": 0.9910714285714286,
+        "json": "reports/metrics/P4-SEG-012_val_seg.json"
+      },
+      {
+        "run_id": "P4-SEG-005",
+        "row": "min_area 42",
+        "n": 784,
+        "tumor_empty": 4,
+        "no_tumor_fp": 1,
+        "accuracy": 0.9936224489795918,
+        "json": "reports/metrics/p4_postprocess.json"
+      }
+    ],
+    "n_val_derived_binary_ge_99": 3,
+    "lost_tumor_by_class": {
+      "gl": 24,
+      "me": 6,
+      "pi": 2
+    },
+    "p4_test_log_rows": 4,
+    "json_git_state": [
+      {
+        "file": "P4-SEG-001.json",
+        "run_id": "P4-SEG-001",
+        "git_hash": "00f2d3c",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-001_val_seg.json",
+        "run_id": "P4-SEG-001",
+        "git_hash": "00f2d3c",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-002.json",
+        "run_id": "P4-SEG-002",
+        "git_hash": "00f2d3c",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-002_val_seg.json",
+        "run_id": "P4-SEG-002",
+        "git_hash": "00f2d3c",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-003.json",
+        "run_id": "P4-SEG-003",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-003_val_seg.json",
+        "run_id": "P4-SEG-003",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-004.json",
+        "run_id": "P4-SEG-004",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-004_val_seg.json",
+        "run_id": "P4-SEG-004",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-005.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-005_clean_t1_seg.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "P4-SEG-005_clean_t2_seg.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "P4-SEG-005_internal_test_seg.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "P4-SEG-005_official_seg.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "P4-SEG-005_val_rehearsal_seg.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "P4-SEG-005_val_seg.json",
+        "run_id": "P4-SEG-005",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-006.json",
+        "run_id": "P4-SEG-006",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-006_val_seg.json",
+        "run_id": "P4-SEG-006",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-007.json",
+        "run_id": "P4-SEG-007",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-007_val_seg.json",
+        "run_id": "P4-SEG-007",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-008.json",
+        "run_id": "P4-SEG-008",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-008_val_seg.json",
+        "run_id": "P4-SEG-008",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-009.json",
+        "run_id": "P4-SEG-009",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-009_val_seg.json",
+        "run_id": "P4-SEG-009",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-010.json",
+        "run_id": "P4-SEG-010",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-010_val_seg.json",
+        "run_id": "P4-SEG-010",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-011.json",
+        "run_id": "P4-SEG-011",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-011_val_seg.json",
+        "run_id": "P4-SEG-011",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-012.json",
+        "run_id": "P4-SEG-012",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "P4-SEG-012_val_seg.json",
+        "run_id": "P4-SEG-012",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_brain_area_check.json",
+        "run_id": "P4-AUD-001",
+        "git_hash": "00f2d3c",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_brisc_comparison.json",
+        "run_id": "P4-REP-013",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_epoch_curves.json",
+        "run_id": "P4-REP-006",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_loss_ablation.json",
+        "run_id": "P4-REP-001",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_pipeline_metrics.json",
+        "run_id": "P4-REP-015",
+        "git_hash": "da9be94",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_postprocess.json",
+        "run_id": "P4-REP-005",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_preflight.json",
+        "run_id": "P4-REP-008",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seed_variance.json",
+        "run_id": "P4-REP-007",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_seg_eval_clean_t1.json",
+        "run_id": "P4-REP-011",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seg_eval_clean_t2.json",
+        "run_id": "P4-REP-012",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seg_eval_internal_test.json",
+        "run_id": "P4-REP-009",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seg_eval_official.json",
+        "run_id": "P4-REP-010",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seg_exploratory.json",
+        "run_id": "P4-REP-016",
+        "git_hash": "0de5adc",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seg_metrics.json",
+        "run_id": "P4-REP-014",
+        "git_hash": "0b3ef37",
+        "git_dirty": false
+      },
+      {
+        "file": "p4_seg_replicate.json",
+        "run_id": "P4-REP-003",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_seg_step_timing.json",
+        "run_id": "P4-ENV-001",
+        "git_hash": "00f2d3c",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_train_val_gap.json",
+        "run_id": "P4-REP-004",
+        "git_hash": "fe4dbd9",
+        "git_dirty": true
+      },
+      {
+        "file": "p4_trainset_comparison.json",
+        "run_id": "P4-REP-002",
+        "git_hash": "033bcf2",
+        "git_dirty": true
+      }
+    ]
+  },
+  "artifacts": [
+    "reports/metrics/p4_report_facts.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "541e0a4a8a782f10987b8f83ec73a6e15bc80f1ca611e32ad36925f0aad43250"
+}

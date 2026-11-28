@@ -262,6 +262,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P4-SEG-005 · final clean_t2 | 2026-11-28 | P4-SEG-005 | `btmri.eval --task seg --split clean_t2 --final`, min_area 42 (secondary row min_area 0) | — | — | Dice 0.7436 [0.7001, 0.7854]; FP 0/105 | `reports/metrics/p4_seg_eval_clean_t2.json` | sensitivity analysis |
 | P4-REP-015 | 2026-11-28 | P3-CLS-006 → P4-SEG-005 | analysis, no inference: end-to-end pipeline from saved internal-test predictions, A15 gate, min_area 42 | — | — | — | `reports/metrics/p4_pipeline_metrics.json` | internal-test (headline): mean Dice 0.8586 [0.8392, 0.8735]; useful 0.9589 [0.9382, 0.9749]; no-tumor false masks 1/200 |
 | P4-REP-016 | 2026-11-28 | P4-SEG-005 | analysis, no inference, **post-hoc exploratory**: class-standardized sets, official partner location, internal-test images linked through `split_group_all` | — | — | — | `reports/metrics/p4_seg_exploratory.json` | descriptive; changes no choice |
+| P4-REP-016 · rebuilt | 2026-11-28 | P4-SEG-005 | analysis, no inference, **post-hoc exploratory** (P4.6): per-class Dice inside official partner groups a, b, c, e, re-weighted to group (e)'s class mix; earlier sections unchanged | — | — | — | `reports/metrics/p4_seg_exploratory.json` → partner_by_class | descriptive; official: paper-comparable, leakage-affected |
+| P4-REP-017 | 2026-11-28 | P4-SEG-005 | report facts, no inference (P4.6): model bundle hashes, val derived-accuracy rows, counts used by the Phase 4 report | — | — | — | `reports/metrics/p4_report_facts.json` | changes no choice |
 
 ## P5 — Explainability
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
