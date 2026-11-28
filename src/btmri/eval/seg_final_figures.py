@@ -88,7 +88,7 @@ def qualitative(paths: Paths, df: pd.DataFrame) -> str:
     names = [picks[c][r] for c in picks for r in RANKS]
     images, masks = _images(names), load_masks(masks_path(paths, SPLIT))
     dice = df.set_index("image_id")
-    fig, axes = plt.subplots(len(picks), len(RANKS), figsize=(10, 3.4 * len(picks) + 0.9), squeeze=False)
+    fig, axes = plt.subplots(len(picks), len(RANKS), figsize=(11, 3.8 * len(picks) + 0.9), squeeze=False, layout="constrained")
     for i, c in enumerate(picks):
         for j, r in enumerate(RANKS):
             name, ax = picks[c][r], axes[i][j]
@@ -104,9 +104,8 @@ def qualitative(paths: Paths, df: pd.DataFrame) -> str:
             ax.tick_params(labelsize=7)
     fig.legend(handles=[Line2D([], [], color=GT_COLOR, lw=2, label="ground-truth outline"),
                         Line2D([], [], color=PRED_COLOR, lw=2, ls="--", label=f"predicted outline (min_area {min_area} px)")],
-               loc="lower center", ncol=2, fontsize=10)
+               loc="outside lower center", ncol=2, fontsize=10)
     fig.suptitle("U-Net on internal-test: best, median and worst Dice per tumor class")
-    fig.tight_layout(rect=(0, 0.04, 1, 0.97))
     return _save(fig, paths, "p4_qualitative.png")
 
 
@@ -130,7 +129,7 @@ def dice_by_class_plane(paths: Paths, df: pd.DataFrame) -> str:
     ax.set_xlabel("tumor class")
     ax.set_ylabel("per-image Dice (0–1, foreground)")
     ax.grid(axis="y", alpha=0.25)
-    ax.legend(handles=[Patch(color=PLANE_COLORS[p], label=PLANE_NAMES[p]) for p in PLANE_COLORS], title="plane", loc="lower left")
+    ax.legend(handles=[Patch(color=PLANE_COLORS[p], label=PLANE_NAMES[p]) for p in PLANE_COLORS], title="plane", loc="upper left", bbox_to_anchor=(1.01, 1.0))
     ax.set_title(f"internal-test: Dice by class and plane (n={len(t)} tumor images, min_area {int(df['min_area'].iloc[0])} px)")
     fig.tight_layout()
     return _save(fig, paths, "p4_dice_by_class_plane.png")
