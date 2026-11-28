@@ -243,7 +243,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 ## P4 — Segmentation
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
 |---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+| P4-SEG-001 | 2026-11-28 | U-Net resnet34 (ImageNet) | **smoke — not used for selection**: 1 epoch, fold 0, train (a) tumor-only, loss dice_bce w 0.5, batch 16, seed 42 | mean Dice 0.6752 (tumor, n=624); no-tumor FP 160/160; min_area 0 | — | — | `reports/metrics/P4-SEG-001.json`, `reports/metrics/P4-SEG-001_val_seg.json` | code-path and timing check only, not a candidate model |
+| P4-SEG-002 | 2026-11-28 | U-Net resnet34 (ImageNet) | **smoke — not used for selection**: 1 epoch, fold 0, train (b) tumor + no-tumor with empty masks, loss dice_bce w 0.5, batch 16, seed 42 | mean Dice 0.6342 (tumor, n=624); no-tumor FP 40/160; min_area 0 | — | — | `reports/metrics/P4-SEG-002.json`, `reports/metrics/P4-SEG-002_val_seg.json` | code-path and timing check only, not a candidate model |
 
 ## P5 — Explainability
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

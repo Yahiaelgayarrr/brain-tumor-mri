@@ -90,6 +90,7 @@ FOLD ?= 0
 SPLIT ?= val
 CLS_CONFIG ?= configs/cls_base.yaml
 PLANE_CONFIG ?= configs/plane.yaml
+SEG_CONFIG ?= configs/seg_base.yaml
 BASELINE_CONFIG ?= configs/baselines.yaml
 
 # Non-torch rungs of the baseline ladder; the small CNN is `make train-cls CLS_CONFIG=configs/cls_small_cnn.yaml`.
@@ -106,7 +107,12 @@ eval:
 	@test -n "$(RUN)" || { echo "usage: make eval RUN=<run_id> [SPLIT=val] [EVAL_ARGS=...]"; exit 2; }
 	$(PY) -m btmri.eval --run-id $(RUN) --split $(SPLIT) $(EVAL_ARGS)
 
-train-seg xai app reproduce:
+# P4: U-Net. Smoke: `make train-seg SEG_CONFIG=configs/seg_smoke.yaml TRAIN_ARGS="--run-id P4-SEG-001"`.
+# Evaluation: `make eval RUN=<run_id> SPLIT=val EVAL_ARGS="--task seg"` (test splits also need --final).
+train-seg:
+	$(PY) -m btmri.train.segment --config $(SEG_CONFIG) --fold $(FOLD) $(TRAIN_ARGS)
+
+xai app reproduce:
 	@echo "not yet implemented — phase N ($@)"
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)

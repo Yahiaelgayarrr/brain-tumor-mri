@@ -14,8 +14,11 @@ from torch.utils.data import Dataset
 from btmri.data import splits
 from btmri.eval import gate
 from btmri.eval.runner import EvalEnv, run_eval
+from btmri.eval.seg_predict import load_masks
+from btmri.eval.seg_runner import SegEvalEnv, run_seg_eval
 from btmri.models import build_model
-from btmri.utils.config import load_run_config
+from btmri.models.seg import build_unet
+from btmri.utils.config import load_run_config, load_seg_config
 from btmri.utils.paths import REPO_ROOT
 
 ORDER = ["gl", "me", "pi", "no"]
@@ -248,3 +251,158 @@ def test_tagged_val_run_leaves_the_untagged_outputs_alone(env):
     tagged, m = run_eval("dummy-run", "val", env=env, n_boot=20, tag="a15")
     assert tagged.name == "dummy-run_val_a15.json" and path.read_text() == saved
     assert m["reproduces_saved_val"] == {"same_rows": True, "max_abs_logit_diff": 0.0}
+
+
+# ------------------------------------------------------------------ segmentation mode (P4.1): same gate, temporary log only
+class FakeSegDataset(Dataset):
+    """64x64 noise images with a square "tumor" for tumor rows and an empty mask for no-tumor rows."""
+
+    def __init__(self, rows: pd.DataFrame):
+        self.rows = rows.reset_index(drop=True)
+        self.basenames = self.rows["basename"].tolist()
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, i):
+        g = torch.Generator().manual_seed(i)
+        mask = torch.zeros(1, 64, 64)
+        if self.rows.at[i, "class_code"] != "no":
+            mask[:, 10:30, 10:30] = 1
+        return torch.randn(3, 64, 64, generator=g), mask, self.basenames[i]
+
+
+class FakeCF(Dataset):
+    def __init__(self, names):
+        self.names = list(names)
+
+    def __len__(self):
+        return len(self.names)
+
+    def __getitem__(self, i):
+        return torch.randn(3, 64, 64, generator=torch.Generator().manual_seed(100 + i)), torch.tensor(i % 3 == 0), self.names[i]
+
+
+def fake_seg_info(names, cfg) -> pd.DataFrame:
+    cls = [ORDER[int(n.split("_")[1]) % 4] for n in names]
+    return pd.DataFrame({"class_code": cls, "plane": [("ax", "co")[i % 2] for i in range(len(names))],
+                         "split_group": [f"g{i // 2}" for i in range(len(names))], "split_group_all": [f"a{i // 2}" for i in range(len(names))],
+                         "orig_crop_side_px": 400, "brain_area_px": 2000.0}, index=pd.Index(list(names), name="basename"))
+
+
+@pytest.fixture()
+def seg_env(tmp_path: Path) -> SegEvalEnv:
+    cfg = load_seg_config("configs/seg_base.yaml", ["train.num_workers=0", "train.batch_size=8"])
+    cfg.update(fold=0)
+    model_dir = tmp_path / "models" / "dummy-seg"
+    model_dir.mkdir(parents=True)
+    (model_dir / "config.yaml").write_text(yaml.safe_dump(cfg))
+    (model_dir / "seg_meta.json").write_text('{"size_tertile_cutpoints_px": [100, 500]}')
+    torch.manual_seed(0)
+    torch.save({"state_dict": build_unet(cfg["model"], pretrained=False).state_dict()}, model_dir / "best.pt")
+    log = tmp_path / "log.md"
+    log.write_text(LOG)
+    return SegEvalEnv(experiments_md=log, models_dir=tmp_path / "models", metrics_dir=tmp_path / "metrics", predictions_dir=tmp_path / "pred",
+                      load_rows=fake_rows, load_exclusions=lambda: {"dummy_03"}, make_dataset=lambda rows, cfg, final: FakeSegDataset(rows),
+                      make_cf_dataset=lambda names, side, quality, final: FakeCF(names), sample_info=fake_seg_info)
+
+
+@pytest.mark.parametrize("split", gate.TEST_SPLITS)
+def test_seg_test_split_without_final_is_refused(seg_env, split):
+    before = seg_env.experiments_md.read_text()
+    with pytest.raises(gate.GateError, match="--final"):
+        run_seg_eval("dummy-seg", split, env=seg_env, n_boot=20)
+    assert seg_env.experiments_md.read_text() == before and not seg_env.metrics_dir.exists() and not seg_env.predictions_dir.exists()
+
+
+@pytest.mark.parametrize("split", gate.TEST_SPLITS)
+def test_seg_cli_exits_non_zero_without_final(split):
+    log = REPO_ROOT / "docs" / "03_EXPERIMENTS.md"
+    before = log.read_bytes()
+    p = subprocess.run([sys.executable, "-m", "btmri.eval", "--task", "seg", "--run", "no-such-run", "--split", split], cwd=REPO_ROOT,
+                       capture_output=True, text=True)
+    assert p.returncode == 2 and "REFUSED" in p.stdout and log.read_bytes() == before
+
+
+def test_seg_final_logs_one_row_saves_everything_and_refuses_a_second_run(seg_env):
+    n_lines = len(seg_env.experiments_md.read_text().splitlines())
+    path, m = run_seg_eval("dummy-seg", "internal_test", final=True, env=seg_env, n_boot=20)
+    assert len(seg_env.experiments_md.read_text().splitlines()) == n_lines + 1
+    rows = _rows(seg_env.experiments_md, "dummy-seg")
+    assert len(rows) == 1 and "internal_test (headline" in rows[0] and "mean Dice" in rows[0] and "INCOMPLETE" not in rows[0]
+    assert path.name == "dummy-seg_internal_test_seg.json" and path.exists()
+    assert m["n"] == 15 and m["n_excluded_removed"] == 1 and m["cluster_col"] == "split_group" and m["min_area"] == 0
+    df = pd.read_parquet(seg_env.predictions_dir / "dummy-seg_internal_test_seg.parquet")
+    assert {"image_id", "class_code", "plane", "is_tumor", "split_group", "split_group_all", "orig_crop_side_px", "brain_area_px",
+            "gt_area", "pred_area", "dice", "iou", "is_fp", "pp_dice", "pp_pred_area", "min_area"} <= set(df.columns)
+    assert df.loc[~df["is_tumor"], "dice"].isna().all() and df.loc[df["is_tumor"], "dice"].notna().all()
+    masks = load_masks(seg_env.predictions_dir / "dummy-seg_internal_test_seg_masks.npz")
+    assert set(masks) == set(df["image_id"]) and all(masks[r.image_id].sum() == r.pred_area for r in df.itertuples())
+    assert "counterfactual" not in m and not any(c.startswith("cf_") for c in df.columns)
+    after = seg_env.experiments_md.read_text()
+    with pytest.raises(gate.GateError, match="already evaluated"):
+        run_seg_eval("dummy-seg", "internal_test", final=True, env=seg_env, n_boot=20)
+    assert seg_env.experiments_md.read_text() == after
+
+
+def test_seg_postprocess_file_changes_only_the_pp_columns(seg_env):
+    (seg_env.models_dir / "dummy-seg" / "postprocess.json").write_text('{"min_area": 5000}')       # removes every component
+    _, m = run_seg_eval("dummy-seg", "official", final=True, env=seg_env, n_boot=20)
+    df = pd.read_parquet(seg_env.predictions_dir / "dummy-seg_official_seg.parquet")
+    assert m["min_area"] == 5000 and m["min_area_source"] == "postprocess.json" and m["n"] == 16 and df["is_excluded"].sum() == 1
+    assert (df["pp_pred_area"] == 0).all() and (df.loc[df["is_tumor"], "pp_dice"] == 0).all() and not df["pp_is_fp"].any()
+    saved = load_masks(seg_env.predictions_dir / "dummy-seg_official_seg_masks.npz")
+    assert all(saved[r.image_id].sum() == r.pred_area for r in df.itertuples())              # masks are saved BEFORE min-area
+
+
+def test_seg_large_mask_file_goes_under_models(seg_env):
+    seg_env.max_masks_bytes = 10
+    _, m = run_seg_eval("dummy-seg", "clean_t1", final=True, env=seg_env, n_boot=20)
+    kept = seg_env.models_dir / "dummy-seg" / "preds" / "dummy-seg_clean_t1_seg_masks.npz"
+    assert kept.exists() and m["masks"]["path"] == str(kept) and not (seg_env.predictions_dir / kept.name).exists()
+
+
+def test_seg_failed_final_run_stays_logged(seg_env):
+    def broken(rows, cfg, final):
+        raise OSError("disk")
+
+    seg_env.make_dataset = broken
+    with pytest.raises(OSError):
+        run_seg_eval("dummy-seg", "clean_t2", final=True, env=seg_env, n_boot=20)
+    assert "ABORTED (OSError)" in _rows(seg_env.experiments_md, "dummy-seg")[0]
+    with pytest.raises(gate.GateError):
+        run_seg_eval("dummy-seg", "clean_t2", final=True, env=seg_env, n_boot=20)
+
+
+def test_seg_counterfactual_fields(seg_env):
+    _, m = run_seg_eval("dummy-seg", "internal_test", final=True, counterfactual=True, env=seg_env, n_boot=20)
+    df = pd.read_parquet(seg_env.predictions_dir / "dummy-seg_internal_test_seg.parquet")
+    tumor, healthy = df[df["is_tumor"]], df[~df["is_tumor"]]
+    assert healthy[["cf_identity", "cf_dice", "cf_pred_area"]].isna().all().all()
+    assert tumor.loc[tumor["cf_identity"] == 1, ["cf_dice", "cf_pred_area", "cf_empty"]].isna().all().all()
+    changed = tumor[tumor["cf_identity"] == 0]
+    assert changed[["cf_dice", "cf_pred_area", "cf_empty"]].notna().all().all()
+    cf = load_masks(seg_env.predictions_dir / "dummy-seg_internal_test_seg_masks.npz", "cf/")
+    assert set(cf) == set(changed["image_id"]) and all(cf[r.image_id].sum() == r.cf_pred_area for r in changed.itertuples())
+    assert m["counterfactual"]["n_non_identity"] == len(changed) and m["counterfactual"]["target_side_px"] == 344
+    assert "with resolution counterfactual" in _rows(seg_env.experiments_md, "dummy-seg")[0]
+
+
+def test_seg_counterfactual_is_refused_on_official_before_anything_is_logged(seg_env):
+    before = seg_env.experiments_md.read_text()
+    with pytest.raises(ValueError, match="counterfactual"):
+        run_seg_eval("dummy-seg", "official", final=True, counterfactual=True, env=seg_env, n_boot=20)
+    assert seg_env.experiments_md.read_text() == before
+
+
+def test_seg_val_needs_no_log_row_and_loaders_stay_locked(seg_env):
+    before = seg_env.experiments_md.read_text()
+    seg_env.load_rows = lambda split, fold, final: fake_rows("internal_test", fold, True)
+    path, m = run_seg_eval("dummy-seg", "val", env=seg_env, n_boot=20)
+    assert path.name == "dummy-seg_val_seg.json" and m["cluster_col"] == "split_group" and seg_env.experiments_md.read_text() == before
+    with pytest.raises(gate.GateError, match="--tag"):
+        run_seg_eval("dummy-seg", "official", final=True, env=seg_env, tag="again")
+    from btmri.eval.seg_runner import SegEvalEnv as Real
+    for split in gate.TEST_SPLITS:
+        with pytest.raises(PermissionError):
+            Real().load_rows(split, 0, False)

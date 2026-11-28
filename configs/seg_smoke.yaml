@@ -1,0 +1,5 @@
+# 1-epoch smoke run of the full segmentation recipe (P4.1): code path and timing check, not a model candidate.
+base: seg_base.yaml
+label: "smoke — not used for selection"
+train:
+  max_epochs: 1

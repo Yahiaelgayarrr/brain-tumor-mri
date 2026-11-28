@@ -82,6 +82,44 @@ def validate(cfg: dict) -> None:
         raise ValueError("unknown data.image_variant")
 
 
+SEG_LOSSES = ("dice_bce", "bce")
+# D-013 / PHASE_4_BRIEF / D-010 (weight decay) allowed ranges for the U-Net recipe
+SEG_RANGES = {"train.batch_size": (8, 16), "train.lr": (1e-4, 5e-4), "train.weight_decay": (1e-4, 1e-2), "train.max_epochs": (1, 60),
+              "loss.bce_weight": (0.3, 0.7), "data.augment.downscale.p": (0.3, 0.5)}
+
+
+def seg_out_of_range(cfg: dict) -> list[str]:
+    """Values of a segmentation config outside the pre-registered ranges."""
+    bad = []
+    for key, (lo, hi) in SEG_RANGES.items():
+        v = cfg
+        for part in key.split("."):
+            v = v[part]
+        if not lo <= float(v) <= hi:
+            bad.append(f"{key}={v} outside [{lo}, {hi}]")
+    return bad
+
+
+def load_seg_config(path: str | Path, overrides: Sequence[str] = ()) -> dict[str, Any]:
+    """Merged, validated segmentation run config (same inheritance and override rules as :func:`load_run_config`)."""
+    run = _load_chain(repo_path(path))
+    data_cfg = load_config(repo_path(run.pop("data_config")))
+    cfg = deep_merge({k: data_cfg[k] for k in DATA_SECTIONS}, run)
+    for item in overrides:
+        apply_override(cfg, item)
+    if cfg["task"] != "seg":
+        raise ValueError("a segmentation config needs task: seg")
+    if cfg["loss"]["name"] not in SEG_LOSSES:
+        raise ValueError(f"loss.name must be one of {SEG_LOSSES}")
+    if cfg["train"]["input_size"] != cfg["standardize"]["out_size"]:
+        raise ValueError(f"only the processed size {cfg['standardize']['out_size']} is supported as input_size")
+    if cfg["data"]["image_variant"] not in cfg["data"]["variants"]:
+        raise ValueError("unknown data.image_variant")
+    if float(cfg["eval"]["threshold"]) != 0.5:
+        raise ValueError("eval.threshold is fixed at 0.5 (D-012)")
+    return cfg
+
+
 def load_run_config(path: str | Path, overrides: Sequence[str] = ()) -> dict[str, Any]:
     """Merged, validated run config (see module docstring)."""
     run = _load_chain(repo_path(path))

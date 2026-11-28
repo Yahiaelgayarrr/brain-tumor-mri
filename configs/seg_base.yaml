@@ -1,0 +1,31 @@
+# Phase 4 segmentation recipe (D-013, D-010, D-012). Model B: U-Net, ResNet34 ImageNet encoder, 1 logit, 256x256.
+# Data, transforms, augmentation and zeroing are merged from `data_config` (single source, P2). The input image is the same
+# variant the P3 classifier read: data.image_variant = zeroed -> metadata column processed_z_path (d = 10, A12); the mask is
+# metadata mask_path, binarized at 127. Augmentation = the D-010 list (h-flip, rotate +-15, scale 0.9-1.1, brightness /
+# contrast +-0.2; no vertical flip) + Downscale p 0.4 (G6), train only, identical geometry for image and mask.
+data_config: configs/preprocess.yaml
+seed: 42
+task: seg
+label: null               # free text copied into every JSON (smoke runs say "not used for selection")
+model: {name: unet, encoder: resnet34, encoder_weights: imagenet, in_channels: 3, classes: 1}
+train:
+  input_size: 256
+  batch_size: 16          # range 8-16
+  lr: 3.0e-4              # range 1e-4 to 5e-4 (AdamW)
+  weight_decay: 1.0e-2    # G2: D-010 range by analogy, same value as P3
+  max_epochs: 60          # cosine to max_epochs, stepped per batch
+  warmup_epochs: 1        # linear
+  patience: 8             # early stopping on val mean Dice of tumor images (tie: lower val loss)
+  num_workers: 6
+  include_empty: false    # true = also train on fold-train no-tumor images with all-zero masks (D-013 arm b)
+  deterministic: false    # §10: deterministic algorithms cost > 20% for this U-Net (reports/metrics/p4_seg_step_timing.json); seed still set
+loss:
+  # G1. dice_bce = (1 - w) * DiceLoss + w * BCEWithLogits, w = bce_weight, with
+  # DiceLoss = smp.losses.DiceLoss(mode="binary", from_logits=True): 1 - 2*sum(p*y)/sum(p+y) over the WHOLE batch, so
+  # empty-mask images are valid (a batch with no tumor pixel at all has Dice term 0). `bce` = BCEWithLogits only.
+  name: dice_bce
+  bce_weight: 0.5         # range 0.3-0.7
+eval:
+  threshold: 0.5          # sigmoid threshold, fixed (D-012)
+  min_area: 0             # G4: no small-component removal during training and selection
+  brain_area_source: nonzero   # G11: see reports/metrics/p4_brain_area_check.json
