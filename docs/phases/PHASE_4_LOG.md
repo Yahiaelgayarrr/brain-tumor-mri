@@ -491,3 +491,98 @@ The internal-test shares no file, byte-identical copy, split group or tier-1 nea
 - Two figure layout faults (overlapping labels, legend over data) seen on val renderings were fixed, then the pre-flight was re-run. The val rehearsal evaluation therefore ran three times; validation has no gate.
 - The task asks for one commit; to get `git_dirty: false` the code was committed first (`cabad35`, `782ea4e`, `0b3ef37`) and the outputs and docs follow in the task commit.
 
+## 2026-11-28 06:20 — P4.5: end-to-end pipeline metrics and exploratory analyses (saved files only)
+
+**What:** gated the saved U-Net internal-test predictions with the saved classifier decisions; three post-hoc analyses. No model inference, no `--final` run, no new test-log row, no choice changed. Decisions: D-011 (A15), D-012, D-013, D-018 (A16).
+
+**Files:** `src/btmri/eval/pipeline.py`, `src/btmri/eval/seg_exploratory.py`, `tests/test_pipeline.py`; `reports/metrics/p4_pipeline_metrics.json`, `p4_seg_exploratory.json`, `p4_seg_headline_table.md` (pipeline section appended); `reports/figures/p4_pipeline.png`. Code commit `da9be94`.
+
+**Commands:** `python -m btmri.eval.pipeline`, `python -m btmri.eval.seg_exploratory`, `pytest -q`.
+
+### Input checks (`reports/metrics/p4_pipeline_metrics.json` → decision_check, mask_check)
+
+- Join on image name: 979 images 1:1 (779 tumor / 200 no-tumor), same true class and split group on both sides.
+- Decisions recomputed from logits / T equal the saved columns on all rows. FN / FP: A15 2 / 1, argmax 2 / 1, t_rule 13 / 0; each equals `p3_eval_internal_test.json`. (The task's "FN 13 / FP 0" is read as t_rule's; argmax's own P3 row is the one given here.)
+- The 979 saved masks give the same areas as the prediction table (raw and min_area 42).
+
+### Pipeline results (`reports/metrics/p4_pipeline_metrics.json`; table also in `p4_seg_headline_table.md`)
+
+A **gate** means the U-Net's mask is shown only if the classifier says tumor, so it can lose tumors and can remove false masks.
+
+| row | mean Dice | useful localization (Dice ≥ 0.5) | no-tumor false masks | JSON |
+|---|---|---|---|---|
+| A15 (t = 0.5), min_area 42 (primary) | 0.8586 [0.8392, 0.8735] | 0.9589 [0.9382, 0.9749] | 1/200 | `reports/metrics/p4_pipeline_metrics.json` → rows.primary_A15 |
+| argmax, min_area 42 | 0.8586 [0.8392, 0.8735] | 0.9589 [0.9382, 0.9749] | 1/200 | `reports/metrics/p4_pipeline_metrics.json` → rows.argmax |
+| t_rule 0.969 (pre-registered), min_area 42 | 0.8470 [0.8269, 0.8636] | 0.9461 [0.9247, 0.9647] | 0/200 | `reports/metrics/p4_pipeline_metrics.json` → rows.t_rule |
+| A15 (t = 0.5), min_area 0 | 0.8580 [0.8385, 0.8728] | 0.9576 [0.9367, 0.9740] | 1/200 | `reports/metrics/p4_pipeline_metrics.json` → rows.primary_A15_min_area_0 |
+
+- Primary: median 0.9177 [0.9087, 0.9260], quartiles 0.8416 to 0.9522, mean IoU 0.7812 [0.7611, 0.7979]. U-Net alone: mean Dice 0.8611 [0.8427, 0.8757]; pipeline minus alone -0.0025 [-0.0064, 0.0000].
+- Per class (mean Dice; useful share): gl 0.7708 [0.7201, 0.8112]; 0.8952 [0.8346, 0.9420]; me 0.9124 [0.8930, 0.9293]; 0.9770 [0.9551, 0.9938]; pi 0.8797 [0.8643, 0.8936]; 0.9931 [0.9823, 1.0000].
+- Descriptive curve, pipeline (U-Net alone): ≥ 0.3 0.9718 (0.9743), ≥ 0.5 0.9589 (0.9615), ≥ 0.7 0.9050 (0.9076), ≥ 0.9 0.5751 (0.5777).
+- Fully correct (type and Dice ≥ 0.5, descriptive): 721/779 = 0.9255 [0.9000, 0.9465].
+- No-tumor: pipeline false masks 1/200, rate 0.0050 [0.0000, 0.0160]. Classifier FP 1, U-Net FP 2, both 1; the gate removed 1 U-Net false mask.
+- Lost tumor images (classifier miss or Dice < 0.5): 32 of 779; by cause classifier_miss 2, unet_empty_mask 5, unet_low_overlap 17, unet_no_overlap 8; by class gl 24, me 6, pi 2. Every image is listed in `reports/metrics/p4_pipeline_metrics.json` → lost_tumor_images.
+- A15 and argmax give the same pipeline numbers here: they open the gate on the same images of this set. t_rule loses more tumors; its false masks drop to 0.
+- Reading: on internal-test the gate costs little tumor Dice and removes few false masks, because the U-Net alone already draws almost none. Counts this small cannot show a benefit of the gate; a bootstrap interval of [0, 0] is a limit of the method, not a zero rate. Nothing here changes any choice.
+
+### Post-hoc exploratory a: class-standardized comparison (`reports/metrics/p4_seg_exploratory.json` → class_standardized)
+
+**Standardizing** re-weights each set's per-class means to the internal-test class mix, to separate "more of the hard class" from "the same class scores lower". Primary row, tumor images.
+
+| set | n gl / me / pi | Dice gl / me / pi | IoU gl / me / pi | mean Dice | Dice at internal mix | gap vs internal | class mix / within class | other order: mix / within | JSON |
+|---|---|---|---|---|---|---|---|---|---|
+| internal_test | 229 / 261 / 289 | 0.7708 / 0.9197 / 0.8797 | 0.6737 / 0.8654 / 0.7966 | 0.8611 [0.8427, 0.8757] | 0.8611 [0.8454, 0.8741] | +0.0000 | — | — | `reports/metrics/p4_seg_exploratory.json` → sets.internal_test |
+| official | 254 / 306 / 300 | 0.7386 / 0.9355 / 0.8669 | 0.6490 / 0.8862 / 0.7819 | 0.8534 [0.8394, 0.8659] | 0.8521 [0.8407, 0.8633] | -0.0077 | +0.0012 / -0.0090 | +0.0007 / -0.0084 | `reports/metrics/p4_seg_exploratory.json` → sets.official |
+| clean_t1 | 185 / 25 / 80 | 0.7058 / 0.8871 / 0.8443 | 0.6134 / 0.8125 / 0.7528 | 0.7596 [0.7281, 0.7913] | 0.8180 [0.7933, 0.8414] | -0.1015 | -0.0583 / -0.0431 | -0.0474 / -0.0540 | `reports/metrics/p4_seg_exploratory.json` → sets.clean_t1 |
+| clean_t2 | 146 / 23 / 20 | 0.7049 / 0.8805 / 0.8685 | 0.6112 / 0.8024 / 0.7715 | 0.7436 [0.7001, 0.7854] | 0.8244 [0.8003, 0.8491] | -0.1175 | -0.0808 / -0.0367 | -0.0606 / -0.0569 | `reports/metrics/p4_seg_exploratory.json` → sets.clean_t2 |
+
+- **How much of the clean-vs-internal gap is class mix:** clean-t1 47–57%, clean-t2 52–69% (the range is the two orders of the split, which is not unique). The rest is within class: every class has a lower mean on both clean sets (pituitary on clean-t2 only slightly). Meningioma n is small there, and the within-class part has no tested cause.
+
+### Post-hoc exploratory b: official Dice by partner location (`reports/metrics/p4_seg_exploratory.json` → official_partner_location)
+
+Official row: paper-comparable, leakage-affected: 56.6% near-duplicates. Same group code as P3 §3.11; group sizes equal P3's.
+
+| group | n (tumor) | gl / me / pi / no | mean Dice, tumor [95% CI] | JSON |
+|---|---|---|---|---|
+| (a) partner among the model's training images | 372 (372) | 45 / 182 / 145 / 0 | 0.9100 [0.8982, 0.9211] | `reports/metrics/p4_seg_exploratory.json` → groups.in_model_training_rows |
+| (b) partner in fold-0 validation only | 85 (85) | 9 / 45 / 31 / 0 | 0.8880 [0.8619, 0.9121] | `reports/metrics/p4_seg_exploratory.json` → groups.else_in_fold0_val |
+| (c) partner in internal-test only | 106 (106) | 15 / 48 / 43 / 0 | 0.8797 [0.8465, 0.9059] | `reports/metrics/p4_seg_exploratory.json` → groups.else_in_internal_test |
+| (d) partner excluded or dropped only (counts only) | 3 (3) | 0 / 3 / 0 / 0 | counts only | `reports/metrics/p4_seg_exploratory.json` → groups.else_only_excluded_or_dropped |
+| (e) no train partner | 434 (294) | 185 / 28 / 81 / 140 | 0.7621 [0.7313, 0.7958] | `reports/metrics/p4_seg_exploratory.json` → groups.no_partner |
+
+- (a) minus (e): +0.1479; intervals do not overlap. **This is not a memorization estimate:** (e) is mostly glioma and (a) mostly meningioma and pituitary (class columns above), and glioma scores lowest on every set. Groups (b) and (c), whose partner the model never trained on, have a mix close to (a) and score only a little below it, which suggests that much of the (a)–(e) difference comes from class mix and other differences between the groups rather than memorization; this is not tested. Per-class results within groups were not computed (not asked).
+
+### Post-hoc exploratory c: internal-test images related to dev images (`reports/metrics/p4_seg_exploratory.json` → internal_linked_through_split_group_all)
+
+A **split group** is a set of images treated as related; `split_group` was built on official-train only, `split_group_all` on all 6,000 images.
+
+| set | images (tumor) | groups | direct edge to a dev image | reachable without an official-test image | mean Dice linked | mean Dice other | linked minus other | JSON |
+|---|---|---|---|---|---|---|---|---|
+| linked to training images (primary) | 26 (25) | 8 | 0 | 0 | 0.8002 [0.6425, 0.8755] | 0.8631 [0.8452, 0.8794] | -0.0629 [-0.1963, 0.0177] | `reports/metrics/p4_seg_exploratory.json` → sets.trained_on |
+| linked to any dev image | 31 (29) | 12 | 0 | 0 | 0.8031 [0.6893, 0.8740] | 0.8633 [0.8458, 0.8790] | -0.0602 [-0.1704, 0.0164] | `reports/metrics/p4_seg_exploratory.json` → sets.any_dev |
+
+- The task said "26 images whose group contains a dev image". With all dev images the count is 31; 26 is the count for images the U-Net trained on. Answered by the user in-session: 26 primary, 31 as a second row.
+- Link: every one of the 26 reaches a training image only through an official-test image (each shortest path holds one; 8 distinct official-test images, listed per image in the JSON). Edge types, counted over the edges of all those paths: ncc>=0.93 × 67; ncc>=0.93 + embedding cosine>=0.87 (tier-2) × 4; embedding cosine>=0.87 (tier-2) × 2. No tier-1 (NCC ≥ 0.98) edge is on any path. The rebuilt graph reproduces the stored `split_group_all`.
+- Class mix of the linked tumor images: gl 7, me 0, pi 18. At that mix the difference is -0.0511. The linked images do not score higher than the rest; the interval includes zero and the group is small (7 clusters).
+- **Limitation (for the report):** D-018 isolates the internal-test by `split_group`, which cannot see links that pass through official-test images. 26 internal-test images (25 tumor) are therefore related to training images in the stricter all-6,000 graph. The split is as defined, and is "leakage-reduced", not leakage-free.
+
+### Red flags (L8, A16)
+
+- Pipeline mean Dice ≥ 0.95: no. Derived image-level accuracy ("non-empty pipeline mask = tumor") ≥ 0.99: **yes** (`reports/metrics/p4_pipeline_metrics.json` → rows.*.derived_binary): primary_A15 0.9918, argmax 0.9918, t_rule 0.9816, primary_A15_min_area_0 0.9949.
+- **LEAKAGE CHECK.** Internal-test against the 3136 training images (`p4_seg_eval_internal_test.json` → leakage_check): same file name 0, byte-identical 0, same `split_group` 0, tier-1 near-duplicate 0, same `split_group_all` 26 (analysed in c above). **Source confound:** all no-tumor images come from a different source than the tumor images, and both models saw that source in training, so the high tumor / no-tumor accuracy may partly reflect recognising the source; no data here can separate the two. This number combines the classifier's decision with the U-Net's empty masks and adds no new test evidence.
+
+### Figure
+
+- `reports/figures/p4_pipeline.png` — caption: *internal-test: mean Dice and useful-localization share of the pipeline and of the U-Net alone with 95% cluster-bootstrap intervals (axes do not start at 0), and the no-tumor false-mask breakdown, for each classifier rule and post-processing row.*
+
+### Builder local choices
+
+- Run IDs P4-REP-015 (pipeline), P4-REP-016 (exploratory). Quartiles and median by numpy linear percentiles. Rows argmax and t_rule use min_area 42.
+- U-Net alone is compared at the same min_area as the row. Causes of loss: classifier_miss, unet_empty_mask, unet_no_overlap (Dice 0), unet_low_overlap.
+- Class standardization is direct standardization with the internal-test class shares; both orders of the split are reported. Linked-image paths are breadth-first shortest paths, neighbours in index order.
+- `seg_final` rewrites `p4_seg_headline_table.md`, so `pipeline` must be run after it.
+
+### Problems
+
+- First test run: 2 failures from a test fixture (a column also used as index name); fixture fixed, no source change.
+- As in P4.4, the code was committed first (`da9be94`) so the JSON files record `git_dirty: false`; outputs and docs follow in the task commit.

@@ -1,0 +1,3827 @@
+{
+  "run_id": "P4-REP-016",
+  "phase": 4,
+  "task": "REP",
+  "timestamp": "2026-11-28T06:19:05+02:00",
+  "git_hash": "da9be94",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "seg",
+    "label": "P4.2 fold 0, tumor + empty masks, bce",
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "train": {
+      "input_size": 256,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "max_epochs": 60,
+      "warmup_epochs": 1,
+      "patience": 8,
+      "num_workers": 6,
+      "include_empty": true,
+      "deterministic": false
+    },
+    "loss": {
+      "name": "bce",
+      "bce_weight": 0.5
+    },
+    "eval": {
+      "threshold": 0.5,
+      "min_area": 0,
+      "brain_area_source": "nonzero"
+    },
+    "run_id": "P4-SEG-005",
+    "fold": 0,
+    "report": "seg_exploratory"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "internal_test, official, clean_t1, clean_t2",
+  "metrics": {
+    "status": "post-hoc exploratory",
+    "note": "defined after the test scores were known; changes no choice; no model inference",
+    "model_run_id": "P4-SEG-005",
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "level": 0.95
+    },
+    "class_standardized": {
+      "status": "post-hoc exploratory",
+      "row": "primary (min_area 42), tumor images",
+      "reference_mix": "internal_test",
+      "definitions": {
+        "standardized_to_internal_mix": "sum over classes of (set's per-class mean x internal-test class share)",
+        "within_class": "standardized_to_internal_mix minus internal-test mean",
+        "class_mix": "set's observed mean minus its standardized mean",
+        "decomposition_other_order": "within = set minus internal means re-weighted to the set's mix; mix = the rest"
+      },
+      "sets": {
+        "internal_test": {
+          "n": 779,
+          "cluster_col": "split_group",
+          "dice": {
+            "n_per_class": {
+              "gl": 229,
+              "me": 261,
+              "pi": 289
+            },
+            "class_share": {
+              "gl": 0.2939666238767651,
+              "me": 0.33504492939666236,
+              "pi": 0.37098844672657255
+            },
+            "per_class_mean": {
+              "gl": 0.7708309931281521,
+              "me": 0.9197429982045668,
+              "pi": 0.87966494767318
+            },
+            "observed_mean": 0.8610993451030652,
+            "standardized_to_internal_mix": 0.8610993451030652,
+            "gap_vs_internal": 0.0,
+            "decomposition": {
+              "within_class": 0.0,
+              "class_mix": 0.0,
+              "class_mix_share_of_gap": null
+            },
+            "decomposition_other_order": {
+              "within_class": 0.0,
+              "class_mix": 0.0,
+              "class_mix_share_of_gap": null
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.7708309931281521,
+                "lo": 0.7232203918527204,
+                "hi": 0.8075383060403669,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.9197429982045668,
+                "lo": 0.9001989884998679,
+                "hi": 0.9351731016740643,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.87966494767318,
+                "lo": 0.8637611394840906,
+                "hi": 0.8930913921556208,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.8610993451030652,
+                "lo": 0.8427414088575577,
+                "hi": 0.875696435420654,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.8610993451030652,
+                "lo": 0.8453719438395711,
+                "hi": 0.874061056244395,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "iou": {
+            "n_per_class": {
+              "gl": 229,
+              "me": 261,
+              "pi": 289
+            },
+            "class_share": {
+              "gl": 0.2939666238767651,
+              "me": 0.33504492939666236,
+              "pi": 0.37098844672657255
+            },
+            "per_class_mean": {
+              "gl": 0.6737084323649691,
+              "me": 0.8654411745668166,
+              "pi": 0.7965969966038552
+            },
+            "observed_mean": 0.7835377530064586,
+            "standardized_to_internal_mix": 0.7835377530064586,
+            "gap_vs_internal": 0.0,
+            "decomposition": {
+              "within_class": 0.0,
+              "class_mix": 0.0,
+              "class_mix_share_of_gap": null
+            },
+            "decomposition_other_order": {
+              "within_class": 0.0,
+              "class_mix": 0.0,
+              "class_mix_share_of_gap": null
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.6737084323649691,
+                "lo": 0.6251181187350375,
+                "hi": 0.7103178710742734,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.8654411745668166,
+                "lo": 0.8441968363328782,
+                "hi": 0.8837269350533131,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.7965969966038552,
+                "lo": 0.7742873122860492,
+                "hi": 0.8166804493416554,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.7835377530064586,
+                "lo": 0.7634049074591726,
+                "hi": 0.7996558564247596,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.7835377530064586,
+                "lo": 0.7666275472149187,
+                "hi": 0.7983098743692427,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "official": {
+          "n": 860,
+          "cluster_col": "split_group_all",
+          "dice": {
+            "n_per_class": {
+              "gl": 254,
+              "me": 306,
+              "pi": 300
+            },
+            "class_share": {
+              "gl": 0.29534883720930233,
+              "me": 0.3558139534883721,
+              "pi": 0.3488372093023256
+            },
+            "per_class_mean": {
+              "gl": 0.7385603660181096,
+              "me": 0.9354582171785008,
+              "pi": 0.8668611858279763
+            },
+            "observed_mean": 0.8533754688065278,
+            "standardized_to_internal_mix": 0.8521281145135057,
+            "gap_vs_internal": -0.007723876296537369,
+            "decomposition": {
+              "within_class": -0.008971230589559509,
+              "class_mix": 0.0012473542930221404,
+              "class_mix_share_of_gap": -0.1614933027321181
+            },
+            "decomposition_other_order": {
+              "within_class": -0.008405826550567652,
+              "class_mix": 0.0006819502540302835,
+              "class_mix_share_of_gap": -0.08829119315854442
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.7385603660181096,
+                "lo": 0.7036295586146059,
+                "hi": 0.7727008030151703,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.9354582171785008,
+                "lo": 0.9251513995225087,
+                "hi": 0.9439160720108155,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.8668611858279763,
+                "lo": 0.8523298083364675,
+                "hi": 0.881248628333536,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.8533754688065278,
+                "lo": 0.8394163550288263,
+                "hi": 0.865910384341313,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.8521281145135057,
+                "lo": 0.8407108231328183,
+                "hi": 0.8632772315577207,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "iou": {
+            "n_per_class": {
+              "gl": 254,
+              "me": 306,
+              "pi": 300
+            },
+            "class_share": {
+              "gl": 0.29534883720930233,
+              "me": 0.3558139534883721,
+              "pi": 0.3488372093023256
+            },
+            "per_class_mean": {
+              "gl": 0.6489959452860635,
+              "me": 0.8862280620813576,
+              "pi": 0.781894425964408
+            },
+            "observed_mean": 0.779766377777765,
+            "standardized_to_internal_mix": 0.777783164027544,
+            "gap_vs_internal": -0.00377137522869353,
+            "decomposition": {
+              "within_class": -0.0057545889789145654,
+              "class_mix": 0.0019832137502210356,
+              "class_mix_share_of_gap": -0.5258595684492671
+            },
+            "decomposition_other_order": {
+              "within_class": -0.00503134340747291,
+              "class_mix": 0.0012599681787793804,
+              "class_mix_share_of_gap": -0.3340871969442975
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.6489959452860635,
+                "lo": 0.6126398998252585,
+                "hi": 0.6842457208703069,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.8862280620813576,
+                "lo": 0.8737632341019034,
+                "hi": 0.8978715778045337,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.781894425964408,
+                "lo": 0.7628514353787653,
+                "hi": 0.8005994999917797,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.779766377777765,
+                "lo": 0.76447747726965,
+                "hi": 0.7942267364189031,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.777783164027544,
+                "lo": 0.7645888917681982,
+                "hi": 0.7903870783195763,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "clean_t1": {
+          "n": 290,
+          "cluster_col": "split_group_all",
+          "dice": {
+            "n_per_class": {
+              "gl": 185,
+              "me": 25,
+              "pi": 80
+            },
+            "class_share": {
+              "gl": 0.6379310344827587,
+              "me": 0.08620689655172414,
+              "pi": 0.27586206896551724
+            },
+            "per_class_mean": {
+              "gl": 0.7057863003515127,
+              "me": 0.8871461118790254,
+              "pi": 0.8443448124242725
+            },
+            "observed_mean": 0.7596438046756804,
+            "standardized_to_internal_mix": 0.8179535927747584,
+            "gap_vs_internal": -0.1014555404273848,
+            "decomposition": {
+              "within_class": -0.04314575232830675,
+              "class_mix": -0.05830978809907805,
+              "class_mix_share_of_gap": 0.5747324182932362
+            },
+            "decomposition_other_order": {
+              "within_class": -0.0540475901438946,
+              "class_mix": -0.04740795028349021,
+              "class_mix_share_of_gap": 0.4672780814510736
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.7057863003515127,
+                "lo": 0.6599996239596337,
+                "hi": 0.7502400549303617,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.8871461118790254,
+                "lo": 0.8365978477685135,
+                "hi": 0.9263758113428952,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.8443448124242725,
+                "lo": 0.8045148074125598,
+                "hi": 0.8789681782877871,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.7596438046756804,
+                "lo": 0.7281311927899444,
+                "hi": 0.7912925698591432,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.8179535927747584,
+                "lo": 0.7932768267962989,
+                "hi": 0.8413761577766696,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "iou": {
+            "n_per_class": {
+              "gl": 185,
+              "me": 25,
+              "pi": 80
+            },
+            "class_share": {
+              "gl": 0.6379310344827587,
+              "me": 0.08620689655172414,
+              "pi": 0.27586206896551724
+            },
+            "per_class_mean": {
+              "gl": 0.6133626876432672,
+              "me": 0.812537534463961,
+              "pi": 0.752816600363437
+            },
+            "observed_mean": 0.669002977947167,
+            "standardized_to_internal_mix": 0.7318310006038964,
+            "gap_vs_internal": -0.11453477505929155,
+            "decomposition": {
+              "within_class": -0.05170675240256217,
+              "class_mix": -0.06282802265672938,
+              "class_mix_share_of_gap": 0.5485497537687136
+            },
+            "decomposition_other_order": {
+              "within_class": -0.055134432673516254,
+              "class_mix": -0.059400342385775295,
+              "class_mix_share_of_gap": 0.5186227707264047
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.6133626876432672,
+                "lo": 0.5658530531712945,
+                "hi": 0.6575164160326797,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.812537534463961,
+                "lo": 0.7469646814102702,
+                "hi": 0.8691367386387953,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.752816600363437,
+                "lo": 0.7055356035121896,
+                "hi": 0.7973828647962713,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.669002977947167,
+                "lo": 0.6360675108653959,
+                "hi": 0.7017031687832136,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.7318310006038964,
+                "lo": 0.701578932916729,
+                "hi": 0.7619503756107777,
+                "n_degenerate": 0
+              }
+            }
+          }
+        },
+        "clean_t2": {
+          "n": 189,
+          "cluster_col": "split_group_all",
+          "dice": {
+            "n_per_class": {
+              "gl": 146,
+              "me": 23,
+              "pi": 20
+            },
+            "class_share": {
+              "gl": 0.7724867724867724,
+              "me": 0.12169312169312169,
+              "pi": 0.10582010582010581
+            },
+            "per_class_mean": {
+              "gl": 0.7049123799935558,
+              "me": 0.8805163885768925,
+              "pi": 0.8684952899053006
+            },
+            "observed_mean": 0.7435925408171096,
+            "standardized_to_internal_mix": 0.8244349823103019,
+            "gap_vs_internal": -0.11750680428595561,
+            "decomposition": {
+              "within_class": -0.036664362792763305,
+              "class_mix": -0.08084244149319231,
+              "class_mix_share_of_gap": 0.6879809385034444
+            },
+            "decomposition_other_order": {
+              "within_class": -0.056876839653148714,
+              "class_mix": -0.0606299646328069,
+              "class_mix_share_of_gap": 0.5159698198009235
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.7049123799935558,
+                "lo": 0.6517349648451558,
+                "hi": 0.7586360337784914,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.8805163885768925,
+                "lo": 0.8243093403457122,
+                "hi": 0.9259121848328705,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.8684952899053006,
+                "lo": 0.8421244448676364,
+                "hi": 0.8967552998546756,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.7435925408171096,
+                "lo": 0.7001302739462867,
+                "hi": 0.7854411222012712,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.8244349823103019,
+                "lo": 0.8002549641437597,
+                "hi": 0.8491077585326657,
+                "n_degenerate": 0
+              }
+            }
+          },
+          "iou": {
+            "n_per_class": {
+              "gl": 146,
+              "me": 23,
+              "pi": 20
+            },
+            "class_share": {
+              "gl": 0.7724867724867724,
+              "me": 0.12169312169312169,
+              "pi": 0.10582010582010581
+            },
+            "per_class_mean": {
+              "gl": 0.6111700821039849,
+              "me": 0.8023743624997282,
+              "pi": 0.7715092533875794
+            },
+            "observed_mean": 0.651405435938768,
+            "standardized_to_internal_mix": 0.7347160868334428,
+            "gap_vs_internal": -0.13213231706769057,
+            "decomposition": {
+              "within_class": -0.048821666173015754,
+              "class_mix": -0.08331065089467482,
+              "class_mix_share_of_gap": 0.6305092708848455
+            },
+            "decomposition_other_order": {
+              "within_class": -0.05863963322736632,
+              "class_mix": -0.07349268384032426,
+              "class_mix_share_of_gap": 0.5562052151304847
+            },
+            "ci95": {
+              "mean_gl": {
+                "point": 0.6111700821039849,
+                "lo": 0.5591751387388273,
+                "hi": 0.6646940690518821,
+                "n_degenerate": 0
+              },
+              "mean_me": {
+                "point": 0.8023743624997282,
+                "lo": 0.7304133817835005,
+                "hi": 0.8660281885881235,
+                "n_degenerate": 0
+              },
+              "mean_pi": {
+                "point": 0.7715092533875794,
+                "lo": 0.7313945914094261,
+                "hi": 0.8156501559905803,
+                "n_degenerate": 0
+              },
+              "observed": {
+                "point": 0.651405435938768,
+                "lo": 0.6099507229888753,
+                "hi": 0.6942202477808748,
+                "n_degenerate": 0
+              },
+              "standardized": {
+                "point": 0.7347160868334428,
+                "lo": 0.7045323801788766,
+                "hi": 0.7652105429763407,
+                "n_degenerate": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "official_partner_location": {
+      "status": "post-hoc exploratory",
+      "cluster_col": "split_group_all",
+      "groups": {
+        "in_model_training_rows": {
+          "label": "(a) partner among the model's training images",
+          "n": 372,
+          "n_tumor": 372,
+          "n_no_tumor": 0,
+          "n_per_class": {
+            "gl": 45,
+            "me": 182,
+            "pi": 145
+          },
+          "n_clusters_tumor": 313,
+          "primary": {
+            "mean_dice": {
+              "point": 0.9099902679576527,
+              "lo": 0.8981530553353336,
+              "hi": 0.921068299144715,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9427240102963005,
+              "lo": 0.9353535353535354,
+              "hi": 0.948073701842546,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8482841922793178,
+              "lo": 0.8339274464160121,
+              "hi": 0.8624829343646042,
+              "n_degenerate": 0
+            }
+          },
+          "min_area_0": {
+            "mean_dice": {
+              "point": 0.9095873716327062,
+              "lo": 0.8978152918318422,
+              "hi": 0.9207063915998364,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9423802612481857,
+              "lo": 0.9348481465938364,
+              "hi": 0.9478922716627635,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8476058250731089,
+              "lo": 0.8334157687101036,
+              "hi": 0.8619719521319463,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "else_in_fold0_val": {
+          "label": "(b) partner in fold-0 validation only",
+          "n": 85,
+          "n_tumor": 85,
+          "n_no_tumor": 0,
+          "n_per_class": {
+            "gl": 9,
+            "me": 45,
+            "pi": 31
+          },
+          "n_clusters_tumor": 75,
+          "primary": {
+            "mean_dice": {
+              "point": 0.8879953744966532,
+              "lo": 0.8619423667083762,
+              "hi": 0.9120942416369993,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9380385720147723,
+              "lo": 0.9218543046357616,
+              "hi": 0.9493105227095523,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8162295066300442,
+              "lo": 0.7809430645671311,
+              "hi": 0.8496431901060274,
+              "n_degenerate": 0
+            }
+          },
+          "min_area_0": {
+            "mean_dice": {
+              "point": 0.8870919823028891,
+              "lo": 0.8610138286702391,
+              "hi": 0.9112420361105162,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9380385720147723,
+              "lo": 0.9196013289036545,
+              "hi": 0.9493105227095523,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8147871613699113,
+              "lo": 0.7788171531088752,
+              "hi": 0.8487177042349618,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "else_in_internal_test": {
+          "label": "(c) partner in internal-test only",
+          "n": 106,
+          "n_tumor": 106,
+          "n_no_tumor": 0,
+          "n_per_class": {
+            "gl": 15,
+            "me": 48,
+            "pi": 43
+          },
+          "n_clusters_tumor": 94,
+          "primary": {
+            "mean_dice": {
+              "point": 0.879655019666103,
+              "lo": 0.846530249056137,
+              "hi": 0.905927384864031,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9324614580105361,
+              "lo": 0.9166666666666666,
+              "hi": 0.940308362177859,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.8090970484966553,
+              "lo": 0.7744653232555855,
+              "hi": 0.8402613523786159,
+              "n_degenerate": 0
+            }
+          },
+          "min_area_0": {
+            "mean_dice": {
+              "point": 0.8790798535524936,
+              "lo": 0.8460184064075403,
+              "hi": 0.905326241126363,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.9324614580105361,
+              "lo": 0.9166666666666666,
+              "hi": 0.940308362177859,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.808073755496339,
+              "lo": 0.7732811533185066,
+              "hi": 0.8391657258534115,
+              "n_degenerate": 0
+            }
+          }
+        },
+        "else_only_excluded_or_dropped": {
+          "label": "(d) partner excluded or dropped only (counts only)",
+          "n": 3,
+          "n_tumor": 3,
+          "n_no_tumor": 0,
+          "n_per_class": {
+            "me": 3
+          }
+        },
+        "no_partner": {
+          "label": "(e) no train partner",
+          "n": 434,
+          "n_tumor": 294,
+          "n_no_tumor": 140,
+          "n_per_class": {
+            "gl": 185,
+            "me": 28,
+            "no": 140,
+            "pi": 81
+          },
+          "n_clusters_tumor": 241,
+          "primary": {
+            "mean_dice": {
+              "point": 0.7621116462585074,
+              "lo": 0.7313480706292504,
+              "hi": 0.7957928136752109,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.8692571204085642,
+              "lo": 0.8434959349593496,
+              "hi": 0.8898305084745762,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.6720070876105917,
+              "lo": 0.6400172621232003,
+              "hi": 0.7069951936789225,
+              "n_degenerate": 0
+            }
+          },
+          "min_area_0": {
+            "mean_dice": {
+              "point": 0.7618652676127621,
+              "lo": 0.7317212226250536,
+              "hi": 0.7954992857873355,
+              "n_degenerate": 0
+            },
+            "median_dice": {
+              "point": 0.869084649430123,
+              "lo": 0.8432029795158287,
+              "hi": 0.8898305084745762,
+              "n_degenerate": 0
+            },
+            "mean_iou": {
+              "point": 0.6713417338990378,
+              "lo": 0.638862935865423,
+              "hi": 0.7065590842998761,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      "comparison": {
+        "a": "in_model_training_rows",
+        "e": "no_partner",
+        "metric": "mean_dice, tumor images",
+        "primary": {
+          "difference": 0.14787862169914534,
+          "intervals_overlap": false,
+          "reading": "intervals do not overlap"
+        },
+        "min_area_0": {
+          "difference": 0.14772210401994412,
+          "intervals_overlap": false,
+          "reading": "intervals do not overlap"
+        }
+      },
+      "row_label": "paper-comparable, leakage-affected: 56.6% near-duplicates",
+      "note": "recommended in PHASE_3_REPORT §9; P4.4's trigger (positive official-minus-internal gap) did not fire; group assignment is the P3 code (final_report.partner_locations); group sizes equal P3's"
+    },
+    "internal_linked_through_split_group_all": {
+      "status": "post-hoc exploratory",
+      "descriptive_only": true,
+      "graph": {
+        "split_ncc_threshold": 0.93,
+        "tier1_threshold": 0.98,
+        "tier2_cosine": 0.87,
+        "reproduces_stored_split_group_all": true
+      },
+      "limitation": "D-018 isolates the internal-test by split_group (official train only); split_group_all also links images through official-test images, so some residual relatedness to dev images remains",
+      "sets": {
+        "trained_on": {
+          "n": 26,
+          "n_tumor": 25,
+          "n_groups": 8,
+          "n_with_direct_edge_to_target": 0,
+          "n_reachable_without_official_test": 0,
+          "n_with_official_test_on_shortest_path": 26,
+          "official_test_images_on_paths": [
+            "brisc2025_test_00043_gl_ax_t1.jpg",
+            "brisc2025_test_00059_gl_ax_t1.jpg",
+            "brisc2025_test_00069_gl_ax_t1.jpg",
+            "brisc2025_test_00137_gl_co_t1.jpg",
+            "brisc2025_test_00586_no_ax_t1.jpg",
+            "brisc2025_test_00711_pi_ax_t1.jpg",
+            "brisc2025_test_00724_pi_ax_t1.jpg",
+            "brisc2025_test_00733_pi_ax_t1.jpg"
+          ],
+          "dice_tumor_unet_primary": {
+            "linked": {
+              "n": 25,
+              "n_clusters": 7,
+              "n_per_class": {
+                "gl": 7,
+                "me": 0,
+                "pi": 18
+              },
+              "mean_dice": {
+                "point": 0.8001772924663342,
+                "lo": 0.6424564423989807,
+                "hi": 0.8754773646069557,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.8316622691292876,
+                "lo": 0.748899774229963,
+                "hi": 0.9213863060016906,
+                "n_degenerate": 0
+              }
+            },
+            "other": {
+              "n": 754,
+              "n_clusters": 394,
+              "n_per_class": {
+                "gl": 222,
+                "me": 261,
+                "pi": 271
+              },
+              "mean_dice": {
+                "point": 0.8631193070605165,
+                "lo": 0.8451921133969716,
+                "hi": 0.8794226033196236,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.9196039099563791,
+                "lo": 0.9109159347553325,
+                "hi": 0.927585110456688,
+                "n_degenerate": 0
+              }
+            },
+            "difference_linked_minus_other": {
+              "mean_dice": {
+                "point": -0.06294201459418236,
+                "lo": -0.1963049143853175,
+                "hi": 0.01769719970005211,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": -0.08794164082709144,
+                "lo": -0.1603814137704238,
+                "hi": 0.0022089941126061533,
+                "n_degenerate": 0
+              }
+            },
+            "at_linked_class_mix": {
+              "linked": 0.8001772924663341,
+              "other_at_linked_mix": 0.8512517958918103,
+              "difference": -0.05107450342547626
+            }
+          },
+          "images": [
+            {
+              "image_id": "brisc2025_train_00015_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00013",
+              "split_group_all": "g00012",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 3,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00015_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00043_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00068_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 3
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00043_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00013",
+              "split_group_all": "g00012",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 3,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00043_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00068_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 3
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00043_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00070_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00013",
+              "split_group_all": "g00012",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 3,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00070_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00043_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00068_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 3
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00043_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00225_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00096",
+              "split_group_all": "g00091",
+              "group_roles": {
+                "dev": 3,
+                "internal_test": 1,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00225_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00059_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00224_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 2
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00059_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00318_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00115",
+              "split_group_all": "g00076",
+              "group_roles": {
+                "dev": 21,
+                "dropped_duplicate": 1,
+                "internal_test": 2,
+                "official_test": 5
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00318_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00319_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00069_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00320_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ],
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00069_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00319_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00115",
+              "split_group_all": "g00076",
+              "group_roles": {
+                "dev": 21,
+                "dropped_duplicate": 1,
+                "internal_test": 2,
+                "official_test": 5
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00319_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00069_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00320_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ],
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00069_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00645_gl_co_t1.jpg",
+              "class": "gl",
+              "split_group": "g00349",
+              "split_group_all": "g00334",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 1,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00645_gl_co_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00137_gl_co_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00644_gl_co_t1.jpg",
+                  "role": "dev",
+                  "fold": 2
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00137_gl_co_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_02537_no_ax_t1.jpg",
+              "class": "no",
+              "split_group": "g01550",
+              "split_group_all": "g01534",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 1,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_02537_no_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00586_no_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_02544_no_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "embedding cosine>=0.87 (tier-2)"
+                ],
+                [
+                  "embedding cosine>=0.87 (tier-2)"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00586_no_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03623_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03623_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03662_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03662_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03690_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03690_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03858_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03858_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03859_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03859_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03860_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03860_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03913_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03913_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03914_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03914_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03915_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03915_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03946_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03946_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03947_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03947_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03948_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03948_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            }
+          ],
+          "label": "primary: group holds an image the U-Net was trained on (dev folds != 0), as in P4.4's leakage check"
+        },
+        "any_dev": {
+          "n": 31,
+          "n_tumor": 29,
+          "n_groups": 12,
+          "n_with_direct_edge_to_target": 0,
+          "n_reachable_without_official_test": 0,
+          "n_with_official_test_on_shortest_path": 31,
+          "official_test_images_on_paths": [
+            "brisc2025_test_00043_gl_ax_t1.jpg",
+            "brisc2025_test_00059_gl_ax_t1.jpg",
+            "brisc2025_test_00069_gl_ax_t1.jpg",
+            "brisc2025_test_00073_gl_ax_t1.jpg",
+            "brisc2025_test_00137_gl_co_t1.jpg",
+            "brisc2025_test_00366_me_ax_t1.jpg",
+            "brisc2025_test_00586_no_ax_t1.jpg",
+            "brisc2025_test_00644_no_co_t1.jpg",
+            "brisc2025_test_00711_pi_ax_t1.jpg",
+            "brisc2025_test_00724_pi_ax_t1.jpg",
+            "brisc2025_test_00731_pi_ax_t1.jpg",
+            "brisc2025_test_00733_pi_ax_t1.jpg"
+          ],
+          "dice_tumor_unet_primary": {
+            "linked": {
+              "n": 29,
+              "n_clusters": 10,
+              "n_per_class": {
+                "gl": 8,
+                "me": 1,
+                "pi": 20
+              },
+              "mean_dice": {
+                "point": 0.8031470433022071,
+                "lo": 0.6892600615052611,
+                "hi": 0.8739830912441706,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.8316622691292876,
+                "lo": 0.7497104657281937,
+                "hi": 0.9213863060016906,
+                "n_degenerate": 0
+              }
+            },
+            "other": {
+              "n": 750,
+              "n_clusters": 391,
+              "n_per_class": {
+                "gl": 221,
+                "me": 260,
+                "pi": 269
+              },
+              "mean_dice": {
+                "point": 0.863340167439365,
+                "lo": 0.8458204019550991,
+                "hi": 0.8789778079041555,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.9197163781841048,
+                "lo": 0.9111318989710009,
+                "hi": 0.9279182356105433,
+                "n_degenerate": 0
+              }
+            },
+            "difference_linked_minus_other": {
+              "mean_dice": {
+                "point": -0.06019312413715794,
+                "lo": -0.17035755117165727,
+                "hi": 0.01641069083514578,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": -0.08805410905481714,
+                "lo": -0.17204160213327846,
+                "hi": 0.0009499204888400092,
+                "n_degenerate": 0
+              }
+            },
+            "at_linked_class_mix": {
+              "linked": 0.8031470433022072,
+              "other_at_linked_mix": 0.8535115863787679,
+              "difference": -0.050364543076560686
+            }
+          },
+          "images": [
+            {
+              "image_id": "brisc2025_train_00015_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00013",
+              "split_group_all": "g00012",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 3,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00015_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00043_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00068_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 3
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00043_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00013",
+              "split_group_all": "g00012",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 3,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00043_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00068_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 3
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00043_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00070_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00013",
+              "split_group_all": "g00012",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 3,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00070_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00069_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00043_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00068_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 3
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00043_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00225_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00096",
+              "split_group_all": "g00091",
+              "group_roles": {
+                "dev": 3,
+                "internal_test": 1,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00225_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00059_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00224_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 2
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00059_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00318_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00115",
+              "split_group_all": "g00076",
+              "group_roles": {
+                "dev": 21,
+                "dropped_duplicate": 1,
+                "internal_test": 2,
+                "official_test": 5
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00318_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00319_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00069_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00320_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ],
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00069_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00319_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00115",
+              "split_group_all": "g00076",
+              "group_roles": {
+                "dev": 21,
+                "dropped_duplicate": 1,
+                "internal_test": 2,
+                "official_test": 5
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00319_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00069_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00320_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ],
+                [
+                  "ncc>=0.93",
+                  "embedding cosine>=0.87 (tier-2)"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00069_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00349_gl_ax_t1.jpg",
+              "class": "gl",
+              "split_group": "g00132",
+              "split_group_all": "g00001",
+              "group_roles": {
+                "dev": 2,
+                "internal_test": 1,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00349_gl_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00073_gl_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00348_gl_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 0
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00073_gl_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_00645_gl_co_t1.jpg",
+              "class": "gl",
+              "split_group": "g00349",
+              "split_group_all": "g00334",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 1,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_00645_gl_co_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00137_gl_co_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_00644_gl_co_t1.jpg",
+                  "role": "dev",
+                  "fold": 2
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00137_gl_co_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_01461_me_ax_t1.jpg",
+              "class": "me",
+              "split_group": "g00991",
+              "split_group_all": "g00891",
+              "group_roles": {
+                "dev": 4,
+                "dropped_duplicate": 1,
+                "internal_test": 1,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_01461_me_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00366_me_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_01280_me_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 0
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00366_me_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_02537_no_ax_t1.jpg",
+              "class": "no",
+              "split_group": "g01550",
+              "split_group_all": "g01534",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 1,
+                "official_test": 1
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_02537_no_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00586_no_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_02544_no_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "embedding cosine>=0.87 (tier-2)"
+                ],
+                [
+                  "embedding cosine>=0.87 (tier-2)"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00586_no_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03048_no_co_t1.jpg",
+              "class": "no",
+              "split_group": "g01892",
+              "split_group_all": "g01874",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 1,
+                "official_test": 3
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03048_no_co_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00644_no_co_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03072_no_co_t1.jpg",
+                  "role": "dev",
+                  "fold": 0
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00644_no_co_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03623_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03623_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03662_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03662_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03686_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02406",
+              "split_group_all": "g02383",
+              "group_roles": {
+                "dev": 6,
+                "internal_test": 2,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03686_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00731_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03687_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 0
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00731_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03690_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03690_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03858_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03858_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03624_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03859_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03859_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03625_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03860_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02375",
+              "split_group_all": "g02356",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03860_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00711_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03861_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00711_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03913_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03913_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03663_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03914_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03914_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03664_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03915_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02395",
+              "split_group_all": "g02375",
+              "group_roles": {
+                "dev": 7,
+                "internal_test": 6,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03915_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00724_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03665_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 4
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00724_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03942_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02406",
+              "split_group_all": "g02383",
+              "group_roles": {
+                "dev": 6,
+                "internal_test": 2,
+                "official_test": 4
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03942_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00731_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03687_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 0
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00731_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03946_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03946_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03691_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03947_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03947_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03692_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            },
+            {
+              "image_id": "brisc2025_train_03948_pi_ax_t1.jpg",
+              "class": "pi",
+              "split_group": "g02408",
+              "split_group_all": "g02384",
+              "group_roles": {
+                "dev": 1,
+                "internal_test": 6,
+                "official_test": 2
+              },
+              "n_direct_edges_to_target": 0,
+              "reachable_without_official_test_images": false,
+              "path": [
+                {
+                  "image_id": "brisc2025_train_03948_pi_ax_t1.jpg",
+                  "role": "internal_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_test_00733_pi_ax_t1.jpg",
+                  "role": "official_test",
+                  "fold": null
+                },
+                {
+                  "image_id": "brisc2025_train_03949_pi_ax_t1.jpg",
+                  "role": "dev",
+                  "fold": 1
+                }
+              ],
+              "edge_types": [
+                [
+                  "ncc>=0.93"
+                ],
+                [
+                  "ncc>=0.93"
+                ]
+              ],
+              "official_test_images_on_path": [
+                "brisc2025_test_00733_pi_ax_t1.jpg"
+              ]
+            }
+          ],
+          "label": "second row: group holds any dev image (folds 0-4; fold 0 was validation, never trained on)"
+        }
+      }
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p4_seg_exploratory.json",
+    "reports/predictions/P4-SEG-005_internal_test_seg.parquet",
+    "reports/predictions/P4-SEG-005_official_seg.parquet",
+    "reports/predictions/P4-SEG-005_clean_t1_seg.parquet",
+    "reports/predictions/P4-SEG-005_clean_t2_seg.parquet",
+    "data/processed/metadata.parquet",
+    "data/processed/dup_pairs_t1.parquet",
+    "data/processed/dup_pairs_crop.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "d4772edc369dc5ebbd860075647fcbf096b7192b46a94d08b4d73c68bcff75f4"
+}
