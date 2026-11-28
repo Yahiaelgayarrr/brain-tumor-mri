@@ -347,3 +347,147 @@ P4-SEG-010 16/24 (004: 11/19).
 - The gap figure's right-hand title was clipped. Fixed before the first seed run wrote its JSON; the affected CPU outputs were
   rebuilt, and the gap inference was re-run after the seed job so that all P4.3 JSONs carry the same `code_hash`.
 - `git_dirty: true` in the run JSONs (code staged, committed after the runs, as in P4.1/P4.2).
+
+## 2026-11-28 05:55 — P4.4: final evaluation of P4-SEG-005 on the four test sets (`--final`, once per set)
+
+**Done.** Pre-flight on dev, then one `--final` run per set in the order internal-test (with the G6 counterfactual inside the same call), official, clean-t1, clean-t2; summaries, BRISC comparison, red-flag checks and figures from the saved files only. Nothing was chosen or changed after test access.
+
+**Files.** `src/btmri/eval/{seg_final,seg_final_figures,seg_preflight}.py` (new), `src/btmri/eval/seg_runner.py` (records `postprocess_sha256`), `tests/test_seg_final.py`; outputs `reports/metrics/{P4-SEG-005_<set>_seg,p4_seg_eval_<set>,p4_brisc_comparison,p4_seg_metrics,p4_preflight}.json`, `p4_seg_headline_table.md`, `reports/predictions/P4-SEG-005_<set>_seg{.parquet,_masks.npz}` (+ `val_rehearsal`), `reports/figures/p4_{qualitative,dice_by_class_plane,notumor_fp}.png`.
+
+**Decisions used.** D-012, D-013, D-017, D-018 (A9, A14, A16), D-019; CLAUDE.md L1–L9.
+
+**Concepts.** A *cluster-bootstrap interval* redraws whole groups of related images to show how much a number could move. *Weighted mIoU* is the mean overlap per tumor class, averaged by how many images each class has. A *counterfactual* here is the same image degraded to a lower resolution, to see whether the mask changes.
+
+### Model (frozen)
+P4-SEG-005, sigmoid threshold 0.5, min_area 42. sha256 `best.pt` `f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9`; `postprocess.json` `61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890` (recorded in every output JSON; `p4_preflight.json`).
+
+### Pre-flight (`reports/metrics/p4_preflight.json`, 2026-11-28T05:52:35+02:00, git 0b3ef37, dirty False; dev data and list files only)
+- Rehearsal of the `--final` code path on val reproduced `p4_postprocess.json` exactly: min_area 42 mean Dice 0.857474, FP 1/160; min_area 0 mean Dice 0.857129, FP 3/160.
+- Test list counts (tumor / no-tumor) matched the expected ones: internal_test 779 / 200, official 860 / 140, clean_t1 290 / 134, clean_t2 189 / 105. Every file a run needs was present (existence only).
+
+| dev tumor masks | n | smallest (px) | < 13 px | < 27 px | < 42 px |
+|---|---|---|---|---|---|
+| fold0_train | 2494 | 52 | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| fold0_val | 624 | 6 | 1 (0.16%) | 1 (0.16%) | 1 (0.16%) |
+
+(also in `p4_seg_metrics.json` → dev_small_mask_share). The filter can delete a correct mask only for tumors this small; on dev that is one val image.
+
+### The `--final` runs (test-set log in `03_EXPERIMENTS.md`: one row per set, no re-run)
+| set | finished (Cairo) | git | dirty | n (tumor / no-tumor) | run JSON |
+|---|---|---|---|---|---|
+| internal_test | 2026-11-28T05:54:01+02:00 | 0b3ef37 | False | 979 (779 / 200) | `reports/metrics/P4-SEG-005_internal_test_seg.json` |
+| official | 2026-11-28T05:54:24+02:00 | 0b3ef37 | False | 1000 (860 / 140) | `reports/metrics/P4-SEG-005_official_seg.json` |
+| clean_t1 | 2026-11-28T05:54:43+02:00 | 0b3ef37 | False | 424 (290 / 134) | `reports/metrics/P4-SEG-005_clean_t1_seg.json` |
+| clean_t2 | 2026-11-28T05:55:00+02:00 | 0b3ef37 | False | 294 (189 / 105) | `reports/metrics/P4-SEG-005_clean_t2_seg.json` |
+
+### Headline (generated table: `reports/metrics/p4_seg_headline_table.md`)
+| set | row | n tumor / no-tumor | mean Dice | median Dice | mean IoU | FP k/n | FP rate | weighted mIoU per-image | weighted mIoU pooled |
+|---|---|---|---|---|---|---|---|---|---|
+| internal_test | primary (min_area 42) | 779 / 200 | 0.8611 [0.8427, 0.8757] | 0.9179 [0.9097, 0.9264] | 0.7835 [0.7634, 0.7997] | 2/200 | 0.0100 [0.0000, 0.0255] | 78.35 [76.34, 79.97] | 79.05 [76.81, 80.95] |
+| internal_test | min_area_0 (min_area 0) | 779 / 200 | 0.8605 [0.8421, 0.8750] | 0.9177 [0.9087, 0.9242] | 0.7825 [0.7626, 0.7987] | 2/200 | 0.0100 [0.0000, 0.0255] | 78.25 [76.26, 79.87] | 78.99 [76.75, 80.89] |
+| official — paper-comparable, leakage-affected: 56.6% near-duplicates | primary (min_area 42) | 860 / 140 | 0.8534 [0.8394, 0.8659] | 0.9249 [0.9185, 0.9306] | 0.7798 [0.7645, 0.7942] | 1/140 | 0.0071 [0.0000, 0.0226] | 77.98 [76.45, 79.42] | 78.94 [76.97, 80.84] |
+| official — paper-comparable, leakage-affected: 56.6% near-duplicates | min_area_0 (min_area 0) | 860 / 140 | 0.8530 [0.8391, 0.8654] | 0.9240 [0.9177, 0.9295] | 0.7790 [0.7638, 0.7934] | 1/140 | 0.0071 [0.0000, 0.0226] | 77.90 [76.38, 79.34] | 78.87 [76.89, 80.76] |
+| clean_t1 | primary (min_area 42) | 290 / 134 | 0.7596 [0.7281, 0.7913] | 0.8683 [0.8429, 0.8865] | 0.6690 [0.6361, 0.7017] | 0/134 | 0.0000 [0.0000, 0.0000] | 66.90 [63.61, 70.17] | 68.13 [63.97, 72.37] |
+| clean_t1 | min_area_0 (min_area 0) | 290 / 134 | 0.7594 [0.7278, 0.7911] | 0.8669 [0.8416, 0.8865] | 0.6683 [0.6354, 0.7008] | 0/134 | 0.0000 [0.0000, 0.0000] | 66.83 [63.54, 70.08] | 68.06 [63.87, 72.33] |
+| clean_t2 | primary (min_area 42) | 189 / 105 | 0.7436 [0.7001, 0.7854] | 0.8536 [0.8301, 0.8779] | 0.6514 [0.6100, 0.6942] | 0/105 | 0.0000 [0.0000, 0.0000] | 65.14 [61.00, 69.42] | 66.81 [61.25, 72.03] |
+| clean_t2 | min_area_0 (min_area 0) | 189 / 105 | 0.7430 [0.6994, 0.7850] | 0.8499 [0.8292, 0.8779] | 0.6504 [0.6090, 0.6928] | 0/105 | 0.0000 [0.0000, 0.0000] | 65.04 [60.90, 69.28] | 66.73 [61.19, 71.95] |
+
+### Tumor images, primary row (min_area 42) — `p4_seg_eval_<set>.json` → rows.primary
+Cells: mean Dice [95% CI] (n).
+
+| group | internal_test | official | clean_t1 | clean_t2 |
+|---|---|---|---|---|
+| gl | 0.7708 [0.7201, 0.8112] (229) | 0.7386 [0.7011, 0.7727] (254) | 0.7058 [0.6611, 0.7499] (185) | 0.7049 [0.6515, 0.7529] (146) |
+| me | 0.9197 [0.9020, 0.9347] (261) | 0.9355 [0.9253, 0.9430] (306) | 0.8871 [0.8381, 0.9281] (25) | 0.8805 [0.8315, 0.9245] (23) |
+| pi | 0.8797 [0.8643, 0.8936] (289) | 0.8669 [0.8519, 0.8800] (300) | 0.8443 [0.8043, 0.8789] (80) | 0.8685 [0.8428, 0.8934] (20) |
+| ax | 0.8361 [0.7883, 0.8723] (248) | 0.8406 [0.8120, 0.8679] (346) | 0.7139 [0.6431, 0.7712] (110) | 0.5903 [0.4468, 0.7124] (36) |
+| co | 0.8647 [0.8416, 0.8855] (288) | 0.8539 [0.8300, 0.8767] (257) | 0.7675 [0.7137, 0.8164] (81) | 0.7485 [0.6815, 0.8068] (59) |
+| sa | 0.8823 [0.8633, 0.8994] (243) | 0.8701 [0.8486, 0.8904] (257) | 0.8041 [0.7539, 0.8448] (99) | 0.7992 [0.7471, 0.8397] (94) |
+| small | 0.8342 [0.8019, 0.8624] (266) | 0.8062 [0.7798, 0.8303] (305) | 0.7057 [0.6472, 0.7613] (113) | 0.6575 [0.5633, 0.7407] (63) |
+| medium | 0.8572 [0.8272, 0.8799] (259) | 0.8728 [0.8522, 0.8923] (252) | 0.8020 [0.7530, 0.8479] (83) | 0.7822 [0.7184, 0.8334] (53) |
+| large | 0.8932 [0.8751, 0.9094] (254) | 0.8847 [0.8632, 0.9047] (303) | 0.7871 [0.7340, 0.8349] (94) | 0.7899 [0.7327, 0.8450] (73) |
+
+| quantity | internal_test | official | clean_t1 | clean_t2 |
+|---|---|---|---|---|
+| Dice IQR | 0.8425–0.9524 | 0.8428–0.9546 | 0.7077–0.9310 | 0.6892–0.9249 |
+| IoU median (IQR) | 0.8483 (0.7278–0.9091) | 0.8604 (0.7284–0.9131) | 0.7673 (0.5476–0.8709) | 0.7446 (0.5258–0.8602) |
+| empty predictions on tumor images, min_area 42 | 5 | 8 | 7 | 4 |
+| no-tumor FP k/n, min_area 42 | 2/200 | 1/140 | 0/134 | 0/105 |
+| empty predictions on tumor images, min_area 0 | 2 | 3 | 3 | 2 |
+| no-tumor FP k/n, min_area 0 | 2/200 | 1/140 | 0/134 | 0/105 |
+| mean false area, all no-tumor images, px (% brain) | 4.00 (0.0075%) | 2.16 (0.0045%) | 0.00 (0.0000%) | 0.00 (0.0000%) |
+| mean false area, FP images only, px (% brain) | 400.5 (0.751%) | 303.0 (0.634%) | — (no FP) | — (no FP) |
+| distance to annotation ceiling (ceiling − mean Dice) | 0.1173 | 0.1250 | 0.2187 | 0.2348 |
+
+**Official, images listed in `exclusions.csv`** (inside the as-released row; paper-comparable, leakage-affected: 56.6% near-duplicates): 10 images (5 tumor, 5 no-tumor); mean Dice on the tumor ones 0.8858; false masks on the no-tumor ones 1. By reason: label_conflict: n 2; non_mri_ct: n 8. The one official false positive is among these excluded no-tumor images.
+
+**How to read it**
+- Glioma is the hardest class on every set. The internal-test mean is below the median: a tail of failures pulls the mean down.
+- Official − internal mean Dice = -0.0077 [-0.0290, +0.0146] (`p4_seg_metrics.json` → gap_official_minus_internal). Not above 0.03 and not positive, so **the partner-location split was not triggered and was not run**.
+- **Clean-t1 and clean-t2 are far lower than both internal-test and official.** Two things are visible and neither is tested as a cause: their class mix leans to glioma (class counts in the table above), and per-class Dice is also mostly lower (the exception: clean-t2 pituitary, n = 20, is close to internal-test and official). The internal-test has no tier-1 near-duplicate in training (leakage check below) and still scores far above the clean sets, so removing leakage alone does not explain the drop. These rows are sensitivity analyses and are reported as they are.
+- On every test set the FP count is the same at min_area 42 and 0: **the filter chosen on val gave no false-positive benefit on test**, and it emptied some additional tumor predictions (rows above). Mean Dice differs by less than 0.001. min_area stays 42 (pre-registered; Director answer).
+- Where a count is 0 (no-tumor FP on the clean sets, "became empty" in the counterfactual) the bootstrap interval is [0, 0]: this is a limit of the method, not proof that the true rate is zero.
+- The model is the seed-42 run, the highest of its three seeds on val (P4.3): the recipe's typical result may be somewhat lower. Patience 8 on a noisy val curve is a stated limitation.
+
+### BRISC comparison — `reports/metrics/p4_brisc_comparison.json` (weighted mIoU, x100, primary row)
+| set | per-image [95% CI] | pooled-pixel [95% CI] | weights gl / me / pi |
+|---|---|---|---|
+| internal-test (headline) | 78.35 [76.34, 79.97] | 79.05 [76.81, 80.95] | 229 / 261 / 289 |
+| official (paper-comparable, leakage-affected: 56.6% near-duplicates) | 77.98 [76.45, 79.42] | 78.94 [76.97, 80.84] | 254 / 306 / 300 |
+| clean-t1 | 66.90 [63.61, 70.17] | 68.13 [63.97, 72.37] | 185 / 25 / 80 |
+| clean-t2 | 65.14 [61.00, 69.42] | 66.81 [61.25, 72.03] | 146 / 23 / 20 |
+| BRISC U-Net, official test (literature) | 75.7 (variant not stated) | | |
+
+Official minus BRISC: +2.28 (per-image), +3.24 (pooled). **This is not a claim of beating BRISC.** Caveats (in the JSON): BRISC does not say whether its IoU is per image or pooled over pixels; both are given and neither is claimed to be the matching variant; our IoU is computed on 256x256 brain crops, not on the paper's image resolution; architecture and training differ (ResNet34 encoder, fold-0 model trained on part of the training set, tumor + empty masks, BCE); the official test is leakage-affected (near-duplicates of training images). On the clean sets our numbers are below 75.7; BRISC reports no clean-set number.
+
+### G6 resolution counterfactual — `p4_seg_eval_internal_test.json` → counterfactual
+A1 (downscale to 344 px, back to 256); 779 internal-test tumor images, 48 unchanged (identity), 731 used. Primary row (min_area 42):
+
+| group | n | became empty | area change, px | area change, % | ΔDice |
+|---|---|---|---|---|---|
+| overall | 731 | 0 (share 0.0000 [0.0000, 0.0000]) | 3.61 [1.11, 6.34] | 0.29 [0.09, 0.50] | -0.0004 [-0.0016, +0.0009] |
+| gl | 222 | 0 (share 0.0000 [0.0000, 0.0000]) | 8.94 [2.15, 15.92] | 0.57 [0.14, 1.04] | +0.0002 [-0.0026, +0.0034] |
+| me | 223 | 0 (share 0.0000 [0.0000, 0.0000]) | 2.16 [0.21, 4.66] | 0.13 [0.01, 0.28] | -0.0002 [-0.0010, +0.0005] |
+| pi | 286 | 0 (share 0.0000 [0.0000, 0.0000]) | 0.60 [-2.14, 3.96] | 0.08 [-0.28, 0.57] | -0.0010 [-0.0031, +0.0006] |
+
+min_area 0: became empty 1 of 731, ΔDice -0.0004 [-0.0016, +0.0009]. Reading: degrading tumor images to the no-tumor source's resolution leaves the masks almost unchanged. It says nothing about other source cues, and it does not test no-tumor images.
+
+### Red flags (L8, A16)
+- Mean Dice ≥ 0.95: on no set → no.
+- Derived image-level accuracy ("non-empty mask = tumor") ≥ 0.99 → **yes**; hence the LEAKAGE CHECK below.
+
+| set | accuracy, min_area 42 | accuracy, min_area 0 |
+|---|---|---|
+| internal_test | 0.9928 | 0.9959 |
+| official | 0.9910 | 0.9960 |
+| clean_t1 | 0.9835 | 0.9929 |
+| clean_t2 | 0.9864 | 0.9932 |
+
+**LEAKAGE CHECK.** What overlap exists with the 3,136 images the model was trained on (`p4_seg_eval_<set>.json` → leakage_check; metadata only):
+
+| set | n | same file name | byte-identical (sha256) | same `split_group` | tier-1 near-duplicate (NCC ≥ 0.98) | same `split_group_all` |
+|---|---|---|---|---|---|---|
+| internal_test | 979 | 0 | 0 | 0 | 0 | 26 |
+| official | 1000 | 0 | 5 | 0 | 372 | 467 |
+| clean_t1 | 424 | 0 | 0 | 0 | 0 | 91 |
+| clean_t2 | 294 | 0 | 0 | 0 | 0 | 0 |
+
+The internal-test shares no file, byte-identical copy, split group or tier-1 near-duplicate with training. 26 internal-test images do share a `split_group_all` group (the stricter graph over all 6,000 images) with a training image: D-018 isolates by `split_group`, so the split is as defined, but this residual relatedness is stated. The official test is leakage-affected as known (372 images with a near-duplicate in training; the byte-identical copies are among the official/train twins P1 already recorded in `p1_duplicates_exact.json`). **Source confound:** all no-tumor images come from a different source than the tumor images, and the U-Net was trained on no-tumor images of that source with empty masks. The very low false-positive rate, and so the high derived accuracy, may partly reflect recognising the source rather than the absence of a tumor; no data here can separate the two. The counterfactual shows only that resolution alone does not make tumor masks vanish.
+
+### Figures
+- `reports/figures/p4_qualitative.png` — caption: *internal-test: the best, median and worst Dice image of each tumor class (chosen by rank, ties by file name), with ground-truth and predicted outlines; file names start with `train_` because the internal-test is carved from the official train set.*
+- `reports/figures/p4_dice_by_class_plane.png` — caption: *per-image Dice on internal-test tumor images by class and plane (box = quartiles, line = median, dots = images), n per cell.*
+- `reports/figures/p4_notumor_fp.png` — caption: *share of no-tumor images with a predicted mask on the four sets, with cluster-bootstrap intervals (degenerate at zero events), at min_area 42 and 0; right: the internal-test false masks.*
+
+### Builder local choices
+- Report run IDs P4-REP-008…014. The run JSON is `P4-SEG-005_<set>_seg.json`; `p4_seg_eval_<set>.json` is built from it and the saved predictions, and stops if any aggregate differs.
+- "Became empty" = non-empty on the original and empty on the counterfactual; area change % = change of the summed area (the median per-image % is also in the JSON).
+- L8 was applied to the image-level decision derived from the mask, in either row, on any set.
+- Partner-location split: rule read as "run and report when the gap is positive"; the gap is negative.
+- Qualitative picks by primary Dice; median = lower middle image; up to 4 false-positive examples, largest first.
+
+### Problems and fixes (all before test access)
+- The first pre-flight stopped in its report rehearsal: the rehearsal used 50 bootstrap resamples and compared the intervals with the run's 1,000. Fixed to 1,000 and the whole pre-flight re-run.
+- Two figure layout faults (overlapping labels, legend over data) seen on val renderings were fixed, then the pre-flight was re-run. The val rehearsal evaluation therefore ran three times; validation has no gate.
+- The task asks for one commit; to get `git_dirty: false` the code was committed first (`cabad35`, `782ea4e`, `0b3ef37`) and the outputs and docs follow in the task commit.
+

@@ -76,7 +76,7 @@ not a pipeline action.
 | Confusion matrix / ROC curve | Counts + normalized; per-class ROC; binary ROC + PR | `p3_cm_<testset>.png`, `p3_roc_<testset>.png` (testset as above), `p3_pr_binary.png` | P3 | Done (P3.6 4d03cea runs, 0975947 summaries) |
 | Baseline vs final | Ladder table | `p3_baseline_vs_final.json` | P3 | Done (P3.6 4d03cea runs, 0975947 summaries); val baselines `p3_baselines.json` (P3.2 b1b76ca) |
 | (Added) Calibration | ECE before/after temperature scaling; reliability diagram | `p3_calibration.json`, `p3_reliability.png` | P3 | Val part: Done (P3.5 2aeb4f6; fold-0 val `p3_calibration.json`, `p3_reliability.png`); test-set ECE: Done (P3.6 4d03cea runs, 0975947 summaries; `p3_eval_<testset>.json` → ece) |
-| (Added) Dice / IoU | Per image, per class/plane; BRISC-comparable weighted mIoU; no-tumor FP rate | `p4_seg_metrics.json`, `p4_qualitative.png` | P4 | Planned |
+| (Added) Dice / IoU | Per image, per class/plane; BRISC-comparable weighted mIoU; no-tumor FP rate | `p4_seg_metrics.json`, `p4_qualitative.png`; also `p4_seg_eval_<testset>.json`, `p4_brisc_comparison.json`, `p4_seg_headline_table.md`, `p4_dice_by_class_plane.png`, `p4_notumor_fp.png` (produced in P4.4, code 0b3ef37) | P4 | Planned |
 | (Added) Plane classifier | Accuracy, macro-F1, CM | `p3_plane_eval.json`, `p3_plane_cm.png` | P3 | Val part: Done (P3.5 071699f; `p3_plane_eval.json`, `p3_plane_cm_val.png`); test part: Done (P3.6 4d03cea runs, 0975947 summaries; `p3_plane_eval.json` → sections, `p3_plane_cm.png`) |
 | (Added) Grad-CAM vs masks | Pointing game, energy-in-mask vs baselines | `p5_gradcam_eval.json`, `p5_gradcam_overlays.png` | P5 | Planned |
 | (Added) Consolidated | Final table from all JSON | `p7_final_results.json` | P7 | Planned |

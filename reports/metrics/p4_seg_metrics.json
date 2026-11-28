@@ -1,0 +1,1711 @@
+{
+  "run_id": "P4-REP-014",
+  "phase": 4,
+  "task": "REP",
+  "timestamp": "2026-11-28T05:55:58+02:00",
+  "git_hash": "0b3ef37",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "metrics_dir": "reports/metrics"
+    },
+    "standardize": {
+      "threshold": 20,
+      "morph_kernel": 5,
+      "crop_margin": 5,
+      "fallback_contour_frac": 0.05,
+      "out_size": 256,
+      "mask_binarize": 127,
+      "noop_box_frac": 0.95,
+      "workers": 8,
+      "out_images": "data/processed/crops/images",
+      "out_masks": "data/processed/crops/masks",
+      "idempotence_sample": 20,
+      "low_brain_frac": 0.2,
+      "figures_dir": "reports/figures",
+      "fig_dpi": 150,
+      "zero_background": {
+        "enabled": true,
+        "dilation_px": 10,
+        "candidates": [
+          5,
+          10,
+          15
+        ],
+        "out_images": "data/processed/crops_z/images"
+      }
+    },
+    "data": {
+      "image_variant": "zeroed",
+      "variants": {
+        "zeroed": "processed_z_path",
+        "processed": "processed_path"
+      },
+      "class_order": [
+        "gl",
+        "me",
+        "pi",
+        "no"
+      ],
+      "plane_order": [
+        "ax",
+        "co",
+        "sa"
+      ],
+      "imagenet": {
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "augmentation": {
+        "hflip_p": 0.5,
+        "affine": {
+          "rotate": [
+            -15,
+            15
+          ],
+          "scale": [
+            0.9,
+            1.1
+          ],
+          "p": 0.5
+        },
+        "brightness_contrast": {
+          "brightness": 0.2,
+          "contrast": 0.2,
+          "p": 0.5
+        },
+        "extra": []
+      },
+      "augment": {
+        "downscale": {
+          "scale_min": 0.5,
+          "scale_max": 1.0,
+          "p": 0.4
+        }
+      },
+      "resolution_reference": {
+        "counterfactual_target_side_px": 344,
+        "scale_bin_inner_edges_px": [
+          396,
+          456,
+          487
+        ],
+        "counterfactual": {
+          "space": "raw",
+          "target_side": 344,
+          "variants": {
+            "A1": {
+              "jpeg_quality": null
+            },
+            "A2": {
+              "jpeg_quality": 90
+            }
+          }
+        },
+        "provenance": "reports/metrics/p2_resolution_reference.json"
+      },
+      "loader": {
+        "num_workers": 4,
+        "pin_memory": true,
+        "persistent_workers": true
+      }
+    },
+    "task": "seg",
+    "label": "P4.2 fold 0, tumor + empty masks, bce",
+    "model": {
+      "name": "unet",
+      "encoder": "resnet34",
+      "encoder_weights": "imagenet",
+      "in_channels": 3,
+      "classes": 1
+    },
+    "train": {
+      "input_size": 256,
+      "batch_size": 16,
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "max_epochs": 60,
+      "warmup_epochs": 1,
+      "patience": 8,
+      "num_workers": 6,
+      "include_empty": true,
+      "deterministic": false
+    },
+    "loss": {
+      "name": "bce",
+      "bce_weight": 0.5
+    },
+    "eval": {
+      "threshold": 0.5,
+      "min_area": 0,
+      "brain_area_source": "nonzero"
+    },
+    "run_id": "P4-SEG-005",
+    "fold": 0
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "internal_test, official, clean_t1, clean_t2",
+  "metrics": {
+    "model": {
+      "run_id": "P4-SEG-005",
+      "sha256": {
+        "best_pt_sha256": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+        "postprocess_json_sha256": "61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890"
+      },
+      "min_area": 42,
+      "sigmoid_threshold": 0.5
+    },
+    "sets": {
+      "internal_test": {
+        "set_label": "internal_test (headline, D-018)",
+        "source_json": "reports/metrics/p4_seg_eval_internal_test.json",
+        "run_timestamp": "2026-11-28T05:54:01+02:00",
+        "run_git_dirty": false,
+        "n": 979,
+        "n_tumor": 779,
+        "n_no_tumor": 200,
+        "cluster_col": "split_group",
+        "rows": {
+          "primary": {
+            "label": "primary: min_area 42 px (pre-registered rule, fold-0 val)",
+            "min_area": 42,
+            "n_tumor": 779,
+            "n_no_tumor": 200,
+            "n_empty_prediction_tumor": 5,
+            "dice": {
+              "mean": 0.8610993451030652,
+              "median": 0.9179389312977099,
+              "q25": 0.8424912325414545,
+              "q75": 0.9523686556611024,
+              "iqr": 0.10987742311964788
+            },
+            "iou": {
+              "mean": 0.7835377530064586,
+              "median": 0.8483245149911817,
+              "q25": 0.7278487197226424,
+              "q75": 0.909068501131602,
+              "iqr": 0.18121978140895956
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.8610993451030652,
+                "lo": 0.8427414088575577,
+                "hi": 0.875696435420654,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.9179389312977099,
+                "lo": 0.9096637318661657,
+                "hi": 0.9263888888888889,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.7835377530064586,
+                "lo": 0.7634049074591726,
+                "hi": 0.7996558564247596,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.8483245149911817,
+                "lo": 0.8342964999092349,
+                "hi": 0.8628719275549805,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.01,
+                "lo": 0.0,
+                "hi": 0.025510204081632654,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 200,
+              "n_fp": 2,
+              "n_tn": 198,
+              "fp_rate": 0.01,
+              "mean_false_area_px_all": 4.005,
+              "mean_false_area_pct_brain_all": 0.007512955117077371,
+              "mean_false_area_px_fp_only": 400.5,
+              "mean_false_area_pct_brain_fp_only": 0.7512955117077371
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 78.35377530064585,
+                "lo": 76.34049074591725,
+                "hi": 79.96558564247596,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 79.0507118540889,
+                "lo": 76.8066643873523,
+                "hi": 80.9474728198769,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 979,
+              "tp": 774,
+              "fn": 5,
+              "tn": 198,
+              "fp": 2,
+              "accuracy": 0.992849846782431,
+              "sensitivity": 0.993581514762516,
+              "specificity": 0.99
+            },
+            "distance_to_annotation_ceiling": 0.11726689074074514
+          },
+          "min_area_0": {
+            "label": "secondary: min_area 0 (raw masks of the same pass; transparency, not a re-selection)",
+            "min_area": 0,
+            "n_tumor": 779,
+            "n_no_tumor": 200,
+            "n_empty_prediction_tumor": 2,
+            "dice": {
+              "mean": 0.8604787075757361,
+              "median": 0.917742530431575,
+              "q25": 0.8415899795501023,
+              "q75": 0.9522319541334401,
+              "iqr": 0.1106419745833378
+            },
+            "iou": {
+              "mean": 0.7825413024209011,
+              "median": 0.8479890933878664,
+              "q25": 0.7265044098878003,
+              "q75": 0.9088194312349122,
+              "iqr": 0.18231502134711186
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.8604787075757361,
+                "lo": 0.8420742512237498,
+                "hi": 0.8749823391697419,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.917742530431575,
+                "lo": 0.9087261785356068,
+                "hi": 0.9241502958268974,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.7825413024209011,
+                "lo": 0.7626173880273984,
+                "hi": 0.7987177029292674,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.8479890933878664,
+                "lo": 0.8327205882352942,
+                "hi": 0.8589957954676725,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.01,
+                "lo": 0.0,
+                "hi": 0.025510204081632654,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 200,
+              "n_fp": 2,
+              "n_tn": 198,
+              "fp_rate": 0.01,
+              "mean_false_area_px_all": 4.085,
+              "mean_false_area_pct_brain_all": 0.007678919891054094,
+              "mean_false_area_px_fp_only": 408.5,
+              "mean_false_area_pct_brain_fp_only": 0.7678919891054095
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 78.25413024209011,
+                "lo": 76.26173880273981,
+                "hi": 79.87177029292674,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 78.99301362800041,
+                "lo": 76.74705156319816,
+                "hi": 80.88714170457514,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 979,
+              "tp": 777,
+              "fn": 2,
+              "tn": 198,
+              "fp": 2,
+              "accuracy": 0.9959141981613892,
+              "sensitivity": 0.9974326059050064,
+              "specificity": 0.99
+            },
+            "distance_to_annotation_ceiling": 0.11788752826807425
+          }
+        },
+        "red_flags": {
+          "mean_dice_ge_0_95": false,
+          "derived_binary_accuracy_ge_0_99": true,
+          "leakage_check_required": true
+        }
+      },
+      "official": {
+        "set_label": "official — paper-comparable, leakage-affected: 56.6% near-duplicates",
+        "source_json": "reports/metrics/p4_seg_eval_official.json",
+        "run_timestamp": "2026-11-28T05:54:24+02:00",
+        "run_git_dirty": false,
+        "n": 1000,
+        "n_tumor": 860,
+        "n_no_tumor": 140,
+        "cluster_col": "split_group_all",
+        "rows": {
+          "primary": {
+            "label": "primary: min_area 42 px (pre-registered rule, fold-0 val)",
+            "min_area": 42,
+            "n_tumor": 860,
+            "n_no_tumor": 140,
+            "n_empty_prediction_tumor": 8,
+            "dice": {
+              "mean": 0.8533754688065278,
+              "median": 0.9249448910619571,
+              "q25": 0.8428285033165671,
+              "q75": 0.954599695926512,
+              "iqr": 0.11177119260994484
+            },
+            "iou": {
+              "mean": 0.779766377777765,
+              "median": 0.8603697465011333,
+              "q25": 0.728352292835836,
+              "q75": 0.9131427591174941,
+              "iqr": 0.18479046628165807
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.8533754688065278,
+                "lo": 0.8394163550288263,
+                "hi": 0.865910384341313,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.9249448910619571,
+                "lo": 0.9184912780051263,
+                "hi": 0.930595621924317,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.779766377777765,
+                "lo": 0.76447747726965,
+                "hi": 0.7942267364189031,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.8603697465011333,
+                "lo": 0.8492684896880719,
+                "hi": 0.8701999365280864,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.007142857142857143,
+                "lo": 0.0,
+                "hi": 0.022556390977443608,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 140,
+              "n_fp": 1,
+              "n_tn": 139,
+              "fp_rate": 0.007142857142857143,
+              "mean_false_area_px_all": 2.164285714285714,
+              "mean_false_area_pct_brain_all": 0.004530922424028543,
+              "mean_false_area_px_fp_only": 303.0,
+              "mean_false_area_pct_brain_fp_only": 0.634329139363996
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 77.9766377777765,
+                "lo": 76.447747726965,
+                "hi": 79.42267364189031,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 78.94070095296921,
+                "lo": 76.96685895738692,
+                "hi": 80.8413896899175,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 1000,
+              "tp": 852,
+              "fn": 8,
+              "tn": 139,
+              "fp": 1,
+              "accuracy": 0.991,
+              "sensitivity": 0.9906976744186047,
+              "specificity": 0.9928571428571429
+            },
+            "distance_to_annotation_ceiling": 0.12499076703728251
+          },
+          "min_area_0": {
+            "label": "secondary: min_area 0 (raw masks of the same pass; transparency, not a re-selection)",
+            "min_area": 0,
+            "n_tumor": 860,
+            "n_no_tumor": 140,
+            "n_empty_prediction_tumor": 3,
+            "dice": {
+              "mean": 0.8529553992460731,
+              "median": 0.9239981080151358,
+              "q25": 0.8415539028337293,
+              "q75": 0.9543742322102036,
+              "iqr": 0.11282032937647424
+            },
+            "iou": {
+              "mean": 0.7789741680033471,
+              "median": 0.8587327919183916,
+              "q25": 0.7264506695397877,
+              "q75": 0.9127302159050714,
+              "iqr": 0.18627954636528377
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.8529553992460731,
+                "lo": 0.8391287919143269,
+                "hi": 0.8654310077125574,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.9239981080151358,
+                "lo": 0.9177392153743877,
+                "hi": 0.9295487987817255,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.7789741680033471,
+                "lo": 0.7638357619357365,
+                "hi": 0.7934429298598927,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.8587327919183916,
+                "lo": 0.8479834329168929,
+                "hi": 0.8683710222311083,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.007142857142857143,
+                "lo": 0.0,
+                "hi": 0.022556390977443608,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 140,
+              "n_fp": 1,
+              "n_tn": 139,
+              "fp_rate": 0.007142857142857143,
+              "mean_false_area_px_all": 2.164285714285714,
+              "mean_false_area_pct_brain_all": 0.004530922424028543,
+              "mean_false_area_px_fp_only": 303.0,
+              "mean_false_area_pct_brain_fp_only": 0.634329139363996
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 77.89741680033471,
+                "lo": 76.38357619357366,
+                "hi": 79.34429298598927,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 78.87109059259993,
+                "lo": 76.89155912284272,
+                "hi": 80.76482625597816,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 1000,
+              "tp": 857,
+              "fn": 3,
+              "tn": 139,
+              "fp": 1,
+              "accuracy": 0.996,
+              "sensitivity": 0.9965116279069768,
+              "specificity": 0.9928571428571429
+            },
+            "distance_to_annotation_ceiling": 0.12541083659773722
+          }
+        },
+        "red_flags": {
+          "mean_dice_ge_0_95": false,
+          "derived_binary_accuracy_ge_0_99": true,
+          "leakage_check_required": true
+        }
+      },
+      "clean_t1": {
+        "set_label": "clean_t1 (sensitivity analysis)",
+        "source_json": "reports/metrics/p4_seg_eval_clean_t1.json",
+        "run_timestamp": "2026-11-28T05:54:43+02:00",
+        "run_git_dirty": false,
+        "n": 424,
+        "n_tumor": 290,
+        "n_no_tumor": 134,
+        "cluster_col": "split_group_all",
+        "rows": {
+          "primary": {
+            "label": "primary: min_area 42 px (pre-registered rule, fold-0 val)",
+            "min_area": 42,
+            "n_tumor": 290,
+            "n_no_tumor": 134,
+            "n_empty_prediction_tumor": 7,
+            "dice": {
+              "mean": 0.7596438046756804,
+              "median": 0.868322928880016,
+              "q25": 0.7076691283529217,
+              "q75": 0.9309822388144126,
+              "iqr": 0.22331311046149083
+            },
+            "iou": {
+              "mean": 0.669002977947167,
+              "median": 0.7672892228739003,
+              "q25": 0.547591330768401,
+              "q75": 0.8708763874584249,
+              "iqr": 0.32328505669002383
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.7596438046756804,
+                "lo": 0.7281311927899444,
+                "hi": 0.7912925698591432,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.868322928880016,
+                "lo": 0.8428745432399513,
+                "hi": 0.8865106533110906,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.669002977947167,
+                "lo": 0.6360675108653959,
+                "hi": 0.7017031687832136,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.7672892228739003,
+                "lo": 0.728421052631579,
+                "hi": 0.7961569424007848,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 134,
+              "n_fp": 0,
+              "n_tn": 134,
+              "fp_rate": 0.0,
+              "mean_false_area_px_all": 0.0,
+              "mean_false_area_pct_brain_all": 0.0,
+              "mean_false_area_px_fp_only": null,
+              "mean_false_area_pct_brain_fp_only": null
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 66.9002977947167,
+                "lo": 63.60675108653959,
+                "hi": 70.17031687832136,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 68.13040882415058,
+                "lo": 63.973058343352974,
+                "hi": 72.37404600367077,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 424,
+              "tp": 283,
+              "fn": 7,
+              "tn": 134,
+              "fp": 0,
+              "accuracy": 0.9834905660377359,
+              "sensitivity": 0.9758620689655172,
+              "specificity": 1.0
+            },
+            "distance_to_annotation_ceiling": 0.21872243116812995
+          },
+          "min_area_0": {
+            "label": "secondary: min_area 0 (raw masks of the same pass; transparency, not a re-selection)",
+            "min_area": 0,
+            "n_tumor": 290,
+            "n_no_tumor": 134,
+            "n_empty_prediction_tumor": 3,
+            "dice": {
+              "mean": 0.7593940514567817,
+              "median": 0.8668693479009013,
+              "q25": 0.7076691283529217,
+              "q75": 0.9321912395771891,
+              "iqr": 0.22452211122426735
+            },
+            "iou": {
+              "mean": 0.6683285064314065,
+              "median": 0.7650223862536302,
+              "q25": 0.547591330768401,
+              "q75": 0.872995953257236,
+              "iqr": 0.32540462248883495
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.7593940514567817,
+                "lo": 0.727796363245948,
+                "hi": 0.7911470864121881,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.8668693479009013,
+                "lo": 0.8415616409820048,
+                "hi": 0.8865106533110906,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.6683285064314065,
+                "lo": 0.6353656695331059,
+                "hi": 0.7008357274610111,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.7650223862536302,
+                "lo": 0.7264643698794003,
+                "hi": 0.7961569424007848,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 134,
+              "n_fp": 0,
+              "n_tn": 134,
+              "fp_rate": 0.0,
+              "mean_false_area_px_all": 0.0,
+              "mean_false_area_pct_brain_all": 0.0,
+              "mean_false_area_px_fp_only": null,
+              "mean_false_area_pct_brain_fp_only": null
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 66.83285064314065,
+                "lo": 63.53656695331059,
+                "hi": 70.08357274610111,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 68.06264973432434,
+                "lo": 63.87481048813714,
+                "hi": 72.32796635293484,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 424,
+              "tp": 287,
+              "fn": 3,
+              "tn": 134,
+              "fp": 0,
+              "accuracy": 0.9929245283018868,
+              "sensitivity": 0.9896551724137931,
+              "specificity": 1.0
+            },
+            "distance_to_annotation_ceiling": 0.2189721843870286
+          }
+        },
+        "red_flags": {
+          "mean_dice_ge_0_95": false,
+          "derived_binary_accuracy_ge_0_99": true,
+          "leakage_check_required": true
+        }
+      },
+      "clean_t2": {
+        "set_label": "clean_t2 (sensitivity analysis)",
+        "source_json": "reports/metrics/p4_seg_eval_clean_t2.json",
+        "run_timestamp": "2026-11-28T05:55:00+02:00",
+        "run_git_dirty": false,
+        "n": 294,
+        "n_tumor": 189,
+        "n_no_tumor": 105,
+        "cluster_col": "split_group_all",
+        "rows": {
+          "primary": {
+            "label": "primary: min_area 42 px (pre-registered rule, fold-0 val)",
+            "min_area": 42,
+            "n_tumor": 189,
+            "n_no_tumor": 105,
+            "n_empty_prediction_tumor": 4,
+            "dice": {
+              "mean": 0.7435925408171096,
+              "median": 0.8536082474226804,
+              "q25": 0.6892361111111112,
+              "q75": 0.9248747913188647,
+              "iqr": 0.23563868020775358
+            },
+            "iou": {
+              "mean": 0.651405435938768,
+              "median": 0.7446043165467626,
+              "q25": 0.5258278145695364,
+              "q75": 0.860248447204969,
+              "iqr": 0.33442063263543254
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.7435925408171096,
+                "lo": 0.7001302739462867,
+                "hi": 0.7854411222012712,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.8536082474226804,
+                "lo": 0.8301078006960361,
+                "hi": 0.877914951989026,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.651405435938768,
+                "lo": 0.6099507229888753,
+                "hi": 0.6942202477808748,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.7446043165467626,
+                "lo": 0.709563383775738,
+                "hi": 0.78239608801956,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 105,
+              "n_fp": 0,
+              "n_tn": 105,
+              "fp_rate": 0.0,
+              "mean_false_area_px_all": 0.0,
+              "mean_false_area_pct_brain_all": 0.0,
+              "mean_false_area_px_fp_only": null,
+              "mean_false_area_pct_brain_fp_only": null
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 65.1405435938768,
+                "lo": 60.99507229888753,
+                "hi": 69.42202477808748,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 66.80635799747793,
+                "lo": 61.251145614970646,
+                "hi": 72.02837050751316,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 294,
+              "tp": 185,
+              "fn": 4,
+              "tn": 105,
+              "fp": 0,
+              "accuracy": 0.9863945578231292,
+              "sensitivity": 0.9788359788359788,
+              "specificity": 1.0
+            },
+            "distance_to_annotation_ceiling": 0.23477369502670076
+          },
+          "min_area_0": {
+            "label": "secondary: min_area 0 (raw masks of the same pass; transparency, not a re-selection)",
+            "min_area": 0,
+            "n_tumor": 189,
+            "n_no_tumor": 105,
+            "n_empty_prediction_tumor": 2,
+            "dice": {
+              "mean": 0.7429510841959348,
+              "median": 0.8498683055311677,
+              "q25": 0.6890923566878981,
+              "q75": 0.9248747913188647,
+              "iqr": 0.2357824346309666
+            },
+            "iou": {
+              "mean": 0.6504347417801589,
+              "median": 0.7389312977099237,
+              "q25": 0.5256604919526268,
+              "q75": 0.860248447204969,
+              "iqr": 0.3345879552523422
+            },
+            "ci95": {
+              "mean_dice": {
+                "point": 0.7429510841959348,
+                "lo": 0.6993933892798375,
+                "hi": 0.785022858629646,
+                "n_degenerate": 0
+              },
+              "median_dice": {
+                "point": 0.8498683055311677,
+                "lo": 0.8292483660130718,
+                "hi": 0.877914951989026,
+                "n_degenerate": 0
+              },
+              "mean_iou": {
+                "point": 0.6504347417801589,
+                "lo": 0.6089918444081487,
+                "hi": 0.6927927784503568,
+                "n_degenerate": 0
+              },
+              "median_iou": {
+                "point": 0.7389312977099237,
+                "lo": 0.7083054187192118,
+                "hi": 0.78239608801956,
+                "n_degenerate": 0
+              },
+              "fp_rate": {
+                "point": 0.0,
+                "lo": 0.0,
+                "hi": 0.0,
+                "n_degenerate": 0
+              }
+            },
+            "no_tumor": {
+              "n": 105,
+              "n_fp": 0,
+              "n_tn": 105,
+              "fp_rate": 0.0,
+              "mean_false_area_px_all": 0.0,
+              "mean_false_area_pct_brain_all": 0.0,
+              "mean_false_area_px_fp_only": null,
+              "mean_false_area_pct_brain_fp_only": null
+            },
+            "weighted_miou_x100": {
+              "per_image": {
+                "point": 65.0434741780159,
+                "lo": 60.89918444081488,
+                "hi": 69.27927784503568,
+                "n_degenerate": 0
+              },
+              "pooled_pixel": {
+                "point": 66.73290626771815,
+                "lo": 61.192234765645395,
+                "hi": 71.95279374364839,
+                "n_degenerate": 0
+              }
+            },
+            "derived_binary": {
+              "definition": "predicted tumor = non-empty mask",
+              "n": 294,
+              "tp": 187,
+              "fn": 2,
+              "tn": 105,
+              "fp": 0,
+              "accuracy": 0.9931972789115646,
+              "sensitivity": 0.9894179894179894,
+              "specificity": 1.0
+            },
+            "distance_to_annotation_ceiling": 0.23541515164787552
+          }
+        },
+        "red_flags": {
+          "mean_dice_ge_0_95": false,
+          "derived_binary_accuracy_ge_0_99": true,
+          "leakage_check_required": true
+        }
+      }
+    },
+    "brisc": {
+      "reference": {
+        "model": "U-Net",
+        "weighted_miou": 75.7,
+        "source": "Fateh et al., BRISC, arXiv 2506.14318 (preprint), as recorded in docs/05_LITERATURE.md",
+        "definition": "foreground IoU weighted by tumor-type counts; per-image vs pooled not stated",
+        "set": "official BRISC test"
+      },
+      "official_vs_brisc": {
+        "label": "official — paper-comparable, leakage-affected: 56.6% near-duplicates",
+        "brisc_unet": 75.7,
+        "primary": {
+          "per_image": {
+            "ours": {
+              "point": 77.9766377777765,
+              "lo": 76.447747726965,
+              "hi": 79.42267364189031,
+              "n_degenerate": 0
+            },
+            "difference_ours_minus_brisc": 2.2766377777765
+          },
+          "pooled_pixel": {
+            "ours": {
+              "point": 78.94070095296921,
+              "lo": 76.96685895738692,
+              "hi": 80.8413896899175,
+              "n_degenerate": 0
+            },
+            "difference_ours_minus_brisc": 3.240700952969206
+          }
+        },
+        "min_area_0": {
+          "per_image": {
+            "ours": {
+              "point": 77.89741680033471,
+              "lo": 76.38357619357366,
+              "hi": 79.34429298598927,
+              "n_degenerate": 0
+            },
+            "difference_ours_minus_brisc": 2.1974168003347074
+          },
+          "pooled_pixel": {
+            "ours": {
+              "point": 78.87109059259993,
+              "lo": 76.89155912284272,
+              "hi": 80.76482625597816,
+              "n_degenerate": 0
+            },
+            "difference_ours_minus_brisc": 3.171090592599924
+          }
+        }
+      },
+      "caveats": [
+        "BRISC does not say whether its IoU is per image or pooled over pixels; both are given and neither is claimed to be the matching variant",
+        "our IoU is computed on 256x256 brain crops, not on the paper's image resolution",
+        "architecture and training differ (ResNet34 encoder, fold-0 model trained on part of the training set, tumor + empty masks, BCE)",
+        "the official test is leakage-affected (near-duplicates of training images)"
+      ],
+      "source_json": "reports/metrics/p4_brisc_comparison.json"
+    },
+    "counterfactual": {
+      "variant": "A1 (downscale to 344 px, back to 256)",
+      "images": "internal-test tumor images that the downscale changes",
+      "n_tumor": 779,
+      "n_identity": 48,
+      "n_non_identity": 731,
+      "definitions": {
+        "share_became_empty": "non-empty on the original and empty on the counterfactual, over non-identity images",
+        "mean_area_change_pct": "100 x (sum of counterfactual areas - sum of original areas) / sum of original areas",
+        "delta_mean_dice": "mean per-image Dice(counterfactual) - Dice(original)"
+      },
+      "cluster_col": "split_group",
+      "bootstrap": {
+        "n_resamples": 1000,
+        "seed": 42,
+        "level": 0.95
+      },
+      "primary": {
+        "overall": {
+          "n": 731,
+          "n_clusters": 377,
+          "n_became_empty": 0,
+          "share_became_empty": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "share_empty_original": {
+            "point": 0.005471956224350205,
+            "lo": 0.0012902810109743932,
+            "hi": 0.011413494434884262,
+            "n_degenerate": 0
+          },
+          "share_empty_counterfactual": {
+            "point": 0.005471956224350205,
+            "lo": 0.0012902810109743932,
+            "hi": 0.011413494434884262,
+            "n_degenerate": 0
+          },
+          "mean_area_original_px": {
+            "point": 1265.1285909712722,
+            "lo": 1134.2646551073224,
+            "hi": 1408.398061689345,
+            "n_degenerate": 0
+          },
+          "mean_area_counterfactual_px": {
+            "point": 1268.7373461012312,
+            "lo": 1139.2282568891862,
+            "hi": 1412.6748480146414,
+            "n_degenerate": 0
+          },
+          "mean_area_change_px": {
+            "point": 3.6087551299589604,
+            "lo": 1.1098589495576803,
+            "hi": 6.335631490010448,
+            "n_degenerate": 0
+          },
+          "mean_area_change_pct": {
+            "point": 0.2852480890648772,
+            "lo": 0.08913113301845688,
+            "hi": 0.5008121165452596,
+            "n_degenerate": 0
+          },
+          "median_area_change_pct_per_image": {
+            "point": 0.06906077348066299,
+            "lo": 0.0,
+            "hi": 0.13354962467557885,
+            "n_degenerate": 0
+          },
+          "mean_dice_original": {
+            "point": 0.8597364350831307,
+            "lo": 0.841142489944622,
+            "hi": 0.875428772661062,
+            "n_degenerate": 0
+          },
+          "mean_dice_counterfactual": {
+            "point": 0.8593718903718963,
+            "lo": 0.8403789813019098,
+            "hi": 0.8753381804346689,
+            "n_degenerate": 0
+          },
+          "delta_mean_dice": {
+            "point": -0.00036454471123446966,
+            "lo": -0.0016389978875246307,
+            "hi": 0.0009071564316954354,
+            "n_degenerate": 0
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n": 222,
+            "n_clusters": 160,
+            "n_became_empty": 0,
+            "share_became_empty": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_original": {
+              "point": 0.013513513513513514,
+              "lo": 0.0,
+              "hi": 0.030614482635159323,
+              "n_degenerate": 0
+            },
+            "share_empty_counterfactual": {
+              "point": 0.013513513513513514,
+              "lo": 0.0,
+              "hi": 0.030614482635159323,
+              "n_degenerate": 0
+            },
+            "mean_area_original_px": {
+              "point": 1575.3423423423424,
+              "lo": 1354.0193594581845,
+              "hi": 1853.2437224947962,
+              "n_degenerate": 0
+            },
+            "mean_area_counterfactual_px": {
+              "point": 1584.2792792792793,
+              "lo": 1361.4544996044303,
+              "hi": 1866.8548936961047,
+              "n_degenerate": 0
+            },
+            "mean_area_change_px": {
+              "point": 8.936936936936936,
+              "lo": 2.151838138925295,
+              "hi": 15.919629258314092,
+              "n_degenerate": 0
+            },
+            "mean_area_change_pct": {
+              "point": 0.5673012586996677,
+              "lo": 0.13853713566315645,
+              "hi": 1.037415638381037,
+              "n_degenerate": 0
+            },
+            "median_area_change_pct_per_image": {
+              "point": 0.11498658489842851,
+              "lo": 0.0,
+              "hi": 0.4221309680447919,
+              "n_degenerate": 0
+            },
+            "mean_dice_original": {
+              "point": 0.7700449652050335,
+              "lo": 0.720654775173218,
+              "hi": 0.8125173471712582,
+              "n_degenerate": 0
+            },
+            "mean_dice_counterfactual": {
+              "point": 0.7702872993429161,
+              "lo": 0.7204077889142667,
+              "hi": 0.8136251663594843,
+              "n_degenerate": 0
+            },
+            "delta_mean_dice": {
+              "point": 0.00024233413788266232,
+              "lo": -0.0025729739617103755,
+              "hi": 0.003427540706047756,
+              "n_degenerate": 0
+            }
+          },
+          "me": {
+            "n": 223,
+            "n_clusters": 119,
+            "n_became_empty": 0,
+            "share_became_empty": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_original": {
+              "point": 0.004484304932735426,
+              "lo": 0.0,
+              "hi": 0.014150943396226415,
+              "n_degenerate": 0
+            },
+            "share_empty_counterfactual": {
+              "point": 0.004484304932735426,
+              "lo": 0.0,
+              "hi": 0.014150943396226415,
+              "n_degenerate": 0
+            },
+            "mean_area_original_px": {
+              "point": 1653.8744394618834,
+              "lo": 1430.6223787773745,
+              "hi": 1897.4946997120526,
+              "n_degenerate": 0
+            },
+            "mean_area_counterfactual_px": {
+              "point": 1656.0313901345291,
+              "lo": 1431.244439324117,
+              "hi": 1898.2763457131102,
+              "n_degenerate": 0
+            },
+            "mean_area_change_px": {
+              "point": 2.1569506726457397,
+              "lo": 0.20656900116294097,
+              "hi": 4.663053392088543,
+              "n_degenerate": 0
+            },
+            "mean_area_change_pct": {
+              "point": 0.13041804269902987,
+              "lo": 0.012626052579202613,
+              "hi": 0.2836028556969236,
+              "n_degenerate": 0
+            },
+            "median_area_change_pct_per_image": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.07396449704142012,
+              "n_degenerate": 0
+            },
+            "mean_dice_original": {
+              "point": 0.9212628359638348,
+              "lo": 0.9000604696859774,
+              "hi": 0.9381093328327232,
+              "n_degenerate": 0
+            },
+            "mean_dice_counterfactual": {
+              "point": 0.9210497114740087,
+              "lo": 0.8999242522401327,
+              "hi": 0.9379413097951109,
+              "n_degenerate": 0
+            },
+            "delta_mean_dice": {
+              "point": -0.00021312448982610643,
+              "lo": -0.001048994532186527,
+              "hi": 0.00047496403647050297,
+              "n_degenerate": 0
+            }
+          },
+          "pi": {
+            "n": 286,
+            "n_clusters": 98,
+            "n_became_empty": 0,
+            "share_became_empty": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_original": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_counterfactual": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "mean_area_original_px": {
+              "point": 721.2202797202797,
+              "lo": 618.6130886970172,
+              "hi": 833.8497880890819,
+              "n_degenerate": 0
+            },
+            "mean_area_counterfactual_px": {
+              "point": 721.8251748251748,
+              "lo": 619.2744017031273,
+              "hi": 833.1330407862604,
+              "n_degenerate": 0
+            },
+            "mean_area_change_px": {
+              "point": 0.6048951048951049,
+              "lo": -2.1353361499495613,
+              "hi": 3.958413238836389,
+              "n_degenerate": 0
+            },
+            "mean_area_change_pct": {
+              "point": 0.08387106157493371,
+              "lo": -0.28163157087488916,
+              "hi": 0.5688815749458395,
+              "n_degenerate": 0
+            },
+            "median_area_change_pct_per_image": {
+              "point": 0.14518956826649135,
+              "lo": 0.0,
+              "hi": 0.23898267085307473,
+              "n_degenerate": 0
+            },
+            "mean_dice_original": {
+              "point": 0.8813837040220839,
+              "lo": 0.8662307866037408,
+              "hi": 0.8941204039698744,
+              "n_degenerate": 0
+            },
+            "mean_dice_counterfactual": {
+              "point": 0.8804300201014855,
+              "lo": 0.8647166988008185,
+              "hi": 0.8932527340815924,
+              "n_degenerate": 0
+            },
+            "delta_mean_dice": {
+              "point": -0.0009536839205983447,
+              "lo": -0.0030988122305471042,
+              "hi": 0.0006452422298490375,
+              "n_degenerate": 0
+            }
+          }
+        }
+      },
+      "min_area_0": {
+        "overall": {
+          "n": 731,
+          "n_clusters": 377,
+          "n_became_empty": 1,
+          "share_became_empty": {
+            "point": 0.0013679890560875513,
+            "lo": 0.0,
+            "hi": 0.004316546762589928,
+            "n_degenerate": 0
+          },
+          "share_empty_original": {
+            "point": 0.0027359781121751026,
+            "lo": 0.0,
+            "hi": 0.007204610951008645,
+            "n_degenerate": 0
+          },
+          "share_empty_counterfactual": {
+            "point": 0.004103967168262654,
+            "lo": 0.0,
+            "hi": 0.009236980420125846,
+            "n_degenerate": 0
+          },
+          "mean_area_original_px": {
+            "point": 1266.7989056087551,
+            "lo": 1135.9038445783835,
+            "hi": 1410.116410638975,
+            "n_degenerate": 0
+          },
+          "mean_area_counterfactual_px": {
+            "point": 1270.3556771545827,
+            "lo": 1140.8056890349058,
+            "hi": 1414.4167341051962,
+            "n_degenerate": 0
+          },
+          "mean_area_change_px": {
+            "point": 3.556771545827633,
+            "lo": 1.2048063220624434,
+            "hi": 6.235031965408387,
+            "n_degenerate": 0
+          },
+          "mean_area_change_pct": {
+            "point": 0.2807684416271611,
+            "lo": 0.09637062332004945,
+            "hi": 0.48336943577073194,
+            "n_degenerate": 0
+          },
+          "median_area_change_pct_per_image": {
+            "point": 0.06906077348066299,
+            "lo": 0.0,
+            "hi": 0.12899755852034092,
+            "n_degenerate": 0
+          },
+          "mean_dice_original": {
+            "point": 0.8590969116739359,
+            "lo": 0.8404303119332618,
+            "hi": 0.8747088746060152,
+            "n_degenerate": 0
+          },
+          "mean_dice_counterfactual": {
+            "point": 0.8587250167914394,
+            "lo": 0.8396806381216626,
+            "hi": 0.8746249353170237,
+            "n_degenerate": 0
+          },
+          "delta_mean_dice": {
+            "point": -0.0003718948824964868,
+            "lo": -0.0015834068101772908,
+            "hi": 0.0008807702458787616,
+            "n_degenerate": 0
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n": 222,
+            "n_clusters": 160,
+            "n_became_empty": 1,
+            "share_became_empty": {
+              "point": 0.0045045045045045045,
+              "lo": 0.0,
+              "hi": 0.014499892910687507,
+              "n_degenerate": 0
+            },
+            "share_empty_original": {
+              "point": 0.0045045045045045045,
+              "lo": 0.0,
+              "hi": 0.014086167951102842,
+              "n_degenerate": 0
+            },
+            "share_empty_counterfactual": {
+              "point": 0.009009009009009009,
+              "lo": 0.0,
+              "hi": 0.023159067085953867,
+              "n_degenerate": 0
+            },
+            "mean_area_original_px": {
+              "point": 1577.1666666666667,
+              "lo": 1356.163915396439,
+              "hi": 1855.037785831103,
+              "n_degenerate": 0
+            },
+            "mean_area_counterfactual_px": {
+              "point": 1586.1351351351352,
+              "lo": 1363.227655075188,
+              "hi": 1868.4909578501336,
+              "n_degenerate": 0
+            },
+            "mean_area_change_px": {
+              "point": 8.968468468468469,
+              "lo": 2.550799897217252,
+              "hi": 15.758801373246394,
+              "n_degenerate": 0
+            },
+            "mean_area_change_pct": {
+              "point": 0.5686443074163671,
+              "lo": 0.16094440035332105,
+              "hi": 1.018236009222639,
+              "n_degenerate": 0
+            },
+            "median_area_change_pct_per_image": {
+              "point": 0.07423904974016332,
+              "lo": 0.0,
+              "hi": 0.3110419906687403,
+              "n_degenerate": 0
+            },
+            "mean_dice_original": {
+              "point": 0.769679252054467,
+              "lo": 0.7208559423862162,
+              "hi": 0.811935571752209,
+              "n_degenerate": 0
+            },
+            "mean_dice_counterfactual": {
+              "point": 0.7701322545019691,
+              "lo": 0.7202042153433913,
+              "hi": 0.813330478769733,
+              "n_degenerate": 0
+            },
+            "delta_mean_dice": {
+              "point": 0.0004530024475021469,
+              "lo": -0.0021366790514393075,
+              "hi": 0.003595200517123189,
+              "n_degenerate": 0
+            }
+          },
+          "me": {
+            "n": 223,
+            "n_clusters": 119,
+            "n_became_empty": 0,
+            "share_became_empty": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_original": {
+              "point": 0.004484304932735426,
+              "lo": 0.0,
+              "hi": 0.014150943396226415,
+              "n_degenerate": 0
+            },
+            "share_empty_counterfactual": {
+              "point": 0.004484304932735426,
+              "lo": 0.0,
+              "hi": 0.014150943396226415,
+              "n_degenerate": 0
+            },
+            "mean_area_original_px": {
+              "point": 1655.0762331838564,
+              "lo": 1431.8393102918587,
+              "hi": 1898.2770680789797,
+              "n_degenerate": 0
+            },
+            "mean_area_counterfactual_px": {
+              "point": 1657.0582959641256,
+              "lo": 1431.8198806963646,
+              "hi": 1899.0020655814772,
+              "n_degenerate": 0
+            },
+            "mean_area_change_px": {
+              "point": 1.9820627802690582,
+              "lo": 0.17559091384905268,
+              "hi": 4.228385769295869,
+              "n_degenerate": 0
+            },
+            "mean_area_change_pct": {
+              "point": 0.11975658525747666,
+              "lo": 0.010792697567018984,
+              "hi": 0.2591560706736925,
+              "n_degenerate": 0
+            },
+            "median_area_change_pct_per_image": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.07970323445850555,
+              "n_degenerate": 0
+            },
+            "mean_dice_original": {
+              "point": 0.9207751153767204,
+              "lo": 0.8996597522390007,
+              "hi": 0.9378381653987579,
+              "n_degenerate": 0
+            },
+            "mean_dice_counterfactual": {
+              "point": 0.9205704934331902,
+              "lo": 0.8995840850686871,
+              "hi": 0.9375609373721566,
+              "n_degenerate": 0
+            },
+            "delta_mean_dice": {
+              "point": -0.00020462194353023101,
+              "lo": -0.0009208331754780716,
+              "hi": 0.0003734681261926425,
+              "n_degenerate": 0
+            }
+          },
+          "pi": {
+            "n": 286,
+            "n_clusters": 98,
+            "n_became_empty": 0,
+            "share_became_empty": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_original": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "share_empty_counterfactual": {
+              "point": 0.0,
+              "lo": 0.0,
+              "hi": 0.0,
+              "n_degenerate": 0
+            },
+            "mean_area_original_px": {
+              "point": 723.1363636363636,
+              "lo": 620.2824175824177,
+              "hi": 835.7678913796468,
+              "n_degenerate": 0
+            },
+            "mean_area_counterfactual_px": {
+              "point": 723.7202797202797,
+              "lo": 620.5119622669212,
+              "hi": 834.8856990482442,
+              "n_degenerate": 0
+            },
+            "mean_area_change_px": {
+              "point": 0.583916083916084,
+              "lo": -1.9665672802696395,
+              "hi": 3.7913978010093707,
+              "n_degenerate": 0
+            },
+            "mean_area_change_pct": {
+              "point": 0.08074771416276225,
+              "lo": -0.25660040995090094,
+              "hi": 0.5424675083089723,
+              "n_degenerate": 0
+            },
+            "median_area_change_pct_per_image": {
+              "point": 0.1406213238274307,
+              "lo": 0.0,
+              "hi": 0.2191380569758948,
+              "n_degenerate": 0
+            },
+            "mean_dice_original": {
+              "point": 0.8804132788410731,
+              "lo": 0.8652485622016577,
+              "hi": 0.8930131098928735,
+              "n_degenerate": 0
+            },
+            "mean_dice_counterfactual": {
+              "point": 0.8792706529353278,
+              "lo": 0.8636018081746292,
+              "hi": 0.8921109354355642,
+              "n_degenerate": 0
+            },
+            "delta_mean_dice": {
+              "point": -0.001142625905745339,
+              "lo": -0.003158279370867194,
+              "hi": 0.0005544738978464812,
+              "n_degenerate": 0
+            }
+          }
+        }
+      }
+    },
+    "annotation_ceiling": {
+      "mean_dice": 0.9783662358438103,
+      "n_pairs": 29,
+      "mean_dice_differing_pairs": 0.9551872028193216,
+      "n_differing_pairs": 14,
+      "source": "reports/metrics/p2_preprocess.json",
+      "label": "annotation agreement on identical images (an upper reference for segmentation Dice), not a model result"
+    },
+    "gap_official_minus_internal": {
+      "definition": "official minus internal-test, tumor images; positive = higher on the leakage-affected official test",
+      "rows": {
+        "primary": {
+          "mean_dice": {
+            "point": -0.007723876296537369,
+            "lo": -0.02898995341795276,
+            "hi": 0.014601785490254109,
+            "n_degenerate": 0
+          },
+          "mean_iou": {
+            "point": -0.00377137522869353,
+            "lo": -0.026942102414948658,
+            "hi": 0.020610393519355757,
+            "n_degenerate": 0
+          }
+        },
+        "min_area_0": {
+          "mean_dice": {
+            "point": -0.00752330832966297,
+            "lo": -0.02858153770430301,
+            "hi": 0.015108314581229638,
+            "n_degenerate": 0
+          },
+          "mean_iou": {
+            "point": -0.0035671344175540742,
+            "lo": -0.026806891394345812,
+            "hi": 0.020802278647757782,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "trigger": 0.03,
+      "trigger_fired": false,
+      "gap_positive": false,
+      "bootstrap": {
+        "method": "clusters of each set resampled independently",
+        "n_resamples": 1000,
+        "seed": 42
+      },
+      "caveat": "the two sets also differ in class mix and sources, so the gap is not only the effect of leakage"
+    },
+    "leakage_by_partner_location": null,
+    "dev_small_mask_share": {
+      "definition": "processed 256x256 mask area (pixels > 127), dev tumor images only",
+      "fold0_train": {
+        "n_tumor_masks": 2494,
+        "min_area_px": 52,
+        "below_13px": {
+          "n": 0,
+          "share": 0.0
+        },
+        "below_27px": {
+          "n": 0,
+          "share": 0.0
+        },
+        "below_42px": {
+          "n": 0,
+          "share": 0.0
+        }
+      },
+      "fold0_val": {
+        "n_tumor_masks": 624,
+        "min_area_px": 6,
+        "below_13px": {
+          "n": 1,
+          "share": 0.0016025641025641025
+        },
+        "below_27px": {
+          "n": 1,
+          "share": 0.0016025641025641025
+        },
+        "below_42px": {
+          "n": 1,
+          "share": 0.0016025641025641025
+        }
+      }
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p4_seg_metrics.json",
+    "reports/metrics/p4_seg_eval_internal_test.json",
+    "reports/metrics/p4_seg_eval_official.json",
+    "reports/metrics/p4_seg_eval_clean_t1.json",
+    "reports/metrics/p4_seg_eval_clean_t2.json",
+    "reports/metrics/p4_brisc_comparison.json",
+    "reports/metrics/p4_seg_headline_table.md"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "c2fc614b26fa371c1bab0e8b4a20b4d0f430729c5e7f4a32c64de9061e4d8b94"
+}
