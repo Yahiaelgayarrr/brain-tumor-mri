@@ -151,3 +151,88 @@ On sagittal slices side is "not applicable" for both masks, so the three-way col
 **Note.** The escalation text says "decision pending" as given; amendment A19 already records the conditional decision (tumor-only 63-tile review still open).
 
 **Not changed.** `06_RUBRIC_MAP.md` has no location row. No test-set log row (P4.5 convention: analysis of saved predictions gets an experiment row only).
+
+## 2026-11-30 — P5.4 (partial): orientation record, A19 rotation counterfactual; Grad-CAM stopped on a question
+
+**Status: BLOCKED at step 3.** Steps 0, 1 and 2 are done. Steps 3–6 (Grad-CAM module, pre-flight, hand-check, figure) are not started as deliverables: the upsampling formula in the task does not reproduce the library output, and the task says to stop and ask. No `--split internal_test`, no test-set log row, no internal-test or official image or prediction file opened.
+
+**Concepts.** A *counterfactual* changes one thing about an input and keeps the rest, so a change in the output is due to that thing. A *Wilson interval* is a 95% range for a share that stays usable when the count is 0.
+
+**Done.** (0) Supplementary orientation verdicts and the A19 outcome recorded (verbatim in `configs/orientation_verdict.yaml`, copied by `--record`); the reviewed tile lists were not re-sampled or re-drawn; `configs/location.yaml` unchanged. (1) Frozen P3-CLS-006 loaded with the P3 evaluation's own loader, checkpoint hash equal to the evaluated one; identity check on fold-0 val. (2) A19 rotation counterfactual (run P5-XAI-001), inference only.
+
+**Files.** `src/btmri/xai/{model_io,rotation_cf}.py`, `src/btmri/location/review.py`, `configs/{xai,orientation_verdict}.yaml`, `tests/{test_rotation_cf,test_xai_model_io,test_xai,test_location}.py`. Code commit `b724229`, made before the JSON files (`git_dirty: false`). `tests/test_xai.py` was added afterwards.
+
+**Commands.** `python -m btmri.location.review --config configs/location.yaml --record`, `python -m btmri.xai.rotation_cf --config configs/xai.yaml`, `pytest -q`.
+
+**Decisions used.** D-015 (A19), D-016, D-011 (A15), D-012, D-018 (A9); CLAUDE.md L1–L9.
+
+### Orientation, primary + supplementary dev tiles
+
+Image-level sample rate, not cluster-adjusted.
+
+| plane | group | inconsistent / reviewed | Wilson 95% | unjudgeable | JSON |
+|---|---|---|---|---|---|
+| axial | tumor | 0/27 | [0.0000, 0.1246] | 0 | `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.axial.tumor |
+| axial | no-tumor | 0/9 | [0.0000, 0.2991] | 0 | `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.axial.notumor |
+| coronal | tumor | 0/63 | [0.0000, 0.0575] | 1 | `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.coronal.tumor |
+| coronal | no-tumor | 37/45 | [0.6867, 0.9071] | 0 | `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.coronal.notumor |
+| sagittal | tumor | 0/63 | [0.0000, 0.0575] | 0 | `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.sagittal.tumor |
+| sagittal | no-tumor | 41/45 | [0.7927, 0.9649] | 0 | `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.sagittal.notumor |
+
+Coronal tumor with the unjudgeable tile counted as inconsistent: 1/63, Wilson [0.0028, 0.0846] (`reports/metrics/p5_orientation_review.json` → metrics.summary.planes.coronal.tumor).
+
+Outcome as recorded (`reports/metrics/p5_orientation_review.json` → metrics.escalation): Director decision A19 (2026-11-30 ~00:57): option A; tumor-only switch rule (> 10% of 63 → image-relative) not triggered in coronal (0/63, 1 unjudgeable) or sagittal (0/63); no-tumor orientation reported as a data-quality + source-cue finding.
+
+### Identity check (fold-0 val, n = 784)
+
+| comparison | value | JSON |
+|---|---|---|
+| max \|Δp\| vs saved logits (calibrated) | 0.00e+00 | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.identity_check |
+| max \|Δp\| vs saved calibrated probabilities | 0.00e+00 | same |
+| A15 decisions that differ | 0 | same |
+| fp32 without autocast: max \|Δp\| vs P3-style inference | 0.3319 | same → fp32_without_autocast |
+| fp32 without autocast: A15 decisions that differ | 4 | same → fp32_without_autocast |
+
+The identity check uses the P3 evaluation's mixed-precision inference. Full precision, which the task requires for gradients, is **not** numerically the same model output; this is raised as an open question below.
+
+### Rotation counterfactual, tumor images (n = 624; mean [95% cluster bootstrap])
+
+| transform | ΔP(no tumor) | ΔP(true class) | ΔP(other two, summed) | flip to no tumor | flip to another type | concentration index | reading | JSON |
+|---|---|---|---|---|---|---|---|---|
+| identity | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] | +0.0000 [+0.0000, +0.0000] | 0.0000 [0.0000, 0.0000] (0/624) | 0.0000 [0.0000, 0.0000] (0/624) | — | undefined (no loss of true-class probability) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.identity.tumor |
+| hflip | +0.0000 [-0.0008, +0.0011] | -0.0051 [-0.0107, -0.0002] | +0.0051 [+0.0006, +0.0104] | 0.0000 [0.0000, 0.0000] (0/624) | 0.0208 [0.0093, 0.0361] (13/624) | 0.004 [-0.567, 0.195] | not concentrated (generic out-of-distribution) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.hflip.tumor |
+| rot90cw | +0.1567 [+0.1313, +0.1902] | -0.1726 [-0.2091, -0.1438] | +0.0159 [+0.0033, +0.0282] | 0.1234 [0.0929, 0.1635] (77/624) | 0.0272 [0.0157, 0.0421] (17/624) | 0.908 [0.844, 0.980] | concentrated on no-tumor (orientation-shortcut evidence) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.rot90cw.tumor |
+| rot90ccw | +0.1215 [+0.1027, +0.1432] | -0.1416 [-0.1672, -0.1195] | +0.0201 [+0.0062, +0.0338] | 0.0817 [0.0581, 0.1127] (51/624) | 0.0353 [0.0188, 0.0565] (22/624) | 0.858 [0.777, 0.952] | concentrated on no-tumor (orientation-shortcut evidence) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.rot90ccw.tumor |
+| rot180 | +0.0666 [+0.0513, +0.0847] | -0.0963 [-0.1244, -0.0664] | +0.0297 [+0.0079, +0.0483] | 0.0288 [0.0147, 0.0451] (18/624) | 0.0529 [0.0330, 0.0776] (33/624) | 0.691 [0.573, 0.890] | concentrated on no-tumor (orientation-shortcut evidence) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.rot180.tumor |
+| vflip | +0.0641 [+0.0494, +0.0813] | -0.0918 [-0.1195, -0.0628] | +0.0277 [+0.0067, +0.0463] | 0.0224 [0.0097, 0.0370] (14/624) | 0.0561 [0.0361, 0.0826] (35/624) | 0.698 [0.578, 0.903] | concentrated on no-tumor (orientation-shortcut evidence) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.vflip.tumor |
+
+### Rotation counterfactual, no-tumor images (n = 160)
+
+| transform | ΔP(no tumor) | flip to tumor | JSON |
+|---|---|---|---|
+| identity | +0.0000 [+0.0000, +0.0000] | 0.0000 [0.0000, 0.0000] (0/157) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.identity.no_tumor |
+| hflip | +0.0059 [-0.0001, +0.0154] | 0.0000 [0.0000, 0.0000] (0/157) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.hflip.no_tumor |
+| rot90cw | -0.0199 [-0.0350, -0.0075] | 0.0127 [0.0000, 0.0323] (2/157) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.rot90cw.no_tumor |
+| rot90ccw | -0.0215 [-0.0450, -0.0001] | 0.0255 [0.0000, 0.0529] (4/157) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.rot90ccw.no_tumor |
+| rot180 | -0.0132 [-0.0305, +0.0017] | 0.0127 [0.0000, 0.0329] (2/157) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.rot180.no_tumor |
+| vflip | -0.0078 [-0.0232, +0.0042] | 0.0064 [0.0000, 0.0204] (1/157) | `reports/metrics/p5_rotation_counterfactual_val.json` → metrics.transforms.vflip.no_tumor |
+
+**Reading (pre-registered rule, val only).** For both 90° turns, the 180° turn and the vertical flip, the probability the true class loses goes mainly to "no tumor"; the rule reads this as concentrated (table above). The horizontal-flip control, seen in training, loses very little and not toward "no tumor". This agrees with the A19 source-cue finding. **Limit:** the test cannot tell an orientation cue apart from a model that sends any unfamiliar input to "no tumor"; the control is a familiar input, so it does not rule that out.
+
+**Figure.** `reports/figures/p5_rotation_counterfactual_val.png`: per transform, probability changes and flip rates with 95% intervals, tumor and no-tumor images, fold-0 val, inference only.
+
+**Local choices.**
+- Transforms: horizontal flip as a control and both 90° directions added to A19's list (given in the task).
+- Concentration index = ratio of the two means; "undefined" if the interval of mean(−ΔP(true)) includes 0 or lies below it; a resample with no loss counts as degenerate for the index.
+- "Other two tumor classes" = their sum, so the three changes add to zero.
+- Flips are counted against the original decision: tumor → no tumor or → a different type among images first called tumor; no tumor → tumor among images first called no tumor.
+- Changes are measured against an untransformed pass of the same code; the `identity` transform is checked against it.
+- Identity check compares with both `P3-CLS-006_val.parquet` (its `prob_*` columns are uncalibrated, so its logits are used) and `P3-CLS-006_val_a15.parquet` (calibrated probabilities and the A15 decision).
+- "No test file opened" is enforced by a guard that raises on test-set file names under `data/` and `reports/` and on any image outside fold-0 val (`btmri.xai.model_io.val_only_guard`). It covers Python `open`, pandas readers and `cv2.imread`.
+- `--record` now has a second stage (supplementary verdicts + summary) that never re-draws reviewed grids.
+
+**Open questions (stop).**
+1. **Upsampling definition.** `scale_cam_image(np.maximum(low, 0), (256, 256))` min-max scales at low resolution and then resizes. The library's `GradCAM(...)(input)` applies `scale_cam_image` once more after that. So the formula as written does not reproduce the library output; applying the library function twice does (`tests/test_xai.py`; diagnostic on all fold-0 val images in `logs/p5_gradcam_upsample_check.log`, not committed). Needs approval before the pre-flight.
+2. **Precision.** Grad-CAM in fp32 explains a forward pass that differs from the evaluated mixed-precision one on a few decisions (identity-check table). Proposed: keep the target from the saved decision as specified, and report the count of images where the fp32 pass disagrees.
+
+**Not changed.** `06_RUBRIC_MAP.md` (the Grad-CAM row stays Planned). T and the A15 rule unchanged. No training.

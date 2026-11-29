@@ -2,8 +2,8 @@
   "run_id": "P5-LOC-002",
   "phase": 5,
   "task": "LOC",
-  "timestamp": "2026-11-30T00:51:22+02:00",
-  "git_hash": "2042be5",
+  "timestamp": "2026-11-30T01:09:17+02:00",
+  "git_hash": "b724229",
   "git_dirty": false,
   "config": {
     "midline_band": 0.1,
@@ -22,7 +22,146 @@
       "tile_inches": 2.3,
       "dpi": 150
     },
-    "brain_check_max_mean_rel_diff": 0.01
+    "brain_check_max_mean_rel_diff": 0.01,
+    "orientation_verdict": {
+      "reviewer": "Phase 5 Sub-Director, visual review of the uploaded grid",
+      "date": "2026-11-30",
+      "escalation": "Director decision A19 (2026-11-30 ~00:57): option A; tumor-only switch rule (> 10% of 63 → image-relative) not triggered in coronal (0/63, 1 unjudgeable) or sagittal (0/63); no-tumor orientation reported as a data-quality + source-cue finding.",
+      "planes": {
+        "axial": {
+          "verdict": "consistent: top = anterior in 36/36 tiles (orbits/nose or frontal horns at top, occipital/cerebellum at bottom); tiles 4, 5, 34 are high slices judged from skull shape and falx (lower confidence). Left/right not verifiable from pixels (A18).",
+          "n_inconsistent": 0,
+          "inconsistent_tiles": []
+        },
+        "coronal": {
+          "verdict": "inconsistent: 7/36 (19.4%) — tiles 30–36, all no-tumor, show face/neck structures at the image top and the vertex at the bottom; tumor tiles 0/27; no-tumor tiles 7/9. Above the 10% rule → escalated to the Director.",
+          "n_inconsistent": 7,
+          "inconsistent_tiles": [
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
+          ]
+        },
+        "sagittal": {
+          "verdict": "superior/inferior inconsistent: 8/36 (22.2%) — tiles 28–35, all no-tumor, rotated about 90°; tumor tiles 0/27; tile 36 upright. Anterior/posterior: face direction mixed among the 28 upright tiles (approximately 11 left, 17 right) → sagittal_anterior_side stays null (image-relative wording). Above the 10% rule → escalated to the Director.",
+          "n_inconsistent": 8,
+          "inconsistent_tiles": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ],
+          "sagittal_ap": "not consistent → not reported"
+        }
+      },
+      "supplementary": {
+        "reviewer": "Phase 5 Sub-Director, visual review",
+        "date": "2026-11-30",
+        "planes": {
+          "coronal": {
+            "tumor": {
+              "verdict": "consistent: 0/36 inconsistent; tile 11 (brisc2025_train_00754_gl_co_t1) is blurred and cannot be judged (unjudgeable). Combined with the primary tumor tiles: 0/63 judged inconsistent (1/63 = 1.6% if the unjudgeable tile is counted as inconsistent) → ≤ 10% → A19: keep superior/inferior for coronal tumor text.",
+              "n_inconsistent": 0,
+              "inconsistent_tiles": [],
+              "n_unjudgeable": 1,
+              "unjudgeable_tiles": [
+                11
+              ]
+            },
+            "notumor": {
+              "verdict": "inconsistent: 30/36 — tiles 7–36 show face, orbits or neck at the image top and the brain/vertex at the bottom; tiles 1–6 upright. Combined with the primary no-tumor tiles: 37/45.",
+              "n_inconsistent": 30,
+              "inconsistent_tiles": [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ]
+            }
+          },
+          "sagittal": {
+            "tumor": {
+              "verdict": "consistent: 0/36 inconsistent (top = superior in every tile); face direction mixed → anterior/posterior stays off. Combined 0/63 → A19: keep superior/inferior for sagittal tumor text.",
+              "n_inconsistent": 0,
+              "inconsistent_tiles": []
+            },
+            "notumor": {
+              "verdict": "inconsistent: 33/36 — tiles 1–33 rotated about 90° (face at the upper left, vertex toward the image right); tiles 34–36 upright. Combined with the primary no-tumor tiles: 41/45.",
+              "n_inconsistent": 33,
+              "inconsistent_tiles": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33
+              ]
+            }
+          }
+        }
+      }
+    }
   },
   "seed": 42,
   "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
@@ -754,7 +893,7 @@
       },
       "n_over_1pct": 37
     },
-    "escalation": "Director escalation 2026-11-30 ~00:45 (coronal/sagittal > 10%, all no-tumor); decision pending",
+    "escalation": "Director decision A19 (2026-11-30 ~00:57): option A; tumor-only switch rule (> 10% of 63 → image-relative) not triggered in coronal (0/63, 1 unjudgeable) or sagittal (0/63); no-tumor orientation reported as a data-quality + source-cue finding.",
     "primary_grids_provenance": {
       "timestamp": "2026-11-30T00:27:23+02:00",
       "git_hash": "6c3d9f8",
@@ -984,11 +1123,15 @@
               "fold": 1
             }
           ],
-          "verdict": null,
-          "n_inconsistent": null,
-          "inconsistent_tiles": null,
-          "reviewer": null,
-          "date": null
+          "verdict": "consistent: 0/36 inconsistent; tile 11 (brisc2025_train_00754_gl_co_t1) is blurred and cannot be judged (unjudgeable). Combined with the primary tumor tiles: 0/63 judged inconsistent (1/63 = 1.6% if the unjudgeable tile is counted as inconsistent) → ≤ 10% → A19: keep superior/inferior for coronal tumor text.",
+          "n_inconsistent": 0,
+          "inconsistent_tiles": [],
+          "reviewer": "Phase 5 Sub-Director, visual review",
+          "date": "2026-11-30",
+          "n_unjudgeable": 1,
+          "unjudgeable_tiles": [
+            11
+          ]
         },
         "notumor": {
           "n_tiles": 36,
@@ -1211,11 +1354,42 @@
               "fold": 2
             }
           ],
-          "verdict": null,
-          "n_inconsistent": null,
-          "inconsistent_tiles": null,
-          "reviewer": null,
-          "date": null
+          "verdict": "inconsistent: 30/36 — tiles 7–36 show face, orbits or neck at the image top and the brain/vertex at the bottom; tiles 1–6 upright. Combined with the primary no-tumor tiles: 37/45.",
+          "n_inconsistent": 30,
+          "inconsistent_tiles": [
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36
+          ],
+          "reviewer": "Phase 5 Sub-Director, visual review",
+          "date": "2026-11-30"
         }
       },
       "sagittal": {
@@ -1440,11 +1614,11 @@
               "fold": 4
             }
           ],
-          "verdict": null,
-          "n_inconsistent": null,
-          "inconsistent_tiles": null,
-          "reviewer": null,
-          "date": null
+          "verdict": "consistent: 0/36 inconsistent (top = superior in every tile); face direction mixed → anterior/posterior stays off. Combined 0/63 → A19: keep superior/inferior for sagittal tumor text.",
+          "n_inconsistent": 0,
+          "inconsistent_tiles": [],
+          "reviewer": "Phase 5 Sub-Director, visual review",
+          "date": "2026-11-30"
         },
         "notumor": {
           "n_tiles": 36,
@@ -1667,15 +1841,173 @@
               "fold": 2
             }
           ],
-          "verdict": null,
-          "n_inconsistent": null,
-          "inconsistent_tiles": null,
-          "reviewer": null,
-          "date": null
+          "verdict": "inconsistent: 33/36 — tiles 1–33 rotated about 90° (face at the upper left, vertex toward the image right); tiles 34–36 upright. Combined with the primary no-tumor tiles: 41/45.",
+          "n_inconsistent": 33,
+          "inconsistent_tiles": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ],
+          "reviewer": "Phase 5 Sub-Director, visual review",
+          "date": "2026-11-30"
         }
       }
     },
-    "supplementary_sample_rule": "same pool as the primary sample minus every basename already in it; coronal and sagittal; 12 per tumor class and 36 no-tumor per plane, drawn without replacement from the name-sorted pool, seed 42; dev-only assert passed"
+    "supplementary_sample_rule": "same pool as the primary sample minus every basename already in it; coronal and sagittal; 12 per tumor class and 36 no-tumor per plane, drawn without replacement from the name-sorted pool, seed 42; dev-only assert passed",
+    "supplementary_grids_provenance": {
+      "timestamp": "2026-11-30T00:51:22+02:00",
+      "git_hash": "2042be5",
+      "git_dirty": false,
+      "code_hash": "33f9458205d0834916b63529fe6174cfddd1a591ed3d75c09420809b8d352ca5"
+    },
+    "summary": {
+      "label": "image-level sample rate, not cluster-adjusted",
+      "planes": {
+        "axial": {
+          "tumor": {
+            "k": 0,
+            "n": 27,
+            "rate": 0.0,
+            "wilson95_lo": 0.0,
+            "wilson95_hi": 0.12455502974186708,
+            "k_n_per_grid": {
+              "primary": [
+                0,
+                27
+              ]
+            },
+            "n_unjudgeable": 0
+          },
+          "notumor": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "wilson95_lo": 0.0,
+            "wilson95_hi": 0.29914504841954404,
+            "k_n_per_grid": {
+              "primary": [
+                0,
+                9
+              ]
+            },
+            "n_unjudgeable": 0
+          }
+        },
+        "coronal": {
+          "tumor": {
+            "k": 0,
+            "n": 63,
+            "rate": 0.0,
+            "wilson95_lo": 0.0,
+            "wilson95_hi": 0.05747119958885172,
+            "k_n_per_grid": {
+              "primary": [
+                0,
+                27
+              ],
+              "supplementary": [
+                0,
+                36
+              ]
+            },
+            "n_unjudgeable": 1,
+            "if_unjudgeable_counted_inconsistent": {
+              "k": 1,
+              "n": 63,
+              "rate": 0.015873015873015872,
+              "wilson95_lo": 0.002807494213869284,
+              "wilson95_hi": 0.08458525459438396
+            }
+          },
+          "notumor": {
+            "k": 37,
+            "n": 45,
+            "rate": 0.8222222222222222,
+            "wilson95_lo": 0.6867017537354023,
+            "wilson95_hi": 0.9070561048589585,
+            "k_n_per_grid": {
+              "primary": [
+                7,
+                9
+              ],
+              "supplementary": [
+                30,
+                36
+              ]
+            },
+            "n_unjudgeable": 0
+          }
+        },
+        "sagittal": {
+          "tumor": {
+            "k": 0,
+            "n": 63,
+            "rate": 0.0,
+            "wilson95_lo": 0.0,
+            "wilson95_hi": 0.05747119958885172,
+            "k_n_per_grid": {
+              "primary": [
+                0,
+                27
+              ],
+              "supplementary": [
+                0,
+                36
+              ]
+            },
+            "n_unjudgeable": 0
+          },
+          "notumor": {
+            "k": 41,
+            "n": 45,
+            "rate": 0.9111111111111111,
+            "wilson95_lo": 0.7926642466571063,
+            "wilson95_hi": 0.9648888832736298,
+            "k_n_per_grid": {
+              "primary": [
+                8,
+                9
+              ],
+              "supplementary": [
+                33,
+                36
+              ]
+            },
+            "n_unjudgeable": 0
+          }
+        }
+      }
+    }
   },
   "artifacts": [
     "reports/metrics/p5_orientation_review.json",
@@ -1693,5 +2025,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "33f9458205d0834916b63529fe6174cfddd1a591ed3d75c09420809b8d352ca5"
+  "code_hash": "fa27f739cb8fe6f0a219024198ffa1fbd453e1b68d514b3e5f26f0dd6d00d2ee"
 }

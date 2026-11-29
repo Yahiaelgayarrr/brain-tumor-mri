@@ -1,0 +1,541 @@
+{
+  "run_id": "P5-XAI-001",
+  "phase": 5,
+  "task": "XAI",
+  "timestamp": "2026-11-30T01:09:49+02:00",
+  "git_hash": "b724229",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "model_run": "P3-CLS-006",
+    "fold": 0,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet"
+    },
+    "identity_tolerance": 0.0001,
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group"
+    },
+    "gradcam": {
+      "layers": {
+        "layer4": {
+          "role": "primary",
+          "map_size": 8
+        },
+        "layer3": {
+          "role": "secondary",
+          "map_size": 16
+        }
+      }
+    },
+    "rotation_cf": {
+      "run_id": "P5-XAI-001",
+      "transforms": [
+        "identity",
+        "hflip",
+        "rot90cw",
+        "rot90ccw",
+        "rot180",
+        "vflip"
+      ],
+      "expected_n": {
+        "tumor": 624,
+        "no_tumor": 160
+      },
+      "uniform_share": 0.3333333333333333
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "model_run_id": "P3-CLS-006",
+    "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+    "fold": 0,
+    "inference_only": true,
+    "decision": "D-015 amendment A19 item 4",
+    "temperature": 0.7757658247287939,
+    "threshold": 0.5,
+    "n": {
+      "tumor": 624,
+      "no_tumor": 160
+    },
+    "val_only_assert": "passed (guarded reads: fold-0 val images and val predictions only)",
+    "identity_check": {
+      "n": 784,
+      "temperature": 0.7757658247287939,
+      "threshold": 0.5,
+      "tolerance": 0.0001,
+      "max_abs_dp_vs_saved_logits": 0.0,
+      "max_abs_dp_vs_saved_calibrated_probs": 0.0,
+      "n_decisions_differ": 0,
+      "fp32_without_autocast": {
+        "max_abs_dp": 0.3319271652821852,
+        "n_decisions_differ": 4
+      }
+    },
+    "identity_transform_check": {
+      "max_abs_dp_vs_baseline": 0.0
+    },
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group",
+      "level": 0.95
+    },
+    "definitions": {
+      "delta": "calibrated probability on the transformed image minus on the original, mean over images",
+      "mean_dp_other_tumor": "the two tumor classes other than the true one, summed (tumor images)",
+      "flip_to_no": "share of images called tumor (A15) on the original that are called no tumor after the transform",
+      "flip_to_other_tumor": "same denominator; called tumor after the transform but a different type than on the original",
+      "flip_to_tumor": "share of images called no tumor (A15) on the original that are called tumor after the transform",
+      "concentration_index": "mean dP(no tumor) / mean(-dP(true class)), tumor images",
+      "reading_rule": "concentrated if the index CI lower bound > 0.3333; undefined if the CI of mean(-dP(true class)) includes 0 or lies below it"
+    },
+    "transforms": {
+      "identity": {
+        "tumor": {
+          "n": 624,
+          "n_clusters": 318,
+          "n_flip_denominator": 624,
+          "n_flip_to_no": 0,
+          "n_flip_to_other_tumor": 0,
+          "concentration": {
+            "index": null,
+            "reading": "undefined (no loss of true-class probability)"
+          },
+          "mean_dp_no": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "mean_dp_true": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "mean_dp_other_tumor": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "mean_loss_true": {
+            "point": -0.0,
+            "lo": -0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "flip_to_no": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "flip_to_other_tumor": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          }
+        },
+        "no_tumor": {
+          "n": 160,
+          "n_clusters": 131,
+          "n_flip_denominator": 157,
+          "n_flip_to_tumor": 0,
+          "mean_dp_no": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "flip_to_tumor": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "hflip": {
+        "tumor": {
+          "n": 624,
+          "n_clusters": 318,
+          "n_flip_denominator": 624,
+          "n_flip_to_no": 0,
+          "n_flip_to_other_tumor": 13,
+          "concentration": {
+            "index": {
+              "point": 0.004085188010254511,
+              "lo": -0.567487789979576,
+              "hi": 0.1948142513278651,
+              "n_degenerate": 20
+            },
+            "reading": "not concentrated (generic out-of-distribution)"
+          },
+          "mean_dp_no": {
+            "point": 2.0749535437090364e-05,
+            "lo": -0.0007628814619339042,
+            "hi": 0.0010900645296144738,
+            "n_degenerate": 0
+          },
+          "mean_dp_true": {
+            "point": -0.0050792118710339725,
+            "lo": -0.010740978361142017,
+            "hi": -0.00019757204749286896,
+            "n_degenerate": 0
+          },
+          "mean_dp_other_tumor": {
+            "point": 0.0050584623355968816,
+            "lo": 0.0005502111588014518,
+            "hi": 0.010384935892213823,
+            "n_degenerate": 0
+          },
+          "mean_loss_true": {
+            "point": 0.0050792118710339725,
+            "lo": 0.00019757204749286888,
+            "hi": 0.010740978361142017,
+            "n_degenerate": 0
+          },
+          "flip_to_no": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          },
+          "flip_to_other_tumor": {
+            "point": 0.020833333333333332,
+            "lo": 0.009295584278034693,
+            "hi": 0.03606660318604113,
+            "n_degenerate": 0
+          }
+        },
+        "no_tumor": {
+          "n": 160,
+          "n_clusters": 131,
+          "n_flip_denominator": 157,
+          "n_flip_to_tumor": 0,
+          "mean_dp_no": {
+            "point": 0.005922915656883257,
+            "lo": -0.00010777976113440065,
+            "hi": 0.01540166649809198,
+            "n_degenerate": 0
+          },
+          "flip_to_tumor": {
+            "point": 0.0,
+            "lo": 0.0,
+            "hi": 0.0,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "rot90cw": {
+        "tumor": {
+          "n": 624,
+          "n_clusters": 318,
+          "n_flip_denominator": 624,
+          "n_flip_to_no": 77,
+          "n_flip_to_other_tumor": 17,
+          "concentration": {
+            "index": {
+              "point": 0.9078437477943367,
+              "lo": 0.8444323227113943,
+              "hi": 0.979659890462902,
+              "n_degenerate": 0
+            },
+            "reading": "concentrated on no-tumor (orientation-shortcut evidence)"
+          },
+          "mean_dp_no": {
+            "point": 0.15668686480031316,
+            "lo": 0.13127758237776077,
+            "hi": 0.19021603316499858,
+            "n_degenerate": 0
+          },
+          "mean_dp_true": {
+            "point": -0.1725923267974183,
+            "lo": -0.2091172392802408,
+            "hi": -0.14380085981276675,
+            "n_degenerate": 0
+          },
+          "mean_dp_other_tumor": {
+            "point": 0.015905461997105137,
+            "lo": 0.003302475181266294,
+            "hi": 0.028176887036245605,
+            "n_degenerate": 0
+          },
+          "mean_loss_true": {
+            "point": 0.1725923267974183,
+            "lo": 0.14380085981276675,
+            "hi": 0.2091172392802408,
+            "n_degenerate": 0
+          },
+          "flip_to_no": {
+            "point": 0.1233974358974359,
+            "lo": 0.09294379744877182,
+            "hi": 0.1635172075994188,
+            "n_degenerate": 0
+          },
+          "flip_to_other_tumor": {
+            "point": 0.027243589743589744,
+            "lo": 0.01567214726206603,
+            "hi": 0.04214164275701958,
+            "n_degenerate": 0
+          }
+        },
+        "no_tumor": {
+          "n": 160,
+          "n_clusters": 131,
+          "n_flip_denominator": 157,
+          "n_flip_to_tumor": 2,
+          "mean_dp_no": {
+            "point": -0.01991788377020378,
+            "lo": -0.034992163117319924,
+            "hi": -0.007481814500383935,
+            "n_degenerate": 0
+          },
+          "flip_to_tumor": {
+            "point": 0.012738853503184714,
+            "lo": 0.0,
+            "hi": 0.032263301214914115,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "rot90ccw": {
+        "tumor": {
+          "n": 624,
+          "n_clusters": 318,
+          "n_flip_denominator": 624,
+          "n_flip_to_no": 51,
+          "n_flip_to_other_tumor": 22,
+          "concentration": {
+            "index": {
+              "point": 0.8578601059586513,
+              "lo": 0.7769120039339623,
+              "hi": 0.9523826705263336,
+              "n_degenerate": 0
+            },
+            "reading": "concentrated on no-tumor (orientation-shortcut evidence)"
+          },
+          "mean_dp_no": {
+            "point": 0.12149347514170156,
+            "lo": 0.10267003305536651,
+            "hi": 0.14315309846223195,
+            "n_degenerate": 0
+          },
+          "mean_dp_true": {
+            "point": -0.1416238781799203,
+            "lo": -0.1672383757403898,
+            "hi": -0.1194835125047489,
+            "n_degenerate": 0
+          },
+          "mean_dp_other_tumor": {
+            "point": 0.020130403038218756,
+            "lo": 0.0061969575058163145,
+            "hi": 0.033826959455519424,
+            "n_degenerate": 0
+          },
+          "mean_loss_true": {
+            "point": 0.1416238781799203,
+            "lo": 0.1194835125047489,
+            "hi": 0.1672383757403898,
+            "n_degenerate": 0
+          },
+          "flip_to_no": {
+            "point": 0.08173076923076923,
+            "lo": 0.05811740890688259,
+            "hi": 0.11266808909891149,
+            "n_degenerate": 0
+          },
+          "flip_to_other_tumor": {
+            "point": 0.035256410256410256,
+            "lo": 0.018805451032779644,
+            "hi": 0.05648153952234689,
+            "n_degenerate": 0
+          }
+        },
+        "no_tumor": {
+          "n": 160,
+          "n_clusters": 131,
+          "n_flip_denominator": 157,
+          "n_flip_to_tumor": 4,
+          "mean_dp_no": {
+            "point": -0.021511346583144672,
+            "lo": -0.04504019275935201,
+            "hi": -9.925952231936351e-05,
+            "n_degenerate": 0
+          },
+          "flip_to_tumor": {
+            "point": 0.025477707006369428,
+            "lo": 0.0,
+            "hi": 0.052949008005569086,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "rot180": {
+        "tumor": {
+          "n": 624,
+          "n_clusters": 318,
+          "n_flip_denominator": 624,
+          "n_flip_to_no": 18,
+          "n_flip_to_other_tumor": 33,
+          "concentration": {
+            "index": {
+              "point": 0.6914671825549737,
+              "lo": 0.5733300404951103,
+              "hi": 0.889903375724116,
+              "n_degenerate": 0
+            },
+            "reading": "concentrated on no-tumor (orientation-shortcut evidence)"
+          },
+          "mean_dp_no": {
+            "point": 0.06659849703252184,
+            "lo": 0.05134546604536754,
+            "hi": 0.08474654414327905,
+            "n_degenerate": 0
+          },
+          "mean_dp_true": {
+            "point": -0.09631476187552408,
+            "lo": -0.124409548816522,
+            "hi": -0.06635055901333954,
+            "n_degenerate": 0
+          },
+          "mean_dp_other_tumor": {
+            "point": 0.029716264843002226,
+            "lo": 0.007932653884517192,
+            "hi": 0.04832220513945472,
+            "n_degenerate": 0
+          },
+          "mean_loss_true": {
+            "point": 0.09631476187552408,
+            "lo": 0.06635055901333953,
+            "hi": 0.124409548816522,
+            "n_degenerate": 0
+          },
+          "flip_to_no": {
+            "point": 0.028846153846153848,
+            "lo": 0.0147021363130405,
+            "hi": 0.04506135628507718,
+            "n_degenerate": 0
+          },
+          "flip_to_other_tumor": {
+            "point": 0.052884615384615384,
+            "lo": 0.03301172292908452,
+            "hi": 0.07763197200529168,
+            "n_degenerate": 0
+          }
+        },
+        "no_tumor": {
+          "n": 160,
+          "n_clusters": 131,
+          "n_flip_denominator": 157,
+          "n_flip_to_tumor": 2,
+          "mean_dp_no": {
+            "point": -0.013161263225725505,
+            "lo": -0.03049786236343001,
+            "hi": 0.0016502110973027452,
+            "n_degenerate": 0
+          },
+          "flip_to_tumor": {
+            "point": 0.012738853503184714,
+            "lo": 0.0,
+            "hi": 0.03290018299058905,
+            "n_degenerate": 0
+          }
+        }
+      },
+      "vflip": {
+        "tumor": {
+          "n": 624,
+          "n_clusters": 318,
+          "n_flip_denominator": 624,
+          "n_flip_to_no": 14,
+          "n_flip_to_other_tumor": 35,
+          "concentration": {
+            "index": {
+              "point": 0.698289684828471,
+              "lo": 0.5783273588441882,
+              "hi": 0.903007699521461,
+              "n_degenerate": 0
+            },
+            "reading": "concentrated on no-tumor (orientation-shortcut evidence)"
+          },
+          "mean_dp_no": {
+            "point": 0.064137109237886,
+            "lo": 0.04936620273763362,
+            "hi": 0.0812774317453521,
+            "n_degenerate": 0
+          },
+          "mean_dp_true": {
+            "point": -0.09184885675869714,
+            "lo": -0.11948046065880501,
+            "hi": -0.0628137726703529,
+            "n_degenerate": 0
+          },
+          "mean_dp_other_tumor": {
+            "point": 0.027711747520811125,
+            "lo": 0.006693165240298121,
+            "hi": 0.04627359127410095,
+            "n_degenerate": 0
+          },
+          "mean_loss_true": {
+            "point": 0.09184885675869714,
+            "lo": 0.06281377267035289,
+            "hi": 0.119480460658805,
+            "n_degenerate": 0
+          },
+          "flip_to_no": {
+            "point": 0.022435897435897436,
+            "lo": 0.009723687759050909,
+            "hi": 0.037037037037037035,
+            "n_degenerate": 0
+          },
+          "flip_to_other_tumor": {
+            "point": 0.05608974358974359,
+            "lo": 0.03614457831325301,
+            "hi": 0.0825567699080868,
+            "n_degenerate": 0
+          }
+        },
+        "no_tumor": {
+          "n": 160,
+          "n_clusters": 131,
+          "n_flip_denominator": 157,
+          "n_flip_to_tumor": 1,
+          "mean_dp_no": {
+            "point": -0.007843807704969799,
+            "lo": -0.023166957128676766,
+            "hi": 0.004225449981232292,
+            "n_degenerate": 0
+          },
+          "flip_to_tumor": {
+            "point": 0.006369426751592357,
+            "lo": 0.0,
+            "hi": 0.02040816326530612,
+            "n_degenerate": 0
+          }
+        }
+      }
+    },
+    "per_image": "reports/predictions/P5-XAI-001_val_rotation_cf.parquet"
+  },
+  "artifacts": [
+    "reports/metrics/p5_rotation_counterfactual_val.json",
+    "reports/predictions/P5-XAI-001_val_rotation_cf.parquet",
+    "reports/figures/p5_rotation_counterfactual_val.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "fa27f739cb8fe6f0a219024198ffa1fbd453e1b68d514b3e5f26f0dd6d00d2ee"
+}
