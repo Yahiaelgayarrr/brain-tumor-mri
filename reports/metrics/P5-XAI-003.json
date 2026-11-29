@@ -1,0 +1,276 @@
+{
+  "run_id": "P5-XAI-003",
+  "phase": 5,
+  "task": "XAI",
+  "timestamp": "2026-11-30T01:51:02+02:00",
+  "git_hash": "2e571c7",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "model_run": "P3-CLS-006",
+    "fold": 0,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet"
+    },
+    "identity_tolerance": 0.0001,
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group"
+    },
+    "gradcam": {
+      "run_id": "P5-XAI-002",
+      "internal_test_run_id": "P5-XAI-003",
+      "batch_size": 16,
+      "layers": {
+        "layer4": {
+          "role": "primary",
+          "map_size": 8
+        },
+        "layer3": {
+          "role": "secondary",
+          "map_size": 16
+        }
+      },
+      "expected_n": {
+        "val": 784,
+        "internal_test": 979
+      },
+      "library_equality_tolerance": 1e-05,
+      "expected_fp32_differ_val": 4,
+      "equivalence": {
+        "layer": "layer4",
+        "min_median_spearman": 0.9,
+        "tolerance_px": 15,
+        "min_share_within": 0.95
+      },
+      "figure": {
+        "tumor_per_class": 4,
+        "notumor": 4,
+        "alpha": 0.4,
+        "cmap": "viridis",
+        "dpi": 150
+      },
+      "precision_decision": {
+        "recorded_at": "2026-11-30 ~01:45, before any test scoring",
+        "by": "Sub-Director",
+        "primary": "bf16",
+        "secondary": "fp32",
+        "text": "The A2 fp32/bf16 equivalence rule failed on val (layer4 median Spearman 0.9727 ≥ 0.90; argmax within 15 px 0.8635 < 0.95). Primary maps = bf16 under P3's autocast, because they reproduce the evaluated model's decisions (val: 0/784 differ; fp32: 4/784). fp32 maps are saved and scored as a labelled secondary row. No pointing-game or energy score had been computed under either precision when this was decided."
+      }
+    },
+    "rotation_cf": {
+      "run_id": "P5-XAI-001",
+      "transforms": [
+        "identity",
+        "hflip",
+        "rot90cw",
+        "rot90ccw",
+        "rot180",
+        "vflip"
+      ],
+      "expected_n": {
+        "tumor": 624,
+        "no_tumor": 160
+      },
+      "uniform_share": 0.3333333333333333
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "internal_test (headline, D-018)",
+  "metrics": {
+    "model_run_id": "P3-CLS-006",
+    "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+    "library": "pytorch-grad-cam (grad-cam)",
+    "library_version": "1.5.7",
+    "split": "internal_test",
+    "n": 979,
+    "temperature": 0.7757658247287939,
+    "threshold": 0.5,
+    "target": "A15 decision from the saved P3 predictions",
+    "target_file": "P3-CLS-006_internal_test.parquet",
+    "layers": {
+      "layer4": {
+        "role": "primary",
+        "map_size": 8,
+        "module": "model.layer4[-1]",
+        "shape_asserted": true
+      },
+      "layer3": {
+        "role": "secondary",
+        "map_size": 16,
+        "module": "model.layer3[-1]",
+        "shape_asserted": true
+      }
+    },
+    "upsampling": "scale_cam_image(scale_cam_image(np.maximum(low, 0), (256, 256)))",
+    "primary_precision": "bf16",
+    "n_all_zero": {
+      "fp32_layer4": 0,
+      "fp32_layer3": 13,
+      "bf16_layer4": 0,
+      "bf16_layer3": 13
+    },
+    "all_zero_images": {
+      "fp32_layer4": [],
+      "fp32_layer3": [
+        "brisc2025_train_02596_no_ax_t1.jpg",
+        "brisc2025_train_02597_no_ax_t1.jpg",
+        "brisc2025_train_02619_no_ax_t1.jpg",
+        "brisc2025_train_02625_no_ax_t1.jpg",
+        "brisc2025_train_02680_no_ax_t1.jpg",
+        "brisc2025_train_02714_no_ax_t1.jpg",
+        "brisc2025_train_02751_no_ax_t1.jpg",
+        "brisc2025_train_02752_no_ax_t1.jpg",
+        "brisc2025_train_02791_no_ax_t1.jpg",
+        "brisc2025_train_02897_no_co_t1.jpg",
+        "brisc2025_train_03030_no_co_t1.jpg",
+        "brisc2025_train_03096_no_co_t1.jpg",
+        "brisc2025_train_03381_no_sa_t1.jpg"
+      ],
+      "bf16_layer4": [],
+      "bf16_layer3": [
+        "brisc2025_train_02554_no_ax_t1.jpg",
+        "brisc2025_train_02597_no_ax_t1.jpg",
+        "brisc2025_train_02619_no_ax_t1.jpg",
+        "brisc2025_train_02751_no_ax_t1.jpg",
+        "brisc2025_train_02897_no_co_t1.jpg",
+        "brisc2025_train_03025_no_co_t1.jpg",
+        "brisc2025_train_03030_no_co_t1.jpg",
+        "brisc2025_train_03080_no_co_t1.jpg",
+        "brisc2025_train_03095_no_co_t1.jpg",
+        "brisc2025_train_03096_no_co_t1.jpg",
+        "brisc2025_train_03207_no_sa_t1.jpg",
+        "brisc2025_train_03210_no_sa_t1.jpg",
+        "brisc2025_train_03613_pi_ax_t1.jpg"
+      ]
+    },
+    "library_equality": {
+      "tolerance": 1e-05,
+      "per_variant": {
+        "fp32_layer4": {
+          "max_abs_diff": 0.0,
+          "n_checked": 979,
+          "n_above_tolerance": 0
+        },
+        "fp32_layer3": {
+          "max_abs_diff": 0.0,
+          "n_checked": 979,
+          "n_above_tolerance": 0
+        },
+        "bf16_layer4": {
+          "max_abs_diff": 0.0,
+          "n_checked": 979,
+          "n_above_tolerance": 0
+        },
+        "bf16_layer3": {
+          "max_abs_diff": 0.0,
+          "n_checked": 979,
+          "n_above_tolerance": 0
+        }
+      },
+      "max_abs_diff": 0.0
+    },
+    "fp32_vs_saved_decision": {
+      "n_differ": 7,
+      "images": [
+        {
+          "basename": "brisc2025_train_00347_gl_ax_t1.jpg",
+          "class_true": "gl",
+          "saved_decision": "gl",
+          "this_pass_decision": "me",
+          "p_tumor_saved": 0.7922125991145488,
+          "p_tumor_this_pass": 0.8464403166260127
+        },
+        {
+          "basename": "brisc2025_train_01259_me_ax_t1.jpg",
+          "class_true": "me",
+          "saved_decision": "gl",
+          "this_pass_decision": "me",
+          "p_tumor_saved": 0.969256858134985,
+          "p_tumor_this_pass": 0.9719351472279638
+        },
+        {
+          "basename": "brisc2025_train_01604_me_co_t1.jpg",
+          "class_true": "me",
+          "saved_decision": "pi",
+          "this_pass_decision": "me",
+          "p_tumor_saved": 0.989106789223509,
+          "p_tumor_this_pass": 0.9923568959578596
+        },
+        {
+          "basename": "brisc2025_train_03809_pi_ax_t1.jpg",
+          "class_true": "pi",
+          "saved_decision": "me",
+          "this_pass_decision": "pi",
+          "p_tumor_saved": 0.9955903381192541,
+          "p_tumor_this_pass": 0.9955793850495875
+        },
+        {
+          "basename": "brisc2025_train_03844_pi_ax_t1.jpg",
+          "class_true": "pi",
+          "saved_decision": "gl",
+          "this_pass_decision": "pi",
+          "p_tumor_saved": 0.9944677105728171,
+          "p_tumor_this_pass": 0.9934409003376452
+        },
+        {
+          "basename": "brisc2025_train_04072_pi_co_t1.jpg",
+          "class_true": "pi",
+          "saved_decision": "me",
+          "this_pass_decision": "pi",
+          "p_tumor_saved": 0.9910338584224497,
+          "p_tumor_this_pass": 0.9920084938388142
+        },
+        {
+          "basename": "brisc2025_train_04190_pi_co_t1.jpg",
+          "class_true": "pi",
+          "saved_decision": "me",
+          "this_pass_decision": "pi",
+          "p_tumor_saved": 0.9867037458476067,
+          "p_tumor_this_pass": 0.9907828394479501
+        }
+      ],
+      "max_abs_dp_tumor_vs_saved": 0.11197753653449738
+    },
+    "runtime": {
+      "total_seconds": 26.91492907599968,
+      "seconds_per_precision": {
+        "fp32": 14.88705673599452,
+        "bf16": 11.666924037996068
+      },
+      "batch_size": 16,
+      "peak_allocated_mib": 2149.41845703125,
+      "peak_reserved_mib": 2438.0
+    },
+    "bf16_dtype": "bfloat16",
+    "bf16_vs_saved_decision": {
+      "n_differ": 0,
+      "images": [],
+      "max_abs_dp_tumor_vs_saved": 0.004886585621590056
+    },
+    "secondary_precision": "float32",
+    "precision_decision": {
+      "recorded_at": "2026-11-30 ~01:45, before any test scoring",
+      "by": "Sub-Director",
+      "primary": "bf16",
+      "secondary": "fp32",
+      "text": "The A2 fp32/bf16 equivalence rule failed on val (layer4 median Spearman 0.9727 ≥ 0.90; argmax within 15 px 0.8635 < 0.95). Primary maps = bf16 under P3's autocast, because they reproduce the evaluated model's decisions (val: 0/784 differ; fp32: 4/784). fp32 maps are saved and scored as a labelled secondary row. No pointing-game or energy score had been computed under either precision when this was decided."
+    },
+    "scoring_allowed": true,
+    "npz_bytes": 2340500
+  },
+  "artifacts": [
+    "reports/metrics/P5-XAI-003.json",
+    "reports/predictions/P5-XAI-003_internal_test_cam.npz"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "259ce94cb509ec2da64214a86e29dabfd3c994f5a34da35bb28c8a71e8ec14cb"
+}
