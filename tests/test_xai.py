@@ -108,6 +108,16 @@ def test_equivalence_counts_all_zero_maps_and_applies_the_rule():
     assert gradcam.equivalence_rule(same, 0.90, 0.95)["outcome"] == "test run uses fp32 only"
 
 
+def test_disagreement_profile_tells_a_swapped_peak_from_a_real_disagreement():
+    a = np.zeros((1, 8, 8), np.float32)
+    a[0, 1, 1], a[0, 6, 6] = 1.0, 0.99
+    b = a.copy()
+    b[0, 6, 6] = 1.01                                        # the second peak wins by a hair
+    out = gradcam.disagreement_profile(a, b, np.array(["tumor"]), tolerance_px=15)
+    assert out["n_farther_than_tolerance"] == 1 and out["a_value_at_b_argmax"]["q50"] > 0.95
+    assert out["share_within_px"]["15"] == 0.0 and out["per_group"]["tumor"]["n"] == 1
+
+
 def test_handcheck_numpy_upsampling_matches_the_library_functions():
     model, x = _tiny_batch()
     out = gradcam.compute_cams(model, x, [0, 1, 2, 3], model.b, 8)

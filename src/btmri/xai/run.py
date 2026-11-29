@@ -183,6 +183,10 @@ def _val_outputs(cfg: dict, env: Env, clf: model_io.Classifier, data: SplitData,
 
     index = {n: i for i, n in enumerate(maps["names"])}
     info = data.rows[["basename", "class_code"]]
+    code = info.set_index("basename").loc[maps["names"], "class_code"].to_numpy()
+    population = np.where(code == "no", "no_tumor", "tumor")
+    profile = {n: gradcam.disagreement_profile(maps["low"]["fp32", n], maps["low"]["bf16", n], population,
+                                               float(eq["tolerance_px"])) for n in gc["layers"]}
     first = sorted(info.loc[info["class_code"] != "no", "basename"])[0]
     i = index[first]
     low = maps["low"]["fp32", "layer4"][i]
@@ -204,7 +208,10 @@ def _val_outputs(cfg: dict, env: Env, clf: model_io.Classifier, data: SplitData,
                  f"P(tumor) {maps['p_tumor'][index[n]]:.2f}" for n in tiles}
     figure = env.figures_dir / "p5_gradcam_val_preflight.png"
     val_report.preflight_figure(figure, grid, images, masks, heat, titles, float(fc["alpha"]), fc["cmap"], int(fc["dpi"]))
-    return {"equivalence": {"layers": per_layer, "rule_layer": eq["layer"], "rule": rule},
+    return {"equivalence": {"layers": per_layer, "rule_layer": eq["layer"], "rule": rule,
+                            "descriptive_after_outcome": {"note": "added after the rule outcome was seen; no ground truth used; "
+                                                                  "the rule above was applied to all images and is unchanged",
+                                                          "layers": profile}},
             "figure_tiles": grid, "handcheck": runner._rel(check_path), "figure": runner._rel(figure)}
 
 

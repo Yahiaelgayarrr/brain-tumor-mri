@@ -99,9 +99,10 @@ def preflight_figure(path: Path, grid: list[list[str]], images: dict[str, np.nda
         bar = block.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, 1), cmap=cmap),
                              cax=block.add_axes([0.915, 0.15, 0.012, 0.65]))
         bar.set_label("Grad-CAM value (unitless, per-image min-max 0 to 1)")
-    handles = [Line2D([], [], color="#222222", linewidth=1.5, label="expert tumor mask outline (drawn white; tumor images)"),
+    handles = [Line2D([], [], color="white", linewidth=1.5, label="expert tumor mask outline (tumor images)"),
                Line2D([], [], color="#D55E00", linewidth=1.5, linestyle="dashed", label="brain (head) mask outline")]
-    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, fontsize=12)
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.002), ncol=2, fontsize=12, facecolor="#555555",
+               labelcolor="white", edgecolor="none")
     fig.suptitle("Grad-CAM pre-flight, fold-0 val (P3-CLS-006, target = A15 decision; images 256x256 px, "
                  "one row per true class)", fontsize=16, y=1.005)
     path.parent.mkdir(parents=True, exist_ok=True)

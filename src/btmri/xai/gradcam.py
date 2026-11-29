@@ -118,6 +118,26 @@ def equivalence(low_a: np.ndarray, low_b: np.ndarray, tolerance_px: float, size:
             "n_all_zero_either": int((zero_a | zero_b).sum()), "n_all_zero_both": int((zero_a & zero_b).sum())}
 
 
+def disagreement_profile(low_a: np.ndarray, low_b: np.ndarray, groups: np.ndarray, tolerance_px: float, size: int = MAP_SIZE) -> dict:
+    """Descriptive only (added after the rule outcome was seen; no ground truth, changes nothing): where do the argmax points differ?
+
+    * distance quantiles and the share within several radii (32 px = one cell of the 8x8 map);
+    * the same agreement numbers per group of images;
+    * ``a_value_at_b_argmax``: among images farther apart than the tolerance, map A's value (0..1) where map B has its maximum. Near 1
+      means two almost equal peaks swapped places; near 0 means the two maps really disagree.
+    """
+    up_a, up_b = upsample(low_a, size), upsample(low_b, size)
+    at_a, at_b = argmax_xy(up_a), argmax_xy(up_b)
+    dist = np.linalg.norm(at_a - at_b, axis=1)
+    far = (dist > tolerance_px) & ~is_all_zero(low_a) & ~is_all_zero(low_b)
+    value = up_a[np.flatnonzero(far), at_b[far, 1], at_b[far, 0]]
+    q = lambda v, levels: {f"q{int(p * 100):02d}": float(np.quantile(v, p)) for p in levels} if len(v) else {}
+    return {"distance_px": q(dist, (0.5, 0.75, 0.9, 0.95, 0.99)),
+            "share_within_px": {str(r): float((dist <= r).mean()) for r in (0, int(tolerance_px), 32, 64)},
+            "per_group": {str(g): equivalence(low_a[groups == g], low_b[groups == g], tolerance_px, size) for g in np.unique(groups)},
+            "n_farther_than_tolerance": int(far.sum()), "a_value_at_b_argmax": q(value, (0.1, 0.5, 0.9))}
+
+
 def equivalence_rule(stats: dict, min_median_spearman: float, min_share_within: float) -> dict:
     """The pre-registered decision: both conditions -> the test run uses fp32 only; otherwise stop and ask."""
     ok = bool(stats["median_spearman"] >= min_median_spearman and stats["share_argmax_within"] >= min_share_within)
