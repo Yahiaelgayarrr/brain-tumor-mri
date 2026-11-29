@@ -1,7 +1,8 @@
 """Dev-only orientation review grids (D-015: >= 30 dev images per plane) + brain-mask sanity (run P5-LOC-002).
 
 ``python -m btmri.location.review --config configs/location.yaml``            primary grids
-``python -m btmri.location.review --record``                                  P5.3: verdict + supplementary grids
+``python -m btmri.location.review --record``                                  P5.3: primary verdict + supplementary grids;
+                                                                              P5.4 (second call): supplementary verdict + summary
 
 Why: "top = anterior/superior" is an assumption about how the slices are stored. It is checked by eye on dev images
 before any location text relies on it. The verdict fields are written empty and filled in P5.3.
@@ -18,6 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import binomtest
 
 from btmri.location.brain import brain_mask_from_processed
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
@@ -129,15 +131,79 @@ def apply_verdict(metrics: dict, verdict: dict) -> dict:
     return out
 
 
+def apply_supplementary_verdict(metrics: dict, verdict: dict) -> dict:
+    """Copy of ``metrics`` with the written verdict on every supplementary grid. The reviewed tile lists are untouched."""
+    out = {**metrics, "supplementary": {}}
+    for plane, groups in metrics["supplementary"].items():
+        out["supplementary"][plane] = {}
+        for group, rec in groups.items():
+            v = verdict["planes"][plane][group]
+            names = {t["tile"]: t["basename"] for t in rec["tiles"]}
+            for kind in ("inconsistent", "unjudgeable"):
+                tiles = v.get(f"{kind}_tiles", [])
+                if len(set(tiles)) != v.get(f"n_{kind}", 0) or not set(tiles) <= set(names):
+                    raise ValueError(f"{plane}/{group}: {kind} tile list does not match its count or the reviewed tiles")
+            if any(names[t].removesuffix(".jpg") not in v["verdict"] for t in v.get("unjudgeable_tiles", [])):
+                raise ValueError(f"{plane}/{group}: the verdict text does not name the unjudgeable tile that was reviewed")
+            out["supplementary"][plane][group] = {**rec, **v, "reviewer": verdict["reviewer"], "date": verdict["date"]}
+    return out
+
+
+def _rate(k: int, n: int) -> dict:
+    """k of n with the Wilson 95% interval (it stays inside [0, 1] and is usable at k = 0, unlike the normal approximation)."""
+    ci = binomtest(k, n).proportion_ci(confidence_level=0.95, method="wilson")
+    return {"k": k, "n": n, "rate": k / n, "wilson95_lo": float(ci.low), "wilson95_hi": float(ci.high)}
+
+
+def orientation_summary(metrics: dict) -> dict:
+    """Inconsistent tiles per plane and class group (tumor / no-tumor), primary and supplementary grids together."""
+    out: dict = {"label": "image-level sample rate, not cluster-adjusted", "planes": {}}
+    for plane, primary in metrics["planes"].items():
+        out["planes"][plane] = {}
+        for group in ("tumor", "notumor"):
+            mine = [t["tile"] for t in primary["tiles"] if (t["class_code"] != "no") == (group == "tumor")]
+            n, k = len(mine), len(set(mine) & set(primary["inconsistent_tiles"]))
+            parts, unjudged = {"primary": [k, n]}, 0
+            extra = metrics.get("supplementary", {}).get(plane, {}).get(group)
+            if extra:
+                parts["supplementary"] = [extra["n_inconsistent"], extra["n_tiles"]]
+                n, k = n + extra["n_tiles"], k + extra["n_inconsistent"]
+                unjudged = extra.get("n_unjudgeable", 0)
+            rec = {**_rate(k, n), "k_n_per_grid": parts, "n_unjudgeable": unjudged}
+            if unjudged:
+                rec["if_unjudgeable_counted_inconsistent"] = _rate(k + unjudged, n)
+            out["planes"][plane][group] = rec
+    return out
+
+
 def record(cfg: dict, out) -> None:
-    """P5.3: write the verdict into the existing review JSON and add the supplementary grids with empty verdicts."""
+    """Write the verdicts of ``configs/orientation_verdict.yaml`` into the existing review JSON.
+
+    First call (P5.3): primary verdict, and the supplementary grids are drawn with empty verdicts. Second call (P5.4): those
+    grids have been reviewed, so they are NOT re-sampled or re-drawn; their verdicts and the combined summary are added.
+    """
     old = json.loads(out.read_text())
     done = old["metrics"].get("supplementary", {})
     if any(g[f] is not None for p in done.values() for g in p.values() for f in VERDICT_FIELDS):
         raise SystemExit(f"{out.name} already holds a supplementary verdict; refusing to overwrite it")
-    metrics = apply_verdict(old["metrics"], load_config(repo_path("configs/orientation_verdict.yaml")))
-    metrics.setdefault("primary_grids_provenance", {k: old[k] for k in ("timestamp", "git_hash", "git_dirty", "code_hash")})
+    verdict = load_config(repo_path("configs/orientation_verdict.yaml"))
+    metrics = apply_verdict(old["metrics"], verdict)
+    provenance = {k: old[k] for k in ("timestamp", "git_hash", "git_dirty", "code_hash")}
+    metrics.setdefault("primary_grids_provenance", provenance)
+    artifacts = list(old["artifacts"])
+    if done:
+        metrics.setdefault("supplementary_grids_provenance", provenance)
+        metrics = apply_supplementary_verdict(metrics, verdict["supplementary"])
+        metrics["summary"] = orientation_summary(metrics)
+    else:
+        draw_supplementary(cfg, metrics, artifacts)
+    write_metrics_json(out, run_id="P5-LOC-002", phase=5, task="LOC", cfg={**cfg, "orientation_verdict": verdict}, metrics=metrics,
+                       artifacts=artifacts, split="dev")
+    print("wrote", out.name)
 
+
+def draw_supplementary(cfg: dict, metrics: dict, artifacts: list[str]) -> None:
+    """Sample and draw the A19 supplementary grids, adding them (verdicts empty) to ``metrics`` and ``artifacts``."""
     meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]),
                            columns=["basename", "split", "role", "fold", "plane_code", "class_code", "processed_z_path",
                                     "is_excluded", "plane_label_noisy"])
@@ -145,7 +211,7 @@ def record(cfg: dict, out) -> None:
     used = {t["basename"] for p in metrics["planes"].values() for t in p["tiles"]}
     rc = cfg["review"]
     per_class = 12                                  # A19 / P5.3: 12 per tumor class and 36 no-tumor per plane
-    supplementary, artifacts = {}, list(old["artifacts"])
+    supplementary = {}
     for plane, groups in sample_supplementary(meta, used, per_class, cfg["seed"]).items():
         supplementary[plane] = {}
         for group, rows in groups.items():
@@ -162,8 +228,6 @@ def record(cfg: dict, out) -> None:
         f"same pool as the primary sample minus every basename already in it; coronal and sagittal; {per_class} per tumor class "
         f"and {3 * per_class} no-tumor per plane, drawn without replacement from the name-sorted pool, seed {cfg['seed']}; "
         "dev-only assert passed")
-    write_metrics_json(out, run_id="P5-LOC-002", phase=5, task="LOC", cfg=cfg, metrics=metrics, artifacts=artifacts, split="dev")
-    print("wrote", out.name, "and", sum(len(g) for g in supplementary.values()), "supplementary grids")
 
 
 def main() -> None:

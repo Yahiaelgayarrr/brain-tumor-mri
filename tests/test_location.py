@@ -208,3 +208,28 @@ def test_supplementary_sample_is_dev_only_and_disjoint_from_the_primary_one():
         for rows in groups.values():
             assert not set(rows["basename"]) & used
             assert_dev_only(rows, internal_test=set())
+
+
+def test_supplementary_verdict_and_orientation_summary():
+    import pytest
+
+    from btmri.location.review import apply_supplementary_verdict, orientation_summary
+
+    primary = {"coronal": {"tiles": [{"tile": i, "class_code": "gl" if i <= 3 else "no", "basename": f"p{i}.jpg"} for i in range(1, 6)],
+                           "inconsistent_tiles": [4, 5]}}
+    grid = lambda n: {"n_tiles": n, "tiles": [{"tile": i, "basename": f"s{i}.jpg"} for i in range(1, n + 1)]}
+    metrics = {"planes": primary, "supplementary": {"coronal": {"tumor": grid(7), "notumor": grid(4)}}}
+    verdict = {"reviewer": "r", "date": "d", "planes": {"coronal": {
+        "tumor": {"verdict": "s2 blurred", "n_inconsistent": 0, "inconsistent_tiles": [], "n_unjudgeable": 1, "unjudgeable_tiles": [2]},
+        "notumor": {"verdict": "x", "n_inconsistent": 3, "inconsistent_tiles": [1, 2, 3]}}}}
+    out = apply_supplementary_verdict(metrics, verdict)
+    s = orientation_summary(out)["planes"]["coronal"]
+    assert (s["tumor"]["k"], s["tumor"]["n"], s["tumor"]["n_unjudgeable"]) == (0, 10, 1)
+    assert s["tumor"]["wilson95_lo"] == pytest.approx(0.0, abs=1e-12)
+    assert s["tumor"]["wilson95_hi"] == pytest.approx(0.27753, abs=1e-4)        # 0/10: z^2 / (n + z^2)
+    assert s["tumor"]["if_unjudgeable_counted_inconsistent"]["k"] == 1
+    assert (s["notumor"]["k"], s["notumor"]["n"]) == (5, 6)
+    assert "n_inconsistent" not in metrics["supplementary"]["coronal"]["tumor"]  # input not mutated
+    verdict["planes"]["coronal"]["notumor"]["n_inconsistent"] = 2
+    with pytest.raises(ValueError):
+        apply_supplementary_verdict(metrics, verdict)

@@ -1,0 +1,21 @@
+# P5 explainability (D-016) and the A19 rotation counterfactual. Nothing here is tuned on any data.
+seed: 42
+model_run: P3-CLS-006        # frozen: eval mode, no training, no change to T or the A15 rule
+fold: 0
+paths:
+  manifest_csv: data/processed/manifest.csv
+  metadata_parquet: data/processed/metadata.parquet
+identity_tolerance: 1.0e-4   # max |recomputed - saved| calibrated probability; above it: stop and ask
+bootstrap:
+  n_resamples: 1000
+  seed: 42
+  cluster_col: split_group
+gradcam:                     # D-016 / Phase 5 brief: layer4 primary, layer3 secondary (not yet run, see PHASE_5_LOG P5.4)
+  layers:
+    layer4: {role: primary, map_size: 8}
+    layer3: {role: secondary, map_size: 16}
+rotation_cf:                 # D-015 amendment A19 item 4; fold-0 val only, label-free
+  run_id: P5-XAI-001
+  transforms: [identity, hflip, rot90cw, rot90ccw, rot180, vflip]   # identity = check, hflip = control (seen in training)
+  expected_n: {tumor: 624, no_tumor: 160}
+  uniform_share: 0.3333333333333333   # share of lost true-class probability that no-tumor gets if it spreads evenly over 3 classes
