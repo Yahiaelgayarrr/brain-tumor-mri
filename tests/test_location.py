@@ -189,3 +189,22 @@ def test_brain_mask_fills_the_hole_and_drops_the_speck():
 def test_selftest_cases_all_pass():
     assert all(run_case(c, CFG)["pass"] for c in build_cases())
     assert all(r["pass"] for r in run_other_checks(CFG))
+
+
+def test_supplementary_sample_is_dev_only_and_disjoint_from_the_primary_one():
+    import pandas as pd
+
+    from btmri.location.review import assert_dev_only, sample_supplementary
+
+    meta = pd.DataFrame([{"basename": f"{p}_{c}_{i:03d}", "split": "train", "role": "dev", "plane_code": p, "class_code": c,
+                          "is_excluded": False, "plane_label_noisy": False}
+                         for p in ("ax", "co", "sa") for c in ("gl", "me", "pi", "no") for i in range(60)])
+    used = set(meta["basename"].iloc[::3])
+    sample = sample_supplementary(meta, used, per_class=12, seed=42)
+    assert list(sample) == ["coronal", "sagittal"]
+    for groups in sample.values():
+        assert groups["tumor"]["class_code"].value_counts().to_dict() == {"gl": 12, "me": 12, "pi": 12}
+        assert groups["notumor"]["class_code"].tolist() == ["no"] * 36
+        for rows in groups.values():
+            assert not set(rows["basename"]) & used
+            assert_dev_only(rows, internal_test=set())

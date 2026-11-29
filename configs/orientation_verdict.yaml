@@ -1,0 +1,19 @@
+# P5.3: Sub-Director orientation verdict, recorded verbatim into p5_orientation_review.json by
+# `python -m btmri.location.review --record`. Human judgement, not a computed result.
+reviewer: "Phase 5 Sub-Director, visual review of the uploaded grid"
+date: "2026-11-30"
+escalation: "Director escalation 2026-11-30 ~00:45 (coronal/sagittal > 10%, all no-tumor); decision pending"
+planes:
+  axial:
+    verdict: "consistent: top = anterior in 36/36 tiles (orbits/nose or frontal horns at top, occipital/cerebellum at bottom); tiles 4, 5, 34 are high slices judged from skull shape and falx (lower confidence). Left/right not verifiable from pixels (A18)."
+    n_inconsistent: 0
+    inconsistent_tiles: []
+  coronal:
+    verdict: "inconsistent: 7/36 (19.4%) — tiles 30–36, all no-tumor, show face/neck structures at the image top and the vertex at the bottom; tumor tiles 0/27; no-tumor tiles 7/9. Above the 10% rule → escalated to the Director."
+    n_inconsistent: 7
+    inconsistent_tiles: [30, 31, 32, 33, 34, 35, 36]
+  sagittal:
+    verdict: "superior/inferior inconsistent: 8/36 (22.2%) — tiles 28–35, all no-tumor, rotated about 90°; tumor tiles 0/27; tile 36 upright. Anterior/posterior: face direction mixed among the 28 upright tiles (approximately 11 left, 17 right) → sagittal_anterior_side stays null (image-relative wording). Above the 10% rule → escalated to the Director."
+    n_inconsistent: 8
+    inconsistent_tiles: [28, 29, 30, 31, 32, 33, 34, 35]
+    sagittal_ap: "not consistent → not reported"
