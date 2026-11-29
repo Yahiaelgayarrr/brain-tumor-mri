@@ -183,7 +183,7 @@ def _write_preflight(tmp_path, cfg, passed):
     (tmp_path / f"{cfg['gradcam']['run_id']}.json").write_text(json.dumps({"metrics": metrics}))
 
 
-def test_internal_test_needs_final_and_a_passed_preflight_before_anything_is_read(tmp_path):
+def test_internal_test_needs_final_decision_and_preflight_before_anything_is_read(tmp_path):
     cfg, env, log, loaded = _fake_run(tmp_path)
     before = log.read_text()
     with pytest.raises(gate.GateError, match="--final"):
@@ -195,19 +195,37 @@ def test_internal_test_needs_final_and_a_passed_preflight_before_anything_is_rea
     with pytest.raises(gate.GateError, match="no validation pre-flight"):
         xai_run.run_split(cfg, "internal_test", final=True, env=env)
     _write_preflight(tmp_path, cfg, passed=False)
-    with pytest.raises(gate.GateError, match="did not pass"):
-        xai_run.run_split(cfg, "internal_test", final=True, env=env)
+    for broken in (None, {"primary": "fp32", "secondary": "bf16", "text": "x", "recorded_at": "x"},
+                   {"primary": "bf16", "secondary": "fp32", "text": " ", "recorded_at": "x"}):
+        with pytest.raises(gate.GateError, match="precision decision"):
+            xai_run.run_split({**cfg, "gradcam": {**cfg["gradcam"], "precision_decision": broken}}, "internal_test", final=True,
+                              env=env)
+    for key, value in (("checkpoint_sha256", "other"), ("library_version", "0.0")):
+        path = tmp_path / f"{cfg['gradcam']['run_id']}.json"
+        _write_preflight(tmp_path, cfg, passed=False)
+        record = json.loads(path.read_text())
+        record["metrics"][key] = value
+        path.write_text(json.dumps(record))
+        with pytest.raises(gate.GateError, match="differs from the validation"):
+            xai_run.run_split(cfg, "internal_test", final=True, env=env)
     assert log.read_text() == before and not loaded
 
 
-def test_internal_test_run_is_logged_once_and_saves_fp32_maps(tmp_path):
+def test_internal_test_run_is_logged_once_and_saves_both_precisions(tmp_path):
     cfg, env, log, loaded = _fake_run(tmp_path)
-    _write_preflight(tmp_path, cfg, passed=True)
-    xai_run.run_split(cfg, "internal_test", final=True, env=env)
+    _write_preflight(tmp_path, cfg, passed=False)        # the rule failed on val; the recorded decision opens the run
+    with torch.backends.mkldnn.flags(enabled=False):     # oneDNN has no bf16 backward on this CPU
+        m = xai_run.run_split(cfg, "internal_test", final=True, env=env)
+    assert m["primary_precision"] == "bf16" and m["bf16_vs_saved_decision"]["n_differ"] == len(
+        m["bf16_vs_saved_decision"]["images"])
+    assert m["scoring_allowed"] == (m["bf16_vs_saved_decision"]["n_differ"] == 0)
+    assert set(m["library_equality"]["per_variant"]) == {"fp32_layer4", "fp32_layer3", "bf16_layer4", "bf16_layer3"}
+    assert set(m["n_all_zero"]) == set(m["library_equality"]["per_variant"])
     assert gate.logged_pairs(log)[-1] == ("M · gradcam", "internal_test") and "INCOMPLETE" not in log.read_text()
     z = np.load(tmp_path / "P5-XAI-003_internal_test_cam.npz")
     assert z["layer4_low"].shape == (3, 8, 8) and z["layer3_low"].shape == (3, 16, 16) and z["layer4_low"].dtype == np.float32
-    assert list(z["class_target"]) == ["gl", "no", "me"] and "layer4_low_bf16" not in z.files
+    assert z["layer4_low_bf16"].shape == (3, 8, 8) and z["layer3_low_bf16"].shape == (3, 16, 16)
+    assert list(z["class_target"]) == ["gl", "no", "me"]
     with pytest.raises(gate.GateError, match="already evaluated"):
         xai_run.run_split(cfg, "internal_test", final=True, env=env)
     assert loaded == ["internal_test"]

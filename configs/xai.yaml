@@ -12,7 +12,7 @@ bootstrap:
   cluster_col: split_group
 gradcam:                     # D-016 / Phase 5 brief step 5; P5.4 answers A1-A3. Nothing is tuned on any data.
   run_id: P5-XAI-002                   # fold-0 val pre-flight
-  internal_test_run_id: P5-XAI-003     # the one test run (--final), only after the pre-flight rule passed
+  internal_test_run_id: P5-XAI-003     # the one test run (--final), only with the precision decision below recorded
   batch_size: 16                       # A3
   layers:
     layer4: {role: primary, map_size: 8}
@@ -26,6 +26,16 @@ gradcam:                     # D-016 / Phase 5 brief step 5; P5.4 answers A1-A3.
     tolerance_px: 15
     min_share_within: 0.95
   figure: {tumor_per_class: 4, notumor: 4, alpha: 0.4, cmap: viridis, dpi: 150}
+  precision_decision:                  # Sub-Director decision after the A2 rule failed; the test run is refused without it
+    recorded_at: "2026-11-30 ~01:45, before any test scoring"
+    by: Sub-Director
+    primary: bf16                      # forward and backward under P3's autocast
+    secondary: fp32
+    text: >-
+      The A2 fp32/bf16 equivalence rule failed on val (layer4 median Spearman 0.9727 ≥ 0.90; argmax within 15 px 0.8635 < 0.95).
+      Primary maps = bf16 under P3's autocast, because they reproduce the evaluated model's decisions (val: 0/784 differ; fp32:
+      4/784). fp32 maps are saved and scored as a labelled secondary row. No pointing-game or energy score had been computed under
+      either precision when this was decided.
 rotation_cf:                 # D-015 amendment A19 item 4; fold-0 val only, label-free
   run_id: P5-XAI-001
   transforms: [identity, hflip, rot90cw, rot90ccw, rot180, vflip]   # identity = check, hflip = control (seen in training)

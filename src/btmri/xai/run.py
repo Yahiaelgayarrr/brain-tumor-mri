@@ -1,11 +1,13 @@
 """Grad-CAM maps of P3-CLS-006 for one split (D-016; CLAUDE.md L1, L5).
 
 ``python -m btmri.xai.run --config configs/xai.yaml --split val``            pre-flight: maps, precision check, hand-check, figure
-``python -m btmri.xai.run --config configs/xai.yaml --split internal_test --final``   the one logged test run: fp32 maps only
+``python -m btmri.xai.run --config configs/xai.yaml --split internal_test --final``   the one logged test run: bf16 + fp32 maps
 
 The explained class is the A15 decision read from the SAVED P3 predictions, so the maps explain what the evaluated (mixed-precision)
-model decided. Gradients are computed in float32 (primary); the validation run measures how much that differs from P3's bf16 maps and
-applies the pre-registered rule. The test run is refused unless that rule passed, and goes through the same test-set gate as ``btmri.eval``.
+model decided. Both runs compute the maps in float32 and under P3's bf16 autocast. The validation run measured how much the two
+differ and applied the pre-registered rule, which FAILED; the Sub-Director then decided (recorded in ``configs/xai.yaml`` before any
+test scoring) that bf16 is primary and fp32 a labelled secondary row. The test run is refused without that record, or if the weights
+or library differ from the validation run, and goes through the same test-set gate as ``btmri.eval``.
 """
 from __future__ import annotations
 
@@ -35,7 +37,8 @@ SPLITS = ("val", "internal_test")
 GATE_SUFFIX = " · gradcam"          # its own key in the test-set log: the P3 classification evaluation keeps its row
 NPZ_LIMIT_BYTES = 10 * 1024 * 1024
 PRECISION_NOTE = ("maps *_low: float32 forward and backward; *_low_bf16: forward and backward under P3's autocast, captured "
-                  "activations and gradients cast to float32. Pre-ReLU. class_target and p_tumor come from the saved P3 predictions.")
+                  "activations and gradients cast to float32. Pre-ReLU. class_target and p_tumor come from the saved P3 predictions. "
+                  "Which precision is primary: see the run's metrics JSON (internal_test: bf16).")
 
 
 @dataclass
@@ -164,13 +167,20 @@ def save_npz(path: Path, maps: dict, clf: model_io.Classifier, rows: pd.DataFram
     return size
 
 
+def require_decision(cfg: dict) -> dict:
+    """The precision rule failed on validation, so the test run needs the written decision on which maps are primary."""
+    decision = cfg["gradcam"].get("precision_decision") or {}
+    if (decision.get("primary"), decision.get("secondary")) != ("bf16", "fp32") or not str(decision.get("text", "")).strip() \
+            or not str(decision.get("recorded_at", "")).strip():
+        raise gate.GateError("no recorded precision decision (primary bf16, secondary fp32) in the config: stop and ask")
+    return decision
+
+
 def require_preflight(path: Path, checkpoint_sha: str) -> None:
-    """The test run follows the validation rule: it must exist, have passed, and be about the same weights and library."""
+    """The test run follows a validation run: it must exist and be about the same weights and library."""
     if not path.is_file():
         raise gate.GateError(f"no validation pre-flight at {path}: run --split val first")
     m = json.loads(path.read_text())["metrics"]
-    if not m["equivalence"]["rule"]["passed"]:
-        raise gate.GateError("the pre-registered precision rule did not pass on validation: stop and ask")
     if m["checkpoint_sha256"] != checkpoint_sha or m["library_version"] != version("grad-cam"):
         raise gate.GateError("checkpoint or grad-cam version differs from the validation pre-flight")
 
@@ -222,20 +232,25 @@ def _run(cfg: dict, split: str, env: Env, clf: model_io.Classifier, npz: Path, o
         n, expected = len(data.dataset.basenames), int(gc["expected_n"][split])
         if n != expected:
             raise RuntimeError(f"{split}: {n} images, expected {expected}: stop and ask")
-        print(f"{split}: {n} images, ETA about {n / 784 * (60 if is_val else 30):.0f} s", flush=True)
-        maps = collect(cfg, clf, data, bf16=is_val)
+        print(f"{split}: {n} images, ETA about {n / 784 * 30:.0f} s", flush=True)
+        maps = collect(cfg, clf, data, bf16=True)
         equality = library_equality(maps, float(gc["library_equality_tolerance"]))
         zero = {f"{p}_{name}": [maps["names"][i] for i in np.flatnonzero(gradcam.is_all_zero(v))] for (p, name), v in maps["low"].items()}
         metrics = {"model_run_id": clf.run_id, "checkpoint_sha256": clf.checkpoint_sha256, "library": "pytorch-grad-cam (grad-cam)",
                    "library_version": version("grad-cam"), "split": split, "n": n, "temperature": clf.temperature,
                    "threshold": clf.threshold, "target": "A15 decision from the saved P3 predictions",
+                   "target_file": f"{clf.run_id}_{split}{'_a15' if is_val else ''}.parquet",
                    "layers": {name: {**spec, "module": f"model.{name}[-1]", "shape_asserted": True} for name, spec in gc["layers"].items()},
-                   "upsampling": "scale_cam_image(scale_cam_image(np.maximum(low, 0), (256, 256)))", "primary_precision": "float32",
+                   "upsampling": "scale_cam_image(scale_cam_image(np.maximum(low, 0), (256, 256)))", "primary_precision": "float32" if is_val else "bf16",
                    "n_all_zero": {k: len(v) for k, v in zero.items()}, "all_zero_images": zero, "library_equality": equality,
                    "fp32_vs_saved_decision": decision_check(maps, ("fp32", "layer4"), clf, data.rows), "runtime": maps["runtime"]}
+        metrics["bf16_dtype"] = str(amp_dtype()).replace("torch.", "")
+        metrics["bf16_vs_saved_decision"] = decision_check(maps, ("bf16", "layer4"), clf, data.rows)
+        if not is_val:
+            metrics["secondary_precision"] = "float32"
+            metrics["precision_decision"] = require_decision(cfg)
+            metrics["scoring_allowed"] = metrics["bf16_vs_saved_decision"]["n_differ"] == 0
         if is_val:
-            metrics["bf16_dtype"] = str(amp_dtype()).replace("torch.", "")
-            metrics["bf16_vs_saved_decision"] = decision_check(maps, ("bf16", "layer4"), clf, data.rows)
             metrics["fp32_vs_saved_decision"]["expected_n_differ"] = int(gc["expected_fp32_differ_val"])
         metrics["npz_bytes"] = save_npz(npz, maps, clf, data.rows)
         extra = []
@@ -269,6 +284,7 @@ def run_split(cfg: dict, split: str, final: bool = False, env: Env | None = None
     if split == "val":
         return _run(cfg, split, env, clf, npz, out, run_id)
 
+    require_decision(cfg)
     require_preflight(env.metrics_dir / f"{gc['run_id']}.json", clf.checkpoint_sha256)
     key = clf.run_id + GATE_SUFFIX
     ticket = gate.claim(env.experiments_md, key, split, [npz, out])    # claimed before any test row is read
@@ -282,7 +298,7 @@ def run_split(cfg: dict, split: str, final: bool = False, env: Env | None = None
     git_hash, dirty = git_state()
     gate.replace_row(env.experiments_md, ticket, gate.make_row(
         gate.now(), key, f"{clf.cfg['model']['name']} (tumor4), frozen", gate.SPLIT_LABELS[split],
-        f"final XAI run {run_id} (--final): fp32 Grad-CAM maps saved; n={metrics['n']}; git {git_hash}{'+dirty' if dirty else ''}",
+        f"final XAI run {run_id} (--final): bf16 (primary) and fp32 (secondary) Grad-CAM maps saved; n={metrics['n']}; git {git_hash}{'+dirty' if dirty else ''}",
         f"`{runner._rel(out)}`", "first Grad-CAM pass (gate)"))
     return metrics
 
@@ -299,8 +315,11 @@ def main(argv: list[str] | None = None) -> None:
     print("all-zero maps", m["n_all_zero"])
     print("fp32 vs saved decision differs:", m["fp32_vs_saved_decision"]["n_differ"])
     print("runtime", m["runtime"], "| npz bytes", m["npz_bytes"])
+    print("bf16 vs saved decision differs:", m["bf16_vs_saved_decision"]["n_differ"])
+    if args.split != "val" and not m["scoring_allowed"]:
+        print("STOP: bf16 decisions differ from the saved ones. Do not score; ask first.")
+        raise SystemExit(3)
     if args.split == "val":
-        print("bf16 vs saved decision differs:", m["bf16_vs_saved_decision"]["n_differ"])
         for name, s in m["equivalence"]["layers"].items():
             print(name, s)
         print("rule", m["equivalence"]["rule"])
