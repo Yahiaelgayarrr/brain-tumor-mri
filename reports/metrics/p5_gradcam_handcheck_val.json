@@ -1,0 +1,298 @@
+{
+  "run_id": "P5-XAI-002",
+  "phase": 5,
+  "task": "XAI",
+  "timestamp": "2026-11-30T01:31:07+02:00",
+  "git_hash": "37a42fd",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "model_run": "P3-CLS-006",
+    "fold": 0,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet"
+    },
+    "identity_tolerance": 0.0001,
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group"
+    },
+    "gradcam": {
+      "run_id": "P5-XAI-002",
+      "internal_test_run_id": "P5-XAI-003",
+      "batch_size": 16,
+      "layers": {
+        "layer4": {
+          "role": "primary",
+          "map_size": 8
+        },
+        "layer3": {
+          "role": "secondary",
+          "map_size": 16
+        }
+      },
+      "expected_n": {
+        "val": 784,
+        "internal_test": 979
+      },
+      "library_equality_tolerance": 1e-05,
+      "expected_fp32_differ_val": 4,
+      "equivalence": {
+        "layer": "layer4",
+        "min_median_spearman": 0.9,
+        "tolerance_px": 15,
+        "min_share_within": 0.95
+      },
+      "figure": {
+        "tumor_per_class": 4,
+        "notumor": 4,
+        "alpha": 0.4,
+        "cmap": "viridis",
+        "dpi": 150
+      }
+    },
+    "rotation_cf": {
+      "run_id": "P5-XAI-001",
+      "transforms": [
+        "identity",
+        "hflip",
+        "rot90cw",
+        "rot90ccw",
+        "rot180",
+        "vflip"
+      ],
+      "expected_n": {
+        "tumor": 624,
+        "no_tumor": 160
+      },
+      "uniform_share": 0.3333333333333333
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "basename": "brisc2025_train_00001_gl_ax_t1.jpg",
+    "class_true": "gl",
+    "class_target": "gl",
+    "layer": "layer4",
+    "rows_are": "y (top to bottom), columns are x (left to right)",
+    "low_pre_relu_4dp": [
+      [
+        0.0005,
+        0.0042,
+        -0.0002,
+        0.0022,
+        0.0035,
+        0.0014,
+        -0.0008,
+        0.001
+      ],
+      [
+        0.0036,
+        -0.0007,
+        0.0218,
+        0.0689,
+        0.1129,
+        0.0681,
+        0.0046,
+        -0.0004
+      ],
+      [
+        0.0017,
+        -0.0002,
+        0.0368,
+        0.1021,
+        0.1657,
+        0.132,
+        0.0136,
+        -0.0026
+      ],
+      [
+        0.0003,
+        0.0026,
+        0.0278,
+        0.0632,
+        0.1262,
+        0.121,
+        0.0367,
+        0.0007
+      ],
+      [
+        0.0001,
+        0.0008,
+        0.0281,
+        0.0623,
+        0.1214,
+        0.1904,
+        0.1075,
+        0.0066
+      ],
+      [
+        0.0006,
+        0.0045,
+        0.0341,
+        0.0422,
+        0.0762,
+        0.1236,
+        0.0425,
+        0.0007
+      ],
+      [
+        0.0006,
+        0.0006,
+        0.0013,
+        0.0105,
+        0.0221,
+        0.0233,
+        0.0172,
+        -0.0003
+      ],
+      [
+        0.0016,
+        0.0004,
+        0.0016,
+        0.0037,
+        0.0093,
+        0.0044,
+        0.0015,
+        -0.0005
+      ]
+    ],
+    "low_after_relu_4dp": [
+      [
+        0.0005,
+        0.0042,
+        0.0,
+        0.0022,
+        0.0035,
+        0.0014,
+        0.0,
+        0.001
+      ],
+      [
+        0.0036,
+        0.0,
+        0.0218,
+        0.0689,
+        0.1129,
+        0.0681,
+        0.0046,
+        0.0
+      ],
+      [
+        0.0017,
+        0.0,
+        0.0368,
+        0.1021,
+        0.1657,
+        0.132,
+        0.0136,
+        0.0
+      ],
+      [
+        0.0003,
+        0.0026,
+        0.0278,
+        0.0632,
+        0.1262,
+        0.121,
+        0.0367,
+        0.0007
+      ],
+      [
+        0.0001,
+        0.0008,
+        0.0281,
+        0.0623,
+        0.1214,
+        0.1904,
+        0.1075,
+        0.0066
+      ],
+      [
+        0.0006,
+        0.0045,
+        0.0341,
+        0.0422,
+        0.0762,
+        0.1236,
+        0.0425,
+        0.0007
+      ],
+      [
+        0.0006,
+        0.0006,
+        0.0013,
+        0.0105,
+        0.0221,
+        0.0233,
+        0.0172,
+        0.0
+      ],
+      [
+        0.0016,
+        0.0004,
+        0.0016,
+        0.0037,
+        0.0093,
+        0.0044,
+        0.0015,
+        0.0
+      ]
+    ],
+    "after_relu_min": 0.0,
+    "after_relu_max": 0.19044318795204163,
+    "points": [
+      {
+        "x": 0,
+        "y": 0,
+        "up": 0.0027935663238167763,
+        "plain_numpy": 0.002793566622288368,
+        "difference": -2.9847159162613157e-10
+      },
+      {
+        "x": 16,
+        "y": 16,
+        "up": 0.0033502227161079645,
+        "plain_numpy": 0.0033502232411942064,
+        "difference": -5.250862418482161e-10
+      },
+      {
+        "x": 128,
+        "y": 128,
+        "up": 0.5001773238182068,
+        "plain_numpy": 0.5001773990938702,
+        "difference": -7.52756633692897e-08
+      },
+      {
+        "x": 240,
+        "y": 240,
+        "up": 0.0,
+        "plain_numpy": 0.0,
+        "difference": 0.0
+      }
+    ],
+    "up_argmax_xy": [
+      175,
+      144
+    ],
+    "plain_numpy_argmax_xy": [
+      175,
+      144
+    ],
+    "max_abs_difference_whole_map": 1.898322278259812e-07
+  },
+  "artifacts": [
+    "reports/metrics/p5_gradcam_handcheck_val.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "cb1d2a156398805d64cb980a77bac14c474cc3b824a1a3b576772a9106a4e8dd"
+}

@@ -236,3 +236,68 @@ The identity check uses the P3 evaluation's mixed-precision inference. Full prec
 2. **Precision.** Grad-CAM in fp32 explains a forward pass that differs from the evaluated mixed-precision one on a few decisions (identity-check table). Proposed: keep the target from the saved decision as specified, and report the count of images where the fp32 pass disagrees.
 
 **Not changed.** `06_RUBRIC_MAP.md` (the Grad-CAM row stays Planned). T and the A15 rule unchanged. No training.
+
+## 2026-11-30 — P5.4 (completion): Grad-CAM module and val pre-flight; pre-registered precision rule FAILED
+
+**Status: steps 3–6 done. Precision rule FAILED on layer4 → "STOP and ask". No `--split internal_test`, no test-set log row, no internal-test or official image or prediction file opened.**
+
+**Concepts.** *Grad-CAM* weights a layer's feature maps by how strongly each pushes the chosen class score and adds them: a coarse "where did the evidence come from" map. *bf16* and *fp32* are 16-bit and 32-bit number formats; the evaluation ran in bf16, which rounds more. *Spearman correlation* compares the rank order of two maps (1 = same order).
+
+**Answers applied.**
+- A1: `up = scale_cam_image(scale_cam_image(np.maximum(low, 0), (256, 256)))` (reason in the `btmri.xai.gradcam.upsample` docstring).
+- A2: fp32 maps primary; target = A15 decision from the saved P3 predictions; bf16 maps computed for the pre-registered check.
+- A3: batch size 16.
+
+**Library equality.** Max |difference| 0.0e+00 over 784 images, both layers, both precisions (tolerance 1e-05; `reports/metrics/P5-XAI-002.json` → metrics.library_equality). Layer shapes 8×8 (layer4) and 16×16 (layer3) are asserted on every batch.
+
+**Pre-registered equivalence rule (fp32 vs bf16, all 784 val images).** Condition: median Spearman ≥ 0.90 AND argmax within 15 px on ≥ 0.95 of images, for layer4. Result: median 0.9727 (met), share 0.8635 (**not met**) → **STOP and ask**.
+
+| layer | median Spearman | argmax within 15 px | Spearman undefined | all-zero maps fp32 / bf16 | JSON |
+|---|---|---|---|---|---|
+| layer4 | 0.9727 | 677/784 = 0.8635 | 0 | 0 / 0 | `reports/metrics/P5-XAI-002.json` → metrics.equivalence.layers.layer4 |
+| layer3 | 0.7647 | 364/784 = 0.4643 | 11 | 5 / 9 | `reports/metrics/P5-XAI-002.json` → metrics.equivalence.layers.layer3 |
+
+**Where the layer4 argmax points differ** (descriptive, added after the outcome was seen, no ground truth, rule unchanged):
+- share at distance 0: 0.7589; within 32 px (one cell of the 8×8 map): 0.9643; within 64 px: 0.9923 (`reports/metrics/P5-XAI-002.json` → metrics.equivalence.descriptive_after_outcome.layers.layer4.share_within_px);
+- 107 images farther than 15 px; at the bf16 maximum their fp32 map has median value 0.952 (10th percentile 0.867) on a 0–1 scale, i.e. mostly two nearly equal cells swapping places (`reports/metrics/P5-XAI-002.json` → metrics.equivalence.descriptive_after_outcome.layers.layer4.a_value_at_b_argmax);
+- tumor images alone also miss the bar: 0.8590 (n = 624; `reports/metrics/P5-XAI-002.json` → metrics.equivalence.descriptive_after_outcome.layers.layer4.per_group.tumor).
+
+**Decisions: fp32 pass vs saved (evaluated) A15 decision:** 4 differ (expected 4); max |ΔP(tumor)| 0.1490 (`reports/metrics/P5-XAI-002.json` → metrics.fp32_vs_saved_decision). The bf16 gradient pass: 0 differ, max |ΔP(tumor)| 0.0057 (`reports/metrics/P5-XAI-002.json` → metrics.bf16_vs_saved_decision).
+
+| image | true | saved decision | fp32 decision | P(tumor) saved | P(tumor) fp32 | JSON |
+|---|---|---|---|---|---|---|
+| brisc2025_train_00433_gl_co_t1.jpg | gl | gl | me | 0.9918 | 0.9946 | `reports/metrics/P5-XAI-002.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_01968_me_co_t1.jpg | me | gl | me | 0.9956 | 0.9962 | `reports/metrics/P5-XAI-002.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_02779_no_ax_t1.jpg | no | no | gl | 0.4560 | 0.6049 | `reports/metrics/P5-XAI-002.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_03499_no_sa_t1.jpg | no | no | pi | 0.4688 | 0.5731 | `reports/metrics/P5-XAI-002.json` → metrics.fp32_vs_saved_decision.images |
+
+**Cost.** Loop 21.7 s (both precisions, both layers); peak GPU memory allocated 2149 MiB; ETA for 979 internal-test images 15.6 s plus model loading (`reports/metrics/P5-XAI-002.json` → metrics.runtime, `reports/metrics/P5-XAI-002.json` → metrics.eta_internal_test). Maps file 1.88 MB (`reports/metrics/P5-XAI-002.json` → metrics.npz_bytes).
+
+**Hand-check** (`reports/metrics/p5_gradcam_handcheck_val.json`): `brisc2025_train_00001_gl_ax_t1.jpg`, layer4, target gl; after ReLU min 0.0000, max 0.1904; up-map argmax (175, 144), plain numpy (175, 144); points (x,y), library way vs plain numpy: (0,0) 0.002794 vs 0.002794 (diff -3.0e-10), (16,16) 0.003350 vs 0.003350 (diff -5.3e-10), (128,128) 0.500177 vs 0.500177 (diff -7.5e-08), (240,240) 0.000000 vs 0.000000 (diff 0.0e+00); largest difference over the whole map 1.9e-07.
+
+**Figure.** `reports/figures/p5_gradcam_val_preflight.png`: pre-flight overlays for 12 val tumor (4 per class) and 4 val no-tumor images, layer4 block and layer3 block, with expert tumor mask and head mask outlines (fold-0 val; illustration, not a score).
+
+**Builder observations (visual, not measured).**
+- The head-mask outline often sits a few pixels outside the visible head: the mask is the non-zero area, which includes P2's 10 px zeroing margin. This matters for the planned "brain edge ring" on no-tumor images.
+- Several layer3 maps put weight on the image border or the zeroed background.
+
+**Files.** `src/btmri/xai/{gradcam,run,val_report}.py`, `configs/xai.yaml`, `tests/test_xai.py`, `Makefile` (`make xai`, val only), `reports/metrics/{P5-XAI-002,p5_gradcam_handcheck_val}.json`, `reports/predictions/P5-XAI-002_val_cam.npz`, the figure. Code committed before the JSON files (`git_hash` 37a42fd, `git_dirty: false`).
+
+**Commands.** `make xai` (= `python -m btmri.xai.run --config configs/xai.yaml --split val`), `pytest -q`.
+
+**Decisions used.** D-016, D-011 (A15), D-015 (A19), D-018; CLAUDE.md L1, L5, L9.
+
+**Local choices.**
+- Test-set gate key `P3-CLS-006 · gradcam` (separate from the classification evaluation's row); test run ID `P5-XAI-003`; the CLI also refuses the test run unless this pre-flight passed with the same checkpoint and library version. As it stands, the test run is therefore refused.
+- Undefined Spearman (a constant map) is counted and left out of the median; argmax: two all-zero maps count as agreeing, exactly one as not. No layer4 map was all zero, so neither choice affects the rule.
+- "Within 15 px" = Euclidean distance ≤ 15 between the first maxima in row-major order.
+- One forward and backward pass per layer and precision. The library calls `backward` inside its own forward, so the bf16 backward also runs under autocast.
+- The float32 cast uses the library's `reshape_transform` hook; a subclass keeps the pre-ReLU map. The installed library is not modified. Its `with` block is not used because it swallows `IndexError`.
+- Figure: viridis, alpha 0.4, one row per true class.
+- Added the descriptive breakdown above after the first run, then re-ran: maps and rule numbers were identical to the first run (compared against a temporary copy, not committed).
+
+**Problems and fixes.** The bf16 unit test failed on CPU (oneDNN has no bf16 backward on this processor): oneDNN is switched off inside that one test. The figure legend overlapped the last row: moved below.
+
+**Open question (stop).** Which maps does the test run save and score, now that the rule did not pass? See the P5.4 QUESTION block.
+
+**Not changed.** `06_RUBRIC_MAP.md` (the Grad-CAM row stays Planned: no evaluation yet). T, the A15 rule, `configs/location.yaml`.

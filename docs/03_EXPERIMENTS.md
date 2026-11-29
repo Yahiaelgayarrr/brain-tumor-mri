@@ -270,6 +270,7 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 |---|---|---|---|---|---|---|---|---|
 | P5-LOC-003 | 2026-11-30 | P4-SEG-005 (+ P3-CLS-006, P3-PLN-002 secondary) | analysis, no inference: location from saved predicted vs ground-truth masks, internal-test tumor images, min_area 42 | — | — | — | `reports/metrics/p5_location_agreement.json` | internal-test (headline): side 0.9493 [0.9243, 0.9700], central/peripheral 0.9535 [0.9317, 0.9706], vertical 0.9561 [0.9364, 0.9716]; 5 missed; changes no choice |
 | P5-XAI-001 | 2026-11-30 | P3-CLS-006 | inference only: A19 orientation counterfactual, fold-0 val, T and A15 unchanged | tumor concentration index rot90cw 0.908 [0.844, 0.980], rot90ccw 0.858 [0.777, 0.952], rot180 0.691 [0.573, 0.890], vflip 0.698 [0.578, 0.903]; hflip control 0.004 [-0.567, 0.195] | — | — | `reports/metrics/p5_rotation_counterfactual_val.json` | probability lost by tumor images when turned goes mainly to no tumor (orientation-shortcut evidence); changes no choice |
+| P5-XAI-002 | 2026-11-30 | P3-CLS-006 | inference only (no training): Grad-CAM pre-flight, layer4 + layer3, fp32 primary, bf16 check, batch 16 | fp32 vs bf16 layer4: median Spearman 0.9727, argmax within 15 px 0.8635 (rule FAILED); library equality max diff 0.0e+00 (n=784) | — | — | `reports/metrics/P5-XAI-002.json` | rule needs ≥ 0.95 within 15 px: STOP and ask; internal-test not run |
 
 ## P7 — Reproduction run
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

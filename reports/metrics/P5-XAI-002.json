@@ -1,0 +1,395 @@
+{
+  "run_id": "P5-XAI-002",
+  "phase": 5,
+  "task": "XAI",
+  "timestamp": "2026-11-30T01:31:10+02:00",
+  "git_hash": "37a42fd",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "model_run": "P3-CLS-006",
+    "fold": 0,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet"
+    },
+    "identity_tolerance": 0.0001,
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group"
+    },
+    "gradcam": {
+      "run_id": "P5-XAI-002",
+      "internal_test_run_id": "P5-XAI-003",
+      "batch_size": 16,
+      "layers": {
+        "layer4": {
+          "role": "primary",
+          "map_size": 8
+        },
+        "layer3": {
+          "role": "secondary",
+          "map_size": 16
+        }
+      },
+      "expected_n": {
+        "val": 784,
+        "internal_test": 979
+      },
+      "library_equality_tolerance": 1e-05,
+      "expected_fp32_differ_val": 4,
+      "equivalence": {
+        "layer": "layer4",
+        "min_median_spearman": 0.9,
+        "tolerance_px": 15,
+        "min_share_within": 0.95
+      },
+      "figure": {
+        "tumor_per_class": 4,
+        "notumor": 4,
+        "alpha": 0.4,
+        "cmap": "viridis",
+        "dpi": 150
+      }
+    },
+    "rotation_cf": {
+      "run_id": "P5-XAI-001",
+      "transforms": [
+        "identity",
+        "hflip",
+        "rot90cw",
+        "rot90ccw",
+        "rot180",
+        "vflip"
+      ],
+      "expected_n": {
+        "tumor": 624,
+        "no_tumor": 160
+      },
+      "uniform_share": 0.3333333333333333
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "model_run_id": "P3-CLS-006",
+    "checkpoint_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+    "library": "pytorch-grad-cam (grad-cam)",
+    "library_version": "1.5.7",
+    "split": "val",
+    "n": 784,
+    "temperature": 0.7757658247287939,
+    "threshold": 0.5,
+    "target": "A15 decision from the saved P3 predictions",
+    "layers": {
+      "layer4": {
+        "role": "primary",
+        "map_size": 8,
+        "module": "model.layer4[-1]",
+        "shape_asserted": true
+      },
+      "layer3": {
+        "role": "secondary",
+        "map_size": 16,
+        "module": "model.layer3[-1]",
+        "shape_asserted": true
+      }
+    },
+    "upsampling": "scale_cam_image(scale_cam_image(np.maximum(low, 0), (256, 256)))",
+    "primary_precision": "float32",
+    "n_all_zero": {
+      "fp32_layer4": 0,
+      "fp32_layer3": 5,
+      "bf16_layer4": 0,
+      "bf16_layer3": 9
+    },
+    "all_zero_images": {
+      "fp32_layer4": [],
+      "fp32_layer3": [
+        "brisc2025_train_02273_me_sa_t1.jpg",
+        "brisc2025_train_02727_no_ax_t1.jpg",
+        "brisc2025_train_02754_no_ax_t1.jpg",
+        "brisc2025_train_03066_no_co_t1.jpg",
+        "brisc2025_train_03076_no_co_t1.jpg"
+      ],
+      "bf16_layer4": [],
+      "bf16_layer3": [
+        "brisc2025_train_00555_gl_co_t1.jpg",
+        "brisc2025_train_02540_no_ax_t1.jpg",
+        "brisc2025_train_02727_no_ax_t1.jpg",
+        "brisc2025_train_02920_no_co_t1.jpg",
+        "brisc2025_train_02981_no_co_t1.jpg",
+        "brisc2025_train_03066_no_co_t1.jpg",
+        "brisc2025_train_03071_no_co_t1.jpg",
+        "brisc2025_train_03076_no_co_t1.jpg",
+        "brisc2025_train_03126_no_co_t1.jpg"
+      ]
+    },
+    "library_equality": {
+      "tolerance": 1e-05,
+      "per_variant": {
+        "fp32_layer4": {
+          "max_abs_diff": 0.0,
+          "n_checked": 784,
+          "n_above_tolerance": 0
+        },
+        "fp32_layer3": {
+          "max_abs_diff": 0.0,
+          "n_checked": 784,
+          "n_above_tolerance": 0
+        },
+        "bf16_layer4": {
+          "max_abs_diff": 0.0,
+          "n_checked": 784,
+          "n_above_tolerance": 0
+        },
+        "bf16_layer3": {
+          "max_abs_diff": 0.0,
+          "n_checked": 784,
+          "n_above_tolerance": 0
+        }
+      },
+      "max_abs_diff": 0.0
+    },
+    "fp32_vs_saved_decision": {
+      "n_differ": 4,
+      "images": [
+        {
+          "basename": "brisc2025_train_00433_gl_co_t1.jpg",
+          "class_true": "gl",
+          "saved_decision": "gl",
+          "this_pass_decision": "me",
+          "p_tumor_saved": 0.9918104270456586,
+          "p_tumor_this_pass": 0.9945773919701261
+        },
+        {
+          "basename": "brisc2025_train_01968_me_co_t1.jpg",
+          "class_true": "me",
+          "saved_decision": "gl",
+          "this_pass_decision": "me",
+          "p_tumor_saved": 0.9956013089329357,
+          "p_tumor_this_pass": 0.9962142539813232
+        },
+        {
+          "basename": "brisc2025_train_02779_no_ax_t1.jpg",
+          "class_true": "no",
+          "saved_decision": "no",
+          "this_pass_decision": "gl",
+          "p_tumor_saved": 0.45597727935753884,
+          "p_tumor_this_pass": 0.6049460439882184
+        },
+        {
+          "basename": "brisc2025_train_03499_no_sa_t1.jpg",
+          "class_true": "no",
+          "saved_decision": "no",
+          "this_pass_decision": "pi",
+          "p_tumor_saved": 0.4688491918514124,
+          "p_tumor_this_pass": 0.5730568193735279
+        }
+      ],
+      "max_abs_dp_tumor_vs_saved": 0.14896876463067954,
+      "expected_n_differ": 4
+    },
+    "runtime": {
+      "total_seconds": 21.730588276999697,
+      "seconds_per_precision": {
+        "fp32": 12.207508500002405,
+        "bf16": 9.220100896000986
+      },
+      "batch_size": 16,
+      "peak_allocated_mib": 2149.41845703125,
+      "peak_reserved_mib": 2420.0
+    },
+    "bf16_dtype": "bfloat16",
+    "bf16_vs_saved_decision": {
+      "n_differ": 0,
+      "images": [],
+      "max_abs_dp_tumor_vs_saved": 0.005711271578018762
+    },
+    "npz_bytes": 1875244,
+    "eta_internal_test": {
+      "n": 979,
+      "seconds": 15.622151971935892,
+      "basis": "validation loop time without the bf16 passes, per image; excludes model loading"
+    },
+    "equivalence": {
+      "layers": {
+        "layer4": {
+          "n": 784,
+          "n_spearman_undefined": 0,
+          "median_spearman": 0.9727074982715971,
+          "q05_spearman": 0.9053995001532077,
+          "min_spearman": 0.8231046868678723,
+          "tolerance_px": 15.0,
+          "n_argmax_within": 677,
+          "share_argmax_within": 0.8635204081632653,
+          "n_all_zero_either": 0,
+          "n_all_zero_both": 0
+        },
+        "layer3": {
+          "n": 784,
+          "n_spearman_undefined": 11,
+          "median_spearman": 0.7647366918729952,
+          "q05_spearman": 0.40499260555331024,
+          "min_spearman": -0.015054229527713417,
+          "tolerance_px": 15.0,
+          "n_argmax_within": 364,
+          "share_argmax_within": 0.4642857142857143,
+          "n_all_zero_either": 11,
+          "n_all_zero_both": 3
+        }
+      },
+      "rule_layer": "layer4",
+      "rule": {
+        "min_median_spearman": 0.9,
+        "min_share_argmax_within": 0.95,
+        "median_spearman": 0.9727074982715971,
+        "share_argmax_within": 0.8635204081632653,
+        "passed": false,
+        "outcome": "STOP and ask"
+      },
+      "descriptive_after_outcome": {
+        "note": "added after the rule outcome was seen; no ground truth used; the rule above was applied to all images and is unchanged",
+        "layers": {
+          "layer4": {
+            "distance_px": {
+              "q50": 0.0,
+              "q75": 0.0,
+              "q90": 31.0,
+              "q95": 31.016124838541646,
+              "q99": 63.17658688671753
+            },
+            "share_within_px": {
+              "0": 0.7589285714285714,
+              "15": 0.8635204081632653,
+              "32": 0.9642857142857143,
+              "64": 0.9923469387755102
+            },
+            "per_group": {
+              "no_tumor": {
+                "n": 160,
+                "n_spearman_undefined": 0,
+                "median_spearman": 0.9849300874778326,
+                "q05_spearman": 0.9515929201943976,
+                "min_spearman": 0.8231046868678723,
+                "tolerance_px": 15.0,
+                "n_argmax_within": 141,
+                "share_argmax_within": 0.88125,
+                "n_all_zero_either": 0,
+                "n_all_zero_both": 0
+              },
+              "tumor": {
+                "n": 624,
+                "n_spearman_undefined": 0,
+                "median_spearman": 0.9673947118605202,
+                "q05_spearman": 0.9031735554813013,
+                "min_spearman": 0.8363040738814098,
+                "tolerance_px": 15.0,
+                "n_argmax_within": 536,
+                "share_argmax_within": 0.8589743589743589,
+                "n_all_zero_either": 0,
+                "n_all_zero_both": 0
+              }
+            },
+            "n_farther_than_tolerance": 107,
+            "a_value_at_b_argmax": {
+              "q10": 0.8674298524856567,
+              "q50": 0.9522260427474976,
+              "q90": 0.9950999021530151
+            }
+          },
+          "layer3": {
+            "distance_px": {
+              "q50": 16.0,
+              "q75": 80.65353451717567,
+              "q90": 152.0127580344309,
+              "q95": 188.10030585577587,
+              "q99": 242.52206876552233
+            },
+            "share_within_px": {
+              "0": 0.3086734693877551,
+              "15": 0.4655612244897959,
+              "32": 0.5931122448979592,
+              "64": 0.6849489795918368
+            },
+            "per_group": {
+              "no_tumor": {
+                "n": 160,
+                "n_spearman_undefined": 9,
+                "median_spearman": 0.728148668366327,
+                "q05_spearman": 0.30090263673949924,
+                "min_spearman": -0.015054229527713417,
+                "tolerance_px": 15.0,
+                "n_argmax_within": 58,
+                "share_argmax_within": 0.3625,
+                "n_all_zero_either": 9,
+                "n_all_zero_both": 3
+              },
+              "tumor": {
+                "n": 624,
+                "n_spearman_undefined": 2,
+                "median_spearman": 0.7732074493976833,
+                "q05_spearman": 0.46950220650430247,
+                "min_spearman": -0.013264924045208204,
+                "tolerance_px": 15.0,
+                "n_argmax_within": 306,
+                "share_argmax_within": 0.49038461538461536,
+                "n_all_zero_either": 2,
+                "n_all_zero_both": 0
+              }
+            },
+            "n_farther_than_tolerance": 412,
+            "a_value_at_b_argmax": {
+              "q10": 0.27762460708618164,
+              "q50": 0.7682318091392517,
+              "q90": 0.9569287896156311
+            }
+          }
+        }
+      }
+    },
+    "figure_tiles": [
+      [
+        "brisc2025_train_00555_gl_co_t1.jpg",
+        "brisc2025_train_00111_gl_ax_t1.jpg",
+        "brisc2025_train_00806_gl_co_t1.jpg",
+        "brisc2025_train_00900_gl_sa_t1.jpg"
+      ],
+      [
+        "brisc2025_train_02098_me_sa_t1.jpg",
+        "brisc2025_train_01389_me_ax_t1.jpg",
+        "brisc2025_train_01320_me_ax_t1.jpg",
+        "brisc2025_train_01881_me_co_t1.jpg"
+      ],
+      [
+        "brisc2025_train_04608_pi_sa_t1.jpg",
+        "brisc2025_train_04326_pi_co_t1.jpg",
+        "brisc2025_train_04709_pi_sa_t1.jpg",
+        "brisc2025_train_03886_pi_ax_t1.jpg"
+      ],
+      [
+        "brisc2025_train_02923_no_co_t1.jpg",
+        "brisc2025_train_03304_no_sa_t1.jpg",
+        "brisc2025_train_02742_no_ax_t1.jpg",
+        "brisc2025_train_03451_no_sa_t1.jpg"
+      ]
+    ],
+    "handcheck": "reports/metrics/p5_gradcam_handcheck_val.json",
+    "figure": "reports/figures/p5_gradcam_val_preflight.png"
+  },
+  "artifacts": [
+    "reports/metrics/P5-XAI-002.json",
+    "reports/predictions/P5-XAI-002_val_cam.npz",
+    "reports/metrics/p5_gradcam_handcheck_val.json",
+    "reports/figures/p5_gradcam_val_preflight.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "cb1d2a156398805d64cb980a77bac14c474cc3b824a1a3b576772a9106a4e8dd"
+}
