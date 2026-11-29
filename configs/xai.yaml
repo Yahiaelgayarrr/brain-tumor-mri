@@ -36,6 +36,19 @@ gradcam:                     # D-016 / Phase 5 brief step 5; P5.4 answers A1-A3.
       Primary maps = bf16 under P3's autocast, because they reproduce the evaluated model's decisions (val: 0/784 differ; fp32:
       4/784). fp32 maps are saved and scored as a labelled secondary row. No pointing-game or energy score had been computed under
       either precision when this was decided.
+evaluation:                  # P5.5: scoring of the SAVED maps; pre-registered definitions, nothing tuned on any data
+  val_run_id: P5-XAI-004               # dev rehearsal of the identical scoring code
+  internal_test_run_id: P5-XAI-005
+  notumor_run_id: P5-XAI-006
+  segmenter_run_id: P4-SEG-005         # source of the size-tertile cut-points (fold-0 TRAIN areas)
+  expected_n_tumor: {val: 624, internal_test: 779}
+  expected_n_notumor: {val: 160, internal_test: 200}
+  tolerance_px: 15
+  gaussian_sigma_r: [0.5, 0.25, 1.0]   # x r_eq; the first is primary, the others are sensitivity rows
+  size_tertile_cutpoints_px: [693, 1485]
+  ring_fraction: [0.10, 0.05, 0.15]    # x r_eq; the first is primary
+  notumor_flag_above: 0.50
+  figure: {correct_per_class: 3, misclassified_per_class: 4, notumor_tiles: 12, alpha: 0.4, cmap: viridis, dpi: 150}
 rotation_cf:                 # D-015 amendment A19 item 4; fold-0 val only, label-free
   run_id: P5-XAI-001
   transforms: [identity, hflip, rot90cw, rot90ccw, rot180, vflip]   # identity = check, hflip = control (seen in training)
