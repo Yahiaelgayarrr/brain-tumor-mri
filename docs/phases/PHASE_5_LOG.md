@@ -59,3 +59,95 @@ The mean difference is below the 1% stop rule.
 The JSON files were written before the task commit, so they carry `git_dirty: true`; `code_hash` identifies the code.
 
 **Not changed.** `06_RUBRIC_MAP.md` has no location row; `03_EXPERIMENTS.md` gets no row (no model run).
+
+## 2026-11-30 — P5.3: orientation verdict, supplementary grids, location agreement from saved P4 masks
+
+**Done.** (1) Recorded the Sub-Director's orientation verdict (text kept in `configs/orientation_verdict.yaml`, copied into `p5_orientation_review.json` by code) and the escalation note. (2) Drew four supplementary dev grids for coronal and sagittal, 36 tumor and 36 no-tumor tiles each, none repeated from the primary sample; their verdict fields are null. (3) Compared location text from predicted and ground-truth masks on internal-test tumor images. No model was built or run, no `--final`, no new test-log row.
+
+**Concepts.** *Agreement* is the share of images where both masks give the same word. A *cluster bootstrap* re-draws whole split groups with replacement to show how much a number could move.
+
+**Files.** `src/btmri/location/{agreement,review}.py`, `configs/orientation_verdict.yaml`, `tests/{test_location_agreement,test_location}.py`. Code commit `2042be5`, made before the JSON files (`git_dirty: false`).
+
+**Commands.** `python -m btmri.location.review --config configs/location.yaml --record`, `python -m btmri.location.agreement`, `pytest -q`.
+
+**Decisions used.** D-015 (A18, A19), D-011 (A15), D-012, D-013 (A17), D-018 (A9), D-019; CLAUDE.md L1–L9. `configs/location.yaml` unchanged.
+
+**Input check** (`reports/metrics/p5_location_agreement.json` → mask_check). 779 images; mean Dice from the saved masks after min_area 42 = 0.8611 (P4: 0.8611), 5 empty predictions; every per-image Dice equals the saved value.
+
+**LEAKAGE note.** Reads saved internal-test predictions, ground-truth masks and processed images only; no new pass; nothing was chosen or tuned on them. The supplementary grids show dev images only (asserted).
+
+**Missed tumors** (`reports/metrics/p5_location_agreement.json` → rows.primary.missed): 5 (glioma 3, meningioma 2, pituitary 0), excluded from every agreement number.
+
+### Agreement, primary row (95% cluster bootstrap on split_group, 1,000 resamples, seed 42)
+
+| group | side | central/peripheral | vertical | horizontal (sagittal) | side+central+vertical | JSON |
+|---|---|---|---|---|---|---|
+| overall | 0.9493 [0.9243, 0.9700] (n=533) | 0.9535 [0.9317, 0.9706] (n=774) | 0.9561 [0.9364, 0.9716] (n=774) | 0.9627 [0.9330, 0.9870] (n=241) | 0.9083 [0.8800, 0.9321] (n=774) | `reports/metrics/p5_location_agreement.json` → rows.primary.overall |
+| gl | 0.9181 [0.8696, 0.9583] (n=171) | 0.8982 [0.8377, 0.9476] (n=226) | 0.9159 [0.8694, 0.9553] (n=226) | 0.9455 [0.8889, 1.0000] (n=55) | 0.8274 [0.7636, 0.8833] (n=226) | `reports/metrics/p5_location_agreement.json` → rows.primary.per_class.gl |
+| me | 0.9298 [0.8613, 0.9787] (n=171) | 0.9537 [0.9209, 0.9836] (n=259) | 0.9730 [0.9459, 0.9957] (n=259) | 1.0000 [1.0000, 1.0000] (n=88) | 0.9073 [0.8602, 0.9474] (n=259) | `reports/metrics/p5_location_agreement.json` → rows.primary.per_class.me |
+| pi | 0.9948 [0.9823, 1.0000] (n=191) | 0.9965 [0.9881, 1.0000] (n=289) | 0.9723 [0.9444, 0.9930] (n=289) | 0.9388 [0.8738, 0.9884] (n=98) | 0.9723 [0.9444, 0.9930] (n=289) | `reports/metrics/p5_location_agreement.json` → rows.primary.per_class.pi |
+| axial | 0.9636 [0.9414, 0.9853] (n=247) | 0.9231 [0.8704, 0.9650] (n=247) | 0.9069 [0.8593, 0.9436] (n=247) | — | 0.8583 [0.8018, 0.9032] (n=247) | `reports/metrics/p5_location_agreement.json` → rows.primary.per_plane.axial |
+| coronal | 0.9371 [0.8914, 0.9732] (n=286) | 0.9755 [0.9502, 0.9937] (n=286) | 0.9685 [0.9408, 0.9895] (n=286) | — | 0.9126 [0.8591, 0.9548] (n=286) | `reports/metrics/p5_location_agreement.json` → rows.primary.per_plane.coronal |
+| sagittal | — | 0.9585 [0.9267, 0.9865] (n=241) | 0.9917 [0.9779, 1.0000] (n=241) | 0.9627 [0.9330, 0.9870] (n=241) | 0.9544 [0.9214, 0.9835] (n=241) | `reports/metrics/p5_location_agreement.json` → rows.primary.per_plane.sagittal |
+
+On sagittal slices side is "not applicable" for both masks, so the three-way column there is central/peripheral and vertical only.
+
+### Continuous measures, primary row
+
+| measure | mean [95% CI] | median [95% CI] | IQR (q25–q75) | n | JSON |
+|---|---|---|---|---|---|
+| centroid distance, px | 4.2696 [3.2372, 5.7375] | 1.3423 [1.1927, 1.4875] | 0.7419–3.1882 | 774 | `reports/metrics/p5_location_agreement.json` → rows.primary.overall.continuous.centroid_px |
+| centroid distance, % of brain width | 1.9314 [1.4507, 2.5993] | 0.5921 [0.5186, 0.6759] | 0.3343–1.4362 | 774 | `reports/metrics/p5_location_agreement.json` → rows.primary.overall.continuous.centroid_pct_width |
+| bbox IoU | 0.7634 [0.7432, 0.7813] | 0.8333 [0.8106, 0.8498] | 0.6793–0.9131 | 774 | `reports/metrics/p5_location_agreement.json` → rows.primary.overall.continuous.bbox_iou |
+| \|area % of brain\| difference, points | 0.4339 [0.3478, 0.5336] | 0.1406 [0.1177, 0.1675] | 0.0496–0.4103 | 774 | `reports/metrics/p5_location_agreement.json` → rows.primary.overall.continuous.area_pct_diff |
+| same number of regions (share) | 0.9096 [0.8861, 0.9304] | — | — | 774 | `reports/metrics/p5_location_agreement.json` → rows.primary.overall.n_components_equal |
+
+### Secondary rows
+
+| group | side | central/peripheral | vertical | horizontal (sagittal) | side+central+vertical | JSON |
+|---|---|---|---|---|---|---|
+| primary (779 images, 5 missed) | 0.9493 [0.9243, 0.9700] (n=533) | 0.9535 [0.9317, 0.9706] (n=774) | 0.9561 [0.9364, 0.9716] (n=774) | 0.9627 [0.9330, 0.9870] (n=241) | 0.9083 [0.8800, 0.9321] (n=774) | `reports/metrics/p5_location_agreement.json` → rows.primary.overall |
+| pipeline (779 images, 7 missed) | 0.9492 [0.9231, 0.9710] (n=531) | 0.9534 [0.9326, 0.9704] (n=772) | 0.9560 [0.9373, 0.9715] (n=772) | 0.9627 [0.9330, 0.9870] (n=241) | 0.9080 [0.8805, 0.9329] (n=772) | `reports/metrics/p5_location_agreement.json` → rows.pipeline.overall |
+| predicted_plane (773 images, 5 missed) | 0.9488 [0.9234, 0.9718] (n=527) | 0.9531 [0.9321, 0.9722] (n=768) | 0.9583 [0.9403, 0.9743] (n=768) | 0.9627 [0.9330, 0.9870] (n=241) | 0.9102 [0.8815, 0.9341] (n=768) | `reports/metrics/p5_location_agreement.json` → rows.predicted_plane.overall |
+
+- pipeline: the A15 gate closed on 2 images beyond the empty masks (`reports/metrics/p5_location_agreement.json` → rows.pipeline.missed).
+- predicted_plane: 6 tumor images have no saved P3-PLN-002 prediction (6 of them are plane_label_noisy) and are left out; wrong planes among the rest: 0 (`reports/metrics/p5_location_agreement.json` → rows.predicted_plane). With no wrong plane, this row differs from the primary one only by the images left out.
+
+### Where disagreements sit (descriptive)
+
+| attribute | disagreements | of them GT within 0.05 of the cut | all compared images within 0.05 | JSON |
+|---|---|---|---|---|
+| side | 27 | 21 (0.778) | 162/533 (0.304) | `reports/metrics/p5_location_agreement.json` → rows.primary.boundary.side |
+| centrality | 36 | 19 (0.528) | 88/774 (0.114) | `reports/metrics/p5_location_agreement.json` → rows.primary.boundary.centrality |
+| vertical | 34 | 22 (0.647) | 276/774 (0.357) | `reports/metrics/p5_location_agreement.json` → rows.primary.boundary.vertical |
+| horizontal | 9 | 8 (0.889) | 164/241 (0.680) | `reports/metrics/p5_location_agreement.json` → rows.primary.boundary.horizontal |
+
+### Reading these numbers
+
+- GT and predicted text come from the same image, so this measures the effect of segmentation errors, not whether the words are correct.
+- The categories are coarse and uneven: 326 of 533 side labels from ground truth are "midline"; only 6 coronal and 1 sagittal images are "inferior" (`reports/metrics/p5_location_agreement.json` → rows.primary.confusion). Agreement on those rare words is barely tested.
+
+**LEAKAGE CHECK (A16, agreement values ≥ 0.99).** Some subgroup agreements reach 0.99 or more (for example sagittal vertical, and pituitary side and central/peripheral; table above and `reports/metrics/p5_location_agreement.json` → rows). They are agreement between two geometric descriptions, not accuracy against a diagnosis. Likely reasons: three or two coarse words per attribute, and uneven category frequencies. Checked: saved masks reproduce P4; both sides use the same brain mask and thresholds; the ground-truth mask is not used to build the predicted description. The source and near-duplicate caveats of the P4 internal-test masks still apply.
+
+**Figures.**
+- `reports/figures/p5_location_agreement.png`: agreement per attribute with CIs, centroid-distance histogram, side and vertical confusion matrices.
+- `reports/figures/p5_orientation_review_coronal_supp_tumor.png`, `..._coronal_supp_notumor.png`, `..._sagittal_supp_tumor.png`, `..._sagittal_supp_notumor.png`: supplementary dev tiles for the Director's decision.
+
+**Builder observation (visual, not a verdict).**
+- Coronal tumor: no rotated or inverted tile noticed; tile 11 is blurred with no face or neck, so its direction is hard to judge.
+- Sagittal tumor: no rotated tile noticed; faces point both image left and image right.
+- Coronal no-tumor: tiles 1–6 look upright; tiles 7–36 do not.
+- Sagittal no-tumor: tiles 34–36 look upright; tiles 1–33 appear rotated about 90°.
+
+**Local choices.**
+- Joint agreement on sagittal slices = central/peripheral and vertical (side is n/a on both).
+- predicted_plane row: only the predicted-mask text uses the predicted plane; ground truth keeps the filename plane; grouped by filename plane; no gate.
+- Boundary analysis also reports the base rate (all compared images within 0.05 of the cut).
+- Confidence intervals also for mean and median of the continuous measures and the same-region-count share.
+- The model guard patches `torch.nn.Module.__init__` to raise while the analysis runs.
+- Supplementary grid titles add "supplementary tumor / no-tumor sample"; markings unchanged.
+- Escalation note stored as `metrics.escalation`; the primary grids' original timestamp and hashes kept in `metrics.primary_grids_provenance`.
+
+**Note.** The escalation text says "decision pending" as given; amendment A19 already records the conditional decision (tumor-only 63-tile review still open).
+
+**Not changed.** `06_RUBRIC_MAP.md` has no location row. No test-set log row (P4.5 convention: analysis of saved predictions gets an experiment row only).

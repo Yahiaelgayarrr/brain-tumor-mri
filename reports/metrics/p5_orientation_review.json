@@ -2,9 +2,9 @@
   "run_id": "P5-LOC-002",
   "phase": 5,
   "task": "LOC",
-  "timestamp": "2026-11-30T00:27:23+02:00",
-  "git_hash": "6c3d9f8",
-  "git_dirty": true,
+  "timestamp": "2026-11-30T00:51:22+02:00",
+  "git_hash": "2042be5",
+  "git_dirty": false,
   "config": {
     "midline_band": 0.1,
     "vertical_band": 0.1,
@@ -252,11 +252,11 @@
             "fold": 3
           }
         ],
-        "verdict": null,
-        "n_inconsistent": null,
-        "inconsistent_tiles": null,
-        "reviewer": null,
-        "date": null
+        "verdict": "consistent: top = anterior in 36/36 tiles (orbits/nose or frontal horns at top, occipital/cerebellum at bottom); tiles 4, 5, 34 are high slices judged from skull shape and falx (lower confidence). Left/right not verifiable from pixels (A18).",
+        "n_inconsistent": 0,
+        "inconsistent_tiles": [],
+        "reviewer": "Phase 5 Sub-Director, visual review of the uploaded grid",
+        "date": "2026-11-30"
       },
       "coronal": {
         "n_tiles": 36,
@@ -479,11 +479,19 @@
             "fold": 0
           }
         ],
-        "verdict": null,
-        "n_inconsistent": null,
-        "inconsistent_tiles": null,
-        "reviewer": null,
-        "date": null
+        "verdict": "inconsistent: 7/36 (19.4%) — tiles 30–36, all no-tumor, show face/neck structures at the image top and the vertex at the bottom; tumor tiles 0/27; no-tumor tiles 7/9. Above the 10% rule → escalated to the Director.",
+        "n_inconsistent": 7,
+        "inconsistent_tiles": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36
+        ],
+        "reviewer": "Phase 5 Sub-Director, visual review of the uploaded grid",
+        "date": "2026-11-30"
       },
       "sagittal": {
         "n_tiles": 36,
@@ -706,11 +714,21 @@
             "fold": 0
           }
         ],
-        "verdict": null,
-        "n_inconsistent": null,
-        "inconsistent_tiles": null,
-        "reviewer": null,
-        "date": null
+        "verdict": "superior/inferior inconsistent: 8/36 (22.2%) — tiles 28–35, all no-tumor, rotated about 90°; tumor tiles 0/27; tile 36 upright. Anterior/posterior: face direction mixed among the 28 upright tiles (approximately 11 left, 17 right) → sagittal_anterior_side stays null (image-relative wording). Above the 10% rule → escalated to the Director.",
+        "n_inconsistent": 8,
+        "inconsistent_tiles": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "reviewer": "Phase 5 Sub-Director, visual review of the uploaded grid",
+        "date": "2026-11-30",
+        "sagittal_ap": "not consistent → not reported"
       }
     },
     "brain_mask_check": {
@@ -735,13 +753,939 @@
         "max": 4.032258064516129
       },
       "n_over_1pct": 37
-    }
+    },
+    "escalation": "Director escalation 2026-11-30 ~00:45 (coronal/sagittal > 10%, all no-tumor); decision pending",
+    "primary_grids_provenance": {
+      "timestamp": "2026-11-30T00:27:23+02:00",
+      "git_hash": "6c3d9f8",
+      "git_dirty": true,
+      "code_hash": "1363a38cf7202e7390e21dbded18e617929b990ca3d0fca848e541577caae8b9"
+    },
+    "supplementary": {
+      "coronal": {
+        "tumor": {
+          "n_tiles": 36,
+          "assumed_top": "SUPERIOR",
+          "tiles": [
+            {
+              "tile": 1,
+              "basename": "brisc2025_train_00429_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 2
+            },
+            {
+              "tile": 2,
+              "basename": "brisc2025_train_00430_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 3,
+              "basename": "brisc2025_train_00432_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 0
+            },
+            {
+              "tile": 4,
+              "basename": "brisc2025_train_00475_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 5,
+              "basename": "brisc2025_train_00570_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 3
+            },
+            {
+              "tile": 6,
+              "basename": "brisc2025_train_00573_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 7,
+              "basename": "brisc2025_train_00616_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 8,
+              "basename": "brisc2025_train_00664_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 9,
+              "basename": "brisc2025_train_00684_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 3
+            },
+            {
+              "tile": 10,
+              "basename": "brisc2025_train_00712_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 11,
+              "basename": "brisc2025_train_00754_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 0
+            },
+            {
+              "tile": 12,
+              "basename": "brisc2025_train_00812_gl_co_t1.jpg",
+              "class_code": "gl",
+              "fold": 3
+            },
+            {
+              "tile": 13,
+              "basename": "brisc2025_train_01613_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 0
+            },
+            {
+              "tile": 14,
+              "basename": "brisc2025_train_01672_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 15,
+              "basename": "brisc2025_train_01740_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 1
+            },
+            {
+              "tile": 16,
+              "basename": "brisc2025_train_01757_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 1
+            },
+            {
+              "tile": 17,
+              "basename": "brisc2025_train_01761_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 1
+            },
+            {
+              "tile": 18,
+              "basename": "brisc2025_train_01798_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 19,
+              "basename": "brisc2025_train_01804_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 20,
+              "basename": "brisc2025_train_01833_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 21,
+              "basename": "brisc2025_train_01892_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 22,
+              "basename": "brisc2025_train_01914_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 23,
+              "basename": "brisc2025_train_01951_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 0
+            },
+            {
+              "tile": 24,
+              "basename": "brisc2025_train_01954_me_co_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 25,
+              "basename": "brisc2025_train_03992_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 4
+            },
+            {
+              "tile": 26,
+              "basename": "brisc2025_train_04048_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 4
+            },
+            {
+              "tile": 27,
+              "basename": "brisc2025_train_04073_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 3
+            },
+            {
+              "tile": 28,
+              "basename": "brisc2025_train_04153_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 0
+            },
+            {
+              "tile": 29,
+              "basename": "brisc2025_train_04192_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 3
+            },
+            {
+              "tile": 30,
+              "basename": "brisc2025_train_04207_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 2
+            },
+            {
+              "tile": 31,
+              "basename": "brisc2025_train_04229_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 4
+            },
+            {
+              "tile": 32,
+              "basename": "brisc2025_train_04249_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 0
+            },
+            {
+              "tile": 33,
+              "basename": "brisc2025_train_04301_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 4
+            },
+            {
+              "tile": 34,
+              "basename": "brisc2025_train_04349_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 3
+            },
+            {
+              "tile": 35,
+              "basename": "brisc2025_train_04355_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 2
+            },
+            {
+              "tile": 36,
+              "basename": "brisc2025_train_04418_pi_co_t1.jpg",
+              "class_code": "pi",
+              "fold": 1
+            }
+          ],
+          "verdict": null,
+          "n_inconsistent": null,
+          "inconsistent_tiles": null,
+          "reviewer": null,
+          "date": null
+        },
+        "notumor": {
+          "n_tiles": 36,
+          "assumed_top": "SUPERIOR",
+          "tiles": [
+            {
+              "tile": 1,
+              "basename": "brisc2025_train_02831_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 2,
+              "basename": "brisc2025_train_02853_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 3,
+              "basename": "brisc2025_train_02861_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 4,
+              "basename": "brisc2025_train_02867_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 5,
+              "basename": "brisc2025_train_02870_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 6,
+              "basename": "brisc2025_train_02874_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 7,
+              "basename": "brisc2025_train_02884_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 8,
+              "basename": "brisc2025_train_02885_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 9,
+              "basename": "brisc2025_train_02892_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 10,
+              "basename": "brisc2025_train_02906_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 11,
+              "basename": "brisc2025_train_02909_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 12,
+              "basename": "brisc2025_train_02910_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 13,
+              "basename": "brisc2025_train_02932_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 14,
+              "basename": "brisc2025_train_02942_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 15,
+              "basename": "brisc2025_train_02944_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 16,
+              "basename": "brisc2025_train_02946_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 17,
+              "basename": "brisc2025_train_02948_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 18,
+              "basename": "brisc2025_train_02976_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 19,
+              "basename": "brisc2025_train_03004_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 20,
+              "basename": "brisc2025_train_03012_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 21,
+              "basename": "brisc2025_train_03020_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 22,
+              "basename": "brisc2025_train_03027_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 23,
+              "basename": "brisc2025_train_03035_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 24,
+              "basename": "brisc2025_train_03041_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 25,
+              "basename": "brisc2025_train_03052_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 26,
+              "basename": "brisc2025_train_03067_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 27,
+              "basename": "brisc2025_train_03075_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 28,
+              "basename": "brisc2025_train_03079_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 29,
+              "basename": "brisc2025_train_03085_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 30,
+              "basename": "brisc2025_train_03094_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 31,
+              "basename": "brisc2025_train_03099_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 32,
+              "basename": "brisc2025_train_03100_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 33,
+              "basename": "brisc2025_train_03108_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 34,
+              "basename": "brisc2025_train_03124_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 35,
+              "basename": "brisc2025_train_03136_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 36,
+              "basename": "brisc2025_train_03138_no_co_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            }
+          ],
+          "verdict": null,
+          "n_inconsistent": null,
+          "inconsistent_tiles": null,
+          "reviewer": null,
+          "date": null
+        }
+      },
+      "sagittal": {
+        "tumor": {
+          "n_tiles": 36,
+          "assumed_top": "SUPERIOR",
+          "tiles": [
+            {
+              "tile": 1,
+              "basename": "brisc2025_train_00837_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 3
+            },
+            {
+              "tile": 2,
+              "basename": "brisc2025_train_00845_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 3,
+              "basename": "brisc2025_train_00893_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 4,
+              "basename": "brisc2025_train_00900_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 0
+            },
+            {
+              "tile": 5,
+              "basename": "brisc2025_train_00909_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 6,
+              "basename": "brisc2025_train_00914_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 3
+            },
+            {
+              "tile": 7,
+              "basename": "brisc2025_train_00948_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 8,
+              "basename": "brisc2025_train_01085_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 2
+            },
+            {
+              "tile": 9,
+              "basename": "brisc2025_train_01093_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 10,
+              "basename": "brisc2025_train_01100_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 4
+            },
+            {
+              "tile": 11,
+              "basename": "brisc2025_train_01127_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 12,
+              "basename": "brisc2025_train_01136_gl_sa_t1.jpg",
+              "class_code": "gl",
+              "fold": 1
+            },
+            {
+              "tile": 13,
+              "basename": "brisc2025_train_02010_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 4
+            },
+            {
+              "tile": 14,
+              "basename": "brisc2025_train_02037_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 15,
+              "basename": "brisc2025_train_02045_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 16,
+              "basename": "brisc2025_train_02076_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 17,
+              "basename": "brisc2025_train_02146_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 18,
+              "basename": "brisc2025_train_02154_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 0
+            },
+            {
+              "tile": 19,
+              "basename": "brisc2025_train_02186_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 0
+            },
+            {
+              "tile": 20,
+              "basename": "brisc2025_train_02191_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 3
+            },
+            {
+              "tile": 21,
+              "basename": "brisc2025_train_02329_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 4
+            },
+            {
+              "tile": 22,
+              "basename": "brisc2025_train_02339_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 23,
+              "basename": "brisc2025_train_02362_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 2
+            },
+            {
+              "tile": 24,
+              "basename": "brisc2025_train_02378_me_sa_t1.jpg",
+              "class_code": "me",
+              "fold": 1
+            },
+            {
+              "tile": 25,
+              "basename": "brisc2025_train_04516_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 0
+            },
+            {
+              "tile": 26,
+              "basename": "brisc2025_train_04532_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 0
+            },
+            {
+              "tile": 27,
+              "basename": "brisc2025_train_04552_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 2
+            },
+            {
+              "tile": 28,
+              "basename": "brisc2025_train_04591_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 2
+            },
+            {
+              "tile": 29,
+              "basename": "brisc2025_train_04624_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 4
+            },
+            {
+              "tile": 30,
+              "basename": "brisc2025_train_04656_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 3
+            },
+            {
+              "tile": 31,
+              "basename": "brisc2025_train_04662_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 2
+            },
+            {
+              "tile": 32,
+              "basename": "brisc2025_train_04669_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 3
+            },
+            {
+              "tile": 33,
+              "basename": "brisc2025_train_04796_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 0
+            },
+            {
+              "tile": 34,
+              "basename": "brisc2025_train_04806_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 2
+            },
+            {
+              "tile": 35,
+              "basename": "brisc2025_train_04836_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 1
+            },
+            {
+              "tile": 36,
+              "basename": "brisc2025_train_04980_pi_sa_t1.jpg",
+              "class_code": "pi",
+              "fold": 4
+            }
+          ],
+          "verdict": null,
+          "n_inconsistent": null,
+          "inconsistent_tiles": null,
+          "reviewer": null,
+          "date": null
+        },
+        "notumor": {
+          "n_tiles": 36,
+          "assumed_top": "SUPERIOR",
+          "tiles": [
+            {
+              "tile": 1,
+              "basename": "brisc2025_train_03144_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 2,
+              "basename": "brisc2025_train_03166_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 3,
+              "basename": "brisc2025_train_03173_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 4,
+              "basename": "brisc2025_train_03176_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 5,
+              "basename": "brisc2025_train_03186_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 6,
+              "basename": "brisc2025_train_03194_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 7,
+              "basename": "brisc2025_train_03205_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 8,
+              "basename": "brisc2025_train_03213_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 9,
+              "basename": "brisc2025_train_03228_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 10,
+              "basename": "brisc2025_train_03234_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 11,
+              "basename": "brisc2025_train_03249_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 12,
+              "basename": "brisc2025_train_03256_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 13,
+              "basename": "brisc2025_train_03300_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 14,
+              "basename": "brisc2025_train_03302_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 15,
+              "basename": "brisc2025_train_03306_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 16,
+              "basename": "brisc2025_train_03314_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 17,
+              "basename": "brisc2025_train_03325_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 18,
+              "basename": "brisc2025_train_03340_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 19,
+              "basename": "brisc2025_train_03354_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 20,
+              "basename": "brisc2025_train_03367_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 21,
+              "basename": "brisc2025_train_03382_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 22,
+              "basename": "brisc2025_train_03387_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 0
+            },
+            {
+              "tile": 23,
+              "basename": "brisc2025_train_03391_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 24,
+              "basename": "brisc2025_train_03392_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 25,
+              "basename": "brisc2025_train_03393_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 26,
+              "basename": "brisc2025_train_03396_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 27,
+              "basename": "brisc2025_train_03402_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 28,
+              "basename": "brisc2025_train_03407_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 29,
+              "basename": "brisc2025_train_03413_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 4
+            },
+            {
+              "tile": 30,
+              "basename": "brisc2025_train_03418_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 31,
+              "basename": "brisc2025_train_03423_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 32,
+              "basename": "brisc2025_train_03431_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 33,
+              "basename": "brisc2025_train_03441_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            },
+            {
+              "tile": 34,
+              "basename": "brisc2025_train_03468_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 1
+            },
+            {
+              "tile": 35,
+              "basename": "brisc2025_train_03472_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 3
+            },
+            {
+              "tile": 36,
+              "basename": "brisc2025_train_03533_no_sa_t1.jpg",
+              "class_code": "no",
+              "fold": 2
+            }
+          ],
+          "verdict": null,
+          "n_inconsistent": null,
+          "inconsistent_tiles": null,
+          "reviewer": null,
+          "date": null
+        }
+      }
+    },
+    "supplementary_sample_rule": "same pool as the primary sample minus every basename already in it; coronal and sagittal; 12 per tumor class and 36 no-tumor per plane, drawn without replacement from the name-sorted pool, seed 42; dev-only assert passed"
   },
   "artifacts": [
     "reports/metrics/p5_orientation_review.json",
     "reports/figures/p5_orientation_review_axial.png",
     "reports/figures/p5_orientation_review_coronal.png",
-    "reports/figures/p5_orientation_review_sagittal.png"
+    "reports/figures/p5_orientation_review_sagittal.png",
+    "reports/figures/p5_orientation_review_coronal_supp_tumor.png",
+    "reports/figures/p5_orientation_review_coronal_supp_notumor.png",
+    "reports/figures/p5_orientation_review_sagittal_supp_tumor.png",
+    "reports/figures/p5_orientation_review_sagittal_supp_notumor.png"
   ],
   "env": {
     "python": "3.11.18",
@@ -749,5 +1693,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "1363a38cf7202e7390e21dbded18e617929b990ca3d0fca848e541577caae8b9"
+  "code_hash": "33f9458205d0834916b63529fe6174cfddd1a591ed3d75c09420809b8d352ca5"
 }

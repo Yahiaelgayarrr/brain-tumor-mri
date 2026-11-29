@@ -1,0 +1,5168 @@
+{
+  "run_id": "P5-LOC-003",
+  "phase": 5,
+  "task": "LOC",
+  "timestamp": "2026-11-30T00:52:04+02:00",
+  "git_hash": "2042be5",
+  "git_dirty": false,
+  "config": {
+    "midline_band": 0.1,
+    "vertical_band": 0.1,
+    "central_cut": 0.4,
+    "sagittal_anterior_side": null,
+    "edge_ring": 0.1,
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "internal_test_csv": "data/processed/internal_test.csv"
+    },
+    "review": {
+      "per_class": 9,
+      "tile_inches": 2.3,
+      "dpi": 150
+    },
+    "brain_check_max_mean_rel_diff": 0.01
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "internal_test (headline, D-018)",
+  "metrics": {
+    "set": "internal_test",
+    "inference_run": false,
+    "segmenter_run_id": "P4-SEG-005",
+    "classifier_run_id": "P3-CLS-006",
+    "plane_run_id": "P3-PLN-002",
+    "note": "GT and predicted text come from the same image, so orientation errors (P5 orientation review) do not affect agreement; they affect correctness of the words, reviewed separately.",
+    "row_definitions": {
+      "primary": "predicted vs GT mask, filename plane for both",
+      "pipeline": "A15 gate (calibrated P(tumor) >= 0.5); gated images count as missed",
+      "predicted_plane": "predicted-mask text uses the P3-PLN-002 plane, GT text the filename plane; no classifier gate; grouped by filename plane"
+    },
+    "definitions": {
+      "agreement": "exact label match on non-missed images",
+      "joint": "side, centrality and vertical all equal (sagittal: side is 'not applicable' on both sides)",
+      "missed": "GT non-empty, predicted mask empty",
+      "centroid_pct_width": "centroid distance / brain width of the same slice, in %",
+      "area_pct_diff": "absolute difference of tumor area as % of brain area, in percentage points",
+      "boundary": "GT value within 0.05 of its cut"
+    },
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "level": 0.95,
+      "cluster_col": "split_group"
+    },
+    "mask_check": {
+      "n": 779,
+      "mean_dice": 0.8610993451030652,
+      "p4_mean_dice": 0.8610993451030652,
+      "n_empty_prediction": 5,
+      "p4_n_empty_prediction": 5,
+      "per_image_dice_equal_to_saved": true,
+      "postprocess": {
+        "threshold": 0.5,
+        "min_area": 42
+      }
+    },
+    "n_plane_label_noisy": 6,
+    "rows": {
+      "primary": {
+        "overall": {
+          "n_images": 779,
+          "n_missed": 5,
+          "n_compared": 774,
+          "agreement": {
+            "side": {
+              "n": 533,
+              "n_clusters": 248,
+              "share": {
+                "point": 0.949343339587242,
+                "lo": 0.9242999122643002,
+                "hi": 0.9699840437656714,
+                "n_degenerate": 0
+              },
+              "k_agree": 506
+            },
+            "centrality": {
+              "n": 774,
+              "n_clusters": 398,
+              "share": {
+                "point": 0.9534883720930233,
+                "lo": 0.9317449866347751,
+                "hi": 0.9706250092187877,
+                "n_degenerate": 0
+              },
+              "k_agree": 738
+            },
+            "vertical": {
+              "n": 774,
+              "n_clusters": 398,
+              "share": {
+                "point": 0.9560723514211886,
+                "lo": 0.9364232585649123,
+                "hi": 0.9715851380298357,
+                "n_degenerate": 0
+              },
+              "k_agree": 740
+            },
+            "horizontal": {
+              "n": 241,
+              "n_clusters": 150,
+              "share": {
+                "point": 0.9626556016597511,
+                "lo": 0.9330489289951914,
+                "hi": 0.9870198657274928,
+                "n_degenerate": 0
+              },
+              "k_agree": 232
+            },
+            "joint": {
+              "n": 774,
+              "n_clusters": 398,
+              "share": {
+                "point": 0.9082687338501292,
+                "lo": 0.8799669117647059,
+                "hi": 0.932053324099723,
+                "n_degenerate": 0
+              },
+              "k_agree": 703
+            }
+          },
+          "n_components_equal": {
+            "n": 774,
+            "n_clusters": 398,
+            "share": {
+              "point": 0.9095607235142119,
+              "lo": 0.886134985648402,
+              "hi": 0.9303999792128603,
+              "n_degenerate": 0
+            }
+          },
+          "continuous": {
+            "centroid_px": {
+              "n": 774,
+              "n_clusters": 398,
+              "mean": {
+                "point": 4.269599126202681,
+                "lo": 3.2372401782995404,
+                "hi": 5.737451594472278,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 1.3423498318008082,
+                "lo": 1.1927054536030235,
+                "hi": 1.487455789425028,
+                "n_degenerate": 0
+              },
+              "q25": 0.7418561422109196,
+              "q75": 3.1881620837303584,
+              "iqr": 2.446305941519439
+            },
+            "centroid_pct_width": {
+              "n": 774,
+              "n_clusters": 398,
+              "mean": {
+                "point": 1.9313995336212695,
+                "lo": 1.4506947666877454,
+                "hi": 2.5993044659296083,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.592051359833808,
+                "lo": 0.518562274358322,
+                "hi": 0.6758518242812808,
+                "n_degenerate": 0
+              },
+              "q25": 0.3343336142490591,
+              "q75": 1.4362200326486025,
+              "iqr": 1.1018864183995434
+            },
+            "bbox_iou": {
+              "n": 774,
+              "n_clusters": 398,
+              "mean": {
+                "point": 0.7634452535154318,
+                "lo": 0.7431846806445462,
+                "hi": 0.7812997409656198,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.8333216914168856,
+                "lo": 0.8106297835321554,
+                "hi": 0.8497703914279466,
+                "n_degenerate": 0
+              },
+              "q25": 0.6792592592592592,
+              "q75": 0.9130728996404054,
+              "iqr": 0.23381364038114616
+            },
+            "area_pct_diff": {
+              "n": 774,
+              "n_clusters": 398,
+              "mean": {
+                "point": 0.4338751794128447,
+                "lo": 0.34783723389347315,
+                "hi": 0.5335900860710465,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.14055909986472437,
+                "lo": 0.11769134097829036,
+                "hi": 0.16745251839774378,
+                "n_degenerate": 0
+              },
+              "q25": 0.04956345374002652,
+              "q75": 0.41029102008542945,
+              "iqr": 0.36072756634540293
+            }
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n_images": 229,
+            "n_missed": 3,
+            "n_compared": 226,
+            "agreement": {
+              "side": {
+                "n": 171,
+                "n_clusters": 108,
+                "share": {
+                  "point": 0.9181286549707602,
+                  "lo": 0.8695652173913043,
+                  "hi": 0.9583394970414202,
+                  "n_degenerate": 0
+                },
+                "k_agree": 157
+              },
+              "centrality": {
+                "n": 226,
+                "n_clusters": 162,
+                "share": {
+                  "point": 0.8982300884955752,
+                  "lo": 0.8376814882032668,
+                  "hi": 0.9475878114967131,
+                  "n_degenerate": 0
+                },
+                "k_agree": 203
+              },
+              "vertical": {
+                "n": 226,
+                "n_clusters": 162,
+                "share": {
+                  "point": 0.915929203539823,
+                  "lo": 0.8693872954587241,
+                  "hi": 0.9552863675958189,
+                  "n_degenerate": 0
+                },
+                "k_agree": 207
+              },
+              "horizontal": {
+                "n": 55,
+                "n_clusters": 54,
+                "share": {
+                  "point": 0.9454545454545454,
+                  "lo": 0.8888888888888888,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 52
+              },
+              "joint": {
+                "n": 226,
+                "n_clusters": 162,
+                "share": {
+                  "point": 0.827433628318584,
+                  "lo": 0.763630275974026,
+                  "hi": 0.8833373786407767,
+                  "n_degenerate": 0
+                },
+                "k_agree": 187
+              }
+            },
+            "n_components_equal": {
+              "n": 226,
+              "n_clusters": 162,
+              "share": {
+                "point": 0.8362831858407079,
+                "lo": 0.7811158798283262,
+                "hi": 0.890298248656147,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 8.52506031101944,
+                  "lo": 5.6091008861038505,
+                  "hi": 12.74501999217753,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 3.0747046123944815,
+                  "lo": 2.3660301946223434,
+                  "hi": 3.9631395473010707,
+                  "n_degenerate": 0
+                },
+                "q25": 1.28948702751296,
+                "q75": 7.70762172396412,
+                "iqr": 6.41813469645116
+              },
+              "centroid_pct_width": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 3.8786068755105223,
+                  "lo": 2.57957937536343,
+                  "hi": 5.724331835260686,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.4103795524417797,
+                  "lo": 1.1077671711800963,
+                  "hi": 1.8752107897078973,
+                  "n_degenerate": 0
+                },
+                "q25": 0.584495299678949,
+                "q75": 3.5925143399831043,
+                "iqr": 3.0080190403041556
+              },
+              "bbox_iou": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 0.6759517212686057,
+                  "lo": 0.6242824202966646,
+                  "hi": 0.7160140088515369,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.755977229601518,
+                  "lo": 0.7129909365558912,
+                  "hi": 0.7945736434108527,
+                  "n_degenerate": 0
+                },
+                "q25": 0.5498187510392621,
+                "q75": 0.8772624637965978,
+                "iqr": 0.32744371275733564
+              },
+              "area_pct_diff": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 0.9352683929396441,
+                  "lo": 0.6971755744336581,
+                  "hi": 1.2205641436763275,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.4076860190085807,
+                  "lo": 0.3030130863776681,
+                  "hi": 0.5739849750991812,
+                  "n_degenerate": 0
+                },
+                "q25": 0.12010056550298942,
+                "q75": 1.1583435225689676,
+                "iqr": 1.0382429570659781
+              }
+            }
+          },
+          "me": {
+            "n_images": 261,
+            "n_missed": 2,
+            "n_compared": 259,
+            "agreement": {
+              "side": {
+                "n": 171,
+                "n_clusters": 86,
+                "share": {
+                  "point": 0.9298245614035088,
+                  "lo": 0.8612676621708413,
+                  "hi": 0.9787271501348517,
+                  "n_degenerate": 0
+                },
+                "k_agree": 159
+              },
+              "centrality": {
+                "n": 259,
+                "n_clusters": 137,
+                "share": {
+                  "point": 0.9536679536679536,
+                  "lo": 0.9209407742016438,
+                  "hi": 0.9836082301773168,
+                  "n_degenerate": 0
+                },
+                "k_agree": 247
+              },
+              "vertical": {
+                "n": 259,
+                "n_clusters": 137,
+                "share": {
+                  "point": 0.972972972972973,
+                  "lo": 0.9459413650939075,
+                  "hi": 0.9957451316263974,
+                  "n_degenerate": 0
+                },
+                "k_agree": 252
+              },
+              "horizontal": {
+                "n": 88,
+                "n_clusters": 51,
+                "share": {
+                  "point": 1.0,
+                  "lo": 1.0,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 88
+              },
+              "joint": {
+                "n": 259,
+                "n_clusters": 137,
+                "share": {
+                  "point": 0.9073359073359073,
+                  "lo": 0.8602077318940631,
+                  "hi": 0.947373726655348,
+                  "n_degenerate": 0
+                },
+                "k_agree": 235
+              }
+            },
+            "n_components_equal": {
+              "n": 259,
+              "n_clusters": 137,
+              "share": {
+                "point": 0.9382239382239382,
+                "lo": 0.9110128432531862,
+                "hi": 0.9635736842105262,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 259,
+                "n_clusters": 137,
+                "mean": {
+                  "point": 2.67294036506987,
+                  "lo": 1.5840775866366448,
+                  "hi": 4.563879254419949,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.9221609917044201,
+                  "lo": 0.8509663697345847,
+                  "hi": 1.0055772063416066,
+                  "n_degenerate": 0
+                },
+                "q25": 0.663608988190771,
+                "q75": 1.6191616709905592,
+                "iqr": 0.9555526827997882
+              },
+              "centroid_pct_width": {
+                "n": 259,
+                "n_clusters": 137,
+                "mean": {
+                  "point": 1.2403998030398398,
+                  "lo": 0.7266914252719174,
+                  "hi": 2.161734265052967,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.4151055462119925,
+                  "lo": 0.38042256438124245,
+                  "hi": 0.4613430238439194,
+                  "n_degenerate": 0
+                },
+                "q25": 0.29879172084991756,
+                "q75": 0.751778439512429,
+                "iqr": 0.4529867186625114
+              },
+              "bbox_iou": {
+                "n": 259,
+                "n_clusters": 137,
+                "mean": {
+                  "point": 0.8462831145227658,
+                  "lo": 0.8239542284601938,
+                  "hi": 0.8672682766459636,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.9031862745098039,
+                  "lo": 0.8778625954198473,
+                  "hi": 0.9158186864014801,
+                  "n_degenerate": 0
+                },
+                "q25": 0.8121625461778914,
+                "q75": 0.9397996673778657,
+                "iqr": 0.12763712119997428
+              },
+              "area_pct_diff": {
+                "n": 259,
+                "n_clusters": 137,
+                "mean": {
+                  "point": 0.24700860822540807,
+                  "lo": 0.1843578182284742,
+                  "hi": 0.31572891655177376,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.10906824555936412,
+                  "lo": 0.08576737553641978,
+                  "hi": 0.13046256193487954,
+                  "n_degenerate": 0
+                },
+                "q25": 0.04537119516645094,
+                "q75": 0.25571480646293243,
+                "iqr": 0.2103436112964815
+              }
+            }
+          },
+          "pi": {
+            "n_images": 289,
+            "n_missed": 0,
+            "n_compared": 289,
+            "agreement": {
+              "side": {
+                "n": 191,
+                "n_clusters": 55,
+                "share": {
+                  "point": 0.9947643979057592,
+                  "lo": 0.9822995758496098,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 190
+              },
+              "centrality": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.9965397923875432,
+                  "lo": 0.9880925568425569,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 288
+              },
+              "vertical": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.972318339100346,
+                  "lo": 0.9444026104417671,
+                  "hi": 0.9929583642204102,
+                  "n_degenerate": 0
+                },
+                "k_agree": 281
+              },
+              "horizontal": {
+                "n": 98,
+                "n_clusters": 45,
+                "share": {
+                  "point": 0.9387755102040817,
+                  "lo": 0.8737808280325856,
+                  "hi": 0.9883850129198966,
+                  "n_degenerate": 0
+                },
+                "k_agree": 92
+              },
+              "joint": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.972318339100346,
+                  "lo": 0.9444026104417671,
+                  "hi": 0.9929583642204102,
+                  "n_degenerate": 0
+                },
+                "k_agree": 281
+              }
+            },
+            "n_components_equal": {
+              "n": 289,
+              "n_clusters": 100,
+              "share": {
+                "point": 0.9411764705882353,
+                "lo": 0.9073411166668647,
+                "hi": 0.9697138047138048,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 2.3727146672573864,
+                  "lo": 1.9237565762196465,
+                  "hi": 2.98055497092123,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.201119375800191,
+                  "lo": 1.0416551169603716,
+                  "hi": 1.4326151362204091,
+                  "n_degenerate": 0
+                },
+                "q25": 0.695467821531961,
+                "q75": 2.427439765393167,
+                "iqr": 1.7319719438612062
+              },
+              "centroid_pct_width": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 1.0279395715230661,
+                  "lo": 0.8315215755101588,
+                  "hi": 1.2822748685691328,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.5059962114989853,
+                  "lo": 0.4541985443229783,
+                  "hi": 0.6236587785202902,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2916645828686204,
+                "q75": 1.0377515469014171,
+                "iqr": 0.7460869640327967
+              },
+              "bbox_iou": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 0.7576270261344047,
+                  "lo": 0.7310777719273676,
+                  "hi": 0.7817625230527131,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.799492385786802,
+                  "lo": 0.7602339181286549,
+                  "hi": 0.821917808219178,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6640316205533597,
+                "q75": 0.8878048780487805,
+                "iqr": 0.22377325749542076
+              },
+              "area_pct_diff": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 0.20925087380900173,
+                  "lo": 0.1748265992212378,
+                  "hi": 0.2509213493218779,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.09943969556154741,
+                  "lo": 0.07284736329418806,
+                  "hi": 0.13849875156054936,
+                  "n_degenerate": 0
+                },
+                "q25": 0.03622875873371889,
+                "q75": 0.25640499682057794,
+                "iqr": 0.22017623808685904
+              }
+            }
+          }
+        },
+        "per_plane": {
+          "axial": {
+            "n_images": 248,
+            "n_missed": 1,
+            "n_compared": 247,
+            "agreement": {
+              "side": {
+                "n": 247,
+                "n_clusters": 91,
+                "share": {
+                  "point": 0.9635627530364372,
+                  "lo": 0.9413919413919414,
+                  "hi": 0.9852976870359795,
+                  "n_degenerate": 0
+                },
+                "k_agree": 238
+              },
+              "centrality": {
+                "n": 247,
+                "n_clusters": 91,
+                "share": {
+                  "point": 0.9230769230769231,
+                  "lo": 0.8704233409610984,
+                  "hi": 0.9650016375545851,
+                  "n_degenerate": 0
+                },
+                "k_agree": 228
+              },
+              "vertical": {
+                "n": 247,
+                "n_clusters": 91,
+                "share": {
+                  "point": 0.9068825910931174,
+                  "lo": 0.8592949637707152,
+                  "hi": 0.9435512267151296,
+                  "n_degenerate": 0
+                },
+                "k_agree": 224
+              },
+              "horizontal": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "joint": {
+                "n": 247,
+                "n_clusters": 91,
+                "share": {
+                  "point": 0.8582995951417004,
+                  "lo": 0.8018396226415094,
+                  "hi": 0.9032288044129991,
+                  "n_degenerate": 0
+                },
+                "k_agree": 212
+              }
+            },
+            "n_components_equal": {
+              "n": 247,
+              "n_clusters": 91,
+              "share": {
+                "point": 0.8744939271255061,
+                "lo": 0.8259077571978728,
+                "hi": 0.9201738157949747,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 247,
+                "n_clusters": 91,
+                "mean": {
+                  "point": 6.37856008798311,
+                  "lo": 3.9090435508783274,
+                  "hi": 10.198716145205756,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.5280109193586453,
+                  "lo": 1.2110717561690545,
+                  "hi": 2.2144983884779705,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7679663002090933,
+                "q75": 4.080864509120433,
+                "iqr": 3.3128982089113395
+              },
+              "centroid_pct_width": {
+                "n": 247,
+                "n_clusters": 91,
+                "mean": {
+                  "point": 2.8253717006460746,
+                  "lo": 1.713833109175776,
+                  "hi": 4.505921907736079,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.6987626524208722,
+                  "lo": 0.5253794264716933,
+                  "hi": 0.9037095014900988,
+                  "n_degenerate": 0
+                },
+                "q25": 0.32942816096050676,
+                "q75": 1.6967587342579833,
+                "iqr": 1.3673305732974765
+              },
+              "bbox_iou": {
+                "n": 247,
+                "n_clusters": 91,
+                "mean": {
+                  "point": 0.7331121439312213,
+                  "lo": 0.6826013784700787,
+                  "hi": 0.7732628778148753,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.8099173553719008,
+                  "lo": 0.7690833599488981,
+                  "hi": 0.8500677522414023,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6418185334334403,
+                "q75": 0.9127870466897692,
+                "iqr": 0.27096851325632887
+              },
+              "area_pct_diff": {
+                "n": 247,
+                "n_clusters": 91,
+                "mean": {
+                  "point": 0.6927513824375285,
+                  "lo": 0.46999317895930587,
+                  "hi": 0.9824788048865288,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.2406027732635443,
+                  "lo": 0.1674112673327244,
+                  "hi": 0.3469820593742226,
+                  "n_degenerate": 0
+                },
+                "q25": 0.057780337341331645,
+                "q75": 0.7415526137670647,
+                "iqr": 0.683772276425733
+              }
+            }
+          },
+          "coronal": {
+            "n_images": 288,
+            "n_missed": 2,
+            "n_compared": 286,
+            "agreement": {
+              "side": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9370629370629371,
+                  "lo": 0.8913837322911577,
+                  "hi": 0.9732451045469632,
+                  "n_degenerate": 0
+                },
+                "k_agree": 268
+              },
+              "centrality": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9755244755244755,
+                  "lo": 0.950207071429707,
+                  "hi": 0.9936733506841752,
+                  "n_degenerate": 0
+                },
+                "k_agree": 279
+              },
+              "vertical": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9685314685314685,
+                  "lo": 0.9407533628551995,
+                  "hi": 0.9895158779576587,
+                  "n_degenerate": 0
+                },
+                "k_agree": 277
+              },
+              "horizontal": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "joint": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9125874125874126,
+                  "lo": 0.859144457825017,
+                  "hi": 0.9548319566927503,
+                  "n_degenerate": 0
+                },
+                "k_agree": 261
+              }
+            },
+            "n_components_equal": {
+              "n": 286,
+              "n_clusters": 157,
+              "share": {
+                "point": 0.9265734265734266,
+                "lo": 0.8924026290165531,
+                "hi": 0.9562123135512536,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 3.7557640279816913,
+                  "lo": 2.5607655643798455,
+                  "hi": 5.68734177167535,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.4057421982314025,
+                  "lo": 1.13040348455074,
+                  "hi": 1.6145428040396832,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7716606723741177,
+                "q75": 2.994869919759498,
+                "iqr": 2.2232092473853804
+              },
+              "centroid_pct_width": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 1.8159701059933537,
+                  "lo": 1.2224577066056679,
+                  "hi": 2.753514521388691,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.6655194076228861,
+                  "lo": 0.5379238370182399,
+                  "hi": 0.8016090939624398,
+                  "n_degenerate": 0
+                },
+                "q25": 0.3737314562618521,
+                "q75": 1.4252989807911531,
+                "iqr": 1.051567524529301
+              },
+              "bbox_iou": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 0.7736750554320606,
+                  "lo": 0.7438806777303132,
+                  "hi": 0.799168721250454,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.8319109463305374,
+                  "lo": 0.8048780487804879,
+                  "hi": 0.8607565385596958,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7069775243206977,
+                "q75": 0.9108987591665277,
+                "iqr": 0.20392123484583002
+              },
+              "area_pct_diff": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 0.3467073966795365,
+                  "lo": 0.2832168858571356,
+                  "hi": 0.4274743773164113,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.15040340225380733,
+                  "lo": 0.12920179568597412,
+                  "hi": 0.17739594865976682,
+                  "n_degenerate": 0
+                },
+                "q25": 0.06455705821845348,
+                "q75": 0.3542904774242486,
+                "iqr": 0.2897334192057951
+              }
+            }
+          },
+          "sagittal": {
+            "n_images": 243,
+            "n_missed": 2,
+            "n_compared": 241,
+            "agreement": {
+              "side": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "centrality": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9585062240663901,
+                  "lo": 0.9267077854555212,
+                  "hi": 0.9864880014543692,
+                  "n_degenerate": 0
+                },
+                "k_agree": 231
+              },
+              "vertical": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.991701244813278,
+                  "lo": 0.9779395497136908,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 239
+              },
+              "horizontal": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9626556016597511,
+                  "lo": 0.9330489289951914,
+                  "hi": 0.9870198657274928,
+                  "n_degenerate": 0
+                },
+                "k_agree": 232
+              },
+              "joint": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9543568464730291,
+                  "lo": 0.9213887612043209,
+                  "hi": 0.9834744614550874,
+                  "n_degenerate": 0
+                },
+                "k_agree": 230
+              }
+            },
+            "n_components_equal": {
+              "n": 241,
+              "n_clusters": 150,
+              "share": {
+                "point": 0.9253112033195021,
+                "lo": 0.8884333356230252,
+                "hi": 0.960003984063745,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 2.7179123234285596,
+                  "lo": 2.179073519149055,
+                  "hi": 3.3195442713783336,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.1064947637248492,
+                  "lo": 0.9823895693755643,
+                  "hi": 1.3334951413013847,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6971346847759683,
+                "q75": 2.46879976310285,
+                "iqr": 1.7716650783268817
+              },
+              "centroid_pct_width": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 1.1521534383783534,
+                  "lo": 0.9153096092011408,
+                  "hi": 1.4081436491706154,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.472675882689085,
+                  "lo": 0.4134338048944783,
+                  "hi": 0.5630087072801409,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2850322308655247,
+                "q75": 1.0691535383115853,
+                "iqr": 0.7841213074460607
+              },
+              "bbox_iou": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 0.7823936133459056,
+                  "lo": 0.7569162594618112,
+                  "hi": 0.8078183031768671,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.84375,
+                  "lo": 0.8125,
+                  "hi": 0.8682452944748027,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6880952380952381,
+                "q75": 0.9196062346185397,
+                "iqr": 0.23151099652330165
+              },
+              "area_pct_diff": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 0.27199785042790364,
+                  "lo": 0.20250955640847257,
+                  "hi": 0.359290078463203,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.08909252895507191,
+                  "lo": 0.06257546661972348,
+                  "hi": 0.11760324584958592,
+                  "n_degenerate": 0
+                },
+                "q25": 0.038206131174383706,
+                "q75": 0.24456777349261594,
+                "iqr": 0.20636164231823223
+              }
+            }
+          }
+        },
+        "missed": {
+          "n": 5,
+          "n_gated_out": 0,
+          "n_empty_mask_not_gated": 5,
+          "by_class": {
+            "gl": 3,
+            "me": 2,
+            "pi": 0
+          },
+          "by_plane": {
+            "axial": 1,
+            "coronal": 2,
+            "sagittal": 2
+          },
+          "images": [
+            "brisc2025_train_00318_gl_ax_t1.jpg",
+            "brisc2025_train_00835_gl_sa_t1.jpg",
+            "brisc2025_train_01144_gl_sa_t1.jpg",
+            "brisc2025_train_01653_me_co_t1.jpg",
+            "brisc2025_train_01673_me_co_t1.jpg"
+          ]
+        },
+        "confusion": {
+          "side": {
+            "overall": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  98,
+                  2,
+                  9
+                ],
+                [
+                  0,
+                  88,
+                  10
+                ],
+                [
+                  2,
+                  4,
+                  320
+                ]
+              ],
+              "n": 533
+            },
+            "axial": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  51,
+                  2,
+                  1
+                ],
+                [
+                  0,
+                  52,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  135
+                ]
+              ],
+              "n": 247
+            },
+            "coronal": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  47,
+                  0,
+                  8
+                ],
+                [
+                  0,
+                  36,
+                  8
+                ],
+                [
+                  0,
+                  2,
+                  185
+                ]
+              ],
+              "n": 286
+            }
+          },
+          "centrality": {
+            "overall": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  456,
+                  16
+                ],
+                [
+                  20,
+                  282
+                ]
+              ],
+              "n": 774
+            },
+            "axial": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  134,
+                  7
+                ],
+                [
+                  12,
+                  94
+                ]
+              ],
+              "n": 247
+            },
+            "coronal": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  173,
+                  2
+                ],
+                [
+                  5,
+                  106
+                ]
+              ],
+              "n": 286
+            },
+            "sagittal": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  149,
+                  7
+                ],
+                [
+                  3,
+                  82
+                ]
+              ],
+              "n": 241
+            }
+          },
+          "vertical": {
+            "overall": {
+              "labels": [
+                "anterior",
+                "superior",
+                "mid",
+                "inferior",
+                "posterior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  91,
+                  0,
+                  12,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  210,
+                  6,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  4,
+                  390,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3,
+                  0,
+                  43
+                ]
+              ],
+              "n": 774
+            },
+            "axial": {
+              "labels": [
+                "anterior",
+                "mid",
+                "posterior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  91,
+                  12,
+                  0
+                ],
+                [
+                  7,
+                  90,
+                  1
+                ],
+                [
+                  0,
+                  3,
+                  43
+                ]
+              ],
+              "n": 247
+            },
+            "coronal": {
+              "labels": [
+                "superior",
+                "mid",
+                "inferior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  116,
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  156,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ],
+              "n": 286
+            },
+            "sagittal": {
+              "labels": [
+                "superior",
+                "mid",
+                "inferior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  94,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  144,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "n": 241
+            }
+          },
+          "horizontal": {
+            "overall": {
+              "labels": [
+                "horizontally central",
+                "toward the image left",
+                "toward the image right"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  121,
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  54,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  57
+                ]
+              ],
+              "n": 241
+            },
+            "sagittal": {
+              "labels": [
+                "horizontally central",
+                "toward the image left",
+                "toward the image right"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  121,
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  54,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  57
+                ]
+              ],
+              "n": 241
+            }
+          }
+        },
+        "boundary": {
+          "near_distance": 0.05,
+          "side": {
+            "quantity": "dx_norm",
+            "cut": 0.1,
+            "n_compared": 533,
+            "n_disagree": 27,
+            "n_disagree_near_cut": 21,
+            "share_disagree_near_cut": 0.7777777777777778,
+            "n_all_near_cut": 162,
+            "share_all_near_cut": 0.30393996247654786
+          },
+          "centrality": {
+            "quantity": "centrality_ratio",
+            "cut": 0.4,
+            "n_compared": 774,
+            "n_disagree": 36,
+            "n_disagree_near_cut": 19,
+            "share_disagree_near_cut": 0.5277777777777778,
+            "n_all_near_cut": 88,
+            "share_all_near_cut": 0.11369509043927649
+          },
+          "vertical": {
+            "quantity": "dy_norm",
+            "cut": 0.1,
+            "n_compared": 774,
+            "n_disagree": 34,
+            "n_disagree_near_cut": 22,
+            "share_disagree_near_cut": 0.6470588235294118,
+            "n_all_near_cut": 276,
+            "share_all_near_cut": 0.35658914728682173
+          },
+          "horizontal": {
+            "quantity": "dx_norm",
+            "cut": 0.1,
+            "n_compared": 241,
+            "n_disagree": 9,
+            "n_disagree_near_cut": 8,
+            "share_disagree_near_cut": 0.8888888888888888,
+            "n_all_near_cut": 164,
+            "share_all_near_cut": 0.6804979253112033
+          }
+        }
+      },
+      "pipeline": {
+        "overall": {
+          "n_images": 779,
+          "n_missed": 7,
+          "n_compared": 772,
+          "agreement": {
+            "side": {
+              "n": 531,
+              "n_clusters": 246,
+              "share": {
+                "point": 0.9491525423728814,
+                "lo": 0.9230662983425415,
+                "hi": 0.9709645129847753,
+                "n_degenerate": 0
+              },
+              "k_agree": 504
+            },
+            "centrality": {
+              "n": 772,
+              "n_clusters": 396,
+              "share": {
+                "point": 0.9533678756476683,
+                "lo": 0.932637692343514,
+                "hi": 0.9704440109762952,
+                "n_degenerate": 0
+              },
+              "k_agree": 736
+            },
+            "vertical": {
+              "n": 772,
+              "n_clusters": 396,
+              "share": {
+                "point": 0.9559585492227979,
+                "lo": 0.9373318464667619,
+                "hi": 0.9715475955366841,
+                "n_degenerate": 0
+              },
+              "k_agree": 738
+            },
+            "horizontal": {
+              "n": 241,
+              "n_clusters": 150,
+              "share": {
+                "point": 0.9626556016597511,
+                "lo": 0.9330489289951914,
+                "hi": 0.9870198657274928,
+                "n_degenerate": 0
+              },
+              "k_agree": 232
+            },
+            "joint": {
+              "n": 772,
+              "n_clusters": 396,
+              "share": {
+                "point": 0.9080310880829016,
+                "lo": 0.8805012094906414,
+                "hi": 0.9329369918699187,
+                "n_degenerate": 0
+              },
+              "k_agree": 701
+            }
+          },
+          "n_components_equal": {
+            "n": 772,
+            "n_clusters": 396,
+            "share": {
+              "point": 0.9093264248704663,
+              "lo": 0.8868115318416523,
+              "hi": 0.9316812923813322,
+              "n_degenerate": 0
+            }
+          },
+          "continuous": {
+            "centroid_px": {
+              "n": 772,
+              "n_clusters": 396,
+              "mean": {
+                "point": 4.2780178013702095,
+                "lo": 3.2253945654467615,
+                "hi": 5.72322414438063,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 1.3507637403252986,
+                "lo": 1.1861877100757403,
+                "hi": 1.487455789425028,
+                "n_degenerate": 0
+              },
+              "q25": 0.740348000840899,
+              "q75": 3.1975553310547786,
+              "iqr": 2.4572073302138797
+            },
+            "centroid_pct_width": {
+              "n": 772,
+              "n_clusters": 396,
+              "mean": {
+                "point": 1.9352151998221505,
+                "lo": 1.4547776311856229,
+                "hi": 2.5822846553551466,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.5957351003839934,
+                "lo": 0.5183497077690534,
+                "hi": 0.6758660690866866,
+                "n_degenerate": 0
+              },
+              "q25": 0.3339057049192464,
+              "q75": 1.4405429853584684,
+              "iqr": 1.106637280439222
+            },
+            "bbox_iou": {
+              "n": 772,
+              "n_clusters": 396,
+              "mean": {
+                "point": 0.7630111173629321,
+                "lo": 0.7429007221051882,
+                "hi": 0.7805234116132819,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.8326236605220401,
+                "lo": 0.8109266517357222,
+                "hi": 0.8476454293628809,
+                "n_degenerate": 0
+              },
+              "q25": 0.678195214882053,
+              "q75": 0.9130434782608695,
+              "iqr": 0.23484826337881648
+            },
+            "area_pct_diff": {
+              "n": 772,
+              "n_clusters": 396,
+              "mean": {
+                "point": 0.43433805323283375,
+                "lo": 0.34507089699241916,
+                "hi": 0.5312178112246935,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.14055909986472437,
+                "lo": 0.12004159172310654,
+                "hi": 0.16745251839774378,
+                "n_degenerate": 0
+              },
+              "q25": 0.04975596709018698,
+              "q75": 0.41007962660375746,
+              "iqr": 0.3603236595135705
+            }
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n_images": 229,
+            "n_missed": 3,
+            "n_compared": 226,
+            "agreement": {
+              "side": {
+                "n": 171,
+                "n_clusters": 108,
+                "share": {
+                  "point": 0.9181286549707602,
+                  "lo": 0.8695652173913043,
+                  "hi": 0.9583394970414202,
+                  "n_degenerate": 0
+                },
+                "k_agree": 157
+              },
+              "centrality": {
+                "n": 226,
+                "n_clusters": 162,
+                "share": {
+                  "point": 0.8982300884955752,
+                  "lo": 0.8376814882032668,
+                  "hi": 0.9475878114967131,
+                  "n_degenerate": 0
+                },
+                "k_agree": 203
+              },
+              "vertical": {
+                "n": 226,
+                "n_clusters": 162,
+                "share": {
+                  "point": 0.915929203539823,
+                  "lo": 0.8693872954587241,
+                  "hi": 0.9552863675958189,
+                  "n_degenerate": 0
+                },
+                "k_agree": 207
+              },
+              "horizontal": {
+                "n": 55,
+                "n_clusters": 54,
+                "share": {
+                  "point": 0.9454545454545454,
+                  "lo": 0.8888888888888888,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 52
+              },
+              "joint": {
+                "n": 226,
+                "n_clusters": 162,
+                "share": {
+                  "point": 0.827433628318584,
+                  "lo": 0.763630275974026,
+                  "hi": 0.8833373786407767,
+                  "n_degenerate": 0
+                },
+                "k_agree": 187
+              }
+            },
+            "n_components_equal": {
+              "n": 226,
+              "n_clusters": 162,
+              "share": {
+                "point": 0.8362831858407079,
+                "lo": 0.7811158798283262,
+                "hi": 0.890298248656147,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 8.52506031101944,
+                  "lo": 5.6091008861038505,
+                  "hi": 12.74501999217753,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 3.0747046123944815,
+                  "lo": 2.3660301946223434,
+                  "hi": 3.9631395473010707,
+                  "n_degenerate": 0
+                },
+                "q25": 1.28948702751296,
+                "q75": 7.70762172396412,
+                "iqr": 6.41813469645116
+              },
+              "centroid_pct_width": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 3.8786068755105223,
+                  "lo": 2.57957937536343,
+                  "hi": 5.724331835260686,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.4103795524417797,
+                  "lo": 1.1077671711800963,
+                  "hi": 1.8752107897078973,
+                  "n_degenerate": 0
+                },
+                "q25": 0.584495299678949,
+                "q75": 3.5925143399831043,
+                "iqr": 3.0080190403041556
+              },
+              "bbox_iou": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 0.6759517212686057,
+                  "lo": 0.6242824202966646,
+                  "hi": 0.7160140088515369,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.755977229601518,
+                  "lo": 0.7129909365558912,
+                  "hi": 0.7945736434108527,
+                  "n_degenerate": 0
+                },
+                "q25": 0.5498187510392621,
+                "q75": 0.8772624637965978,
+                "iqr": 0.32744371275733564
+              },
+              "area_pct_diff": {
+                "n": 226,
+                "n_clusters": 162,
+                "mean": {
+                  "point": 0.9352683929396441,
+                  "lo": 0.6971755744336581,
+                  "hi": 1.2205641436763275,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.4076860190085807,
+                  "lo": 0.3030130863776681,
+                  "hi": 0.5739849750991812,
+                  "n_degenerate": 0
+                },
+                "q25": 0.12010056550298942,
+                "q75": 1.1583435225689676,
+                "iqr": 1.0382429570659781
+              }
+            }
+          },
+          "me": {
+            "n_images": 261,
+            "n_missed": 4,
+            "n_compared": 257,
+            "agreement": {
+              "side": {
+                "n": 169,
+                "n_clusters": 84,
+                "share": {
+                  "point": 0.9289940828402367,
+                  "lo": 0.8703566732412886,
+                  "hi": 0.9790273198304287,
+                  "n_degenerate": 0
+                },
+                "k_agree": 157
+              },
+              "centrality": {
+                "n": 257,
+                "n_clusters": 135,
+                "share": {
+                  "point": 0.953307392996109,
+                  "lo": 0.9176029962546817,
+                  "hi": 0.9829078014184397,
+                  "n_degenerate": 0
+                },
+                "k_agree": 245
+              },
+              "vertical": {
+                "n": 257,
+                "n_clusters": 135,
+                "share": {
+                  "point": 0.9727626459143969,
+                  "lo": 0.9438586635127144,
+                  "hi": 0.9956526444569923,
+                  "n_degenerate": 0
+                },
+                "k_agree": 250
+              },
+              "horizontal": {
+                "n": 88,
+                "n_clusters": 51,
+                "share": {
+                  "point": 1.0,
+                  "lo": 1.0,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 88
+              },
+              "joint": {
+                "n": 257,
+                "n_clusters": 135,
+                "share": {
+                  "point": 0.9066147859922179,
+                  "lo": 0.8605480619893309,
+                  "hi": 0.9524012158054711,
+                  "n_degenerate": 0
+                },
+                "k_agree": 233
+              }
+            },
+            "n_components_equal": {
+              "n": 257,
+              "n_clusters": 135,
+              "share": {
+                "point": 0.9377431906614786,
+                "lo": 0.9102979384956129,
+                "hi": 0.9655172413793104,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 257,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 2.685803788054567,
+                  "lo": 1.5433951139179836,
+                  "hi": 4.460453794681056,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.9221609917044201,
+                  "lo": 0.8509663697345847,
+                  "hi": 1.0239298095349672,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6612520524586607,
+                "q75": 1.6223250009498693,
+                "iqr": 0.9610729484912086
+              },
+              "centroid_pct_width": {
+                "n": 257,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 1.246484218782709,
+                  "lo": 0.7094207679597002,
+                  "hi": 2.1177448301483732,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.4151055462119925,
+                  "lo": 0.38002324197267223,
+                  "hi": 0.46133891028082435,
+                  "n_degenerate": 0
+                },
+                "q25": 0.29792080545981553,
+                "q75": 0.7559911879084027,
+                "iqr": 0.45807038244858717
+              },
+              "bbox_iou": {
+                "n": 257,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 0.8456236694343803,
+                  "lo": 0.822947289983786,
+                  "hi": 0.86694987815954,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.9002335669002336,
+                  "lo": 0.8773333333333333,
+                  "hi": 0.913926499032882,
+                  "n_degenerate": 0
+                },
+                "q25": 0.8115942028985508,
+                "q75": 0.939990838295923,
+                "iqr": 0.12839663539737223
+              },
+              "area_pct_diff": {
+                "n": 257,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 0.2469448161890527,
+                  "lo": 0.18002774083944478,
+                  "hi": 0.31709228842907516,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.10906824555936412,
+                  "lo": 0.08091286307053913,
+                  "hi": 0.135875618122689,
+                  "n_degenerate": 0
+                },
+                "q25": 0.0455459824647968,
+                "q75": 0.2546242713747606,
+                "iqr": 0.20907828890996383
+              }
+            }
+          },
+          "pi": {
+            "n_images": 289,
+            "n_missed": 0,
+            "n_compared": 289,
+            "agreement": {
+              "side": {
+                "n": 191,
+                "n_clusters": 55,
+                "share": {
+                  "point": 0.9947643979057592,
+                  "lo": 0.9822995758496098,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 190
+              },
+              "centrality": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.9965397923875432,
+                  "lo": 0.9880925568425569,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 288
+              },
+              "vertical": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.972318339100346,
+                  "lo": 0.9444026104417671,
+                  "hi": 0.9929583642204102,
+                  "n_degenerate": 0
+                },
+                "k_agree": 281
+              },
+              "horizontal": {
+                "n": 98,
+                "n_clusters": 45,
+                "share": {
+                  "point": 0.9387755102040817,
+                  "lo": 0.8737808280325856,
+                  "hi": 0.9883850129198966,
+                  "n_degenerate": 0
+                },
+                "k_agree": 92
+              },
+              "joint": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.972318339100346,
+                  "lo": 0.9444026104417671,
+                  "hi": 0.9929583642204102,
+                  "n_degenerate": 0
+                },
+                "k_agree": 281
+              }
+            },
+            "n_components_equal": {
+              "n": 289,
+              "n_clusters": 100,
+              "share": {
+                "point": 0.9411764705882353,
+                "lo": 0.9073411166668647,
+                "hi": 0.9697138047138048,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 2.3727146672573864,
+                  "lo": 1.9237565762196465,
+                  "hi": 2.98055497092123,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.201119375800191,
+                  "lo": 1.0416551169603716,
+                  "hi": 1.4326151362204091,
+                  "n_degenerate": 0
+                },
+                "q25": 0.695467821531961,
+                "q75": 2.427439765393167,
+                "iqr": 1.7319719438612062
+              },
+              "centroid_pct_width": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 1.0279395715230661,
+                  "lo": 0.8315215755101588,
+                  "hi": 1.2822748685691328,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.5059962114989853,
+                  "lo": 0.4541985443229783,
+                  "hi": 0.6236587785202902,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2916645828686204,
+                "q75": 1.0377515469014171,
+                "iqr": 0.7460869640327967
+              },
+              "bbox_iou": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 0.7576270261344047,
+                  "lo": 0.7310777719273676,
+                  "hi": 0.7817625230527131,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.799492385786802,
+                  "lo": 0.7602339181286549,
+                  "hi": 0.821917808219178,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6640316205533597,
+                "q75": 0.8878048780487805,
+                "iqr": 0.22377325749542076
+              },
+              "area_pct_diff": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 0.20925087380900173,
+                  "lo": 0.1748265992212378,
+                  "hi": 0.2509213493218779,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.09943969556154741,
+                  "lo": 0.07284736329418806,
+                  "hi": 0.13849875156054936,
+                  "n_degenerate": 0
+                },
+                "q25": 0.03622875873371889,
+                "q75": 0.25640499682057794,
+                "iqr": 0.22017623808685904
+              }
+            }
+          }
+        },
+        "per_plane": {
+          "axial": {
+            "n_images": 248,
+            "n_missed": 3,
+            "n_compared": 245,
+            "agreement": {
+              "side": {
+                "n": 245,
+                "n_clusters": 89,
+                "share": {
+                  "point": 0.963265306122449,
+                  "lo": 0.9397957271364318,
+                  "hi": 0.9856493344520284,
+                  "n_degenerate": 0
+                },
+                "k_agree": 236
+              },
+              "centrality": {
+                "n": 245,
+                "n_clusters": 89,
+                "share": {
+                  "point": 0.9224489795918367,
+                  "lo": 0.8681141774891775,
+                  "hi": 0.961702636669042,
+                  "n_degenerate": 0
+                },
+                "k_agree": 226
+              },
+              "vertical": {
+                "n": 245,
+                "n_clusters": 89,
+                "share": {
+                  "point": 0.9061224489795918,
+                  "lo": 0.8612974153404331,
+                  "hi": 0.9464462712397734,
+                  "n_degenerate": 0
+                },
+                "k_agree": 222
+              },
+              "horizontal": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "joint": {
+                "n": 245,
+                "n_clusters": 89,
+                "share": {
+                  "point": 0.8571428571428571,
+                  "lo": 0.8008038332635107,
+                  "hi": 0.90385,
+                  "n_degenerate": 0
+                },
+                "k_agree": 210
+              }
+            },
+            "n_components_equal": {
+              "n": 245,
+              "n_clusters": 89,
+              "share": {
+                "point": 0.8734693877551021,
+                "lo": 0.8211225766103815,
+                "hi": 0.919851145038168,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 245,
+                "n_clusters": 89,
+                "mean": {
+                  "point": 6.422303513096961,
+                  "lo": 3.8629313367618368,
+                  "hi": 10.397973011392946,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.5349818056598288,
+                  "lo": 1.226633754522644,
+                  "hi": 2.1775107970466996,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7672256875848932,
+                "q75": 4.152154351151079,
+                "iqr": 3.384928663566186
+              },
+              "centroid_pct_width": {
+                "n": 245,
+                "n_clusters": 89,
+                "mean": {
+                  "point": 2.844692674691503,
+                  "lo": 1.6960566543627025,
+                  "hi": 4.598482891503872,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.7119693561839678,
+                  "lo": 0.5415970951764816,
+                  "hi": 0.9014078295027144,
+                  "n_degenerate": 0
+                },
+                "q25": 0.3284007707679669,
+                "q75": 1.7192616817614992,
+                "iqr": 1.3908609109935322
+              },
+              "bbox_iou": {
+                "n": 245,
+                "n_clusters": 89,
+                "mean": {
+                  "point": 0.7314965548336777,
+                  "lo": 0.6862534151226491,
+                  "hi": 0.7695047195577099,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.8097886540600667,
+                  "lo": 0.7671051152379493,
+                  "hi": 0.8489678759934478,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6414965986394557,
+                "q75": 0.9118667591950035,
+                "iqr": 0.27037016055554774
+              },
+              "area_pct_diff": {
+                "n": 245,
+                "n_clusters": 89,
+                "mean": {
+                  "point": 0.6963231824174506,
+                  "lo": 0.4403897827255156,
+                  "hi": 0.9903440033723093,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.2406027732635443,
+                  "lo": 0.16743184033873693,
+                  "hi": 0.34694581190256235,
+                  "n_degenerate": 0
+                },
+                "q25": 0.05855037351100334,
+                "q75": 0.7441224383082279,
+                "iqr": 0.6855720647972245
+              }
+            }
+          },
+          "coronal": {
+            "n_images": 288,
+            "n_missed": 2,
+            "n_compared": 286,
+            "agreement": {
+              "side": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9370629370629371,
+                  "lo": 0.8913837322911577,
+                  "hi": 0.9732451045469632,
+                  "n_degenerate": 0
+                },
+                "k_agree": 268
+              },
+              "centrality": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9755244755244755,
+                  "lo": 0.950207071429707,
+                  "hi": 0.9936733506841752,
+                  "n_degenerate": 0
+                },
+                "k_agree": 279
+              },
+              "vertical": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9685314685314685,
+                  "lo": 0.9407533628551995,
+                  "hi": 0.9895158779576587,
+                  "n_degenerate": 0
+                },
+                "k_agree": 277
+              },
+              "horizontal": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "joint": {
+                "n": 286,
+                "n_clusters": 157,
+                "share": {
+                  "point": 0.9125874125874126,
+                  "lo": 0.859144457825017,
+                  "hi": 0.9548319566927503,
+                  "n_degenerate": 0
+                },
+                "k_agree": 261
+              }
+            },
+            "n_components_equal": {
+              "n": 286,
+              "n_clusters": 157,
+              "share": {
+                "point": 0.9265734265734266,
+                "lo": 0.8924026290165531,
+                "hi": 0.9562123135512536,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 3.7557640279816913,
+                  "lo": 2.5607655643798455,
+                  "hi": 5.68734177167535,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.4057421982314025,
+                  "lo": 1.13040348455074,
+                  "hi": 1.6145428040396832,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7716606723741177,
+                "q75": 2.994869919759498,
+                "iqr": 2.2232092473853804
+              },
+              "centroid_pct_width": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 1.8159701059933537,
+                  "lo": 1.2224577066056679,
+                  "hi": 2.753514521388691,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.6655194076228861,
+                  "lo": 0.5379238370182399,
+                  "hi": 0.8016090939624398,
+                  "n_degenerate": 0
+                },
+                "q25": 0.3737314562618521,
+                "q75": 1.4252989807911531,
+                "iqr": 1.051567524529301
+              },
+              "bbox_iou": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 0.7736750554320606,
+                  "lo": 0.7438806777303132,
+                  "hi": 0.799168721250454,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.8319109463305374,
+                  "lo": 0.8048780487804879,
+                  "hi": 0.8607565385596958,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7069775243206977,
+                "q75": 0.9108987591665277,
+                "iqr": 0.20392123484583002
+              },
+              "area_pct_diff": {
+                "n": 286,
+                "n_clusters": 157,
+                "mean": {
+                  "point": 0.3467073966795365,
+                  "lo": 0.2832168858571356,
+                  "hi": 0.4274743773164113,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.15040340225380733,
+                  "lo": 0.12920179568597412,
+                  "hi": 0.17739594865976682,
+                  "n_degenerate": 0
+                },
+                "q25": 0.06455705821845348,
+                "q75": 0.3542904774242486,
+                "iqr": 0.2897334192057951
+              }
+            }
+          },
+          "sagittal": {
+            "n_images": 243,
+            "n_missed": 2,
+            "n_compared": 241,
+            "agreement": {
+              "side": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "centrality": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9585062240663901,
+                  "lo": 0.9267077854555212,
+                  "hi": 0.9864880014543692,
+                  "n_degenerate": 0
+                },
+                "k_agree": 231
+              },
+              "vertical": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.991701244813278,
+                  "lo": 0.9779395497136908,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 239
+              },
+              "horizontal": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9626556016597511,
+                  "lo": 0.9330489289951914,
+                  "hi": 0.9870198657274928,
+                  "n_degenerate": 0
+                },
+                "k_agree": 232
+              },
+              "joint": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9543568464730291,
+                  "lo": 0.9213887612043209,
+                  "hi": 0.9834744614550874,
+                  "n_degenerate": 0
+                },
+                "k_agree": 230
+              }
+            },
+            "n_components_equal": {
+              "n": 241,
+              "n_clusters": 150,
+              "share": {
+                "point": 0.9253112033195021,
+                "lo": 0.8884333356230252,
+                "hi": 0.960003984063745,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 2.7179123234285596,
+                  "lo": 2.179073519149055,
+                  "hi": 3.3195442713783336,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.1064947637248492,
+                  "lo": 0.9823895693755643,
+                  "hi": 1.3334951413013847,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6971346847759683,
+                "q75": 2.46879976310285,
+                "iqr": 1.7716650783268817
+              },
+              "centroid_pct_width": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 1.1521534383783534,
+                  "lo": 0.9153096092011408,
+                  "hi": 1.4081436491706154,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.472675882689085,
+                  "lo": 0.4134338048944783,
+                  "hi": 0.5630087072801409,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2850322308655247,
+                "q75": 1.0691535383115853,
+                "iqr": 0.7841213074460607
+              },
+              "bbox_iou": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 0.7823936133459056,
+                  "lo": 0.7569162594618112,
+                  "hi": 0.8078183031768671,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.84375,
+                  "lo": 0.8125,
+                  "hi": 0.8682452944748027,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6880952380952381,
+                "q75": 0.9196062346185397,
+                "iqr": 0.23151099652330165
+              },
+              "area_pct_diff": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 0.27199785042790364,
+                  "lo": 0.20250955640847257,
+                  "hi": 0.359290078463203,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.08909252895507191,
+                  "lo": 0.06257546661972348,
+                  "hi": 0.11760324584958592,
+                  "n_degenerate": 0
+                },
+                "q25": 0.038206131174383706,
+                "q75": 0.24456777349261594,
+                "iqr": 0.20636164231823223
+              }
+            }
+          }
+        },
+        "missed": {
+          "n": 7,
+          "n_gated_out": 2,
+          "n_empty_mask_not_gated": 5,
+          "by_class": {
+            "gl": 3,
+            "me": 4,
+            "pi": 0
+          },
+          "by_plane": {
+            "axial": 3,
+            "coronal": 2,
+            "sagittal": 2
+          },
+          "images": [
+            "brisc2025_train_00318_gl_ax_t1.jpg",
+            "brisc2025_train_00835_gl_sa_t1.jpg",
+            "brisc2025_train_01144_gl_sa_t1.jpg",
+            "brisc2025_train_01261_me_ax_t1.jpg",
+            "brisc2025_train_01263_me_ax_t1.jpg",
+            "brisc2025_train_01653_me_co_t1.jpg",
+            "brisc2025_train_01673_me_co_t1.jpg"
+          ]
+        },
+        "confusion": {
+          "side": {
+            "overall": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  98,
+                  2,
+                  9
+                ],
+                [
+                  0,
+                  87,
+                  10
+                ],
+                [
+                  2,
+                  4,
+                  319
+                ]
+              ],
+              "n": 531
+            },
+            "axial": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  51,
+                  2,
+                  1
+                ],
+                [
+                  0,
+                  51,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  134
+                ]
+              ],
+              "n": 245
+            },
+            "coronal": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  47,
+                  0,
+                  8
+                ],
+                [
+                  0,
+                  36,
+                  8
+                ],
+                [
+                  0,
+                  2,
+                  185
+                ]
+              ],
+              "n": 286
+            }
+          },
+          "centrality": {
+            "overall": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  455,
+                  16
+                ],
+                [
+                  20,
+                  281
+                ]
+              ],
+              "n": 772
+            },
+            "axial": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  133,
+                  7
+                ],
+                [
+                  12,
+                  93
+                ]
+              ],
+              "n": 245
+            },
+            "coronal": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  173,
+                  2
+                ],
+                [
+                  5,
+                  106
+                ]
+              ],
+              "n": 286
+            },
+            "sagittal": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  149,
+                  7
+                ],
+                [
+                  3,
+                  82
+                ]
+              ],
+              "n": 241
+            }
+          },
+          "vertical": {
+            "overall": {
+              "labels": [
+                "anterior",
+                "superior",
+                "mid",
+                "inferior",
+                "posterior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  91,
+                  0,
+                  12,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  210,
+                  6,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  4,
+                  389,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3,
+                  0,
+                  42
+                ]
+              ],
+              "n": 772
+            },
+            "axial": {
+              "labels": [
+                "anterior",
+                "mid",
+                "posterior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  91,
+                  12,
+                  0
+                ],
+                [
+                  7,
+                  89,
+                  1
+                ],
+                [
+                  0,
+                  3,
+                  42
+                ]
+              ],
+              "n": 245
+            },
+            "coronal": {
+              "labels": [
+                "superior",
+                "mid",
+                "inferior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  116,
+                  5,
+                  0
+                ],
+                [
+                  3,
+                  156,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ],
+              "n": 286
+            },
+            "sagittal": {
+              "labels": [
+                "superior",
+                "mid",
+                "inferior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  94,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  144,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "n": 241
+            }
+          },
+          "horizontal": {
+            "overall": {
+              "labels": [
+                "horizontally central",
+                "toward the image left",
+                "toward the image right"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  121,
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  54,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  57
+                ]
+              ],
+              "n": 241
+            },
+            "sagittal": {
+              "labels": [
+                "horizontally central",
+                "toward the image left",
+                "toward the image right"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  121,
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  54,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  57
+                ]
+              ],
+              "n": 241
+            }
+          }
+        },
+        "boundary": {
+          "near_distance": 0.05,
+          "side": {
+            "quantity": "dx_norm",
+            "cut": 0.1,
+            "n_compared": 531,
+            "n_disagree": 27,
+            "n_disagree_near_cut": 21,
+            "share_disagree_near_cut": 0.7777777777777778,
+            "n_all_near_cut": 162,
+            "share_all_near_cut": 0.3050847457627119
+          },
+          "centrality": {
+            "quantity": "centrality_ratio",
+            "cut": 0.4,
+            "n_compared": 772,
+            "n_disagree": 36,
+            "n_disagree_near_cut": 19,
+            "share_disagree_near_cut": 0.5277777777777778,
+            "n_all_near_cut": 88,
+            "share_all_near_cut": 0.11398963730569948
+          },
+          "vertical": {
+            "quantity": "dy_norm",
+            "cut": 0.1,
+            "n_compared": 772,
+            "n_disagree": 34,
+            "n_disagree_near_cut": 22,
+            "share_disagree_near_cut": 0.6470588235294118,
+            "n_all_near_cut": 274,
+            "share_all_near_cut": 0.3549222797927461
+          },
+          "horizontal": {
+            "quantity": "dx_norm",
+            "cut": 0.1,
+            "n_compared": 241,
+            "n_disagree": 9,
+            "n_disagree_near_cut": 8,
+            "share_disagree_near_cut": 0.8888888888888888,
+            "n_all_near_cut": 164,
+            "share_all_near_cut": 0.6804979253112033
+          }
+        }
+      },
+      "predicted_plane": {
+        "overall": {
+          "n_images": 773,
+          "n_missed": 5,
+          "n_compared": 768,
+          "agreement": {
+            "side": {
+              "n": 527,
+              "n_clusters": 245,
+              "share": {
+                "point": 0.9487666034155597,
+                "lo": 0.9234437378030056,
+                "hi": 0.9717540623906892,
+                "n_degenerate": 0
+              },
+              "k_agree": 500
+            },
+            "centrality": {
+              "n": 768,
+              "n_clusters": 395,
+              "share": {
+                "point": 0.953125,
+                "lo": 0.932069039451115,
+                "hi": 0.9721871879468601,
+                "n_degenerate": 0
+              },
+              "k_agree": 732
+            },
+            "vertical": {
+              "n": 768,
+              "n_clusters": 395,
+              "share": {
+                "point": 0.9583333333333334,
+                "lo": 0.9402762946509203,
+                "hi": 0.9743251905751906,
+                "n_degenerate": 0
+              },
+              "k_agree": 736
+            },
+            "horizontal": {
+              "n": 241,
+              "n_clusters": 150,
+              "share": {
+                "point": 0.9626556016597511,
+                "lo": 0.9330489289951914,
+                "hi": 0.9870198657274928,
+                "n_degenerate": 0
+              },
+              "k_agree": 232
+            },
+            "joint": {
+              "n": 768,
+              "n_clusters": 395,
+              "share": {
+                "point": 0.91015625,
+                "lo": 0.8814788832199547,
+                "hi": 0.9340888928154668,
+                "n_degenerate": 0
+              },
+              "k_agree": 699
+            }
+          },
+          "n_components_equal": {
+            "n": 768,
+            "n_clusters": 395,
+            "share": {
+              "point": 0.91015625,
+              "lo": 0.8857775926583453,
+              "hi": 0.9315472882862859,
+              "n_degenerate": 0
+            }
+          },
+          "continuous": {
+            "centroid_px": {
+              "n": 768,
+              "n_clusters": 395,
+              "mean": {
+                "point": 4.275925921577209,
+                "lo": 3.2415239031332934,
+                "hi": 5.672629954116961,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 1.3423498318008082,
+                "lo": 1.1944012404111153,
+                "hi": 1.4933116958575698,
+                "n_degenerate": 0
+              },
+              "q25": 0.7383534639317963,
+              "q75": 3.172547339689507,
+              "iqr": 2.4341938757577104
+            },
+            "centroid_pct_width": {
+              "n": 768,
+              "n_clusters": 395,
+              "mean": {
+                "point": 1.9335987267376957,
+                "lo": 1.4617601128161994,
+                "hi": 2.5587875431894616,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.592051359833808,
+                "lo": 0.5214787170616956,
+                "hi": 0.6769914087137464,
+                "n_degenerate": 0
+              },
+              "q25": 0.33363355268988526,
+              "q75": 1.433112405170182,
+              "iqr": 1.0994788524802968
+            },
+            "bbox_iou": {
+              "n": 768,
+              "n_clusters": 395,
+              "mean": {
+                "point": 0.7631221143293594,
+                "lo": 0.7427041240483963,
+                "hi": 0.7805951227367351,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.8326236605220401,
+                "lo": 0.8114677767499229,
+                "hi": 0.849059509970491,
+                "n_degenerate": 0
+              },
+              "q25": 0.6797530864197532,
+              "q75": 0.9130532853873814,
+              "iqr": 0.23330019896762821
+            },
+            "area_pct_diff": {
+              "n": 768,
+              "n_clusters": 395,
+              "mean": {
+                "point": 0.43349210055056014,
+                "lo": 0.3471588084737547,
+                "hi": 0.5339964892902213,
+                "n_degenerate": 0
+              },
+              "median": {
+                "point": 0.14055909986472437,
+                "lo": 0.11975151560511943,
+                "hi": 0.16636879403806684,
+                "n_degenerate": 0
+              },
+              "q25": 0.04944636713367351,
+              "q75": 0.41007962660375746,
+              "iqr": 0.36063325947008396
+            }
+          }
+        },
+        "per_class": {
+          "gl": {
+            "n_images": 228,
+            "n_missed": 3,
+            "n_compared": 225,
+            "agreement": {
+              "side": {
+                "n": 170,
+                "n_clusters": 107,
+                "share": {
+                  "point": 0.9176470588235294,
+                  "lo": 0.863905325443787,
+                  "hi": 0.9565670289855073,
+                  "n_degenerate": 0
+                },
+                "k_agree": 156
+              },
+              "centrality": {
+                "n": 225,
+                "n_clusters": 161,
+                "share": {
+                  "point": 0.8977777777777778,
+                  "lo": 0.8341203446092446,
+                  "hi": 0.9473808929907707,
+                  "n_degenerate": 0
+                },
+                "k_agree": 202
+              },
+              "vertical": {
+                "n": 225,
+                "n_clusters": 161,
+                "share": {
+                  "point": 0.9155555555555556,
+                  "lo": 0.8672342074140533,
+                  "hi": 0.9539891593761887,
+                  "n_degenerate": 0
+                },
+                "k_agree": 206
+              },
+              "horizontal": {
+                "n": 55,
+                "n_clusters": 54,
+                "share": {
+                  "point": 0.9454545454545454,
+                  "lo": 0.8888888888888888,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 52
+              },
+              "joint": {
+                "n": 225,
+                "n_clusters": 161,
+                "share": {
+                  "point": 0.8266666666666667,
+                  "lo": 0.7631156446161275,
+                  "hi": 0.8826413023596121,
+                  "n_degenerate": 0
+                },
+                "k_agree": 186
+              }
+            },
+            "n_components_equal": {
+              "n": 225,
+              "n_clusters": 161,
+              "share": {
+                "point": 0.8355555555555556,
+                "lo": 0.774767107533065,
+                "hi": 0.8904993535875888,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 225,
+                "n_clusters": 161,
+                "mean": {
+                  "point": 8.559217381274467,
+                  "lo": 5.736004873378924,
+                  "hi": 12.671631106386798,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 3.111325703226098,
+                  "lo": 2.3660301946223434,
+                  "hi": 3.8574714978649154,
+                  "n_degenerate": 0
+                },
+                "q25": 1.302994536893991,
+                "q75": 7.769317708059067,
+                "iqr": 6.466323171165076
+              },
+              "centroid_pct_width": {
+                "n": 225,
+                "n_clusters": 161,
+                "mean": {
+                  "point": 3.8942965446047437,
+                  "lo": 2.610204522478101,
+                  "hi": 5.738443540887645,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.4142389560118627,
+                  "lo": 1.1212071795434033,
+                  "hi": 1.8598029073122604,
+                  "n_degenerate": 0
+                },
+                "q25": 0.5894659395715837,
+                "q75": 3.6079388554781664,
+                "iqr": 3.0184729159065826
+              },
+              "bbox_iou": {
+                "n": 225,
+                "n_clusters": 161,
+                "mean": {
+                  "point": 0.6747616906552595,
+                  "lo": 0.6242998867590748,
+                  "hi": 0.7153516031927253,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.7548387096774194,
+                  "lo": 0.7135135135135136,
+                  "hi": 0.7947154471544715,
+                  "n_degenerate": 0
+                },
+                "q25": 0.5488949124270225,
+                "q75": 0.8761511590981264,
+                "iqr": 0.32725624667110387
+              },
+              "area_pct_diff": {
+                "n": 225,
+                "n_clusters": 161,
+                "mean": {
+                  "point": 0.9390755913982756,
+                  "lo": 0.6968007386501729,
+                  "hi": 1.212719677536918,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.40933278755628333,
+                  "lo": 0.2872515046507387,
+                  "hi": 0.5739849750991812,
+                  "n_degenerate": 0
+                },
+                "q25": 0.12114771519659939,
+                "q75": 1.1603759446787567,
+                "iqr": 1.0392282294821573
+              }
+            }
+          },
+          "me": {
+            "n_images": 256,
+            "n_missed": 2,
+            "n_compared": 254,
+            "agreement": {
+              "side": {
+                "n": 166,
+                "n_clusters": 84,
+                "share": {
+                  "point": 0.927710843373494,
+                  "lo": 0.8681266846361186,
+                  "hi": 0.979173801369863,
+                  "n_degenerate": 0
+                },
+                "k_agree": 154
+              },
+              "centrality": {
+                "n": 254,
+                "n_clusters": 135,
+                "share": {
+                  "point": 0.952755905511811,
+                  "lo": 0.9176010656782115,
+                  "hi": 0.9834059047521472,
+                  "n_degenerate": 0
+                },
+                "k_agree": 242
+              },
+              "vertical": {
+                "n": 254,
+                "n_clusters": 135,
+                "share": {
+                  "point": 0.9803149606299213,
+                  "lo": 0.957053565538624,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 249
+              },
+              "horizontal": {
+                "n": 88,
+                "n_clusters": 51,
+                "share": {
+                  "point": 1.0,
+                  "lo": 1.0,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 88
+              },
+              "joint": {
+                "n": 254,
+                "n_clusters": 135,
+                "share": {
+                  "point": 0.9133858267716536,
+                  "lo": 0.8692299578059072,
+                  "hi": 0.9561839598129223,
+                  "n_degenerate": 0
+                },
+                "k_agree": 232
+              }
+            },
+            "n_components_equal": {
+              "n": 254,
+              "n_clusters": 135,
+              "share": {
+                "point": 0.9409448818897638,
+                "lo": 0.9131861600968187,
+                "hi": 0.96708822643782,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 254,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 2.6471364493982557,
+                  "lo": 1.5155931456301093,
+                  "hi": 4.484046089232163,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.9218060870229363,
+                  "lo": 0.8493062367635614,
+                  "hi": 1.024226466538718,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6453123240844404,
+                "q75": 1.6088789820589966,
+                "iqr": 0.9635666579745562
+              },
+              "centroid_pct_width": {
+                "n": 254,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 1.2272148166469168,
+                  "lo": 0.6884133309595477,
+                  "hi": 2.1155706138942048,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.4145946049315976,
+                  "lo": 0.3793637247088048,
+                  "hi": 0.4615084662844231,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2964613591133666,
+                "q75": 0.7386666073833332,
+                "iqr": 0.44220524826996666
+              },
+              "bbox_iou": {
+                "n": 254,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 0.8476464285616993,
+                  "lo": 0.8260756413164274,
+                  "hi": 0.8691038357362862,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.9049175694614002,
+                  "lo": 0.8780487804878049,
+                  "hi": 0.9158186864014801,
+                  "n_degenerate": 0
+                },
+                "q25": 0.8146224592151556,
+                "q75": 0.9398952528368943,
+                "iqr": 0.1252727936217387
+              },
+              "area_pct_diff": {
+                "n": 254,
+                "n_clusters": 135,
+                "mean": {
+                  "point": 0.24077331743077446,
+                  "lo": 0.17570398682010818,
+                  "hi": 0.31006595528975217,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.10842945432889439,
+                  "lo": 0.08091286307053913,
+                  "hi": 0.13216574086430344,
+                  "n_degenerate": 0
+                },
+                "q25": 0.04528380151727801,
+                "q75": 0.2514562397367066,
+                "iqr": 0.2061724382194286
+              }
+            }
+          },
+          "pi": {
+            "n_images": 289,
+            "n_missed": 0,
+            "n_compared": 289,
+            "agreement": {
+              "side": {
+                "n": 191,
+                "n_clusters": 55,
+                "share": {
+                  "point": 0.9947643979057592,
+                  "lo": 0.9822995758496098,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 190
+              },
+              "centrality": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.9965397923875432,
+                  "lo": 0.9880925568425569,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 288
+              },
+              "vertical": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.972318339100346,
+                  "lo": 0.9444026104417671,
+                  "hi": 0.9929583642204102,
+                  "n_degenerate": 0
+                },
+                "k_agree": 281
+              },
+              "horizontal": {
+                "n": 98,
+                "n_clusters": 45,
+                "share": {
+                  "point": 0.9387755102040817,
+                  "lo": 0.8737808280325856,
+                  "hi": 0.9883850129198966,
+                  "n_degenerate": 0
+                },
+                "k_agree": 92
+              },
+              "joint": {
+                "n": 289,
+                "n_clusters": 100,
+                "share": {
+                  "point": 0.972318339100346,
+                  "lo": 0.9444026104417671,
+                  "hi": 0.9929583642204102,
+                  "n_degenerate": 0
+                },
+                "k_agree": 281
+              }
+            },
+            "n_components_equal": {
+              "n": 289,
+              "n_clusters": 100,
+              "share": {
+                "point": 0.9411764705882353,
+                "lo": 0.9073411166668647,
+                "hi": 0.9697138047138048,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 2.3727146672573864,
+                  "lo": 1.9237565762196465,
+                  "hi": 2.98055497092123,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.201119375800191,
+                  "lo": 1.0416551169603716,
+                  "hi": 1.4326151362204091,
+                  "n_degenerate": 0
+                },
+                "q25": 0.695467821531961,
+                "q75": 2.427439765393167,
+                "iqr": 1.7319719438612062
+              },
+              "centroid_pct_width": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 1.0279395715230661,
+                  "lo": 0.8315215755101588,
+                  "hi": 1.2822748685691328,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.5059962114989853,
+                  "lo": 0.4541985443229783,
+                  "hi": 0.6236587785202902,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2916645828686204,
+                "q75": 1.0377515469014171,
+                "iqr": 0.7460869640327967
+              },
+              "bbox_iou": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 0.7576270261344047,
+                  "lo": 0.7310777719273676,
+                  "hi": 0.7817625230527131,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.799492385786802,
+                  "lo": 0.7602339181286549,
+                  "hi": 0.821917808219178,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6640316205533597,
+                "q75": 0.8878048780487805,
+                "iqr": 0.22377325749542076
+              },
+              "area_pct_diff": {
+                "n": 289,
+                "n_clusters": 100,
+                "mean": {
+                  "point": 0.20925087380900173,
+                  "lo": 0.1748265992212378,
+                  "hi": 0.2509213493218779,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.09943969556154741,
+                  "lo": 0.07284736329418806,
+                  "hi": 0.13849875156054936,
+                  "n_degenerate": 0
+                },
+                "q25": 0.03622875873371889,
+                "q75": 0.25640499682057794,
+                "iqr": 0.22017623808685904
+              }
+            }
+          }
+        },
+        "per_plane": {
+          "axial": {
+            "n_images": 245,
+            "n_missed": 1,
+            "n_compared": 244,
+            "agreement": {
+              "side": {
+                "n": 244,
+                "n_clusters": 90,
+                "share": {
+                  "point": 0.9631147540983607,
+                  "lo": 0.9400877158284053,
+                  "hi": 0.9834722096085733,
+                  "n_degenerate": 0
+                },
+                "k_agree": 235
+              },
+              "centrality": {
+                "n": 244,
+                "n_clusters": 90,
+                "share": {
+                  "point": 0.9221311475409836,
+                  "lo": 0.8638088079235939,
+                  "hi": 0.9629672299027138,
+                  "n_degenerate": 0
+                },
+                "k_agree": 225
+              },
+              "vertical": {
+                "n": 244,
+                "n_clusters": 90,
+                "share": {
+                  "point": 0.9057377049180327,
+                  "lo": 0.8542386103598918,
+                  "hi": 0.9461585365853659,
+                  "n_degenerate": 0
+                },
+                "k_agree": 221
+              },
+              "horizontal": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "joint": {
+                "n": 244,
+                "n_clusters": 90,
+                "share": {
+                  "point": 0.8565573770491803,
+                  "lo": 0.7930915302717305,
+                  "hi": 0.9038461538461539,
+                  "n_degenerate": 0
+                },
+                "k_agree": 209
+              }
+            },
+            "n_components_equal": {
+              "n": 244,
+              "n_clusters": 90,
+              "share": {
+                "point": 0.8729508196721312,
+                "lo": 0.8230979419540067,
+                "hi": 0.9196905492693206,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 244,
+                "n_clusters": 90,
+                "mean": {
+                  "point": 6.4428763199622034,
+                  "lo": 3.9414839401496304,
+                  "hi": 10.5072351248537,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.531496362509237,
+                  "lo": 1.218172502116417,
+                  "hi": 2.189092203526309,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7621266520901412,
+                "q75": 4.180058006055439,
+                "iqr": 3.4179313539652973
+              },
+              "centroid_pct_width": {
+                "n": 244,
+                "n_clusters": 90,
+                "mean": {
+                  "point": 2.85406754003148,
+                  "lo": 1.7320134302500803,
+                  "hi": 4.65175933351321,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.70536600430242,
+                  "lo": 0.5113507698464136,
+                  "hi": 0.9037095014900988,
+                  "n_degenerate": 0
+                },
+                "q25": 0.32766907329410894,
+                "q75": 1.7278659244008499,
+                "iqr": 1.4001968511067409
+              },
+              "bbox_iou": {
+                "n": 244,
+                "n_clusters": 90,
+                "mean": {
+                  "point": 0.7312628405581552,
+                  "lo": 0.6774504631385433,
+                  "hi": 0.7719725577635279,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.8096562317919381,
+                  "lo": 0.7639565095709611,
+                  "hi": 0.8516666666666667,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6386102406236505,
+                "q75": 0.9127490347649442,
+                "iqr": 0.2741387941412937
+              },
+              "area_pct_diff": {
+                "n": 244,
+                "n_clusters": 90,
+                "mean": {
+                  "point": 0.6994491092912949,
+                  "lo": 0.4608330983939382,
+                  "hi": 0.9646047594708844,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.24126912856725613,
+                  "lo": 0.1665635719664383,
+                  "hi": 0.34553216050781105,
+                  "n_degenerate": 0
+                },
+                "q25": 0.05816535542616749,
+                "q75": 0.7484513599501341,
+                "iqr": 0.6902860045239666
+              }
+            }
+          },
+          "coronal": {
+            "n_images": 285,
+            "n_missed": 2,
+            "n_compared": 283,
+            "agreement": {
+              "side": {
+                "n": 283,
+                "n_clusters": 155,
+                "share": {
+                  "point": 0.9363957597173145,
+                  "lo": 0.8902415927568367,
+                  "hi": 0.9746489633297231,
+                  "n_degenerate": 0
+                },
+                "k_agree": 265
+              },
+              "centrality": {
+                "n": 283,
+                "n_clusters": 155,
+                "share": {
+                  "point": 0.9752650176678446,
+                  "lo": 0.9519873134328358,
+                  "hi": 0.9933774834437086,
+                  "n_degenerate": 0
+                },
+                "k_agree": 276
+              },
+              "vertical": {
+                "n": 283,
+                "n_clusters": 155,
+                "share": {
+                  "point": 0.9752650176678446,
+                  "lo": 0.9516713634728384,
+                  "hi": 0.9932001228585079,
+                  "n_degenerate": 0
+                },
+                "k_agree": 276
+              },
+              "horizontal": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "joint": {
+                "n": 283,
+                "n_clusters": 155,
+                "share": {
+                  "point": 0.9187279151943463,
+                  "lo": 0.8699411764705882,
+                  "hi": 0.9579135338345864,
+                  "n_degenerate": 0
+                },
+                "k_agree": 260
+              }
+            },
+            "n_components_equal": {
+              "n": 283,
+              "n_clusters": 155,
+              "share": {
+                "point": 0.9293286219081273,
+                "lo": 0.8967686318131256,
+                "hi": 0.9604387204522097,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 283,
+                "n_clusters": 155,
+                "mean": {
+                  "point": 3.7343901616757442,
+                  "lo": 2.4601996275166007,
+                  "hi": 5.640565536409695,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.398989746569792,
+                  "lo": 1.129940322507012,
+                  "hi": 1.615998341031249,
+                  "n_degenerate": 0
+                },
+                "q25": 0.7713424269133969,
+                "q75": 2.9797724303047213,
+                "iqr": 2.2084300033913244
+              },
+              "centroid_pct_width": {
+                "n": 283,
+                "n_clusters": 155,
+                "mean": {
+                  "point": 1.805450048472388,
+                  "lo": 1.1817431349134726,
+                  "hi": 2.735455670589126,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.6540474065320258,
+                  "lo": 0.537783191890199,
+                  "hi": 0.7963614081961063,
+                  "n_degenerate": 0
+                },
+                "q25": 0.3750992553284444,
+                "q75": 1.4038757826683201,
+                "iqr": 1.0287765273398757
+              },
+              "bbox_iou": {
+                "n": 283,
+                "n_clusters": 155,
+                "mean": {
+                  "point": 0.7741794695844342,
+                  "lo": 0.746331000608217,
+                  "hi": 0.8007547570902442,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.8330341113105925,
+                  "lo": 0.8048643752029672,
+                  "hi": 0.8604651162790697,
+                  "n_degenerate": 0
+                },
+                "q25": 0.709384164222874,
+                "q75": 0.910871152537331,
+                "iqr": 0.201486988314457
+              },
+              "area_pct_diff": {
+                "n": 283,
+                "n_clusters": 155,
+                "mean": {
+                  "point": 0.34171331661706533,
+                  "lo": 0.27632982198588907,
+                  "hi": 0.41786060719168233,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.1493917621114036,
+                  "lo": 0.13206768468840302,
+                  "hi": 0.17542047880826236,
+                  "n_degenerate": 0
+                },
+                "q25": 0.06324718683077468,
+                "q75": 0.35375434374336245,
+                "iqr": 0.29050715691258777
+              }
+            }
+          },
+          "sagittal": {
+            "n_images": 243,
+            "n_missed": 2,
+            "n_compared": 241,
+            "agreement": {
+              "side": {
+                "n": 0,
+                "n_clusters": 0,
+                "share": null,
+                "k_agree": 0
+              },
+              "centrality": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9585062240663901,
+                  "lo": 0.9267077854555212,
+                  "hi": 0.9864880014543692,
+                  "n_degenerate": 0
+                },
+                "k_agree": 231
+              },
+              "vertical": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.991701244813278,
+                  "lo": 0.9779395497136908,
+                  "hi": 1.0,
+                  "n_degenerate": 0
+                },
+                "k_agree": 239
+              },
+              "horizontal": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9626556016597511,
+                  "lo": 0.9330489289951914,
+                  "hi": 0.9870198657274928,
+                  "n_degenerate": 0
+                },
+                "k_agree": 232
+              },
+              "joint": {
+                "n": 241,
+                "n_clusters": 150,
+                "share": {
+                  "point": 0.9543568464730291,
+                  "lo": 0.9213887612043209,
+                  "hi": 0.9834744614550874,
+                  "n_degenerate": 0
+                },
+                "k_agree": 230
+              }
+            },
+            "n_components_equal": {
+              "n": 241,
+              "n_clusters": 150,
+              "share": {
+                "point": 0.9253112033195021,
+                "lo": 0.8884333356230252,
+                "hi": 0.960003984063745,
+                "n_degenerate": 0
+              }
+            },
+            "continuous": {
+              "centroid_px": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 2.7179123234285596,
+                  "lo": 2.179073519149055,
+                  "hi": 3.3195442713783336,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 1.1064947637248492,
+                  "lo": 0.9823895693755643,
+                  "hi": 1.3334951413013847,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6971346847759683,
+                "q75": 2.46879976310285,
+                "iqr": 1.7716650783268817
+              },
+              "centroid_pct_width": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 1.1521534383783534,
+                  "lo": 0.9153096092011408,
+                  "hi": 1.4081436491706154,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.472675882689085,
+                  "lo": 0.4134338048944783,
+                  "hi": 0.5630087072801409,
+                  "n_degenerate": 0
+                },
+                "q25": 0.2850322308655247,
+                "q75": 1.0691535383115853,
+                "iqr": 0.7841213074460607
+              },
+              "bbox_iou": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 0.7823936133459056,
+                  "lo": 0.7569162594618112,
+                  "hi": 0.8078183031768671,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.84375,
+                  "lo": 0.8125,
+                  "hi": 0.8682452944748027,
+                  "n_degenerate": 0
+                },
+                "q25": 0.6880952380952381,
+                "q75": 0.9196062346185397,
+                "iqr": 0.23151099652330165
+              },
+              "area_pct_diff": {
+                "n": 241,
+                "n_clusters": 150,
+                "mean": {
+                  "point": 0.27199785042790364,
+                  "lo": 0.20250955640847257,
+                  "hi": 0.359290078463203,
+                  "n_degenerate": 0
+                },
+                "median": {
+                  "point": 0.08909252895507191,
+                  "lo": 0.06257546661972348,
+                  "hi": 0.11760324584958592,
+                  "n_degenerate": 0
+                },
+                "q25": 0.038206131174383706,
+                "q75": 0.24456777349261594,
+                "iqr": 0.20636164231823223
+              }
+            }
+          }
+        },
+        "missed": {
+          "n": 5,
+          "n_gated_out": 0,
+          "n_empty_mask_not_gated": 5,
+          "by_class": {
+            "gl": 3,
+            "me": 2,
+            "pi": 0
+          },
+          "by_plane": {
+            "axial": 1,
+            "coronal": 2,
+            "sagittal": 2
+          },
+          "images": [
+            "brisc2025_train_00318_gl_ax_t1.jpg",
+            "brisc2025_train_00835_gl_sa_t1.jpg",
+            "brisc2025_train_01144_gl_sa_t1.jpg",
+            "brisc2025_train_01653_me_co_t1.jpg",
+            "brisc2025_train_01673_me_co_t1.jpg"
+          ]
+        },
+        "confusion": {
+          "side": {
+            "overall": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  97,
+                  2,
+                  9
+                ],
+                [
+                  0,
+                  87,
+                  10
+                ],
+                [
+                  2,
+                  4,
+                  316
+                ]
+              ],
+              "n": 527
+            },
+            "axial": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  51,
+                  2,
+                  1
+                ],
+                [
+                  0,
+                  52,
+                  2
+                ],
+                [
+                  2,
+                  2,
+                  132
+                ]
+              ],
+              "n": 244
+            },
+            "coronal": {
+              "labels": [
+                "image_left",
+                "image_right",
+                "midline"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  46,
+                  0,
+                  8
+                ],
+                [
+                  0,
+                  35,
+                  8
+                ],
+                [
+                  0,
+                  2,
+                  184
+                ]
+              ],
+              "n": 283
+            }
+          },
+          "centrality": {
+            "overall": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  454,
+                  16
+                ],
+                [
+                  20,
+                  278
+                ]
+              ],
+              "n": 768
+            },
+            "axial": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  134,
+                  7
+                ],
+                [
+                  12,
+                  91
+                ]
+              ],
+              "n": 244
+            },
+            "coronal": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  171,
+                  2
+                ],
+                [
+                  5,
+                  105
+                ]
+              ],
+              "n": 283
+            },
+            "sagittal": {
+              "labels": [
+                "central",
+                "peripheral"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  149,
+                  7
+                ],
+                [
+                  3,
+                  82
+                ]
+              ],
+              "n": 241
+            }
+          },
+          "vertical": {
+            "overall": {
+              "labels": [
+                "anterior",
+                "superior",
+                "mid",
+                "inferior",
+                "posterior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  91,
+                  0,
+                  12,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  209,
+                  5,
+                  0,
+                  0
+                ],
+                [
+                  7,
+                  3,
+                  390,
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  6,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  3,
+                  0,
+                  40
+                ]
+              ],
+              "n": 768
+            },
+            "axial": {
+              "labels": [
+                "anterior",
+                "mid",
+                "posterior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  91,
+                  12,
+                  0
+                ],
+                [
+                  7,
+                  90,
+                  1
+                ],
+                [
+                  0,
+                  3,
+                  40
+                ]
+              ],
+              "n": 244
+            },
+            "coronal": {
+              "labels": [
+                "superior",
+                "mid",
+                "inferior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  115,
+                  4,
+                  0
+                ],
+                [
+                  2,
+                  156,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ],
+              "n": 283
+            },
+            "sagittal": {
+              "labels": [
+                "superior",
+                "mid",
+                "inferior"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  94,
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  144,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "n": 241
+            }
+          },
+          "horizontal": {
+            "overall": {
+              "labels": [
+                "horizontally central",
+                "toward the image left",
+                "toward the image right"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  121,
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  54,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  57
+                ]
+              ],
+              "n": 241
+            },
+            "sagittal": {
+              "labels": [
+                "horizontally central",
+                "toward the image left",
+                "toward the image right"
+              ],
+              "counts_gt_rows_pred_cols": [
+                [
+                  121,
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  54,
+                  0
+                ],
+                [
+                  4,
+                  0,
+                  57
+                ]
+              ],
+              "n": 241
+            }
+          }
+        },
+        "boundary": {
+          "near_distance": 0.05,
+          "side": {
+            "quantity": "dx_norm",
+            "cut": 0.1,
+            "n_compared": 527,
+            "n_disagree": 27,
+            "n_disagree_near_cut": 21,
+            "share_disagree_near_cut": 0.7777777777777778,
+            "n_all_near_cut": 158,
+            "share_all_near_cut": 0.2998102466793169
+          },
+          "centrality": {
+            "quantity": "centrality_ratio",
+            "cut": 0.4,
+            "n_compared": 768,
+            "n_disagree": 36,
+            "n_disagree_near_cut": 19,
+            "share_disagree_near_cut": 0.5277777777777778,
+            "n_all_near_cut": 88,
+            "share_all_near_cut": 0.11458333333333333
+          },
+          "vertical": {
+            "quantity": "dy_norm",
+            "cut": 0.1,
+            "n_compared": 768,
+            "n_disagree": 32,
+            "n_disagree_near_cut": 20,
+            "share_disagree_near_cut": 0.625,
+            "n_all_near_cut": 274,
+            "share_all_near_cut": 0.3567708333333333
+          },
+          "horizontal": {
+            "quantity": "dx_norm",
+            "cut": 0.1,
+            "n_compared": 241,
+            "n_disagree": 9,
+            "n_disagree_near_cut": 8,
+            "share_disagree_near_cut": 0.8888888888888888,
+            "n_all_near_cut": 164,
+            "share_all_near_cut": 0.6804979253112033
+          }
+        },
+        "n_plane_wrong": 0,
+        "n_without_saved_plane_prediction": 6,
+        "n_of_those_plane_label_noisy": 6
+      }
+    },
+    "histogram_centroid_pct_width": [
+      0.18743299164371852,
+      1.2317051099787653,
+      0.2931639336298965,
+      2.512029702824344,
+      8.666927461365363,
+      1.166442033987704,
+      0.43281290784971077,
+      1.1068303940177853,
+      5.241587877014651,
+      1.1787753000843573,
+      0.3552803048247507,
+      0.3825079449014009,
+      1.6230018927017549,
+      0.47924572507408464,
+      0.3284007707679669,
+      0.1659897442660146,
+      6.23796115795321,
+      2.4764436384325568,
+      1.2466622322513459,
+      0.4547577278107826,
+      6.389931521309581,
+      7.069956400829495,
+      5.822414770463486,
+      6.214005595581179,
+      1.358482690334162,
+      4.840636233476734,
+      0.5035381020027728,
+      3.1384667651556786,
+      3.539861938535954,
+      0.6264396811990343,
+      0.11656711790927102,
+      2.4942982812989456,
+      0.9667351153364528,
+      1.4782388521713619,
+      0.2113760101978717,
+      0.9029392734015744,
+      2.4365009769554207,
+      54.381186291090906,
+      42.158108839930875,
+      37.04029732308031,
+      33.36956578001184,
+      11.257758301490593,
+      7.478839576250526,
+      5.2177990021527,
+      0.559612860194841,
+      1.2187428063473429,
+      0.27622592961166703,
+      12.08052692864888,
+      0.3494122331060425,
+      45.5395383955557,
+      12.268770575781748,
+      4.710205453944108,
+      3.6368694405520654,
+      1.4142389560118627,
+      1.9602633855417022,
+      0.12397642010341872,
+      0.4344420743057036,
+      0.806067098884955,
+      0.6222334183126733,
+      2.810210282390782,
+      0.9037095014900988,
+      0.8023423172624664,
+      10.477637707891109,
+      0.12526032653037253,
+      3.228379501092718,
+      36.37209621374658,
+      0.2536127797906211,
+      3.5462407934979185,
+      1.796644246227804,
+      25.405077724621783,
+      11.108238901548688,
+      3.469301063554145,
+      1.131409035274706,
+      0.7447526338912686,
+      1.6167639786652361,
+      3.9645846933012248,
+      0.7276242473136406,
+      0.321448126527426,
+      0.0936538877688604,
+      0.6054125011516571,
+      0.37087840119173915,
+      5.262905521399203,
+      0.4715764309919432,
+      15.776002307293343,
+      0.892699529167699,
+      0.6195823168553024,
+      9.554476363284431,
+      3.774659108613767,
+      0.6987626524208722,
+      5.0065479494123215,
+      1.316311092775219,
+      2.60536338429577,
+      0.31824239551270883,
+      3.6079388554781664,
+      0.6423669569282202,
+      0.7654321008489258,
+      0.8215933154514646,
+      10.296755885984949,
+      0.771246323009854,
+      2.0551720879355804,
+      1.1346471879067106,
+      1.751869832760995,
+      2.183396874522856,
+      1.5548926728771557,
+      5.988325318902312,
+      0.13831001854736122,
+      0.3807887627108382,
+      1.036336827608025,
+      5.278941799097686,
+      0.9391056169519261,
+      1.1886802077998022,
+      2.1662345076682077,
+      1.2308016764173038,
+      1.5137070346056027,
+      2.792017421438411,
+      0.24192119481406962,
+      1.6615495575349972,
+      3.8065456872870813,
+      0.4862713312200065,
+      5.45239477003614,
+      2.4920042453646727,
+      1.1077671711800963,
+      0.8026269411971824,
+      0.801596209820228,
+      0.8894650451387274,
+      0.5487424016317574,
+      3.081014384909694,
+      2.2034281356652072,
+      0.16112496423459072,
+      0.24856741477872335,
+      1.5513431214064122,
+      8.185047714102266,
+      1.4315585914309719,
+      3.341748265740464,
+      1.0403567282292572,
+      0.4847349317104057,
+      1.7567197411183033,
+      2.919956072691089,
+      36.23986050354386,
+      1.399824614215388,
+      0.5894659395715837,
+      1.2852294316155852,
+      0.7838211283828667,
+      2.0858629196321425,
+      6.841798456489744,
+      0.15183394908915168,
+      1.107265460820576,
+      6.9287271808869875,
+      3.3209486742588115,
+      2.8856072407340565,
+      0.44718487490987896,
+      31.105574249495785,
+      0.11498984226590489,
+      0.029716694364551193,
+      0.7828072807492625,
+      0.7841751811690534,
+      3.2734251326727986,
+      0.9405636783598468,
+      0.30594826323917046,
+      0.34843132931076376,
+      0.6449747259785447,
+      5.476156203865332,
+      0.5379238370182399,
+      1.538022525415376,
+      2.7971488160764104,
+      5.4289873948843566,
+      2.604038407307884,
+      1.1069885589135238,
+      1.4065201488716967,
+      4.662788227578809,
+      1.8436048771014633,
+      2.956358565780768,
+      0.48832816437592375,
+      0.6320741661797422,
+      0.28775032169298354,
+      2.3100697577509766,
+      3.0210979002728022,
+      7.791925071873741,
+      6.850291084164954,
+      0.5181424553445165,
+      8.722713623552995,
+      0.4602507832748669,
+      6.307974817857623,
+      0.724979761102154,
+      0.4103902940762967,
+      0.38545456628995756,
+      0.8027719658173049,
+      5.691477648848193,
+      0.19011126718795646,
+      2.5476801426345324,
+      0.2546337866226315,
+      0.4544829478964694,
+      0.22422899526026668,
+      1.6168776188688236,
+      0.3624335559713025,
+      0.4632250912367487,
+      0.5304337375684219,
+      0.2958481568633411,
+      0.7455876012956357,
+      0.5775459842232488,
+      1.8752107897078973,
+      5.437833678620811,
+      2.097667711771372,
+      7.499978875132472,
+      8.313117855876829,
+      1.9867649684444186,
+      3.1327893984109143,
+      3.9238124398870213,
+      1.559142800171763,
+      0.22422806681960594,
+      4.764457299347075,
+      10.11092115996448,
+      2.3639596573715638,
+      1.1540732938497142,
+      7.504237855324015,
+      2.2626904813209605,
+      1.226864017081237,
+      2.1500542410806274,
+      1.0515689753877082,
+      1.0717031256952303,
+      4.971914206876065,
+      2.2048944836481956,
+      1.559841199556309,
+      0.5828384197147374,
+      0.7168031099064122,
+      0.5019470798382616,
+      5.4053808364833085,
+      0.3995165521592596,
+      0.315695670396623,
+      1.253381865550858,
+      0.7860957226807941,
+      0.31284950880403023,
+      0.8997978500192974,
+      0.3440626589322887,
+      0.5113507698464136,
+      0.5799061964381863,
+      0.19266830525638765,
+      0.07324043790178796,
+      0.2121362920492621,
+      0.11348029020572814,
+      0.46093783189702686,
+      0.824677873174544,
+      0.3802068127194682,
+      0.7377590107205322,
+      1.551441483374167,
+      0.19248340014297494,
+      0.44948838162997684,
+      0.3183509077115739,
+      7.05729199295749,
+      0.3804252954149358,
+      0.5366794647473613,
+      0.04612492149792857,
+      0.4183045880641806,
+      0.7119693561839678,
+      4.457484590610906,
+      1.009559799651465,
+      0.12194869330872236,
+      0.13265102826820407,
+      0.2679927999693575,
+      0.37794599057643735,
+      0.4808264108238413,
+      0.1662494922282502,
+      0.35703876731132717,
+      1.555004363595194,
+      0.6950381607603494,
+      0.1887199318409768,
+      0.10438989831610368,
+      0.5991505631037253,
+      0.8299499327801398,
+      0.36142052125201757,
+      2.0477210292168593,
+      0.1847373630133051,
+      1.172092501343847,
+      1.4377738463878127,
+      0.3868952196566727,
+      4.936778486791271,
+      2.7118474714060516,
+      0.5723297820045242,
+      0.08186732527966041,
+      0.3729313891450101,
+      0.23473278626941632,
+      1.1734132741057188,
+      0.35636446845909303,
+      1.5988440623633926,
+      0.3143672631006274,
+      0.30001936210041547,
+      2.3958916328467557,
+      0.8431389259619461,
+      0.0989608917669364,
+      0.40463368395524196,
+      0.504613231737106,
+      0.460039406267838,
+      0.17713644077374463,
+      15.011500194949107,
+      0.3377944658092585,
+      0.09558652860036014,
+      3.4532964372171997,
+      0.3832526285758907,
+      0.23627540383133322,
+      0.4151055462119925,
+      2.385294959513115,
+      0.5743199559827066,
+      1.180634048112203,
+      0.2841015254344162,
+      0.3583837856606247,
+      0.7873155714291121,
+      0.35967967763259306,
+      0.9050935048275918,
+      0.24268199395051127,
+      0.9047204833742524,
+      0.6958625170074004,
+      0.19295191728525213,
+      0.39862481881616924,
+      0.2945229306711746,
+      0.38618493104226964,
+      0.2831854342004574,
+      0.3339943720858742,
+      0.39286560855562636,
+      0.5214787170616956,
+      0.6487848301417639,
+      0.37053535590292985,
+      0.2623006988686518,
+      1.1038312139363649,
+      0.7559911879084027,
+      0.2442351501214745,
+      0.43229705424172304,
+      0.32398221586436465,
+      0.537642546762158,
+      51.51088618205259,
+      0.30975159252227036,
+      0.12063437576593544,
+      0.8362500004896234,
+      0.40705200598413355,
+      0.4875876974490624,
+      0.37076070599680144,
+      0.4369363801756794,
+      0.377834853461629,
+      0.3408515734322993,
+      0.5003963662717363,
+      3.2987428305440556,
+      0.218213560890262,
+      0.3667834899459632,
+      0.22809320616158715,
+      0.40407243416027266,
+      0.20901308567258023,
+      0.6231368150644158,
+      0.6769914087137464,
+      0.10524169668161795,
+      0.5458648901000058,
+      0.24946303413619883,
+      0.43704312403053086,
+      1.2284189260080167,
+      4.623358829885325,
+      0.2786225290126202,
+      0.3539277020298592,
+      0.09614535670747344,
+      0.9544679456266559,
+      0.4541927555133163,
+      0.6274296472776895,
+      1.4575901919418104,
+      1.1100331094362914,
+      0.29452127098542624,
+      2.057382077375438,
+      0.705676131454694,
+      0.46345458222153657,
+      0.5294610316368807,
+      0.38002324197267223,
+      0.4443839483596492,
+      0.2883159151679913,
+      0.929853460505771,
+      0.04884953374530223,
+      0.16222353821041277,
+      0.18733790712474716,
+      0.34939490841237303,
+      0.9713676144446546,
+      0.823217548602012,
+      0.6476031562070694,
+      0.5536952492885302,
+      0.4967669240704171,
+      0.4302936459832222,
+      49.117697451942014,
+      0.6016495331912128,
+      0.6971375372878167,
+      0.09375371025031905,
+      0.39235712920751553,
+      0.39515770798819594,
+      0.46133891028082435,
+      0.4302912678185922,
+      5.079642886399983,
+      0.29966263624001965,
+      0.31903125405127,
+      0.40187740020856877,
+      0.33782093717624195,
+      1.1680014224294464,
+      3.1280968528530475,
+      0.29330536939491225,
+      0.7475656911164551,
+      0.14847518472514307,
+      0.24809862127389484,
+      1.1045165175876508,
+      0.28382764883829226,
+      0.3767132371506374,
+      0.27590498820117243,
+      0.15462093481043468,
+      0.5116776736300234,
+      0.32782973792598674,
+      1.001931020102427,
+      0.5082935337102933,
+      0.4399390048493448,
+      0.8422840943539209,
+      0.3908370337260473,
+      0.1359292941647444,
+      0.1397980058214968,
+      2.696583536959217,
+      8.524772402235469,
+      0.6024981489594322,
+      0.21065841855098422,
+      0.18065707160141026,
+      5.064236919941039,
+      0.20337296496296853,
+      0.472675882689085,
+      0.27429450064828415,
+      0.11033427483977905,
+      1.3563377967836496,
+      0.6953864079124528,
+      0.3031981747986973,
+      1.378683368622943,
+      0.6607573875475973,
+      1.241854729923778,
+      0.022139250625415358,
+      4.765750922630411,
+      7.127680956505664,
+      0.6436238873554633,
+      0.2436660637316736,
+      0.617358861713604,
+      0.6203775702008566,
+      0.35686171380963483,
+      1.7815775548175485,
+      0.41408366365120264,
+      0.29792080545981553,
+      0.3353513407386139,
+      0.3788160596956018,
+      0.6205145398993369,
+      0.31797736819807865,
+      0.3356439507426764,
+      0.34692857924633036,
+      0.6006081451690359,
+      1.0691535383115853,
+      0.26121686465232186,
+      0.44401235367726766,
+      0.3256811424078244,
+      0.5150444963760623,
+      0.5681506885044886,
+      2.784075222010069,
+      0.3757213823025882,
+      0.5982889113186936,
+      0.6464736615341864,
+      0.4620690737122244,
+      0.36796200485078734,
+      1.1029948982783384,
+      0.504796496681115,
+      0.3793706571773264,
+      0.8545147965290351,
+      2.6466499490501656,
+      1.9454093164678308,
+      0.3506775086468188,
+      0.3626644117787856,
+      1.3019321595130287,
+      0.29597487699788355,
+      0.30381841096025936,
+      0.502952165329477,
+      0.353457909858825,
+      0.33363970341936316,
+      0.24600998617653955,
+      0.19524989554893937,
+      2.8546109210529482,
+      0.30826219788031023,
+      0.18709021624693983,
+      0.18835127408910612,
+      0.4328820077359535,
+      0.40743628081724875,
+      0.4312427261271688,
+      0.2256941251933014,
+      0.248958221716937,
+      0.1806878187035381,
+      0.31008135093776634,
+      0.8493622320312179,
+      0.18460944057814602,
+      0.2494823159067931,
+      0.8845210189746328,
+      0.5468650394947564,
+      1.2509034988151413,
+      0.44177258837888106,
+      1.2509039960733868,
+      0.8906695216322223,
+      0.2278561580496761,
+      1.6242942077233078,
+      1.023149258462882,
+      0.9282938350863595,
+      0.3943634050718222,
+      0.2916645828686204,
+      1.5966779369750794,
+      0.2831313673016008,
+      1.0803647821645757,
+      1.177476832801266,
+      1.4609890206457474,
+      2.043266017292639,
+      2.0130742443410723,
+      0.019105047451720803,
+      0.22267170417012924,
+      1.0178452781358511,
+      1.2962874116381025,
+      1.0640991902533998,
+      0.42578314463782546,
+      0.33045555115304653,
+      0.9001208182685357,
+      0.9724985541542065,
+      13.64209723407744,
+      0.16562753012466597,
+      0.7832632755052621,
+      0.24101507489303878,
+      0.573379803795072,
+      0.4665629845355919,
+      0.3434764738891465,
+      0.6945405510680362,
+      0.2786429104553362,
+      0.46335026943734875,
+      0.3968126490504638,
+      0.15508223707736848,
+      0.14174103210094421,
+      0.2163999714001401,
+      0.2834220104007979,
+      0.22356382381647935,
+      1.4849511594395928,
+      1.9397517836548213,
+      0.4661032723985173,
+      0.28631079655308106,
+      0.04543347060478014,
+      1.753678652318902,
+      0.2728305099731155,
+      14.216229297457883,
+      1.7192616817614992,
+      0.20361910919931483,
+      0.09271875197162933,
+      1.6742557867544674,
+      0.3863217189359595,
+      0.09268862571651498,
+      0.18686451603237686,
+      0.3845077622291577,
+      0.2552388488938637,
+      0.41317334639085895,
+      0.6236587785202902,
+      0.47217258875205403,
+      0.36909814743653496,
+      0.154642416796751,
+      2.4165066157482995,
+      2.9581680812024813,
+      0.3819686400865435,
+      3.235664796361473,
+      1.0377515469014171,
+      0.762235339645369,
+      0.5860388825813936,
+      16.165550581167068,
+      2.1734596655515324,
+      0.6616300886464779,
+      0.25709453998953363,
+      0.32547398087253504,
+      0.734378627079444,
+      0.4822582773935083,
+      1.3224559767501693,
+      1.1361285546496633,
+      2.1757876012714186,
+      0.3243392506348931,
+      0.528505492955059,
+      0.27273247903214154,
+      0.9691605314522795,
+      0.46406846992716005,
+      0.5743764763721098,
+      0.33852143170838384,
+      0.3432139481665849,
+      0.5220957679411791,
+      0.4968281340942928,
+      1.6752742335695567,
+      0.38327054837290686,
+      0.853202487745783,
+      0.9472031152812345,
+      1.2239771193226803,
+      0.3841196919972767,
+      0.9709718361226247,
+      1.2675338965859249,
+      0.9763201714995943,
+      0.6179455860767107,
+      1.6874544190885286,
+      0.2748372988176493,
+      0.5968334206719544,
+      0.45870186009479463,
+      0.23199839986574397,
+      0.48898301292377544,
+      0.9909368930120933,
+      0.3689379164719339,
+      0.6540474065320258,
+      0.0683093738999819,
+      0.3817095401964711,
+      0.4333564128423029,
+      0.351622625004966,
+      1.3454866841588502,
+      0.699494873284896,
+      4.181465480308222,
+      1.2015300411068333,
+      4.21454764175602,
+      0.5185675885230537,
+      0.7668260704143495,
+      0.7007216570538528,
+      1.1767395138005585,
+      0.2864642599961126,
+      2.6164596226113708,
+      6.729463079482981,
+      0.45612634840234917,
+      0.8100622381212741,
+      1.4012314164649433,
+      2.1956625902057803,
+      1.0507391390765046,
+      0.8481533030099072,
+      0.41026039028289185,
+      0.3583310088358211,
+      0.395090822531595,
+      0.29951620941721535,
+      3.163059496915253,
+      3.5281579861463204,
+      5.151555118286008,
+      0.07005751894379134,
+      0.42972775329603197,
+      0.2810274470021208,
+      2.8690199514863863,
+      0.33361510050145166,
+      0.6283399720264953,
+      1.4928604474942286,
+      0.7911266065719846,
+      0.25933313537844366,
+      1.8293157803825515,
+      4.166444267283067,
+      0.8930828832097475,
+      1.0838977377663581,
+      0.6827740771838119,
+      0.5059962114989853,
+      0.7405228014197245,
+      0.22845679202855415,
+      0.3221022803858026,
+      0.2612844704105809,
+      0.5505779674690969,
+      0.503919827032786,
+      0.3367681252866158,
+      0.44972312600128217,
+      2.793492332117616,
+      0.5032122576891375,
+      0.027445665598859213,
+      2.0648635353889064,
+      5.865724130862564,
+      3.25047632563757,
+      1.2119107558930748,
+      0.39789756739632504,
+      0.6891601245188399,
+      1.8135477468521108,
+      0.9253304470501079,
+      1.2919499857081442,
+      0.3723636571952598,
+      0.8633969474159152,
+      0.32117657894527085,
+      0.36107114327485285,
+      0.4694393481611898,
+      0.759249720997918,
+      6.185029611998963,
+      1.2259796794914986,
+      1.920461054151276,
+      3.0360992974119974,
+      0.22301654626969883,
+      1.610354556294184,
+      0.16856116370403013,
+      0.3070317483048798,
+      0.4987938799661874,
+      0.08031898158112008,
+      0.7596001191005244,
+      0.1942717184606527,
+      0.654689159202885,
+      0.9643749074620508,
+      0.5362970351430227,
+      0.20379377121707448,
+      0.6865227246393207,
+      0.5425895659224255,
+      0.5354535782967784,
+      0.7098530488473913,
+      0.40619410250057686,
+      0.4079839477260839,
+      0.8670643264823726,
+      0.24270910166640322,
+      0.26962039932370346,
+      0.0979861330222938,
+      0.869296818544357,
+      0.7362598759267245,
+      0.2364492687741948,
+      3.3599426293973895,
+      0.7791474406455937,
+      1.8655282384154122,
+      0.24121667868128782,
+      0.1113465389917698,
+      1.137024930784506,
+      0.42193531349506463,
+      0.3791742445058293,
+      0.23235228760520318,
+      0.2909229551324643,
+      0.10319848345826446,
+      0.1921784081821893,
+      0.24847850486084166,
+      1.8267207781962016,
+      0.4590707009312365,
+      0.6758518242812808,
+      0.20498404475066273,
+      0.3574862080028944,
+      0.7212127558248309,
+      0.6009638546427959,
+      0.509733269240375,
+      0.24326413982164072,
+      0.3098395653512586,
+      0.1524583038253166,
+      0.029104715359103046,
+      0.18703885815840568,
+      0.21399995866419877,
+      0.1571818650759514,
+      0.19813473095702144,
+      0.2805809774022484,
+      0.297349747821418,
+      0.38745231430009225,
+      0.1778316876351082,
+      1.4579060875876588,
+      0.4224999476232741,
+      1.4660203733921644,
+      0.17594591974476462,
+      0.7205420934664344,
+      0.8099798488430675,
+      0.5946367800960323,
+      0.05586276986170516,
+      0.4191470944846899,
+      0.6103430438751146,
+      3.233622865389521,
+      0.1395516952930761,
+      0.3832825218828594,
+      0.1881544419023257,
+      0.3802499872500637,
+      1.4488504022704352,
+      0.1610749102425062,
+      0.4963413319170113,
+      0.4691872561719496,
+      0.22378841865935695,
+      0.09746897253889683,
+      0.9816956758093892,
+      0.2274075311565132,
+      0.4134338048944783,
+      0.44823838716003067,
+      0.4278076348999929,
+      0.5482077389921949,
+      3.417966722821231,
+      0.46080858068299096,
+      2.8050214814681893,
+      5.258580361186751,
+      1.0188763549571438,
+      0.1622750655039407,
+      0.3465351609598815,
+      0.5882492002562091,
+      0.32278853146399755,
+      0.2850322308655247,
+      1.3533003493001727,
+      0.8218616363862445,
+      0.041016436656483475,
+      0.7151490663963698
+    ],
+    "sources_sha256": {
+      "reports/predictions/P4-SEG-005_internal_test_seg_masks.npz": "ea60dc9677616a910c60816beb1e3b3045dbf0b5074f781291ca318e82f21499",
+      "reports/predictions/P4-SEG-005_internal_test_seg.parquet": "27bad88ee453054600acdbe7b8ac3e5f5cc2627b3d1987b58fff33a85e086ee5",
+      "reports/predictions/P3-CLS-006_internal_test.parquet": "ead3d9f1292781fba56ffdd84f7ed71093291aab5c32a8ed3e309fb8cb6df6c4",
+      "reports/predictions/P3-PLN-002_internal_test.parquet": "f3e4e0bb474a5db7717478a7a08cb32f19784f224a13d1a404a4c18e0d52dadf",
+      "models/P4-SEG-005/postprocess.json": "61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890",
+      "reports/metrics/p4_seg_metrics.json": "6806644093761c4510a71f6853a33f6828b4c327c1296404321fb8b8e78d32ed",
+      "data/processed/metadata.parquet": "d0c3b91e33fe518484bc74d3c457b49c57f432370999830593bcb0ae21d35243",
+      "data/processed/internal_test.csv": "d2c32dfaeef64a4b376b6ee23c87be604e3b8801c1b0e971e8d0584ceae91911",
+      "configs/location.yaml": "ded9bb17ba899637e3781609b6e5b4b1b15712449127cd446d7d6a14a5a39e0f"
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p5_location_agreement.json",
+    "reports/figures/p5_location_agreement.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "33f9458205d0834916b63529fe6174cfddd1a591ed3d75c09420809b8d352ca5"
+}
