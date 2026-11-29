@@ -435,6 +435,23 @@ image's left is the patient's right.
 (P1: 462 mirrored test↔train pairs), so a slice may be stored flipped. Side wording is therefore image-based: "**image left
 (patient right if the image follows the radiological display convention)**", and the mirror for image right. The app and
 report state this caveat; side is still "not applicable" for sagittal slices.
+**Amendment (2026-11-30, A19, P5 orientation review).** The dev review (36 per plane) found top ≠ superior in coronal 7/36
+and sagittal 8/36, **all in no-tumor tiles**; tumor tiles 0/27 per plane; axial 0/36. Sagittal face direction is mixed,
+so sagittal anterior/posterior stays off (image-relative). Decision:
+1. Location text is produced only for non-empty tumor masks, so anatomical vertical words are **kept** for coronal
+   (superior/inferior) and sagittal (superior/inferior), **conditional on a supplementary tumor-only dev review** (36 more tumor
+   tiles per plane → 63 in total). **Pre-registered switch:** if > 10% of a plane's 63 tumor tiles are inconsistent, that
+   plane uses image-relative wording ("toward the image top/bottom").
+2. The app and report state that orientation was verified on dev tumor images and that rotated or inverted inputs give wrong
+   vertical words.
+3. **Finding:** BRISC no-tumor coronal/sagittal images are often rotated or inverted (rate estimated from a supplementary
+   no-tumor dev sample, 36 per plane). This is a data-quality issue and a **geometric source cue** that can separate no-tumor
+   from tumor; it is reported next to the CT and resolution findings and in the binary ≥ 99% leakage paragraph.
+4. **Orientation counterfactual (label-free, fold-0 val only, inference):** rotate val tumor images by 90° and 180° (and flip
+   vertically), re-predict with P3-CLS-006, and report how much predicted probability moves **specifically to no-tumor** vs to
+   other tumor classes. A shift concentrated on no-tumor = evidence of an orientation shortcut; diffuse errors = generic
+   out-of-distribution behaviour. An internal-test version would be a new pass of the frozen model and is optional in P8,
+   only with Director approval.
 
 ### D-016 Explainability evaluation   (accepted)
 **Context.** Grad-CAM heatmaps look convincing but published audits show pointing-game hit rates ≤ 25.5%

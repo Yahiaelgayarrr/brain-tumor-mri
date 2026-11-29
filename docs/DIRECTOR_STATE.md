@@ -136,6 +136,11 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - **A18** (2026-11-30 ~00:15, P5 escalation): full P5 scope kept (sanity check optional as briefed; layer3 + tertiles stay);
   D-015 orientation review on dev images (text fix); side wording image-based with radiological-convention caveat.
 
+- **A19** (2026-11-30 ~00:50, P5 escalation): orientation inconsistent only in no-tumor coronal (7/36) / sagittal (8/36) dev
+  tiles; tumor 0/27 → keep anatomical vertical words for tumor text, conditional on 63-tile tumor-only review (> 10% → image-
+  relative for that plane); no-tumor rotation/inversion = new data-quality + source-cue finding; label-free orientation
+  counterfactual on fold-0 val now; internal-test version optional P8 with approval.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
