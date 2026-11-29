@@ -1,0 +1,442 @@
+{
+  "run_id": "P5-LOC-001",
+  "phase": 5,
+  "task": "LOC",
+  "timestamp": "2026-11-30T00:27:05+02:00",
+  "git_hash": "6c3d9f8",
+  "git_dirty": true,
+  "config": {
+    "midline_band": 0.1,
+    "vertical_band": 0.1,
+    "central_cut": 0.4,
+    "sagittal_anterior_side": null,
+    "edge_ring": 0.1,
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "internal_test_csv": "data/processed/internal_test.csv"
+    },
+    "review": {
+      "per_class": 9,
+      "tile_inches": 2.3,
+      "dpi": 150
+    },
+    "brain_check_max_mean_rel_diff": 0.01
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "synthetic",
+  "metrics": {
+    "cases": [
+      {
+        "name": "image_left",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "side": "image_left",
+          "centrality": "peripheral",
+          "vertical": "mid (neither clearly anterior nor posterior)"
+        },
+        "got": {
+          "side": "image_left",
+          "centrality": "peripheral",
+          "vertical": "mid (neither clearly anterior nor posterior)"
+        },
+        "sentence": "Tumor region: image left (patient right if the image follows the radiological display convention), peripheral, mid (neither clearly anterior nor posterior); about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "image_right",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "side": "image_right",
+          "vertical": "mid (neither clearly anterior nor posterior)"
+        },
+        "got": {
+          "side": "image_right",
+          "vertical": "mid (neither clearly anterior nor posterior)"
+        },
+        "sentence": "Tumor region: image right (patient left if the image follows the radiological display convention), peripheral, mid (neither clearly anterior nor posterior); about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "midline_central",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "side": "midline",
+          "centrality": "central",
+          "vertical": "mid (neither clearly anterior nor posterior)"
+        },
+        "got": {
+          "side": "midline",
+          "centrality": "central",
+          "vertical": "mid (neither clearly anterior nor posterior)"
+        },
+        "sentence": "Tumor region: midline, central, mid (neither clearly anterior nor posterior); about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "side_band_boundary",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "side": "midline",
+          "dx_norm": -0.1
+        },
+        "got": {
+          "side": "midline",
+          "dx_norm": -0.1
+        },
+        "sentence": "Tumor region: midline, central, mid (neither clearly anterior nor posterior); about 0.4% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "side_just_outside",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "side": "image_left"
+        },
+        "got": {
+          "side": "image_left"
+        },
+        "sentence": "Tumor region: image left (patient right if the image follows the radiological display convention), central, mid (neither clearly anterior nor posterior); about 0.4% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "vertical_band_boundary",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "vertical": "mid (neither clearly anterior nor posterior)",
+          "dy_norm": 0.1
+        },
+        "got": {
+          "vertical": "mid (neither clearly anterior nor posterior)",
+          "dy_norm": 0.1
+        },
+        "sentence": "Tumor region: midline, central, mid (neither clearly anterior nor posterior); about 0.4% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "central_inside_cut",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "centrality": "central"
+        },
+        "got": {
+          "centrality": "central"
+        },
+        "sentence": "Tumor region: image right (patient left if the image follows the radiological display convention), central, mid (neither clearly anterior nor posterior); about 0.4% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "peripheral_outside_cut",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "centrality": "peripheral"
+        },
+        "got": {
+          "centrality": "peripheral"
+        },
+        "sentence": "Tumor region: image right (patient left if the image follows the radiological display convention), peripheral, mid (neither clearly anterior nor posterior); about 0.4% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "axial_anterior",
+        "plane": "ax",
+        "config_override": {},
+        "expected": {
+          "plane": "axial",
+          "vertical": "anterior",
+          "side": "midline"
+        },
+        "got": {
+          "plane": "axial",
+          "vertical": "anterior",
+          "side": "midline"
+        },
+        "sentence": "Tumor region: midline, peripheral, anterior; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "axial_posterior",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "vertical": "posterior"
+        },
+        "got": {
+          "vertical": "posterior"
+        },
+        "sentence": "Tumor region: midline, peripheral, posterior; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "coronal_superior",
+        "plane": "coronal",
+        "config_override": {},
+        "expected": {
+          "vertical": "superior",
+          "side": "image_left"
+        },
+        "got": {
+          "vertical": "superior",
+          "side": "image_left"
+        },
+        "sentence": "Tumor region: image left (patient right if the image follows the radiological display convention), peripheral, superior; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "coronal_inferior",
+        "plane": "co",
+        "config_override": {},
+        "expected": {
+          "plane": "coronal",
+          "vertical": "inferior",
+          "side": "image_right"
+        },
+        "got": {
+          "plane": "coronal",
+          "vertical": "inferior",
+          "side": "image_right"
+        },
+        "sentence": "Tumor region: image right (patient left if the image follows the radiological display convention), peripheral, inferior; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "coronal_mid",
+        "plane": "coronal",
+        "config_override": {},
+        "expected": {
+          "vertical": "mid (neither clearly superior nor inferior)"
+        },
+        "got": {
+          "vertical": "mid (neither clearly superior nor inferior)"
+        },
+        "sentence": "Tumor region: midline, central, mid (neither clearly superior nor inferior); about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "sagittal_superior_left",
+        "plane": "sagittal",
+        "config_override": {},
+        "expected": {
+          "side": "not_applicable",
+          "vertical": "superior",
+          "horizontal": "toward the image left",
+          "sagittal_ap": "not_reported"
+        },
+        "got": {
+          "side": "not_applicable",
+          "vertical": "superior",
+          "horizontal": "toward the image left",
+          "sagittal_ap": "not_reported"
+        },
+        "sentence": "Tumor region: side: not applicable, peripheral, superior, toward the image left; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "sagittal_inferior_right",
+        "plane": "sa",
+        "config_override": {},
+        "expected": {
+          "plane": "sagittal",
+          "vertical": "inferior",
+          "horizontal": "toward the image right",
+          "sagittal_ap": "not_reported"
+        },
+        "got": {
+          "plane": "sagittal",
+          "vertical": "inferior",
+          "horizontal": "toward the image right",
+          "sagittal_ap": "not_reported"
+        },
+        "sentence": "Tumor region: side: not applicable, peripheral, inferior, toward the image right; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "sagittal_central",
+        "plane": "sagittal",
+        "config_override": {},
+        "expected": {
+          "side": "not_applicable",
+          "vertical": "mid (neither clearly superior nor inferior)",
+          "horizontal": "horizontally central"
+        },
+        "got": {
+          "side": "not_applicable",
+          "vertical": "mid (neither clearly superior nor inferior)",
+          "horizontal": "horizontally central"
+        },
+        "sentence": "Tumor region: side: not applicable, central, mid (neither clearly superior nor inferior), horizontally central; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "sagittal_front_left",
+        "plane": "sagittal",
+        "config_override": {
+          "sagittal_anterior_side": "left"
+        },
+        "expected": {
+          "sagittal_ap": "anterior",
+          "horizontal": null
+        },
+        "got": {
+          "sagittal_ap": "anterior",
+          "horizontal": null
+        },
+        "sentence": "Tumor region: side: not applicable, peripheral, mid (neither clearly superior nor inferior), anterior; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "sagittal_front_right",
+        "plane": "sagittal",
+        "config_override": {
+          "sagittal_anterior_side": "right"
+        },
+        "expected": {
+          "sagittal_ap": "posterior",
+          "horizontal": null
+        },
+        "got": {
+          "sagittal_ap": "posterior",
+          "horizontal": null
+        },
+        "sentence": "Tumor region: side: not applicable, peripheral, mid (neither clearly superior nor inferior), posterior; about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "sagittal_ap_mid",
+        "plane": "sagittal",
+        "config_override": {
+          "sagittal_anterior_side": "left"
+        },
+        "expected": {
+          "sagittal_ap": "mid (neither clearly anterior nor posterior)"
+        },
+        "got": {
+          "sagittal_ap": "mid (neither clearly anterior nor posterior)"
+        },
+        "sentence": "Tumor region: side: not applicable, central, mid (neither clearly superior nor inferior), mid (neither clearly anterior nor posterior); about 0.7% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "two_components",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "n_components": 2,
+          "centroid": [
+            117.5,
+            97.5
+          ],
+          "side": "midline",
+          "vertical": "anterior"
+        },
+        "got": {
+          "n_components": 2,
+          "centroid": [
+            117.5,
+            97.5
+          ],
+          "side": "midline",
+          "vertical": "anterior"
+        },
+        "sentence": "2 separate regions; position of their combined centre: midline, central, anterior; about 1.5% of the brain area (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "empty_mask",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "empty": true,
+          "n_components": 0,
+          "centroid": null,
+          "bbox": null,
+          "side": null
+        },
+        "got": {
+          "empty": true,
+          "n_components": 0,
+          "centroid": null,
+          "bbox": null,
+          "side": null
+        },
+        "sentence": "No tumor region found. (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "partly_outside_brain",
+        "plane": "axial",
+        "config_override": {},
+        "expected": {
+          "outside_brain_px": 202,
+          "side": "image_right"
+        },
+        "got": {
+          "outside_brain_px": 202,
+          "side": "image_right"
+        },
+        "sentence": "Tumor region: image right (patient left if the image follows the radiological display convention), peripheral, mid (neither clearly anterior nor posterior); about 1.4% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+        "pass": true
+      },
+      {
+        "name": "invalid_plane",
+        "plane": "oblique",
+        "expected": "ValueError",
+        "got": "ValueError",
+        "pass": true
+      },
+      {
+        "name": "empty_brain_mask",
+        "plane": "axial",
+        "expected": "ValueError",
+        "got": "ValueError",
+        "pass": true
+      },
+      {
+        "name": "empty_brain_image",
+        "plane": "-",
+        "expected": "ValueError",
+        "got": "ValueError",
+        "pass": true
+      },
+      {
+        "name": "brain_mask_hole_and_speck",
+        "plane": "-",
+        "expected": {
+          "hole_filled": true,
+          "speck_dropped": true,
+          "equals_ellipse": true
+        },
+        "got": {
+          "hole_filled": true,
+          "speck_dropped": true,
+          "equals_ellipse": true
+        },
+        "pass": true
+      }
+    ],
+    "n_cases": 26,
+    "n_pass": 26,
+    "n_fail": 0
+  },
+  "artifacts": [
+    "reports/metrics/p5_location_tests.json",
+    "reports/figures/p5_location_tests.png"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "1363a38cf7202e7390e21dbded18e617929b990ca3d0fca848e541577caae8b9"
+}

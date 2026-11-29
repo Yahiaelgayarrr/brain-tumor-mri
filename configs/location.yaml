@@ -1,0 +1,18 @@
+# D-015 (amended A18) location rules. Pre-registered defaults: NOT tunable on any data.
+midline_band: 0.10        # ±fraction of brain width around the brain centroid x
+vertical_band: 0.10       # ±fraction of brain height around the brain centroid y (mirror of the side rule; Sub-Director local choice)
+central_cut: 0.40         # centroid distance / brain equivalent radius < cut → central
+sagittal_anterior_side: null   # null = A/P not reported for sagittal (set only after the P5.3 verdict); allowed "left"|"right"
+edge_ring: 0.10           # used later by xai; stored here for one source of truth
+
+# run bookkeeping and the dev orientation-review sample (no effect on the rules above)
+seed: 42
+paths:
+  manifest_csv: data/processed/manifest.csv
+  metadata_parquet: data/processed/metadata.parquet
+  internal_test_csv: data/processed/internal_test.csv
+review:
+  per_class: 9            # per plane and class -> 36 tiles per plane
+  tile_inches: 2.3
+  dpi: 150
+brain_check_max_mean_rel_diff: 0.01   # stop and ask above this
