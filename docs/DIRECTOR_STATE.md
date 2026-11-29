@@ -17,7 +17,7 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P2 | Nov 25 | Accepted ✅ (090487e) |
 | P3 | Nov 26 – Nov 27 18:08 | Accepted ✅ (1093eef) |
 | P4 | Nov 28 | Accepted ✅ (f74f73a) |
-| P5 | Nov 28 PM – Nov 29 18:00 | Brief issued |
+| P5 | Nov 30 (started 00:07) | In progress |
 | P6 | Nov 30 | Not started |
 | P7 | Nov 30 – Dec 1 | Not started |
 | P8 | Dec 2 – 15 | Not started |
@@ -132,6 +132,9 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - **A17** (2026-11-28 ~07:00, P4 review): D-013 outcome (plain BCE won by pre-registered rule; seed noise stated; min-area 42 kept
   fixed; min-area-0 rows for transparency); D-008 pixel wording; Q4 indirect links = limitation; Q5 DEFENSE fix confirmed.
   Builder to update 06_RUBRIC_MAP step-6 pixel row. PHASE_5_BRIEF + Sub-Director prompt issued.
+
+- **A18** (2026-11-30 ~00:15, P5 escalation): full P5 scope kept (sanity check optional as briefed; layer3 + tertiles stay);
+  D-015 orientation review on dev images (text fix); side wording image-based with radiological-convention caveat.
 
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.

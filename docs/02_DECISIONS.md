@@ -20,7 +20,7 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-012 | Metrics and reporting | accepted |
 | D-013 | Segmentation design | accepted; outcome A17 (BCE, + empty masks, min-area 42) |
 | D-014 | Plane classifier | accepted |
-| D-015 | Location description scope | accepted |
+| D-015 | Location description scope | accepted; amended A18 (dev review, image-based side wording) |
 | D-016 | Explainability evaluation | accepted |
 | D-017 | Results, reproducibility and versioning rules | accepted |
 | D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012; amended 2026-11-25 |
@@ -424,12 +424,17 @@ plane. Because a wrong plane gives wrong location text, the user can correct it.
 - **Vertical position:** axial → anterior/posterior (top = anterior); coronal → superior/inferior (top = superior);
   sagittal → superior/inferior only. Anterior/posterior for sagittal is reported only if P5 verifies a
   consistent orientation on a sample; otherwise image-relative wording.
-- P5 verifies the orientation assumptions by visual review of ≥ 30 test images per plane, documented.
+- P5 verifies the orientation assumptions by visual review of ≥ 30 **dev** images per plane, documented (A18: was "test",
+  corrected to match CLAUDE.md L1).
 **Consequences.** Unit tests on synthetic masks with known answers. Limitations stated in the app and report.
 **Defense explanation.** Without a 3D atlas we cannot name lobes, so we describe position relative to the brain
 in the slice — left or right, central or near the edge, top or bottom — using the radiology convention that the
 image's left is the patient's right.
 **Revisit if.** P5 finds inconsistent orientation within a plane.
+**Amendment (2026-11-30, A18, P5).** Patient left/right cannot be verified from pixels, and BRISC contains mirrored copies
+(P1: 462 mirrored test↔train pairs), so a slice may be stored flipped. Side wording is therefore image-based: "**image left
+(patient right if the image follows the radiological display convention)**", and the mirror for image right. The app and
+report state this caveat; side is still "not applicable" for sagittal slices.
 
 ### D-016 Explainability evaluation   (accepted)
 **Context.** Grad-CAM heatmaps look convincing but published audits show pointing-game hit rates ≤ 25.5%
