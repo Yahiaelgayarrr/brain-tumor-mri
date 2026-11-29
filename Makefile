@@ -112,7 +112,11 @@ eval:
 train-seg:
 	$(PY) -m btmri.train.segment --config $(SEG_CONFIG) --fold $(FOLD) $(TRAIN_ARGS)
 
-xai app reproduce:
+# P5.4: Grad-CAM pre-flight on fold-0 val only. The test run is typed by hand: python -m btmri.xai.run --split internal_test --final
+xai:
+	$(PY) -m btmri.xai.run --config configs/xai.yaml --split val
+
+app reproduce:
 	@echo "not yet implemented — phase N ($@)"
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)

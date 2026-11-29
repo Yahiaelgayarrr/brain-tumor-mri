@@ -10,10 +10,22 @@ bootstrap:
   n_resamples: 1000
   seed: 42
   cluster_col: split_group
-gradcam:                     # D-016 / Phase 5 brief: layer4 primary, layer3 secondary (not yet run, see PHASE_5_LOG P5.4)
+gradcam:                     # D-016 / Phase 5 brief step 5; P5.4 answers A1-A3. Nothing is tuned on any data.
+  run_id: P5-XAI-002                   # fold-0 val pre-flight
+  internal_test_run_id: P5-XAI-003     # the one test run (--final), only after the pre-flight rule passed
+  batch_size: 16                       # A3
   layers:
     layer4: {role: primary, map_size: 8}
     layer3: {role: secondary, map_size: 16}
+  expected_n: {val: 784, internal_test: 979}
+  library_equality_tolerance: 1.0e-5   # A1, every image
+  expected_fp32_differ_val: 4          # A2 (reported against this)
+  equivalence:                         # A2, pre-registered before the bf16 maps were seen
+    layer: layer4
+    min_median_spearman: 0.90
+    tolerance_px: 15
+    min_share_within: 0.95
+  figure: {tumor_per_class: 4, notumor: 4, alpha: 0.4, cmap: viridis, dpi: 150}
 rotation_cf:                 # D-015 amendment A19 item 4; fold-0 val only, label-free
   run_id: P5-XAI-001
   transforms: [identity, hflip, rot90cw, rot90ccw, rot180, vflip]   # identity = check, hflip = control (seen in training)
