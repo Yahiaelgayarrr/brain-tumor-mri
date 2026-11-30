@@ -45,6 +45,25 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P1-PRB-014 · hgb-class_weight | 2026-11-24 | HistGradientBoosting, (a), binary, class_weight="balanced" | grouped 5-fold CV (E1) | bal-acc 0.9975 ± 0.0010 | — | — | `reports/metrics/p1_probe_smote.json` | SMOTE/ADASYN demo (valid use: tabular, training folds only) |
 | P1-PRB-014 · hgb-smote | 2026-11-24 | HistGradientBoosting, (a), binary, SMOTE (k=5) | grouped 5-fold CV (E1) | bal-acc 0.9976 ± 0.0010 | — | — | `reports/metrics/p1_probe_smote.json` | SMOTE/ADASYN demo (valid use: tabular, training folds only) |
 | P1-PRB-014 · hgb-adasyn | 2026-11-24 | HistGradientBoosting, (a), binary, ADASYN (n=5) | grouped 5-fold CV (E1) | bal-acc 0.9974 ± 0.0016 | — | — | `reports/metrics/p1_probe_smote.json` | SMOTE/ADASYN demo (valid use: tabular, training folds only) |
+| P1-AUD-001 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:49:35+02:00 | — | — | — | `reports/metrics/p1_dataset_summary.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-002 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:49:41+02:00 | — | — | — | `reports/metrics/p1_cls_seg_mapping.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-003 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:49:58+02:00 | — | — | — | `reports/metrics/p1_metadata_describe.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-004 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:05+02:00 | — | — | — | `reports/metrics/p1_type_checks.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-005 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:13+02:00 | — | — | — | `reports/metrics/p1_duplicates_exact.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-006 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:17+02:00 | — | — | — | `reports/metrics/p1_duplicates_near.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-007 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:32+02:00 | — | — | — | `reports/metrics/p1_dup_causes.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-008 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:28+02:00 | — | — | — | `reports/metrics/p1_dup_boundary_pairs.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-009 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:36+02:00 | — | — | — | `reports/metrics/p1_dup_threshold_decision.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-010 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:40+02:00 | — | — | — | `reports/metrics/p1_dup_pairs_random.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-011 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:50:51+02:00 | — | — | — | `reports/metrics/p1_missing_summary.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-012 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:51:04+02:00 | — | — | — | `reports/metrics/p1_imputation_demo.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-013 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:51:17+02:00 | — | — | — | `reports/metrics/p1_outliers.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-014 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:51:13+02:00 | — | — | — | `reports/metrics/p1_outlier_gallery.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-015 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:51:23+02:00 | — | — | — | `reports/metrics/p1_class_balance.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-016 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:51:24+02:00 | — | — | — | `reports/metrics/p1_pixel_balance.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-017 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:51:36+02:00 | — | — | — | `reports/metrics/p1_visualizations.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-AUD-018 | 2026-11-24 | — | phase 1, task AUD, git 61eaa26, recorded 2026-11-24T23:54:21+02:00 | — | — | — | `reports/metrics/p1_probe_error_analysis.json` | backfilled in P7.6 — record existed, row was missing |
+| P1-REP-001 | 2026-11-24 | — | phase 1, task REP, git 61eaa26, recorded 2026-11-24T23:54:28+02:00 | — | — | — | `reports/metrics/p1_reproducibility_check.json` | backfilled in P7.6 — record existed, row was missing |
 
 ## P2 — Preprocessing checks
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
@@ -166,6 +185,7 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P2-PRB-003 | 2026-11-25 | — (JPEG blockiness traces, raw vs processed; LR/HGB CV AUC) | dev only (official not summarised), seed 42 | `traces_survive` = partly; gain over scale raw 0.169, processed 0.035 | — | — | `reports/metrics/p2_jpeg_traces.json` | blockiness at native vs projected grid; scale artifact controlled |
 | P2-PRB-004 | 2026-11-25 | — (P1 vs P2 probe comparison, no new fit) | rows copied from p1_probe_cv.json, p2_probe_cv.json and p2_probe_test_audit.json | 24 rows | official columns filled (all 1,000 / 990 / clean-t1 / clean-t2) | — | `reports/metrics/p2_probe_comparison.json` | figure `p2_probe_comparison.png` |
 | P2-PRB-008 | 2026-11-25 | probe (iv) texture features, HGB and LR (audit probe, not a model) | A12 counterfactual validity dry run: raw-space counterfactual at 344 px (A1; A2 = + JPEG q90) on dev tumor images, probe fitted on dev folds ≠ k, group bootstrap | — | — | — | `reports/metrics/p2_counterfactual_validity.json`, `reports/figures/p2_resolution_counterfactual_examples.png` | counterfactual moves the fingerprint; HGB A1 ΔP(no tumor) +0.039, LR A1 +0.049; identity share 0.044 |
+| P2-REP-001 | 2026-11-25 | — | phase 2, task REP, git 72834a9, recorded 2026-11-25T20:40:46+02:00 | — | — | — | `reports/metrics/p2_reproducibility_check.json` | backfilled in P7.6 — record existed, row was missing |
 
 ## P3 — Classification and plane classifier
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
@@ -239,6 +259,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 <!-- p3-6-runs:end -->
 | P3-REP-022 | 2026-11-27 | — (no fit; saved predictions of P3-CLS-006 official) | `btmri.eval.leakage_partner` | — | leakage by partner location (paper-comparable, leakage-affected) | — | `reports/metrics/p3_eval_official.json` → leakage_by_partner_location | no model scored; no test-log row |
 | P3-REP-023 | 2026-11-27 | — (no fit) | `btmri.eval.phase_report` (model bundle hashes, val derived binary accuracy, confusion counts) | — | — | — | `reports/metrics/p3_report_facts.json` | no model scored |
+| P3-REP-017 | 2026-11-27 | — | phase 3, task REP, git 0975947, recorded 2026-11-27T17:23:02+02:00 | — | — | — | `reports/metrics/p3_eval_clean_t1.json` | backfilled in P7.6 — record existed, row was missing |
+| P3-REP-018 | 2026-11-27 | — | phase 3, task REP, git 0975947, recorded 2026-11-27T17:23:02+02:00 | — | — | — | `reports/metrics/p3_eval_clean_t2.json` | backfilled in P7.6 — record existed, row was missing |
 
 ## P4 — Segmentation
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
@@ -264,6 +286,22 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P4-REP-016 | 2026-11-28 | P4-SEG-005 | analysis, no inference, **post-hoc exploratory**: class-standardized sets, official partner location, internal-test images linked through `split_group_all` | — | — | — | `reports/metrics/p4_seg_exploratory.json` | descriptive; changes no choice |
 | P4-REP-016 · rebuilt | 2026-11-28 | P4-SEG-005 | analysis, no inference, **post-hoc exploratory** (P4.6): per-class Dice inside official partner groups a, b, c, e, re-weighted to group (e)'s class mix; earlier sections unchanged | — | — | — | `reports/metrics/p4_seg_exploratory.json` → partner_by_class | descriptive; official: paper-comparable, leakage-affected |
 | P4-REP-017 | 2026-11-28 | P4-SEG-005 | report facts, no inference (P4.6): model bundle hashes, val derived-accuracy rows, counts used by the Phase 4 report | — | — | — | `reports/metrics/p4_report_facts.json` | changes no choice |
+| P4-AUD-001 | 2026-11-28 | — | phase 4, task AUD, git 00f2d3c, recorded 2026-11-28T03:23:37+02:00 | — | — | — | `reports/metrics/p4_brain_area_check.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-ENV-001 | 2026-11-28 | — | phase 4, task ENV, git 00f2d3c, recorded 2026-11-28T03:32:19+02:00 | — | — | — | `reports/metrics/p4_seg_step_timing.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-001 | 2026-11-28 | — | phase 4, task REP, git 033bcf2, recorded 2026-11-28T04:16:36+02:00 | — | — | — | `reports/metrics/p4_loss_ablation.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-002 | 2026-11-28 | — | phase 4, task REP, git 033bcf2, recorded 2026-11-28T04:16:37+02:00 | — | — | — | `reports/metrics/p4_trainset_comparison.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-003 | 2026-11-28 | — | phase 4, task REP, git 033bcf2, recorded 2026-11-28T04:16:37+02:00 | — | — | — | `reports/metrics/p4_seg_replicate.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-004 | 2026-11-28 | — | phase 4, task REP, git fe4dbd9, recorded 2026-11-28T05:27:38+02:00 | — | — | — | `reports/metrics/p4_train_val_gap.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-005 | 2026-11-28 | — | phase 4, task REP, git fe4dbd9, recorded 2026-11-28T04:39:18+02:00 | — | — | — | `reports/metrics/p4_postprocess.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-006 | 2026-11-28 | — | phase 4, task REP, git fe4dbd9, recorded 2026-11-28T04:39:23+02:00 | — | — | — | `reports/metrics/p4_epoch_curves.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-007 | 2026-11-28 | — | phase 4, task REP, git fe4dbd9, recorded 2026-11-28T05:27:42+02:00 | — | — | — | `reports/metrics/p4_seed_variance.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-008 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:52:35+02:00 | — | — | — | `reports/metrics/p4_preflight.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-009 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:55:55+02:00 | — | — | — | `reports/metrics/p4_seg_eval_internal_test.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-010 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:55:58+02:00 | — | — | — | `reports/metrics/p4_seg_eval_official.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-011 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:55:58+02:00 | — | — | — | `reports/metrics/p4_seg_eval_clean_t1.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-012 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:55:58+02:00 | — | — | — | `reports/metrics/p4_seg_eval_clean_t2.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-013 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:55:58+02:00 | — | — | — | `reports/metrics/p4_brisc_comparison.json` | backfilled in P7.6 — record existed, row was missing |
+| P4-REP-014 | 2026-11-28 | — | phase 4, task REP, git 0b3ef37, recorded 2026-11-28T05:55:58+02:00 | — | — | — | `reports/metrics/p4_seg_metrics.json` | backfilled in P7.6 — record existed, row was missing |
 
 ## P5 — Explainability
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
@@ -275,6 +313,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P5-XAI-004 | 2026-11-30 | P3-CLS-006 | analysis, no inference: dev rehearsal of the Grad-CAM scoring on the val maps (nothing chosen from it) | n=624: strict 0.280, 15 px 0.593, energy 0.114 | — | — | `reports/metrics/p5_gradcam_eval_val.json` | same code as P5-XAI-005 |
 | P5-XAI-005 | 2026-11-30 | P3-CLS-006 | analysis, no inference: Grad-CAM vs masks and 3 baselines, internal-test tumor images, saved maps of P5-XAI-003 | — | — | — | `reports/metrics/p5_gradcam_eval.json` | internal-test n=779, layer4 bf16: strict 0.304 [0.262, 0.349], 15 px 0.610 [0.563, 0.657], energy 0.118 [0.106, 0.132]; CAM − uniform energy +0.089 [+0.079, +0.101]; pituitary CAM below the centre point at pointing |
 | P5-XAI-006 | 2026-11-30 | P3-CLS-006 | analysis, no inference: no-tumor attention regions and specificity by plane from saved maps and predictions | — | — | — | `reports/metrics/p5_notumor_attention.json` | internal-test no-tumor n=200: ring + background energy 0.0706 [0.0640, 0.0783] (area 0.4692); flag not raised |
+| P5-LOC-001 | 2026-11-30 | — | phase 5, task LOC, git 6c3d9f8, recorded 2026-11-30T00:27:05+02:00 | — | — | — | `reports/metrics/p5_location_tests.json` | backfilled in P7.6 — record existed, row was missing |
+| P5-LOC-002 | 2026-11-30 | — | phase 5, task LOC, git b724229, recorded 2026-11-30T01:09:17+02:00 | — | — | — | `reports/metrics/p5_orientation_review.json` | backfilled in P7.6 — record existed, row was missing |
 
 ## P6 — Inference pipeline and app
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

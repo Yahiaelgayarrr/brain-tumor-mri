@@ -4,7 +4,8 @@ Writes ``reports/metrics/p7_final_results.json`` and ``docs/RESULTS.md``.
 
 Why: a number typed by hand can drift from the file that produced it. Here every table row names a metrics JSON and the key(s)
 inside it (a JSON pointer, RFC 6901), the value is read from there, and ``tests/test_results_md.py`` reads RESULTS.md back and
-compares each cell with its source. Nothing is recomputed: a quantity that no JSON holds is listed under "not available".
+compares each cell with its source. Nothing is recomputed from data: a quantity that no JSON holds is listed in the JSON
+under ``not_available`` and left out of RESULTS.md. The only computed cells are two kinds of count, labelled "derived".
 """
 from __future__ import annotations
 
@@ -28,17 +29,13 @@ HEADER = ("<!-- generated — do not edit: `make results` (btmri.report.consolid
 LEGEND = ("Each row gives the value, the file under `reports/metrics/` it was read from, and the key(s) inside that file "
           "(JSON pointers). `a [b, c]` = estimate and 95% cluster-bootstrap interval; `a ± b` = mean ± std; "
           "`a / b` = count of total. Values are fractions unless the row says otherwise. Test and validation rows are in "
-          "separate tables and are never averaged.")
+          "separate tables and are never averaged. A row marked \"derived\" is a count computed by code from the cited values.")
 
 NOT_AVAILABLE = [
     {"item": "5-fold CV mean ± std for the baselines (majority, scale-only, 8x8 thumbnail, logistic regression 32x32, small CNN)",
      "reason": "the baselines were fitted on fold 0 only; the only 5-fold CV is ResNet50 (p3_cv5_resnet50.json)"},
     {"item": "plane classifier: number of noisy-label images whose prediction agrees with the filename plane",
      "reason": "p3_plane_eval.json records one entry per noisy-label image but no agreement count"},
-    {"item": "resolution counterfactual (classifier): number of flipped images as a count",
-     "reason": "p3_shortcut_checks.json stores the flip rate and the number of images, not the count of flips"},
-    {"item": "R4: number of exact comparisons out of the total, as one field",
-     "reason": "p7_repro_weights.json stores a verdict per comparison and an overall status, not a count"},
 ]
 
 
@@ -106,6 +103,31 @@ def format_value(values: list[Any], style: str) -> str:
     return s[0]
 
 
+# ------------------------------------------------------------------ derived counts
+def _flip_count(values: list[Any]) -> str:
+    """rate × n, only if it is a whole number (within 1e-9); n must be the rate's own denominator."""
+    rate, n, denominator = values
+    count = rate["point"] * n
+    if n != denominator or abs(count - round(count)) > 1e-9:
+        raise ValueError(f"flip count is not derivable: rate {rate['point']}, n {n}, denominator {denominator}")
+    return f"{round(count)} / {n}"
+
+
+def _verdicts(node: Any) -> list[str]:
+    if isinstance(node, dict):
+        own = [node["verdict"]] if "verdict" in node else []
+        return own + [v for x in node.values() for v in _verdicts(x)]
+    return []
+
+
+def _exact_count(values: list[Any]) -> str:
+    verdicts = [v for node in values for v in _verdicts(node)]
+    return f"{verdicts.count('EXACT')} / {len(verdicts)}"
+
+
+DERIVATIONS = {"flip_count": _flip_count, "exact_count": _exact_count}
+
+
 # ------------------------------------------------------------------ table building
 class Builder:
     """Collects sections → blocks → rows; every row is read from a source file when it is added."""
@@ -120,6 +142,14 @@ class Builder:
     def block(self, title: str, kind: str, note: str = "") -> None:
         """``kind``: test | val | dev | other — tests assert that val and test files never share a table."""
         self.sections[-1]["blocks"].append({"title": title, "kind": kind, "note": note, "rows": []})
+
+    def derived(self, label: str, name: str, how: str, *pointers: str) -> None:
+        """A count computed from the cited values by ``DERIVATIONS[how]``; the label must say "derived"."""
+        assert "(derived" in label
+        values = [self.src.get(name, p) for p in pointers]
+        self.sections[-1]["blocks"][-1]["rows"].append(
+            {"label": label, "value": DERIVATIONS[how](values), "derived": how, "json": f"reports/metrics/{name}",
+             "pointers": list(pointers)})
 
     def row(self, label: str, name: str, *pointers: str, style: str = "auto") -> None:
         values = [self.src.get(name, p) for p in pointers]
@@ -186,8 +216,7 @@ def _ladder(b: Builder) -> None:
     for i, r in enumerate(rows):
         for text, key in (("macro-F1", "macro_f1"), ("balanced accuracy", "balanced_accuracy")):
             b.row(f"{r['rung']} ({r['run_id']}): {text}", f, f"{M}/rows/{i}/sets/internal_test/{key}")
-    b.block("5-fold grouped CV on dev, ResNet50 recipe, argmax (mean ± std)", "dev",
-            "Baselines have no 5-fold CV (see Not available).")
+    b.block("5-fold grouped CV on dev, ResNet50 recipe, argmax (mean ± std)", "dev")
     f = "p3_cv5_resnet50.json"
     for text, key in (("macro-F1", "val_macro_f1"), ("balanced accuracy", "val_balanced_accuracy"), ("accuracy", "val_accuracy"),
                       ("tumor sensitivity", "tumor_sensitivity"), ("tumor specificity", "tumor_specificity")):
@@ -308,6 +337,8 @@ def _shortcuts(b: Builder) -> None:
     b.block("internal_test: resolution counterfactual on tumor images the downscale changes", "test")
     b.row("classifier: images", f, f"{base}/n")
     b.row("classifier: flip rate to no-tumor", f, f"{base}/flip_rate")
+    b.derived("classifier: images flipped to no-tumor (derived: flip rate × n)", f, "flip_count", f"{base}/flip_rate",
+              f"{base}/n", f"{base}/n_predicted_tumor_original")
     b.row("classifier: mean change in P(no tumor)", f, f"{base}/delta_p_no")
     f = "p4_seg_eval_internal_test.json"
     base = f"{M}/counterfactual/primary/overall"
@@ -409,6 +440,8 @@ def _reproducibility(b: Builder) -> None:
     f = "p7_repro_weights.json"
     b.block("R4: released weights reproduce the saved predictions (equality only, nothing scored)", "other")
     b.row("overall status", f, f"{M}/status")
+    b.derived("comparisons with verdict EXACT (derived: count of verdicts)", f, "exact_count",
+              *(f"{M}/{model}" for model in ("classifier", "plane", "segmenter", "gradcam")))
     for model in ("classifier", "plane", "segmenter", "gradcam"):
         for s in b.src.get(f, f"{M}/{model}"):
             b.row(f"{model}, {s}", f, f"{M}/{model}/{s}/verdict")
@@ -450,8 +483,6 @@ def render(results: dict) -> str:
                 keys = " ".join(f"`{p}`" for p in r["pointers"])
                 out.append(f"| {_cell(r['label'])} | {_cell(r['value'])} | `{r['json']}` | {keys} |")
             out.append("")
-    out += ["## Not available (not computed)", "", "| item | reason |", "|---|---|"]
-    out += [f"| {_cell(x['item'])} | {_cell(x['reason'])} |" for x in results["not_available"]]
     return "\n".join(out) + "\n"
 
 

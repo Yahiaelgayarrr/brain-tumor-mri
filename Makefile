@@ -129,7 +129,7 @@ models:
 # the first failure and are logged to logs/reproduce_<timestamp>.log with the wall time per stage. Nothing here may point at another
 # clone. In a clone whose data/processed is already built use `make reproduce FORCE=1` (repro-data moves the folder aside).
 .NOTPARALLEL:
-REPRO_STAGES := raw models repro-data repro-retrain repro-weights results check-docs
+REPRO_STAGES := raw models repro-data repro-retrain repro-weights results "check-docs STRICT=1"
 
 reproduce:
 	@$(PY) -m btmri.report.reproduce $(REPRO_STAGES)
@@ -159,9 +159,9 @@ repro-weights:
 results:
 	$(PY) -m btmri.report.consolidate
 
-# R6: cited paths, rubric statuses, run IDs and phase sections; exit 1 on any missing item.
+# R6: cited paths, rubric statuses, run IDs, DEFENSE sections and glossary; exit 1 on any missing item. STRICT=1: pending items fail too.
 check-docs:
-	$(PY) -m btmri.report.check_docs
+	$(PY) -m btmri.report.check_docs $(if $(filter 1,$(STRICT)),--strict)
 
 # First reproduction stage: download only if data/raw is absent, then sha256 vs the committed P1 manifest hash.
 raw:

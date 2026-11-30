@@ -3,11 +3,13 @@
 Why: a rubric row or a results table that points at a file that is not there is not evidence. The script checks
 (i) every file named in ``06_RUBRIC_MAP.md`` and ``RESULTS.md`` exists, (ii) every rubric Status is Done or N/A with a reason,
 (iii) every run ID found in ``reports/metrics`` has an entry in ``03_EXPERIMENTS.md``, (iv) DEFENSE.md and GLOSSARY.md have a
-section for each phase P0–P7 (P7 is written in P7.8 and is reported as pending). It writes
-``reports/metrics/p7_check_docs.json`` and exits non-zero on any missing item.
+DEFENSE.md has a non-empty section per phase P0–P7 and GLOSSARY.md is a table of unique terms, each with a definition. It
+writes ``reports/metrics/p7_check_docs.json`` and exits non-zero on any missing item. P0 and P7 of DEFENSE.md are written in
+P7.8: they are listed as pending, which passes by default and fails with ``--strict`` (``make check-docs STRICT=1``).
 """
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -26,7 +28,8 @@ SEARCH = ("reports/metrics", "reports/figures", ".", "data/processed")
 PLACEHOLDERS = {"<testset>": ("internal_test", "official", "clean_t1", "clean_t2")}
 RUN_ID = re.compile(r"P\d-[A-Z]{3}-\d{3}")
 PHASES = tuple(f"P{i}" for i in range(8))
-PENDING_PHASE = "P7"
+PENDING_PHASES = ("P0", "P7")  # DEFENSE.md sections that P7.8 writes
+PLACEHOLDER = re.compile(r"<!--.*?-->|_[\w &/]+:_|(?<![A-Za-z])(?:TBD|TODO)(?![A-Za-z])", re.S | re.I)
 
 
 # ------------------------------------------------------------------ (i) paths
@@ -140,53 +143,84 @@ def missing_run_ids(root: Path) -> tuple[list[str], int]:
     return [f"{k} (in {v})" for k, v in sorted(found.items()) if k not in listed], len(found)
 
 
-# ------------------------------------------------------------------ (iv) phase sections
+# ------------------------------------------------------------------ (iv) DEFENSE.md phase sections, GLOSSARY.md entries
+def has_content(body: str) -> bool:
+    """False if only placeholders are left: TBD / TODO, italic labels such as "_Concepts:_", comments and punctuation."""
+    return bool(re.search(r"[^\W_]", PLACEHOLDER.sub("", body)))
+
+
 def phase_sections(text: str) -> dict[str, bool]:
-    """``phase -> has body`` for every heading that starts with a phase name."""
+    """``phase -> has content`` for every heading that starts with a phase name; subsections belong to their phase."""
+    headings = list(re.finditer(r"^(#{1,6}) (.*)$", text, flags=re.M))
     out: dict[str, bool] = {}
-    blocks = re.split(r"^(?=#{1,6} )", text, flags=re.M)
-    for block in blocks:
-        head, _, body = block.partition("\n")
-        m = re.match(r"#{1,6} (P\d)\b", head)
-        if m:
-            out[m[1]] = body.strip() not in ("", "_TBD_")
+    for i, head in enumerate(headings):
+        name = re.match(r"(P\d)\b", head[2])
+        if name:
+            end = next((h.start() for h in headings[i + 1:] if len(h[1]) <= len(head[1])), len(text))
+            out[name[1]] = has_content(re.sub(r"^#.*$", "", text[head.end():end], flags=re.M))
     return out
 
 
-def phase_coverage(root: Path) -> tuple[list[str], list[str], list[str]]:
-    """(missing, pending, notes) for DEFENSE.md and GLOSSARY.md."""
-    missing, pending, notes = [], [], []
-    for doc in ("docs/DEFENSE.md", "docs/GLOSSARY.md"):
-        path = root / doc
-        if not path.is_file():
-            missing.append(f"{doc}: file missing")
+def defense_coverage(root: Path) -> tuple[list[str], list[str]]:
+    """(missing, pending) phase sections of DEFENSE.md."""
+    path = root / "docs/DEFENSE.md"
+    if not path.is_file():
+        return ["docs/DEFENSE.md: file missing"], []
+    sections = phase_sections(path.read_text(encoding="utf-8"))
+    missing, pending = [], []
+    for phase in PHASES:
+        if sections.get(phase):
             continue
-        sections = phase_sections(path.read_text(encoding="utf-8"))
-        for phase in PHASES:
-            if phase == PENDING_PHASE and not sections.get(phase):
-                pending.append(f"{doc}: {phase} pending P7.8")
-            elif phase not in sections:
-                missing.append(f"{doc}: no section for {phase}")
-            elif not sections[phase]:
-                notes.append(f"{doc}: section {phase} exists but is empty or TBD")
-    return missing, pending, notes
+        if phase in PENDING_PHASES:
+            pending.append(f"docs/DEFENSE.md: {phase} pending P7.8")
+        else:
+            what = "only a placeholder" if phase in sections else "no section"
+            missing.append(f"docs/DEFENSE.md: {phase} {what}")
+    return missing, pending
+
+
+def glossary_problems(root: Path) -> tuple[list[str], int]:
+    """(problems, number of entries): every entry needs a term and a definition, and no term appears twice."""
+    path = root / "docs/GLOSSARY.md"
+    if not path.is_file():
+        return ["docs/GLOSSARY.md: file missing"], 0
+    problems, seen, n = [], set(), 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|") or set(line) <= set("|-: "):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if cells == ["Term", "Meaning"]:
+            continue
+        n += 1
+        if len(cells) != 2 or not cells[0] or not has_content(cells[1]):
+            problems.append(f"docs/GLOSSARY.md: entry without a term and a definition: {line[:80]}")
+        elif cells[0].casefold() in seen:
+            problems.append(f"docs/GLOSSARY.md: duplicate term {cells[0]}")
+        seen.add(cells[0].casefold())
+    return problems if n else ["docs/GLOSSARY.md: no entries"], n
 
 
 # ------------------------------------------------------------------ run
-def check(root: Path = REPO_ROOT) -> dict:
+def check(root: Path = REPO_ROOT, strict: bool = False) -> dict:
+    """All four checks; ``strict`` also requires that nothing is pending."""
     paths, n_paths = missing_paths(root)
     statuses, n_rows = bad_statuses(root)
     ids, n_ids = missing_run_ids(root)
-    sections, pending, notes = phase_coverage(root)
-    missing = {"paths": paths, "rubric_status": statuses, "run_ids": ids, "phase_sections": sections}
+    sections, pending = defense_coverage(root)
+    glossary, n_terms = glossary_problems(root)
+    missing = {"paths": paths, "rubric_status": statuses, "run_ids": ids, "defense_sections": sections, "glossary": glossary}
     n_missing = sum(len(v) for v in missing.values())
-    return {"checked": {"paths": n_paths, "rubric_rows": n_rows, "run_ids": n_ids, "phases": list(PHASES)},
+    return {"strict": strict, "checked": {"paths": n_paths, "rubric_rows": n_rows, "run_ids": n_ids, "phases": list(PHASES),
+                                          "glossary_entries": n_terms},
             "missing": missing, "n_missing_by_check": {k: len(v) for k, v in missing.items()}, "n_missing": n_missing,
-            "pending": pending, "notes": notes, "pass": n_missing == 0}
+            "pending": pending, "n_pending": len(pending), "pass": n_missing == 0 and not (strict and pending)}
 
 
-def main() -> int:
-    result = check()
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--strict", action="store_true", help="pending items fail too")
+    args = ap.parse_args(argv)
+    result = check(strict=args.strict)
     write_metrics_json(OUT, run_id="p7_check_docs", phase=7, task="REP", cfg=load_config(repo_path("configs/audit.yaml")),
                        metrics=result, artifacts=[str(OUT.relative_to(REPO_ROOT))])
     for name, items in result["missing"].items():
@@ -195,9 +229,9 @@ def main() -> int:
             print(f"  - {item}")
     for item in result["pending"]:
         print(f"pending: {item}")
-    for item in result["notes"]:
-        print(f"note: {item}")
-    print(f"checked {result['checked']}; total missing {result['n_missing']} -> {'PASS' if result['pass'] else 'FAIL'}")
+    mode = "strict" if args.strict else "default"
+    print(f"checked {result['checked']}; mode {mode}; missing {result['n_missing']}, pending {result['n_pending']} -> "
+          f"{'PASS' if result['pass'] else 'FAIL'}")
     return 0 if result["pass"] else 1
 
 

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from btmri.report.consolidate import RESULTS_MD, Sources, build, flatten, quote_a20, render, resolve
+from btmri.report.consolidate import DERIVATIONS, RESULTS_MD, Sources, build, flatten, quote_a20, render, resolve
 from btmri.utils.paths import DOCS, REPO_ROOT
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:e-?\d+)?")
@@ -39,7 +39,7 @@ ROWS = table_rows(RESULTS_MD.read_text(encoding="utf-8"))
 
 
 def test_every_table_row_is_parsed():
-    lines = RESULTS_MD.read_text(encoding="utf-8").split("## Not available")[0].splitlines()
+    lines = RESULTS_MD.read_text(encoding="utf-8").splitlines()
     data = [ln for ln in lines if ln.startswith("| ") and not ln.startswith("| quantity ")]
     assert len(ROWS) == len(data) > 100
 
@@ -48,10 +48,39 @@ def test_every_value_equals_its_cited_source():
     cache, bad = {}, []
     for row in ROWS:
         doc = cache.setdefault(row["file"], json.loads((REPO_ROOT / row["file"]).read_text()))
+        if "(derived" in row["label"]:  # checked by test_derived_rows
+            continue
         atoms = [a for p in row["pointers"] for a in flatten(resolve(doc, p))]
         if mismatch(row["value"].replace("\\|", "|"), atoms):
             bad.append((row["block"], row["label"], row["value"], atoms))
     assert not bad, bad[:10]
+
+
+def test_derived_rows():
+    """Recomputed here from the files, independently of the generator."""
+    derived = {r["label"]: r for r in ROWS if "(derived" in r["label"]}
+    assert len(derived) == 2
+    flip, exact = (next(r for k, r in derived.items() if word in k) for word in ("flipped", "EXACT"))
+    doc = json.loads((REPO_ROOT / flip["file"]).read_text())
+    rate, n = resolve(doc, flip["pointers"][0])["point"], resolve(doc, flip["pointers"][1])
+    assert abs(rate * n - round(rate * n)) <= 1e-9 and flip["value"] == f"{round(rate * n)} / {n}"
+    metrics = json.loads((REPO_ROOT / exact["file"]).read_text())["metrics"]
+    verdicts = [c["verdict"] for m in ("classifier", "plane", "segmenter", "gradcam") for c in metrics[m].values()]
+    assert exact["value"] == f"{verdicts.count('EXACT')} / {len(verdicts)}"
+
+
+def test_derivations_refuse_what_they_cannot_derive():
+    assert DERIVATIONS["flip_count"]([{"point": 0.25}, 8, 8]) == "2 / 8"
+    for values in ([{"point": 0.1}, 7, 7], [{"point": 0.0}, 7, 6]):
+        with pytest.raises(ValueError):
+            DERIVATIONS["flip_count"](values)
+    assert DERIVATIONS["exact_count"]([{"a": {"verdict": "EXACT"}, "b": {"verdict": "FAIL"}}]) == "1 / 2"
+
+
+def test_not_available_items_are_only_in_the_json():
+    results = build()
+    assert len(results["not_available"]) == 2
+    assert "Not available" not in render(results)
 
 
 def test_the_comparison_catches_a_wrong_digit():

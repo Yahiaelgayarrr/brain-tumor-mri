@@ -1,7 +1,7 @@
 <!-- generated — do not edit: `make results` (btmri.report.consolidate) rewrites this file -->
 # Results (generated — do not edit)
 
-Each row gives the value, the file under `reports/metrics/` it was read from, and the key(s) inside that file (JSON pointers). `a [b, c]` = estimate and 95% cluster-bootstrap interval; `a ± b` = mean ± std; `a / b` = count of total. Values are fractions unless the row says otherwise. Test and validation rows are in separate tables and are never averaged.
+Each row gives the value, the file under `reports/metrics/` it was read from, and the key(s) inside that file (JSON pointers). `a [b, c]` = estimate and 95% cluster-bootstrap interval; `a ± b` = mean ± std; `a / b` = count of total. Values are fractions unless the row says otherwise. Test and validation rows are in separate tables and are never averaged. A row marked "derived" is a count computed by code from the cited values.
 
 ## a. Headline: tumor classifier P3-CLS-006
 
@@ -117,8 +117,6 @@ Order: majority → scale-only → thumbnail → logistic regression → small C
 | final classifier, argmax (P3-CLS-006): balanced accuracy | 0.9714 [0.9586, 0.9831] | `reports/metrics/p3_baseline_vs_final.json` | `/metrics/rows/6/sets/internal_test/balanced_accuracy` |
 
 ### 5-fold grouped CV on dev, ResNet50 recipe, argmax (mean ± std)
-
-Baselines have no 5-fold CV (see Not available).
 
 | quantity | value | file | key |
 |---|---|---|---|
@@ -430,6 +428,7 @@ A tumor the classifier misses counts as Dice 0.
 |---|---|---|---|
 | classifier: images | 731 | `reports/metrics/p3_shortcut_checks.json` | `/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/n` |
 | classifier: flip rate to no-tumor | 0.0000 [0.0000, 0.0000] | `reports/metrics/p3_shortcut_checks.json` | `/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/flip_rate` |
+| classifier: images flipped to no-tumor (derived: flip rate × n) | 0 / 731 | `reports/metrics/p3_shortcut_checks.json` | `/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/flip_rate` `/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/n` `/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/n_predicted_tumor_original` |
 | classifier: mean change in P(no tumor) | 0.0005 [0.0002, 0.0008] | `reports/metrics/p3_shortcut_checks.json` | `/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/delta_p_no` |
 | segmenter: masks lost | 0 / 731 | `reports/metrics/p4_seg_eval_internal_test.json` | `/metrics/counterfactual/primary/overall/n_became_empty` `/metrics/counterfactual/primary/overall/n` |
 | segmenter: change in mean Dice | -0.0004 [-0.0016, 0.0009] | `reports/metrics/p4_seg_eval_internal_test.json` | `/metrics/counterfactual/primary/overall/delta_mean_dice` |
@@ -573,6 +572,7 @@ Approved wording (D-015 A20): "Tumor-only measures (sensitivity, segmentation, l
 | quantity | value | file | key |
 |---|---|---|---|
 | overall status | all comparisons within tolerance | `reports/metrics/p7_repro_weights.json` | `/metrics/status` |
+| comparisons with verdict EXACT (derived: count of verdicts) | 18 / 18 | `reports/metrics/p7_repro_weights.json` | `/metrics/classifier` `/metrics/plane` `/metrics/segmenter` `/metrics/gradcam` |
 | classifier, val | EXACT | `reports/metrics/p7_repro_weights.json` | `/metrics/classifier/val/verdict` |
 | classifier, val_a15 | EXACT | `reports/metrics/p7_repro_weights.json` | `/metrics/classifier/val_a15/verdict` |
 | classifier, internal_test | EXACT | `reports/metrics/p7_repro_weights.json` | `/metrics/classifier/internal_test/verdict` |
@@ -592,11 +592,3 @@ Approved wording (D-015 A20): "Tumor-only measures (sensitivity, segmentation, l
 | gradcam, val | EXACT | `reports/metrics/p7_repro_weights.json` | `/metrics/gradcam/val/verdict` |
 | gradcam, internal_test | EXACT | `reports/metrics/p7_repro_weights.json` | `/metrics/gradcam/internal_test/verdict` |
 
-## Not available (not computed)
-
-| item | reason |
-|---|---|
-| 5-fold CV mean ± std for the baselines (majority, scale-only, 8x8 thumbnail, logistic regression 32x32, small CNN) | the baselines were fitted on fold 0 only; the only 5-fold CV is ResNet50 (p3_cv5_resnet50.json) |
-| plane classifier: number of noisy-label images whose prediction agrees with the filename plane | p3_plane_eval.json records one entry per noisy-label image but no agreement count |
-| resolution counterfactual (classifier): number of flipped images as a count | p3_shortcut_checks.json stores the flip rate and the number of images, not the count of flips |
-| R4: number of exact comparisons out of the total, as one field | p7_repro_weights.json stores a verdict per comparison and an overall status, not a count |

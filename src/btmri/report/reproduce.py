@@ -30,7 +30,7 @@ def _emit(line: str, log: TextIO) -> None:
 
 def run_stages(stages: list[str], log_path: Path, make: tuple[str, ...] = ("make", "--no-print-directory"),
                cwd: Path = REPO_ROOT, walls: dict[str, float] | None = None) -> int:
-    """Run each stage as ``make <stage>``, teeing all output to ``log_path``; return the first non-zero exit code, else 0.
+    """Run each stage as ``make <stage>`` (a stage may carry variables, e.g. "check-docs STRICT=1"), teeing all output to ``log_path``; return the first non-zero exit code, else 0.
 
     ``walls``, if given, receives the wall time in seconds of every stage that ran."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -41,7 +41,7 @@ def run_stages(stages: list[str], log_path: Path, make: tuple[str, ...] = ("make
         for stage in stages:
             start = time.monotonic()
             _emit(f"=== {stage}: start {_now().isoformat(timespec='seconds')}\n", log)
-            with subprocess.Popen([*make, stage], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            with subprocess.Popen([*make, *stage.split()], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                   text=True, errors="replace") as proc:
                 for line in proc.stdout:
                     _emit(line, log)
