@@ -186,7 +186,27 @@ _Numbers come from `reports/metrics/*.json`; paths are in `docs/04_DATA_AUDIT.md
 11. **Why no sanity check, and why layer4 rather than layer3?** The randomized-weights check (Adebayo) was optional and is deferred to P8, so I do not claim the maps passed it. Layer4 was fixed in advance as primary: it is the last block, closest to the decision. Layer3 is finer (16×16) but unstable across precision (median rank correlation 0.7647 on val, `reports/metrics/P5-XAI-002.json`) and points less often on test: 15 px 0.317 [0.276, 0.361] against 0.610 [0.563, 0.657] (`reports/metrics/p5_gradcam_eval.json`).
 <!-- p5-defense:end -->
 ### P6 — App
-_TBD_
+<!-- p6-defense:begin -->
+**Key concepts (one sentence each)**
+1. **Inverse mapping:** undoing the resize, padding and crop so that a result computed on the 256×256 model input is drawn at the right place on the uploaded picture.
+2. **Parity:** proof that the demo code gives the same outputs as the code that produced the reported numbers.
+3. **Batch-shape numerics in bf16:** in 16-bit arithmetic the GPU library chooses its convolution routine from the batch shape, so the same image can give slightly different numbers in a batch of one and in a batch of thirty-two.
+4. **False-warning rate against catch rate:** how often the guard speaks up when nothing was missed, against how often it speaks up when a tumor was missed.
+5. **Release asset with sha256:** a large file attached to a tagged version outside git, with a fingerprint that proves it is exactly the evaluated file.
+6. **Honest failure modes:** the app states what it is not, and flags the situations where the model is known to be fooled.
+
+**Examiner Q&A (rehearse under 45 seconds each)**
+1. **Why guards at all?** The model was trained on upright, curated slices, and P5 showed that a clockwise quarter turn makes it answer "no tumor" for part of the tumor images. An app accepts any upload, so a silent miss is possible. The app asks the same model about the turned image and says so when the answer depends on it.
+2. **What does the missed-tumor warning mean, and why only when the answer is "no tumor"?** It means: the answer is "no tumor", but a 90, 180 or 270 degree turn gives "tumor" or raises P(tumor) by at least t. It is aimed at the failure that matters, a missed tumor. On a "tumor" answer the same sensitivity is only an information note, because the upright answer already says tumor (A21).
+3. **Why t = 0.30?** The rule was fixed before the sweep: the smallest value from 0.20 to 0.50 with at most 5% false warnings on val images truly without tumor and answered so. At 0.30 it is 7/157 = 4.5% [1.4%, 8.1%]; at 0.25 it was 10/157 = 6.4% [2.1%, 11.1%], above the limit (`reports/metrics/p6_guard_threshold.json`). The upper interval is above 5%, so I do not claim the limit is guaranteed.
+4. **Your catch rate is 100%. Is that not impressive?** No. It is 160/160 by construction: each tested turn or flip is undone, up to a mirror image, by one of the guard's own rotations. It shows the code works for those cases; it says nothing about tilted slices or other errors (`reports/metrics/p6_guard_threshold.json`).
+5. **How does the mask get back onto the original image?** Preprocessing records the crop box, the padding and the scale. The inverse enlarges the 256×256 mask to the square, removes the padding and places it in the crop box; everything outside the box is zero. Synthetic round trips are within 1 px; on val ground-truth masks the median centroid error is 0.70 px and the maximum 1.12 px (`reports/metrics/p6_parity.json`).
+6. **Why does one image run in a batch of 32?** The reported numbers were produced in bf16 at that batch size. At batch size 1 the classifier's probabilities moved by up to 1.39e-02; filling the batch with copies reproduces the saved outputs for 768 images in full batches with difference 0 (`reports/metrics/p6_parity.json`). The segmenter uses 16, its own evaluated size.
+7. **Why may the CPU give a different answer?** CPU runs 32-bit arithmetic, not the evaluated 16-bit. Against the bf16 reference on val the largest probability difference was 0.324, concentrated in low-confidence images (`reports/metrics/p6_parity.json`). The app says: "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+8. **Why are the weights not in git?** Git keeps every version of every file forever, and checkpoints are large (GitHub refuses files over 100 MB). They are assets of the pre-release `models-v1`, and their sha256 values are in git in `configs/models.yaml`; `make models` downloads and verifies them (D-021). While the repository is private this needs `gh auth login`.
+9. **How do I know the app runs the evaluated models?** The loader refuses a checkpoint whose sha256 differs from the one recorded with the evaluation; parity on val shows the same outputs; the app's "Model details" shows run IDs and checksums; and a download into an empty folder gave the same predictions (`reports/metrics/p6_latency.json`).
+10. **What can the app not do?** It does not diagnose and is not a medical device. It reads one 2D T1 contrast-enhanced slice, names no lobes, cannot tell patient left from right, and was not tested on tilted slices, other sequences or other hospitals. A result without a warning is not thereby correct.
+<!-- p6-defense:end -->
 ### P7 — Reproduction
 _TBD_
 ### P8 — Extras

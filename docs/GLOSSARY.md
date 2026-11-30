@@ -8,6 +8,7 @@
 | AdamW | The optimizer used to update the weights; it applies weight decay separately from the gradient step. |
 | ADASYN | Like SMOTE but makes more synthetic rows where the minority class is hardest to separate; used here only on tabular probe features. |
 | Annotation agreement | How closely two annotators' masks agree on the very same image (Dice 0.978 on 29 exact-duplicate pairs); an upper reference for what a segmentation model can be expected to reach, not a model result. |
+| AppTest | Streamlit's way to run the app script without a browser so that a test can read and click its widgets. |
 | Argmax decision | Choosing the class with the highest probability; no threshold involved. |
 | Augmentation | Making extra training views of real images (small rotations, flips, brightness changes) so the model generalizes. |
 | Axial / coronal / sagittal | The three ways to slice the head: top-down, front-facing, side-facing. |
@@ -22,6 +23,7 @@
 | Bounding-box IoU (bbox IoU) | Overlap divided by union of the smallest upright rectangles around two masks. |
 | Bright-bone-ring score | Share of pixels ≥ 230 in a 12-px band just inside the head outline; a CT skull is a bright closed ring (score near 1), an MRI head is not. |
 | Calibration | Whether a model's confidence matches how often it is actually right. |
+| Catch rate | The share of missed tumors that the guard flags; here it holds by construction for the tested turns and flips. |
 | Centre-point / Gaussian / uniform baseline | Three guesses that never look at the model: the centre pixel of the head mask, a soft blob centred there, and weight spread evenly over the head; a heatmap is only informative where it beats them. |
 | Centroid | The average position of all pixels of a region. |
 | Chroma subsampling | How much colour detail a JPEG keeps compared with brightness (4:4:4 = full, 4:2:0 = a quarter); an export setting that can identify the source of a file. |
@@ -34,14 +36,17 @@
 | Clean-t1 / clean-t2 | Reported rows of the official test, final definitions: clean-t1 = non-excluded official-test images whose tier-1 (NCC) cluster contains no official-train image; clean-t2 = non-excluded images whose split group over all 6,000 images (NCC plus tier-2) contains no official-train image, so clean-t2 ⊆ clean-t1 (D-007, D-018). |
 | Closure rule | The stopping rule of the CT screen (A11): keep reviewing the next highest-scoring unreviewed candidates in rounds of at least 50 until a round finds 0 new CT (rounds found 45, 18, 0). |
 | Cluster bootstrap | A bootstrap that resamples whole split groups instead of single images, because images in one group are not independent; gives honest, wider confidence intervals. |
+| Cold model load | The time to load the models in a new process, paid once before the first result. |
 | Concentration index | Mean gain of P(no tumor) divided by mean loss of P(true class) after a transform; 1/3 would mean the loss spreads evenly over the other three classes, near 1 that it goes to "no tumor". |
 | Confusion matrix | Table of true class vs predicted class; shows which classes get mixed up. |
 | Connected component | One blob of touching predicted pixels. |
 | Contour crop | Cutting the image to the brain's outline to remove black margins and size differences. |
 | Cosine schedule with warm-up | The learning rate starts near zero, rises for one epoch, then falls smoothly like a cosine curve. |
 | Cramér's V | A 0–1 score for how strongly two categorical variables are associated (0 = independent); we use it for file property vs class. |
+| Crop box | The rectangle around the head that preprocessing cuts out of the original image; it is kept so results can be mapped back. |
 | Cross-fitted ECE | ECE measured on rows that were not used to fit the temperature, as an honesty check. |
 | Cross-validation (k-fold) | Split training data into k parts, train k times, each time validating on a different part. |
+| cuDNN batch-shape numerics | The GPU library picks its 16-bit convolution routine from the batch shape, so identical pixels can give slightly different numbers at different batch sizes. |
 | Data leakage | Information from the test data sneaking into training, making scores look better than reality. |
 | Decision rule | The recipe that turns probabilities into one answer (argmax, or a tumor threshold followed by the best tumor type). |
 | Degenerate resample | A bootstrap draw in which a metric is undefined, for example because a class was not drawn. |
@@ -61,9 +66,11 @@
 | Energy inside mask | Share of a heatmap's total "heat" that falls inside the tumor mask. |
 | Epoch | One full pass over the training data. |
 | Equivalent radius (r_eq) | The radius of a circle with the same area as the head mask; used to measure distances independently of head size. |
+| Evaluated-batch mode | Running one uploaded image inside a batch of the size the evaluation used, so the arithmetic matches (A22). |
 | Evaluation gate | The code that lets a model see a test set only with --final, and logs it, once. |
 | F1 score | Harmonic mean of precision and recall; high only if both are high. |
 | False mask | Any predicted tumor area on an image that has no tumor. |
+| False-warning rate | The share of images without tumor, correctly answered "no tumor", that still get the missed-tumor warning. |
 | Fine-tuning | Continuing to train a pretrained model on our data. |
 | Fully correct | A tumor image with both the right tumor type and a mask with Dice of at least 0.5. |
 | Grad-CAM | A heatmap showing which image regions most influenced a CNN's decision. |
@@ -71,6 +78,7 @@
 | Grouped cross-validation (StratifiedGroupKFold) | Cross-validation that keeps every group (e.g. a duplicate cluster) in one fold while keeping class shares similar across folds. |
 | Head-edge ring | The pixels inside the head mask that lie close to its boundary; the rest of the mask is the head interior and everything outside is zeroed background. |
 | Internal-test | The hold-out carved from official train (979 images, one grouped fold), grouped so no copy or neighbouring slice crosses it; the headline test set, never read for any fitting or probing (D-018). |
+| Inverse mapping | Moving a mask or heat map from the 256×256 model input back onto the uploaded image. |
 | IoU (Intersection over Union) | Overlap ÷ union of predicted and true masks; stricter than Dice. |
 | IQR rule | Flag values below Q1 − 1.5·IQR or above Q3 + 1.5·IQR as outliers. |
 | Isolation Forest | An outlier detector that isolates unusual rows with random splits; rare rows isolate fast. |
@@ -92,7 +100,9 @@
 | Near-duplicate | A picture that is the same image after a flip, rescale or re-save (NCC ≥ 0.98), as opposed to a similar-looking neighbouring slice. |
 | Normalized RMSE | Root-mean-square error of imputed values divided by the feature's spread; about 1 means no better than guessing a constant. |
 | Orientation shortcut | A model using which way up a picture is as a hint for its label, because one class was often stored rotated or inverted. |
+| Orientation-sensitivity note | Information shown on a "tumor" answer when some rotation of the image changes the answer or the type. |
 | Overfitting | The model memorizes training data and does worse on new data. |
+| Parity | The new code reproduces the outputs of the evaluated code within a stated tolerance. |
 | Patience (early stopping) | How many epochs without improvement are allowed before training stops. |
 | Patient leakage | Different slices of the same patient appearing in both training and test. |
 | Per-image vs pooled IoU | Per-image averages one IoU per image; pooled sums all overlap and union pixels first and divides once. |
@@ -107,6 +117,7 @@
 | Radiological convention | In displayed MRI, the image's left side is the patient's right side. |
 | Recall / sensitivity | Of all real class-X cases, the share the model found. For tumors: how many we catch. |
 | Regularization ablation | Comparing training with and without a regularizer (here augmentation) to see its effect on overfitting. |
+| Release asset | A file attached to a tagged version on GitHub, outside git history. |
 | Reliability diagram | A plot of accuracy against confidence; a calibrated model lies on the diagonal. |
 | Residual shortcut | A shortcut we measured and could not remove without damaging the pixels (the resolution fingerprint); it is reported, given a baseline row and a counterfactual test, not hidden. |
 | Resolution counterfactual (A1 / A2) | A test that re-renders a tumor image as if its original crop had been as small as the typical no-tumor crop (344 px; variant A1, A2 = plus a JPEG round trip) and checks whether the model's prediction moves toward "no tumor". |
@@ -117,6 +128,7 @@
 | Seed replicate | A repeat of a run with the same seed; identical outputs show the training is deterministic. |
 | Seed variance | How much a result changes when only the random seed changes. |
 | Segmentation mask | A pixel-by-pixel map marking which pixels are tumor. |
+| sha256 checksum | A fingerprint of a file's bytes; any change to the file changes it. |
 | Shortcut learning | A model using an irrelevant clue (image size, source) instead of the real signal. |
 | Shortcut probe | A model given only non-anatomical features; if it scores well, the data contains a shortcut. |
 | Sigmoid threshold | The probability above which a pixel is called tumor. |
@@ -136,6 +148,7 @@
 | Train–validation gap | Training score minus validation score; a large gap means overfitting. |
 | Transfer learning | Starting from a model trained on another task (ImageNet) instead of from scratch. |
 | U-Net | An encoder–decoder network with skip connections, standard for medical segmentation. |
+| Uncertainty notice | The message shown when the highest class probability is below the limit. |
 | Union-find | A simple algorithm to merge pairwise "same" links into groups (clusters); see also *union-find bridge*. |
 | Union-find bridge | An excluded or dropped image that stays in the similarity graph so it can still link two images that would otherwise land in different groups. |
 | Useful localization | The share of tumor images whose mask has Dice of at least 0.5 with the true mask. |

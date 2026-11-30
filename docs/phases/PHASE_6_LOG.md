@@ -371,3 +371,20 @@ latency run has a clean tree.
 
 **Files.** `configs/{models,p6_inference}.yaml`, `scripts/{download_models,make_release}.py`, `src/btmri/inference/{latency,parity,predict}.py`,
 `tests/test_{download_models,inference_parity}.py`, `Makefile`, `docs/APP.md`. **Decisions used.** D-021, A22.
+
+## 2026-11-30 20:44 — P6.5: phase-final docs (report, defense, glossary, app guide) — awaiting Director review; no tag
+
+**Done.** `inference/p6_report.py` generates `docs/phases/PHASE_6_REPORT.md`, `docs/APP.md` and the P6 block of `docs/DEFENSE.md` from
+templates, the P6 metrics JSON files and `configs/models.yaml`; P6 glossary terms; latency row in `docs/06_RUBRIC_MAP.md`. No experiment,
+no new metrics JSON or figure, no training, no `--final`, no held-out image opened. Step 0: the plane-selector fix and the three
+screenshots were already committed and pushed (a3c81e0).
+
+**Files.** `src/btmri/inference/p6_report.py`, `docs/templates/{PHASE_6_REPORT.md,APP.md,DEFENSE_P6.md}.tmpl`, `tests/test_p6_report.py`,
+`docs/{APP,DEFENSE,GLOSSARY,06_RUBRIC_MAP}.md`, `docs/phases/PHASE_6_{REPORT,LOG}.md`.
+**Decisions used.** D-012, D-020/A21, D-021, A22.
+**Local choices.** `docs/APP.md` and the defense block are generated too (so their numbers are not hand-typed): edit the templates. The
+process times in the report come from this log's headings; the commit time is written just before committing.
+**Problems.** The Brief deadline (20:00) was missed. The inverse mapping's largest centroid error on real val masks is above 1 px (the
+1 px criterion is met by the synthetic round trip); stated in the report. The no-tumor and rotation-warning screenshots end before the
+Location and Grad-CAM panels.
+**Checks.** `pytest -q`: 700 passed.
