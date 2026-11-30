@@ -62,7 +62,8 @@ def select_samples(cfg: dict) -> dict[str, str]:
                                       inf["guard"]["threshold"], inf["guard"]["uncertainty"])
         if not warnings and not row.small_input and not row.no_brain_region:
             quiet.append((float(row.p_tumor_rot[0]), row.image_id))
-    picks["no_tumor"] = sorted(quiet)[(len(quiet) - 1) // 2][1]
+    from_median = sorted(quiet)[(len(quiet) - 1) // 2:]
+    picks["no_tumor"] = next(name for _, name in from_median if name not in cfg["no_tumor_rejected"])
     flipped = table[(table["transform"] == "rot90cw") & (table["class_code"] != "no") & (table["pred"] == "no")]
     picks["rotated_demo"] = sorted(flipped["image_id"])[0]
     return picks

@@ -216,7 +216,7 @@ No accuracy red flag (L8): P6 computed no accuracy.
 - **CPU results differ** from the reported GPU numbers (A22 note shown in the app).
 - **Last-batch probability disclosure** (§3.1).
 - **Glioma Grad-CAM is often off the tumor:** the P5 internal-test map's hottest point was on the tumor in 21.8% of glioma images (`reports/metrics/p5_gradcam_eval.json` → `rows/layer4_bf16/per_class/gl`); also visible in the app's glioma sample.
-- **No-tumor sample `train_02965`** is possibly a mislabelled plane (visual impression only; kept, the selection rule was fixed; D-019: file name = truth).
+- **Suspected plane mislabel (for P8):** `train_02965` is labelled coronal in its file name but looks axial (visual impression only; the label is unchanged, D-019: file name = truth). It was the app's no-tumor sample and was replaced at acceptance (A23) by `train_02631`, the next candidate of the same rule (`configs/p6_app.yaml`). The no-tumor screenshot must show the new sample.
 - **Weights download needs `gh auth login`** while the repository is private.
 - 2D slices only; no lobes; not a diagnosis; not externally validated.
 
@@ -233,6 +233,7 @@ Brief deadline: 2026-11-30 20:00 (Cairo). **Actual: this phase-final commit was 
 | 2026-11-30 19:32 | P6.3: Streamlit app and AppTest smoke test |
 | 2026-11-30 20:12 | P6.3-fix1: plane selector and app screenshots |
 | 2026-11-30 20:28 | P6.4: models-v1 release, download script, latency |
+| 2026-11-30 20:53 | P6 acceptance: demo sample swap |
 
 ## 8. Recommendations
 **P7**

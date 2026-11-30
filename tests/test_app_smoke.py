@@ -89,7 +89,7 @@ def test_plane_selector_follows_the_current_image() -> None:
     assert_auto_label(at, "sagittal")
     at.selectbox(key="sample").select(LABELS["no_tumor"]).run()
     assert not at.exception
-    assert_auto_label(at, "coronal")
+    assert_auto_label(at, "axial")
     at.selectbox(key="sample").select(LABELS["rotated_demo"]).run()
     assert not at.exception
     assert at.selectbox(key="plane").value is not None

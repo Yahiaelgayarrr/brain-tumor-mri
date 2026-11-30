@@ -388,3 +388,15 @@ process times in the report come from this log's headings; the commit time is wr
 1 px criterion is met by the synthetic round trip); stated in the report. The no-tumor and rotation-warning screenshots end before the
 Location and Grad-CAM panels.
 **Checks.** `pytest -q`: 700 passed.
+
+## 2026-11-30 20:53 — P6 acceptance: demo sample swap
+
+**Done.** No-tumor demo sample `train_02965` replaced by `train_02631` (A23): the next candidate after the median in the same
+(P(tumor), id) order, visually axial like its file name. The rejected id is listed in `configs/p6_app.yaml` → `no_tumor_rejected`,
+so `select_samples` still re-derives the list. Suspected plane mislabel noted in `PHASE_6_REPORT.md` limitations for P8.
+**Observation.** `train_02631` looks FLAIR-like rather than contrast-enhanced T1 (visual impression only).
+**Pending.** `reports/figures/p6_app_notumor.png` still shows the old sample and must be re-captured before the `p6` tag.
+**Files.** `configs/p6_app.yaml`, `src/btmri/inference/app_support.py`, `tests/test_app_smoke.py`, report template and report.
+**Decisions used.** D-019, D-020, A23.
+
+P6 accepted by Director 2026-11-30 ~21:00 (written ACCEPT received)
