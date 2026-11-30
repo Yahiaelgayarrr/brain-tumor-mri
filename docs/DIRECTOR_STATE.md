@@ -18,7 +18,7 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P3 | Nov 26 – Nov 27 18:08 | Accepted ✅ (1093eef) |
 | P4 | Nov 28 | Accepted ✅ (f74f73a) |
 | P5 | Nov 30 00:07–02:26 | Accepted ✅ (5679ffe) |
-| P6 | Nov 30 – 20:00 | Brief issued |
+| P6 | Nov 30 – 20:00 | In progress |
 | P7 | Nov 30 – Dec 1 | Not started |
 | P8 | Dec 2 – 15 | Not started |
 
@@ -154,6 +154,10 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - **A20** (2026-11-30 ~02:45, P5 review): Q1 bf16 primary accepted; Q2 pituitary framing accepted (stated as is); Q3 sanity
   check → P8; Q4 headline-effect wording corrected (tumor-only measures unaffected; specificity/accuracy may be helped);
   Q5 recorded: D-020 app guards (rotation-consistency check etc.), D-021 GitHub Release hosting. PHASE_6_BRIEF issued.
+
+- **A21** (2026-11-30 ~02:55, P6 escalation): rotation guard redesigned (degenerate "largest t" rule; symmetric triggers
+  ~10% noise). Missed-tumor warning only when upright = no tumor (rotation → tumor or ΔP ≥ t; t = smallest in 0.20–0.50 with FW
+  ≤ 5% on val true-negatives); catch rate on the val rotation counterfactual; orientation-sensitivity note informational.
 
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.

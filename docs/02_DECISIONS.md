@@ -669,6 +669,23 @@ two CT batches mixed into the release. Decision:
 **Defense explanation.** We know when the model can be fooled (rotated images), so the app checks for exactly that and tells the
 user, instead of hiding it.
 **Revisit if.** The val false-warning rate on upright images is > 10% at every allowed threshold.
+**Amendment (2026-11-30, A21, P6 escalation) — rotation guard redesigned before any sweep.** The Brief's rule ("largest
+threshold with false-warning rate ≤ 5%") was degenerate: the false-warning rate can only fall as the threshold rises, so the
+rule always returned 0.5. The symmetric triggers would also warn on ≈ 10% of upright tumor images (rot90cw flips 77/624),
+even though for those images the upright answer is already "tumor". The guard is re-aimed at the failure that matters, a
+**missed tumor caused by orientation**:
+1. **Missed-tumor warning:** applies only when the upright (0°, as uploaded) decision is "no tumor". It fires if any of the
+   90/180/270° rotations gives the decision "tumor", **or** raises P(tumor) by ≥ t over the upright value. Threshold
+   t = the **smallest** value in {0.20, 0.25, …, 0.50} whose false-warning rate is ≤ 5%; if none qualifies, t = 0.50.
+   False-warning rate = warned share of fold-0 val images that are truly no-tumor and predicted no-tumor at 0° (stored as-is).
+   Warning text: "No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and
+   in standard orientation; treat this result with caution."
+2. **Guard catch rate (reported):** on the val rotation counterfactual (tumor images rotated 90/180/270°, flipped vertically),
+   the share of rotated tumor images predicted "no tumor" that the warning catches.
+3. **Orientation-sensitivity note (informational, not a warning):** shown when the upright decision is "tumor" but some rotation
+   gives "no tumor", or when the tumor type changes across rotations. Its val rate is reported by class.
+4. The revisit trigger (> 10%) applies to the missed-tumor warning's false-warning rate only.
+All rates come from fold-0 val with cluster-bootstrap CIs; no test images.
 
 ### D-021 Model weight hosting   (2026-11-30, accepted)
 **Context.** The checkpoints are ~94 MB (classifier) and ~98 MB (segmenter), plus the plane model; GitHub blocks files > 100 MB

@@ -32,9 +32,12 @@ release assets (D-021).
    - model versions (run IDs + sha256) and latency.
    Output schema documented in `docs/APP.md`.
 2. **D-020 guards:**
-   - rotation-consistency check (0/90/180/270°), with the max |ΔP(tumor)| threshold chosen in [0.2–0.5] on **fold-0 val**
-     upright images by false-warning rate (report the rate at each value; pick the largest value whose false-warning rate
-     ≤ 5%, else 0.5);
+   - **rotation guard as amended by D-020/A21:**
+     - missed-tumor warning when the upright decision is "no tumor" and a rotation gives "tumor" or raises P(tumor) by ≥ t;
+     - t = the smallest value in {0.20, …, 0.50} with false-warning rate ≤ 5% on fold-0 val true-no-tumor images predicted
+       no-tumor (else 0.50);
+     - report the guard's catch rate on the val rotation counterfactual;
+     - plus an informational orientation-sensitivity note (its val rate reported by class);
    - uncertainty notice (max calibrated probability < 0.6 [0.5–0.7]);
    - input validation (type, readability, size, brain region found);
    - the disclaimer.
@@ -85,7 +88,7 @@ release assets (D-021).
 ## Acceptance criteria
 - [ ] `predict()` returns the documented schema; parity with saved val predictions within tolerance on ≥ 20 images.
 - [ ] Inverse mapping round trip ≤ 1 px; mask and Grad-CAM shown on the original image.
-- [ ] Guards implemented and tested; guard threshold chosen on val with the false-warning rate reported.
+- [ ] Guards implemented and tested; missed-tumor guard threshold chosen on val by the A21 rule; false-warning rate, catch rate and note rate reported with CIs.
 - [ ] App runs (`make app`), shows every output + warnings + disclaimer; AppTest smoke test passes.
 - [ ] Latency GPU and CPU reported.
 - [ ] Release `models-v1` uploaded; `make models` downloads and verifies sha256 on a clean `models/` folder.
