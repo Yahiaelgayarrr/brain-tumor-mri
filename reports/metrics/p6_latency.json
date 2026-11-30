@@ -1,0 +1,381 @@
+{
+  "run_id": "P6-APP-003",
+  "phase": 6,
+  "task": "APP",
+  "timestamp": "2026-11-30T20:27:50+02:00",
+  "git_hash": "06bd725",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "models_dir": "models",
+      "location_config": "configs/location.yaml"
+    },
+    "device": "auto",
+    "input": {
+      "allowed_formats": [
+        "PNG",
+        "JPEG"
+      ],
+      "allowed_modes": [
+        "1",
+        "L",
+        "LA",
+        "P",
+        "RGB",
+        "RGBA"
+      ]
+    },
+    "inference": {
+      "reference_batch": {
+        "classifier": 32,
+        "plane": 32,
+        "segmenter": 16,
+        "gradcam": 16
+      },
+      "parity_json": "reports/metrics/p6_parity.json"
+    },
+    "guard": {
+      "threshold": 0.3,
+      "uncertainty": 0.6,
+      "min_short_side": 128
+    },
+    "guard_sweep": {
+      "run_id": "P6-APP-002",
+      "grid": [
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5
+      ],
+      "max_false_warning": 0.05,
+      "revisit_above": 0.1,
+      "catch_transforms": [
+        "rot90cw",
+        "rot180",
+        "rot90ccw",
+        "vflip"
+      ],
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group",
+      "p5_json": "reports/metrics/p5_rotation_counterfactual_val.json",
+      "p5_table": "reports/predictions/P5-XAI-001_val_rotation_cf.parquet",
+      "predictions": "reports/predictions/P6-APP-002_val_guard.parquet",
+      "metrics_json": "reports/metrics/p6_guard_threshold.json",
+      "figure": "reports/figures/p6_guard_threshold.png",
+      "fig_dpi": 150
+    },
+    "classifier": {
+      "run_id": "P3-CLS-006",
+      "weights": "best.pt",
+      "sha_reference": "reports/metrics/p5_rotation_counterfactual_val.json",
+      "expected_temperature": 0.776,
+      "decision_threshold": 0.5
+    },
+    "plane": {
+      "run_id": "P3-PLN-002",
+      "weights": "best.pt",
+      "sha_reference": "reports/metrics/P3-PLN-002_val.json"
+    },
+    "segmenter": {
+      "run_id": "P4-SEG-005",
+      "weights": "best.pt",
+      "sha_reference": "reports/metrics/P4-SEG-005_val_seg.json",
+      "expected_min_area": 42
+    },
+    "gradcam": {
+      "layer": "layer4",
+      "map_size": 8
+    },
+    "parity": {
+      "run_id": "P6-APP-001",
+      "fold": 0,
+      "expected_n": 784,
+      "prob_tolerance": 0.0001,
+      "dice_tolerance": 0.999,
+      "slot_check_n": 32,
+      "slot_tolerance": 1e-06,
+      "latency_n": 20,
+      "latency_limit_ms": 2000,
+      "raw_dir": "data/raw/brisc2025",
+      "folds_csv": "data/processed/folds.csv",
+      "internal_test_csv": "data/processed/internal_test.csv",
+      "exclusions_csv": "data/processed/exclusions.csv",
+      "reference": {
+        "cls_calibrated": "reports/predictions/P3-CLS-006_val_a15.parquet",
+        "cls_logits": "reports/predictions/P3-CLS-006_val.parquet",
+        "plane": "reports/predictions/P3-PLN-002_val.parquet",
+        "seg_masks": "reports/predictions/P4-SEG-005_val_seg_masks.npz",
+        "seg_masks_rehearsal": "reports/predictions/P4-SEG-005_val_rehearsal_seg_masks.npz",
+        "seg_table": "reports/predictions/P4-SEG-005_val_rehearsal_seg.parquet",
+        "cam": "reports/predictions/P5-XAI-002_val_cam.npz"
+      },
+      "metrics_json": "reports/metrics/p6_parity.json",
+      "figure": "reports/figures/p6_inverse_mapping_check.png",
+      "figure_alpha": 0.4,
+      "fig_dpi": 150
+    },
+    "latency": {
+      "run_id": "P6-APP-003",
+      "warmup_calls": 2,
+      "cold_load_repeats": 3,
+      "release_check_n": 3,
+      "metrics_json": "reports/metrics/p6_latency.json"
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "fold": 0,
+    "inference_only": true,
+    "n_images": 24,
+    "image_ids": [
+      "brisc2025_train_00001_gl_ax_t1.jpg",
+      "brisc2025_train_00260_gl_ax_t1.jpg",
+      "brisc2025_train_00464_gl_co_t1.jpg",
+      "brisc2025_train_00760_gl_co_t1.jpg",
+      "brisc2025_train_00918_gl_sa_t1.jpg",
+      "brisc2025_train_01139_gl_sa_t1.jpg",
+      "brisc2025_train_01163_me_ax_t1.jpg",
+      "brisc2025_train_01389_me_ax_t1.jpg",
+      "brisc2025_train_01678_me_co_t1.jpg",
+      "brisc2025_train_01984_me_co_t1.jpg",
+      "brisc2025_train_02200_me_sa_t1.jpg",
+      "brisc2025_train_02470_me_sa_t1.jpg",
+      "brisc2025_train_03550_pi_ax_t1.jpg",
+      "brisc2025_train_03978_pi_co_t1.jpg",
+      "brisc2025_train_04172_pi_co_t1.jpg",
+      "brisc2025_train_04408_pi_co_t1.jpg",
+      "brisc2025_train_04674_pi_sa_t1.jpg",
+      "brisc2025_train_04895_pi_sa_t1.jpg",
+      "brisc2025_train_02477_no_ax_t1.jpg",
+      "brisc2025_train_02757_no_ax_t1.jpg",
+      "brisc2025_train_02962_no_co_t1.jpg",
+      "brisc2025_train_03098_no_co_t1.jpg",
+      "brisc2025_train_03318_no_sa_t1.jpg",
+      "brisc2025_train_03540_no_sa_t1.jpg"
+    ],
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": "bf16",
+      "batch": {
+        "classifier": 32,
+        "plane": 32,
+        "segmenter": 16,
+        "gradcam": 16
+      },
+      "n_images": 24,
+      "warmup_calls": 2,
+      "wall_ms_per_image": {
+        "median": 160.13506349918316,
+        "p90": 169.12629069975083,
+        "min": 129.4782330005546,
+        "max": 205.87666599931254
+      },
+      "stage_ms": {
+        "decode": {
+          "median": 7.224234001114382,
+          "p90": 18.08362390038382,
+          "min": 4.684003999500419,
+          "max": 50.54627299978165
+        },
+        "preprocessing": {
+          "median": 1.5093180008989293,
+          "p90": 1.8107402003806783,
+          "min": 0.8091650015558116,
+          "max": 1.9443509991106112
+        },
+        "classification": {
+          "median": 39.76565650100383,
+          "p90": 41.31165370090457,
+          "min": 39.22856499957561,
+          "max": 41.63874100049725
+        },
+        "plane": {
+          "median": 23.404412499985483,
+          "p90": 23.988553200979368,
+          "min": 22.945863000131794,
+          "max": 24.41486700081441
+        },
+        "segmentation": {
+          "median": 26.387381999484205,
+          "p90": 27.93912349989114,
+          "min": 0.6690350001008483,
+          "max": 28.621610001209774
+        },
+        "location": {
+          "median": 3.136601500045799,
+          "p90": 3.473469099481008,
+          "min": 0.0021220002963673323,
+          "max": 3.852031000860734
+        },
+        "gradcam": {
+          "median": 58.970224501535995,
+          "p90": 60.19714150024811,
+          "min": 58.068237000043155,
+          "max": 63.00815100075852
+        },
+        "total": {
+          "median": 159.9492965005993,
+          "p90": 168.93698900112213,
+          "min": 129.31478799509932,
+          "max": 205.6745760000922
+        }
+      },
+      "n_tumor_decisions": 18,
+      "cold_model_load": {
+        "repeats": 3,
+        "ms": [
+          2219.8010409993003,
+          2143.60122799917,
+          1696.5242340011173
+        ],
+        "median_ms": 2143.60122799917,
+        "os_file_cache_emptied": false
+      }
+    },
+    "cpu": {
+      "model": "Intel(R) Core(TM) Ultra 7 255HX",
+      "logical_cpus": 20,
+      "torch_num_threads": 20,
+      "torch_num_interop_threads": 20,
+      "precision": "fp32",
+      "batch": {
+        "classifier": 4,
+        "plane": 1,
+        "segmenter": 1,
+        "gradcam": 1
+      },
+      "n_images": 24,
+      "warmup_calls": 2,
+      "wall_ms_per_image": {
+        "median": 1083.9303989987457,
+        "p90": 1127.7845994991367,
+        "min": 902.3476239999582,
+        "max": 1196.990303000348
+      },
+      "stage_ms": {
+        "decode": {
+          "median": 8.408473499912361,
+          "p90": 9.090840399221634,
+          "min": 7.087915000738576,
+          "max": 9.389679000378237
+        },
+        "preprocessing": {
+          "median": 1.8538980002631433,
+          "p90": 2.4316745993928635,
+          "min": 1.2701680007012328,
+          "max": 2.6125519998458913
+        },
+        "classification": {
+          "median": 274.49804699881497,
+          "p90": 302.16343729898654,
+          "min": 258.04788999994344,
+          "max": 338.9637580003182
+        },
+        "plane": {
+          "median": 135.04479400035052,
+          "p90": 141.41301229938108,
+          "min": 130.26869599889324,
+          "max": 150.10539700051595
+        },
+        "segmentation": {
+          "median": 175.81574300038483,
+          "p90": 184.33112400034588,
+          "min": 1.1311529997328762,
+          "max": 190.37646499964467
+        },
+        "location": {
+          "median": 4.439105500750884,
+          "p90": 4.805624700202316,
+          "min": 0.0030139999580569565,
+          "max": 4.9149170008604415
+        },
+        "gradcam": {
+          "median": 485.5081345003782,
+          "p90": 502.19840110021323,
+          "min": 453.76782799939974,
+          "max": 586.8673949989898
+        },
+        "total": {
+          "median": 1075.5794250007966,
+          "p90": 1118.7428017025013,
+          "min": 893.999806003194,
+          "max": 1188.728936996995
+        }
+      },
+      "n_tumor_decisions": 18,
+      "cold_model_load": {
+        "repeats": 3,
+        "ms": [
+          1054.335748000085,
+          1667.7781329999561,
+          1061.6649039984623
+        ],
+        "median_ms": 1061.6649039984623,
+        "os_file_cache_emptied": false
+      }
+    },
+    "cpu_vs_gpu_information_only": {
+      "n": 24,
+      "n_decision_agree": 24,
+      "n_plane_agree": 24,
+      "n_masks_identical": 9,
+      "max_abs_dp": 0.09714193758326295
+    },
+    "release_check": {
+      "release_dir": "/tmp/models_check",
+      "n_images": 3,
+      "device": "cuda",
+      "n_files_opened_under_models_during_release_run": 0,
+      "sha256": {
+        "classifier": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "plane": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "segmenter": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9"
+      },
+      "images": [
+        {
+          "image_id": "brisc2025_train_00001_gl_ax_t1.jpg",
+          "max_abs_dp": 0.0,
+          "masks_equal": true,
+          "decision_equal": true,
+          "max_abs_gradcam_diff": 0.0
+        },
+        {
+          "image_id": "brisc2025_train_03550_pi_ax_t1.jpg",
+          "max_abs_dp": 0.0,
+          "masks_equal": true,
+          "decision_equal": true,
+          "max_abs_gradcam_diff": 0.0
+        },
+        {
+          "image_id": "brisc2025_train_03540_no_sa_t1.jpg",
+          "max_abs_dp": 0.0,
+          "masks_equal": true,
+          "decision_equal": true,
+          "max_abs_gradcam_diff": 0.0
+        }
+      ],
+      "max_abs_dp": 0.0,
+      "all_masks_equal": true,
+      "pass": true
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p6_latency.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "7661a8557bfa9cb5b230f61919274a0eba970425ef08f7ef7577a67121a3af83"
+}

@@ -342,3 +342,32 @@ selection rule; D-019 filename = truth).
 
 **Other.** `.gitignore` now ignores `*:Zone.Identifier` (Windows side files next to the copied PNGs; nothing deleted).
 **Files.** `app/streamlit_app.py`, `tests/test_app_smoke.py`, `.gitignore`, the three PNGs. **Decisions used.** D-014, D-019, D-020.
+
+## 2026-11-30 20:28 — P6.4: models-v1 release, download script, latency
+
+**Done.** `configs/models.yaml` (written from `models/` by `scripts/make_release.py`), `scripts/download_models.py` + `make models`,
+GitHub pre-release `models-v1` (tag at commit 06bd725; 10 model files + `SHA256SUMS.txt`; upload approved by Yahia), clean-folder
+download, run P6-APP-003 → `reports/metrics/p6_latency.json` (git_hash 06bd725, git_dirty false).
+
+**Concepts.** A *release asset* is a file attached to a tagged version on GitHub, outside git history. *p90 latency*: nine of ten
+images are at least this fast.
+
+**Checks.** Downloaded files, `configs/models.yaml` and the uploaded `SHA256SUMS.txt` agree (10 files); asset sizes on GitHub equal
+`models.yaml`; every asset is below 2 GB; checkpoint sha256 equal the ones recorded at tag p5; no local paths or secrets found in the
+released configs and JSONs. All files under `models/` have the same sha256 before and after the task. Release check: 3
+images, max |Δp| 0, masks equal, 0 files opened under `models/` during the release run
+(→ release_check). Latency and CPU/GPU agreement: `docs/APP.md` → Speed (numbers from the JSON). No held-out image was opened.
+
+**Local choices.** 2 warm-up calls; model load timed 3 times in new processes (file cache not emptied);
+release check on 3 evenly spaced images of the 24; `predict()` gained a `config_path` keyword (default unchanged) for the
+config override; the choice of the 24 images moved from the parity test into `inference/parity.py` so test and run share it;
+`metrics.json` and `wall_clock.json` are not released (inference does not read them).
+
+**Problems and fixes.** The planned `rm -rf /tmp/models_check` was denied at the permission prompt; the folder did not exist, so the
+download started from a clean state without any deletion. The folder is still there.
+
+**Note.** The code was committed as `wip:` (06bd725) before the upload so that the release tag contains the download script and the
+latency run has a clean tree.
+
+**Files.** `configs/{models,p6_inference}.yaml`, `scripts/{download_models,make_release}.py`, `src/btmri/inference/{latency,parity,predict}.py`,
+`tests/test_{download_models,inference_parity}.py`, `Makefile`, `docs/APP.md`. **Decisions used.** D-021, A22.

@@ -281,6 +281,7 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 |---|---|---|---|---|---|---|---|---|
 | P6-APP-001 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (frozen) | inference only (no training): `predict()` parity, all fold-0 val, A22 evaluated-batch mode (32 / 32 / 16), bf16 | preprocessing diff 0; classifier max \|Δp\| 0 (n=768) and 0 (n=16); plane 0 (n=768); seg min Dice 1.0000 (n=784); GPU median 157 ms | — | — | `reports/metrics/p6_parity.json` | parity passes (overwrites the batch-1 run, which missed the tolerances) |
 | P6-APP-002 | 2026-11-30 | P3-CLS-006 (frozen) | inference only (no training): D-020/A21 guard sweep, all fold-0 val, A22 batch mode, t grid 0.20-0.50 | chosen t = 0.30; FW 7/157 = 4.5% [1.4%, 8.1%]; catch 160/160 (by construction); orientation note 132/784 = 16.8% [13.5%, 20.8%]; uncertain 10/784 = 1.3% [0.4%, 2.6%] | — | — | `reports/metrics/p6_guard_threshold.json` | A21 rule applied literally; D-020 revisit not triggered |
+| P6-APP-003 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (frozen) | inference only (no training): `predict()` latency GPU (bf16, A22 batch mode) and CPU (fp32) + models-v1 release check, 24 fold-0 val images | GPU median 160 ms (p90 169); CPU median 1084 ms (p90 1128); release check max \|Δp\| 0, masks equal; CPU/GPU decisions 24/24 | — | — | `reports/metrics/p6_latency.json` | released files reproduce `models/`; latency is information only |
 
 ## P7 — Reproduction run
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

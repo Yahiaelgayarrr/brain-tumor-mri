@@ -1,12 +1,29 @@
 # Inference and app
 
+## Get the models
+
+The weights are not in git. They are assets of the GitHub pre-release `models-v1` (D-021), listed with size and sha256 in
+`configs/models.yaml`.
+
+```bash
+gh auth login                      # needed while the repository is private (P7 decides visibility)
+make models                        # download into models/<run_id>/ and verify sha256
+make models MODELS_DIR=/some/dir   # or into another folder
+.venv/bin/python scripts/download_models.py --verify-only     # check what is there, download nothing
+```
+
+A file that is already there with the right sha256 is skipped. A file with a different sha256 stops the run with an error and is
+never overwritten. `predict(..., config_path=...)` accepts an inference config whose `paths.models_dir` names another folder.
+Check of this release: `make models` into an empty folder, then `predict()` on 3 validation images from that
+folder and from `models/` gave max |Δp| = 0 and equal masks (`reports/metrics/p6_latency.json` → release_check).
+
 ## Run the app
 
 ```bash
 make app          # = .venv/bin/streamlit run app/streamlit_app.py
 ```
 
-Then open **http://localhost:8501** in the Windows browser. Stop it with Ctrl+C. It needs the three checkpoints in `models/`; the
+Then open **http://localhost:8501** in the Windows browser. Stop it with Ctrl+C. It needs the three checkpoints in `models/` (see Get the models); the
 sample picker also needs `data/raw` and the split lists in `data/processed` (without them it is hidden and upload still works).
 The server listens on localhost only and sends no usage statistics (`.streamlit/config.toml`). The first result takes longer
 because the models are loaded once.
@@ -41,7 +58,7 @@ An unusable file shows an error message instead of results.
 
 ```python
 from btmri.inference import predict
-out = predict(image, rotate=0, plane_override=None)        # optional keyword: device="cuda" | "cpu"
+out = predict(image, rotate=0, plane_override=None)        # optional keywords: device="cuda" | "cpu", config_path=...
 ```
 
 **Inputs.** `image`: a path, bytes, PIL image or uint8 numpy array (HxW, or HxWx3/4 read as RGB). Files and bytes must be PNG or
@@ -91,6 +108,35 @@ four rotations (rows 0, 90, 180, 270 degrees clockwise).
 - **Batch-1 fallback.** Allowed by A22 only if the GPU mode took over 2 s per image. It is not used.
 - **Model files.** `predict()` needs each model's `best.pt`, its `config.yaml` and its calibration / post-processing JSON; per A22 the
   release includes the `config.yaml` files.
+
+## Speed
+
+`reports/metrics/p6_latency.json` (run P6-APP-003): 24 fold-0 validation images (the parity-test set), 2 warm-up calls excluded.
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU, bf16, evaluated-batch mode. CPU: Intel(R) Core(TM) Ultra 7 255HX, fp32, 20 torch threads
+(20 logical CPUs). Milliseconds, **median / p90 / min / max**:
+
+| per image | GPU | CPU |
+|---|---|---|
+| wall time of `predict()` | 160 / 169 / 129 / 206 | 1084 / 1128 / 902 / 1197 |
+| decode | 7 / 18 / 5 / 51 | 8 / 9 / 7 / 9 |
+| preprocessing | 2 / 2 / 1 / 2 | 2 / 2 / 1 / 3 |
+| classification | 40 / 41 / 39 / 42 | 274 / 302 / 258 / 339 |
+| plane | 23 / 24 / 23 / 24 | 135 / 141 / 130 / 150 |
+| segmentation | 26 / 28 / 1 / 29 | 176 / 184 / 1 / 190 |
+| location | 3 / 3 / 0 / 4 | 4 / 5 / 0 / 5 |
+| gradcam | 59 / 60 / 58 / 63 | 486 / 502 / 454 / 587 |
+| total | 160 / 169 / 129 / 206 | 1076 / 1119 / 894 / 1189 |
+
+Segmentation and location are skipped when there is no tumor (6 of 24 images), hence their small minima.
+**Model loading** (once per process, not in the numbers above), median of 3 new processes: GPU
+2144 ms, CPU 1062 ms. Imports are not counted and the
+operating system's file cache was not emptied, so a first start after a reboot can be slower.
+
+**CPU against GPU on the same images (information only).** Decision agrees on 24/24, plane on
+24/24; largest probability difference 0.097; masks pixel-identical on
+9/24 (this count includes the 6 images without a tumor, whose masks are empty on both). So CPU
+masks usually differ in some pixels; this run did not measure by how much. 24 images do not show that decisions never differ
+(see Numerics).
 
 ## Guards (D-020 as amended by A21)
 
