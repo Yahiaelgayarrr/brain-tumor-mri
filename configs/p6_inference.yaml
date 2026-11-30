@@ -78,3 +78,9 @@ parity:                             # P6.1: dev fold-0 validation only, inferenc
   figure: reports/figures/p6_inverse_mapping_check.png
   figure_alpha: 0.4
   fig_dpi: 150
+latency:                            # P6.4: info only, no pass criterion. Images: the 24 parity-test images (fold-0 val)
+  run_id: P6-APP-003
+  warmup_calls: 2                   # not counted
+  cold_load_repeats: 3              # model loading, each in a new process
+  release_check_n: 3                # images compared between the downloaded models and models/
+  metrics_json: reports/metrics/p6_latency.json

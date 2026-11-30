@@ -12,7 +12,7 @@ import pytest
 from btmri.eval.seg_metrics import remove_small_components
 from btmri.eval.seg_predict import load_masks
 from btmri.inference import classify_processed, load_models, preprocess_upload, segment_processed
-from btmri.inference.parity import val_rows
+from btmri.inference.parity import PER_CLASS, fixed_names, reference_order, split_batches, val_rows
 from btmri.inference.predict import plane_processed
 from btmri.preprocessing.standardize import dice_iou
 from btmri.utils.metrics_io import load_config, repo_path
@@ -20,37 +20,13 @@ from btmri.utils.metrics_io import load_config, repo_path
 CFG = load_config(repo_path("configs/p6_inference.yaml"))
 WEIGHTS = [repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"] for k in ("classifier", "plane", "segmenter")]
 pytestmark = pytest.mark.skipif(not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)")
-PER_CLASS = 6
 PARITY = CFG["parity"]
-
-
-def reference_order(meta: pd.DataFrame, key: str) -> list[str]:
-    """The order in which the saved reference was computed (it fixes which images shared a batch)."""
-    if key == "cls":
-        return meta["basename"].tolist()
-    return pd.read_parquet(repo_path(PARITY["reference"]["plane"]))["image_id"].tolist()
-
-
-def split_batches(order: list[str], batch: int) -> tuple[list[str], list[str]]:
-    full = len(order) // batch * batch
-    return order[:full], order[full:]
-
-
-def fixed_names(meta: pd.DataFrame) -> list[str]:
-    """Evenly spaced over each class's sorted basenames, among images whose reference batches were full (A22 primary scope):
-    deterministic, not chosen by outcome."""
-    pool = set(split_batches(reference_order(meta, "cls"), 32)[0]) & set(split_batches(reference_order(meta, "plane"), 32)[0])
-    out = []
-    for c in ("gl", "me", "pi", "no"):
-        names = sorted(n for n in meta.loc[meta["class_code"] == c, "basename"] if n in pool)
-        out += [names[i] for i in np.linspace(0, len(names) - 1, PER_CLASS).round().astype(int)]
-    return out
 
 
 @pytest.fixture(scope="module")
 def run():
     meta = val_rows(CFG)                      # asserts: dev, fold 0, on neither held-out list
-    names = fixed_names(meta)
+    names = fixed_names(meta, CFG)
     assert len(set(names)) == 4 * PER_CLASS
     m = load_models()
     if m.device.type != "cuda":
@@ -103,8 +79,8 @@ def test_plane_probabilities(run):
 def test_last_partial_batches_match_at_their_own_size(run):
     """The images the evaluation ran in a smaller last batch (classifier 16, plane 15) reproduce at that batch size."""
     meta, _, m, _ = run
-    cls_rest = split_batches(reference_order(meta, "cls"), 32)[1]
-    plane_rest = split_batches(reference_order(meta, "plane"), 32)[1]
+    cls_rest = split_batches(reference_order(meta, "cls", CFG), 32)[1]
+    plane_rest = split_batches(reference_order(meta, "plane", CFG), 32)[1]
     assert (len(cls_rest), len(plane_rest)) == (16, 15)
     processed = preprocess_all(meta, sorted(set(cls_rest) | set(plane_rest)), m)
     assert classifier_diff(cls_rest, processed, m, batch=len(cls_rest)) <= PARITY["prob_tolerance"]

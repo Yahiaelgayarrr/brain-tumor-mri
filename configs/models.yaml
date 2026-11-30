@@ -1,0 +1,53 @@
+# D-021 model release. Written by `python scripts/make_release.py --write-config` from models/; do not edit by hand.
+tag: models-v1
+repo: Yahiaelgayarrr/brain-tumor-mri
+models:
+- run_id: P3-CLS-006
+  role: classifier
+  files:
+  - name: best.pt
+    asset: P3-CLS-006__best.pt
+    size: 94367661
+    sha256: b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f
+  - name: config.yaml
+    asset: P3-CLS-006__config.yaml
+    size: 2057
+    sha256: e2596c465fb2b602728b8a58a7ca1757045e18d8d3d027b406191979202bfe5d
+  - name: calibration.json
+    asset: P3-CLS-006__calibration.json
+    size: 36
+    sha256: ee1d081551536ea9fae1d222628fbeeebede4afd1c62b86223c59ee010ceb3d1
+  - name: threshold.json
+    asset: P3-CLS-006__threshold.json
+    size: 345
+    sha256: 93db6d7d54c86ae2bfd3b9d5c07dfb51e55f8aa0ecb502f4702ca7f92bcca7d1
+- run_id: P3-PLN-002
+  role: plane
+  files:
+  - name: best.pt
+    asset: P3-PLN-002__best.pt
+    size: 16321253
+    sha256: a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b
+  - name: config.yaml
+    asset: P3-PLN-002__config.yaml
+    size: 2064
+    sha256: 23c2b505add96ffe40d6fc3434b81af1bc04498b8c770aa35ad78759e6098241
+- run_id: P4-SEG-005
+  role: segmenter
+  files:
+  - name: best.pt
+    asset: P4-SEG-005__best.pt
+    size: 97903999
+    sha256: f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9
+  - name: config.yaml
+    asset: P4-SEG-005__config.yaml
+    size: 2172
+    sha256: c0cdf5adb4a4f50ee35475b38e5372f817681fe41a474f580961ac33a286642b
+  - name: postprocess.json
+    asset: P4-SEG-005__postprocess.json
+    size: 341
+    sha256: 61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890
+  - name: seg_meta.json
+    asset: P4-SEG-005__seg_meta.json
+    size: 245
+    sha256: 66ea2f7fc837d2958aadc1604c9bc21b5dccf3a05cd5cdc3a7950f411a683158

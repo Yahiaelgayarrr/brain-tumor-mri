@@ -185,18 +185,20 @@ def _timed(store: dict, name: str) -> Iterator[None]:
 
 
 # ------------------------------------------------------------------ the entry point
-def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = None, *, device: str | None = None) -> dict:
+def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = None, *, device: str | None = None,
+            config_path: str | Path = DEFAULT_CONFIG) -> dict:
     """Run the whole pipeline on one image.
 
     ``rotate`` (0/90/180/270, clockwise) is applied before preprocessing, and every coordinate in the result refers to the rotated
     original. ``plane_override`` replaces the predicted plane in the location text; both are reported. Raises :class:`InputError`
     for an unusable upload, before any model is loaded. ``latency_ms`` excludes the one-time model loading.
+    ``config_path`` names another inference config, e.g. one whose ``paths.models_dir`` is a freshly downloaded folder.
     """
     override = None if plane_override is None else _plane_code(plane_override)
     latency: dict[str, float] = {}
     with _timed(latency, "decode"):
         upload = load_upload(image, rotate)
-    m = load_models(device)
+    m = load_models(device, config_path)
     if m.guard["threshold"] is None:
         raise RuntimeError("guard.threshold is not set in the config: run btmri.inference.guard_sweep")
     with _timed(latency, "preprocessing"):
@@ -213,7 +215,7 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
     guard_warnings, notes = evaluate_guards(**rotation_inputs(rotation_probs, m.class_order, m.threshold),
                                             t=m.guard["threshold"], uncertainty=m.guard["uncertainty"])
     if m.device.type == "cpu":
-        notes.append(cpu_numerics_note())
+        notes.append(cpu_numerics_note(config_path))
     with _timed(latency, "segmentation"):
         result = segment_processed(processed.processed, m) if detection["tumor"] else None
         segmentation = _segmentation(result, processed, m)

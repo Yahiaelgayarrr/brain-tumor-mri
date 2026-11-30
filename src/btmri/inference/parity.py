@@ -74,6 +74,34 @@ def _png(path: str) -> np.ndarray:
     return img
 
 
+# ------------------------------------------------------------------ the fixed parity-test set
+PER_CLASS = 6
+
+
+def reference_order(meta: pd.DataFrame, key: str, cfg: dict) -> list[str]:
+    """The order in which the saved reference was computed (it fixes which images shared a batch)."""
+    if key == "cls":
+        return meta["basename"].tolist()
+    return pd.read_parquet(repo_path(cfg["parity"]["reference"]["plane"]))["image_id"].tolist()
+
+
+def split_batches(order: list[str], batch: int) -> tuple[list[str], list[str]]:
+    """The images of the full reference batches, and the rest."""
+    full = len(order) // batch * batch
+    return order[:full], order[full:]
+
+
+def fixed_names(meta: pd.DataFrame, cfg: dict) -> list[str]:
+    """Evenly spaced over each class's sorted basenames, among images whose reference batches were full (A22 primary scope):
+    deterministic, not chosen by outcome."""
+    pool = set(split_batches(reference_order(meta, "cls", cfg), 32)[0]) & set(split_batches(reference_order(meta, "plane", cfg), 32)[0])
+    out = []
+    for c in ("gl", "me", "pi", "no"):
+        names = sorted(n for n in meta.loc[meta["class_code"] == c, "basename"] if n in pool)
+        out += [names[i] for i in np.linspace(0, len(names) - 1, PER_CLASS).round().astype(int)]
+    return out
+
+
 # ------------------------------------------------------------------ comparisons
 def prob_stats(mine: np.ndarray, ref: np.ndarray, tolerance: float) -> dict:
     """Per-image max |dp| over the classes, summarized over images; argmax agreement."""
