@@ -19,6 +19,8 @@ from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 RUN_ID = "P2-PRE-007"
 JSON_PATH = "reports/metrics/p2_resolution_reference.json"
 BIN_LABELS = ["Q1", "Q2", "Q3", "Q4"]
+RESOLUTION_COLS = ("orig_crop_side_px", "orig_side_bin")
+ANCHOR_COL = "processed_z_path"
 CLASSES = ["gl", "me", "pi", "no"]
 
 
@@ -35,6 +37,19 @@ def assign_bin(side: pd.Series, inner_edges: list[float]) -> pd.Series:
     """Quartile bin label: Q1 = side <= e1, Q2 <= e2, Q3 <= e3, Q4 above (right-inclusive; edges are dev quartiles)."""
     idx = np.searchsorted(np.asarray(inner_edges, float), side.to_numpy(float), side="left")
     return pd.Series(np.array(BIN_LABELS, dtype=object)[idx], index=side.index)
+
+
+def place_resolution_columns(meta: pd.DataFrame, side: pd.Series, bins: pd.Series) -> pd.DataFrame:
+    """Put ``orig_crop_side_px`` / ``orig_side_bin`` at their canonical position, just before ``processed_z_path``.
+
+    Why (P7.2): plain assignment keeps an existing column where it is and appends a new one, so the column order (and the file
+    bytes) depended on how often the chain had run. Without the anchor column (zeroing not run) the two go last.
+    """
+    out = meta.drop(columns=list(RESOLUTION_COLS), errors="ignore")
+    at = out.columns.get_loc(ANCHOR_COL) if ANCHOR_COL in out.columns else len(out.columns)
+    for offset, (name, values) in enumerate(zip(RESOLUTION_COLS, (side, bins))):
+        out.insert(at + offset, name, values)
+    return out
 
 
 def _stats(s: pd.Series) -> dict:
@@ -85,8 +100,8 @@ def main() -> None:
     dev = meta[meta["basename"].isin(dev_names)]
     assert len(dev) == len(dev_names) and (dev["role"].astype(str) == "dev").all(), "reference must use dev rows only"
     ref = build_reference(dev)
-    meta["orig_side_bin"] = assign_bin(meta["orig_crop_side_px"], ref["scale_bins"]["inner_edges_px"])
-    meta.to_parquet(mp, index=False)
+    bins = assign_bin(meta["orig_crop_side_px"], ref["scale_bins"]["inner_edges_px"])
+    place_resolution_columns(meta, meta["orig_crop_side_px"], bins).to_parquet(mp, index=False)
     write_metrics_json(repo_path(JSON_PATH), run_id=RUN_ID, phase=2, task="PRE", cfg=cfg,
                        metrics={"rows_used": "dev only (load_folds())", "n_dev": int(len(dev)), **ref},
                        artifacts=[JSON_PATH, cfg["paths"]["metadata_parquet"], "configs/preprocess.yaml"], split="dev (all folds)")

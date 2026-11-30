@@ -1,4 +1,7 @@
 """P2.2 tests: synthetic geometry of the D-004 crop, fallbacks, mask handling, coordinate round-trip, real-data invariants."""
+
+from copy import deepcopy
+
 import cv2
 import numpy as np
 import pandas as pd
@@ -116,6 +119,21 @@ def test_real_pngs_are_single_channel_256():
 
 
 @real
-def test_idempotent_png_bytes_on_sample():
+def test_idempotent_png_bytes_on_sample(tmp_path):
+    """Re-run a seeded sample into tmp_path and compare with data/processed (P7.2: a test never writes there)."""
     m = pd.read_parquet(META)[lambda d: d.columns[:59]]
-    assert st.idempotence_check(m, CFG)["bytes_identical"]
+    sub = sorted(np.random.default_rng(CFG["seed"]).choice(len(m), CFG["standardize"]["idempotence_sample"], replace=False).tolist())
+    cfg = deepcopy(CFG)
+    s = cfg["standardize"]
+    s["out_images"], s["out_masks"] = str(tmp_path / "images"), str(tmp_path / "masks")
+    s["zero_background"]["out_images"] = str(tmp_path / "images_z")
+    real = CFG["standardize"]
+    pairs = [(tmp_path / "images", real["out_images"]), (tmp_path / "masks", real["out_masks"]),
+             (tmp_path / "images_z", real["zero_background"]["out_images"])]
+    for task in st.tasks(m, cfg, sub):
+        st._work(task)
+        for new_dir, old_dir in pairs:
+            name = f"{task[3]}.png"
+            if task[2] is None and new_dir.name == "masks":
+                continue
+            assert (new_dir / name).read_bytes() == (repo_path(old_dir) / name).read_bytes(), (old_dir, name)

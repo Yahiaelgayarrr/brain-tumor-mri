@@ -1,4 +1,7 @@
 """P2.1 tests: exclusions.csv, plane_label_noisy, exact-duplicate drop flags (D-019). Skipped if P2.1 has not been built."""
+import shutil
+from copy import deepcopy
+
 import pandas as pd
 import pytest
 
@@ -102,11 +105,13 @@ def test_union_groups_tiny():
     assert ex.groups_of(pd.Series(["a", "b", "a", "c", "b"])) == [[0, 2], [1, 4]]
 
 
-def test_builder_is_idempotent(meta, excl):
+def test_builder_is_idempotent(meta, excl, tmp_path):
+    shutil.copy(PROC / "metadata.parquet", tmp_path / "metadata.parquet")   # P7.2: the builder writes; never into data/processed
+    cfg = deepcopy(CFG)
+    cfg["paths"].update(processed_dir=str(tmp_path), metadata_parquet=str(tmp_path / "metadata.parquet"))
     before_cols = meta[ex.NEW_COLS].copy()
-    before_csv = (PROC / "exclusions.csv").read_bytes()
-    ex.run(CFG)
-    assert (PROC / "exclusions.csv").read_bytes() == before_csv
-    after = pd.read_parquet(PROC / "metadata.parquet")
+    ex.run(cfg)
+    assert (tmp_path / "exclusions.csv").read_bytes() == (PROC / "exclusions.csv").read_bytes()
+    after = pd.read_parquet(tmp_path / "metadata.parquet")
     assert list(after.columns) == list(meta.columns)
     pd.testing.assert_frame_equal(after[ex.NEW_COLS], before_cols)

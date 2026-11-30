@@ -3,6 +3,7 @@
 ``python -m btmri.report.repro_data reference --original <dir>``  write ``p7_processed_reference.json`` from the original build
 ``python -m btmri.report.repro_data run [--force] [--original <dir>]``  rebuild, compare, write ``p7_repro_data.json``
 ``python -m btmri.report.repro_data diff --original <dir>``  add the semantic diff to the result without rebuilding
+``python -m btmri.report.repro_data add-columns --original <dir>``  add the canonical metadata column list to the reference
 ``python -m btmri.report.repro_data verify``  re-compare the current ``data/processed`` only (writes nothing)
 
 Why: "the splits and crops can be rebuilt" must be a per-file sha256 comparison, not a claim. The reference is committed, so a
@@ -261,6 +262,7 @@ def write_reference(original: Path, out: Path = REFERENCE_JSON) -> int:
     metrics = {"source": "original clone data/processed, read only", "n_files": len(hashes),
                "manifest_hash_definition": "sha256 of the sorted lines 'relpath<TAB>sha256<LF>', relpath from data/processed",
                "classes": {"A": "must be byte-identical (default)", "B": list(CLASS_B), "C": CLASS_C},
+               "metadata_columns": list(pd.read_parquet(original / "metadata.parquet").columns),
                "files": files, "folders": folders_out, "recorded_hash_checks": recorded_hash_checks(hashes),
                "confirmed_ct_ids": confirmed_ct_ids(),
                "ct_scores": {r.basename: [float(r.ring), float(r.max_cos_confirmed)] for r in sc.itertuples()}}
@@ -272,6 +274,20 @@ def write_reference(original: Path, out: Path = REFERENCE_JSON) -> int:
     chk = metrics["recorded_hash_checks"]
     print(f"reference: {len(hashes)} files; recorded-hash checks all equal: {chk['all_equal']} ({len(chk['checks'])} checks)")
     return 0 if chk["all_equal"] else 1
+
+
+def add_reference_columns(original: Path, out: Path = REFERENCE_JSON) -> int:
+    """Add the canonical metadata column list to an existing reference; only if the original file still has the recorded hash."""
+    rec = _json(out)
+    path = original / "metadata.parquet"
+    if sha256_file(path) != rec["metrics"]["files"]["metadata.parquet"]["sha256"]:
+        raise SystemExit("original metadata.parquet no longer matches the reference")
+    rec["metrics"]["metadata_columns"] = list(pd.read_parquet(path).columns)
+    rec["metrics"]["metadata_columns_added"] = {
+        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"), "code_hash": compute_code_hash()}
+    save_run_record(rec, out)
+    print(f"added {len(rec['metrics']['metadata_columns'])} metadata columns to {out.name}")
+    return 0
 
 
 def reference_hashes(rec: dict) -> dict[str, str]:
@@ -499,6 +515,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--force", action="store_true")
     r.add_argument("--original", type=Path, help="optional original data/processed, for a semantic diff of any difference")
     sub.add_parser("verify")
+    c = sub.add_parser("add-columns")
+    c.add_argument("--original", type=Path, required=True)
     d = sub.add_parser("diff")
     d.add_argument("--original", type=Path, required=True)
     a = ap.parse_args(argv)
@@ -506,6 +524,8 @@ def main(argv: list[str] | None = None) -> int:
         return write_reference(a.original.resolve())
     if a.cmd == "run":
         return run(a.force, a.original.resolve() if a.original else None)
+    if a.cmd == "add-columns":
+        return add_reference_columns(a.original.resolve())
     if a.cmd == "diff":
         return add_semantic_diff(a.original.resolve())
     return verify()
