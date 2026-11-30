@@ -21,8 +21,9 @@ Q3 Randomized-weights sanity check deferred to P8 (optional in the Brief). Accep
 <!-- verbatim:end -->"""
 DIRECTOR = (
     'Orientation is a measured source cue the classifier uses (concentration 0.69–0.91 vs 0.33 uniform; hflip 0.004; no-tumor '
-    'coronal/sagittal rotated 37/45 and 41/45, tumor 0/63). Headline test numbers are not affected by this cue (all tumor test '
-    'images are upright), but the "no tumor" decision on coronal/sagittal no-tumor images is partly orientation-driven, and a rotated '
+    'coronal/sagittal rotated 37/45 and 41/45, tumor 0/63). Tumor-only measures (sensitivity, '
+    'segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be '
+    'helped by it. The "no tumor" decision on coronal/sagittal no-tumor images is partly orientation-driven, and a rotated '
     'tumor upload can be missed (rot90cw: 77/624 flipped to no-tumor on val). Grad-CAM cannot show a global cue such as orientation, '
     'so the no-tumor attention result does not rule the confound out.'
 )

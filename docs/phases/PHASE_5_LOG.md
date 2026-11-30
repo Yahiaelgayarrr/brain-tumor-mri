@@ -525,3 +525,13 @@ Specificity 199/200 (coronal 61/61, sagittal 76/76) and sensitivity 777/779 are 
 **Problems / open points.**
 - The Director wording in report §3.9 says headline test numbers are not affected by the orientation cue because all tumor test images are upright. No test image was reviewed for orientation, and headline specificity and accuracy include no-tumor test images. The wording is kept as given, followed by a separate Builder note; the Director should confirm or reword it.
 - The "Director response to the A19 FYI" named in the task is not recorded in `02_DECISIONS.md` or `DIRECTOR_STATE.md`; only the wording and recommendations given in the task were used.
+
+## 2026-11-30 — P5 acceptance, Q4 wording
+
+P5 accepted by Director 2026-11-30 ~02:45 (written ACCEPT received).
+
+**Done.** Applied the Director's Q4 correction: the claim that headline test numbers are not affected by the orientation cue was replaced in report §3.9 and DEFENSE Q10 with "Tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be helped by it." Edited the templates and regenerated with `python -m btmri.xai.p5_report`; updated the pinned wording in `tests/test_p5_report.py`. Tag `p5`.
+
+**Local choices.** The words that completed the old sentence ("by this cue (all tumor test images are upright)") were removed with it; the following clause now starts its own sentence. The Builder note's request for confirmation was replaced by a reference to A20 Q4. The earlier log entry quoting the old claim is left as history.
+
+**Decisions used.** A20 (Q4); CLAUDE.md §7, §9.

@@ -299,12 +299,12 @@ A **source cue** is a property of where an image came from, not of the anatomy, 
 **Director wording:**
 
 <!-- director:begin -->
-Orientation is a measured source cue the classifier uses (concentration 0.69–0.91 vs 0.33 uniform; hflip 0.004; no-tumor coronal/sagittal rotated 37/45 and 41/45, tumor 0/63). Headline test numbers are not affected by this cue (all tumor test images are upright), but the "no tumor" decision on coronal/sagittal no-tumor images is partly orientation-driven, and a rotated tumor upload can be missed (rot90cw: 77/624 flipped to no-tumor on val). Grad-CAM cannot show a global cue such as orientation, so the no-tumor attention result does not rule the confound out.
+Orientation is a measured source cue the classifier uses (concentration 0.69–0.91 vs 0.33 uniform; hflip 0.004; no-tumor coronal/sagittal rotated 37/45 and 41/45, tumor 0/63). Tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be helped by it. The "no tumor" decision on coronal/sagittal no-tumor images is partly orientation-driven, and a rotated tumor upload can be missed (rot90cw: 77/624 flipped to no-tumor on val). Grad-CAM cannot show a global cue such as orientation, so the no-tumor attention result does not rule the confound out.
 <!-- director:end -->
 
 **Builder note (not part of the Director wording): what the evidence covers.**
 - No test image was reviewed for orientation (L1). "Upright" rests on dev samples of tumor images (coronal Wilson upper bound 0.057, sagittal 0.057; `p5_orientation_review.json`). It is an inference about the test images, not a check of them.
-- The headline specificity, accuracy and derived tumor / no-tumor figures include **no-tumor** test images. If these are rotated as often as the dev ones, the cue can help those figures. "Not affected" can at most be argued for tumor-only measures (sensitivity, segmentation, location, Grad-CAM). Please read the sentence that way until the Director confirms the wording.
+- The headline specificity, accuracy and derived tumor / no-tumor figures include **no-tumor** test images. If these are rotated as often as the dev ones, the cue can help those figures. The Director wording above was corrected to say so at P5 acceptance (A20, Q4).
 - Turning val **no-tumor** images changed P(no tumor) only a little (quarter turn clockwise -0.0199 [-0.0350, -0.0075]; `p5_rotation_counterfactual_val.json`), and axial no-tumor images are also almost all correct (62/63). So orientation is not the only possible cue, and how much of the no-tumor decision it drives is not measured.
 - The limit in §3.4 applies: "unfamiliar input goes to no tumor" would give the same pattern.
 
