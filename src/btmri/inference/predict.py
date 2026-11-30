@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import time
 from contextlib import contextmanager, nullcontext
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Iterator
 
 import numpy as np
@@ -20,10 +22,11 @@ from btmri.eval.seg_metrics import remove_small_components
 from btmri.eval.seg_predict import THRESHOLD as SIGMOID_THRESHOLD
 from btmri.eval.seg_predict import binarize_logits
 from btmri.inference.mapping import bbox_of, heatmap_to_original, mask_to_original
-from btmri.inference.models import LoadedModels, load_models
-from btmri.inference.preprocess import ImageInput, InputError, Processed, load_upload, preprocess_gray
+from btmri.inference.models import N_ROTATIONS, LoadedModels, load_models
+from btmri.inference.preprocess import DEFAULT_CONFIG, ImageInput, InputError, Processed, load_upload, preprocess_gray
 from btmri.location.brain import brain_mask_from_processed
 from btmri.location.describe import PLANES, describe_location, location_sentence
+from btmri.utils.metrics_io import load_config, repo_path
 from btmri.xai import gradcam
 
 SCHEMA_VERSION = "1.0"
@@ -33,7 +36,9 @@ NO_BRAIN_SENTENCE = "Location unavailable: no brain region was found."
 CLASS_NAMES = {"gl": "glioma", "me": "meningioma", "pi": "pituitary", "no": "no tumor"}
 PLANE_CODES = {"axial": "ax", "coronal": "co", "sagittal": "sa"}
 MASK_VALUE = 255
-FALLBACK_WARNING = {"code": "no_brain_region",
+CPU_NOTE_TEMPLATE = ("Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer "
+                     "({n_diff} of {n} validation decisions differed; see p6_parity.json).")                       # A22
+FALLBACK_WARNING = {"code": "no_brain_region", "severity": "warning",
                     "message": "No brain region was found, so the whole image was used. Check that this is a brain MRI slice."}
 
 
@@ -45,9 +50,22 @@ def _tensor(x: np.ndarray, m: LoadedModels) -> torch.Tensor:
     return m.transform(image=gray_to_3ch(x))["image"].unsqueeze(0).to(m.device)
 
 
-def _forward(model: torch.nn.Module, x: np.ndarray, m: LoadedModels) -> torch.Tensor:
-    """Eval-mode forward pass under the evaluation precision; float32 output on the CPU."""
-    tensor = _tensor(x, m)
+def rotations(x: np.ndarray) -> list[np.ndarray]:
+    """The processed image rotated 0, 90, 180 and 270 degrees clockwise (``np.rot90(k=-i)``, as P5's rot90cw / rot180 / rot90ccw)."""
+    return [np.ascontiguousarray(np.rot90(x, k=-i)) for i in range(N_ROTATIONS)]
+
+
+def _batch(images: list[np.ndarray], size: int, m: LoadedModels) -> torch.Tensor:
+    """``images`` in the first slots, copies of ``images[0]`` in the rest, ``size`` slots in all (see models._batch_sizes)."""
+    if size < len(images):
+        raise ValueError(f"batch size {size} cannot hold {len(images)} images")
+    tensor = torch.cat([_tensor(x, m) for x in images])
+    return torch.cat([tensor, tensor[:1].repeat(size - len(images), 1, 1, 1)]) if size > len(images) else tensor
+
+
+def _forward(model: torch.nn.Module, images: list[np.ndarray], size: int, m: LoadedModels) -> torch.Tensor:
+    """Eval-mode forward pass of the padded batch under the evaluation precision; float32 output of ALL slots on the CPU."""
+    tensor = _batch(images, size, m)
     context = nullcontext() if m.amp is None else torch.autocast(m.device.type, dtype=m.amp)
     with m.lock, torch.no_grad():
         model.eval()
@@ -56,16 +74,23 @@ def _forward(model: torch.nn.Module, x: np.ndarray, m: LoadedModels) -> torch.Te
     return out.float().cpu()
 
 
-def classify_processed(x: np.ndarray, models: LoadedModels | None = None) -> np.ndarray:
-    """Calibrated probabilities (4,) in the order ``models.class_order`` (gl, me, pi, no) for one processed image."""
+def classify_rotations(x: np.ndarray, models: LoadedModels | None = None, batch: int | None = None) -> np.ndarray:
+    """Calibrated probabilities (4 rotations, 4 classes) of one processed image: row 0 is the upright image, rows 1-3 are
+    90, 180 and 270 degrees clockwise, all from one forward pass. ``batch`` overrides the batch size (parity diagnostics only)."""
     m = models or load_models()
-    return apply_temperature(_forward(m.classifier, x, m).numpy(), m.temperature)[0]
+    logits = _forward(m.classifier, rotations(x), batch or m.batch["classifier"], m)[:N_ROTATIONS]
+    return apply_temperature(logits.numpy(), m.temperature)
 
 
-def plane_processed(x: np.ndarray, models: LoadedModels | None = None) -> np.ndarray:
+def classify_processed(x: np.ndarray, models: LoadedModels | None = None, batch: int | None = None) -> np.ndarray:
+    """Calibrated probabilities (4,) in the order ``models.class_order`` (gl, me, pi, no) for one processed image."""
+    return classify_rotations(x, models, batch)[0]
+
+
+def plane_processed(x: np.ndarray, models: LoadedModels | None = None, batch: int | None = None) -> np.ndarray:
     """Plane probabilities (3,) in the order ``models.plane_order``; the plane model is not temperature-scaled."""
     m = models or load_models()
-    return apply_temperature(_forward(m.plane, x, m).numpy(), None)[0]
+    return apply_temperature(_forward(m.plane, [x], batch or m.batch["plane"], m)[:1].numpy(), None)[0]
 
 
 @dataclass(frozen=True)
@@ -74,22 +99,31 @@ class SegResult:
     mask: np.ndarray      # bool 256x256, components smaller than min_area removed
 
 
-def segment_processed(x: np.ndarray, models: LoadedModels | None = None) -> SegResult:
+def segment_processed(x: np.ndarray, models: LoadedModels | None = None, batch: int | None = None) -> SegResult:
     """U-Net mask of one processed image, before and after the min-area rule."""
     m = models or load_models()
-    raw = binarize_logits(_forward(m.segmenter, x, m)[:, 0])[0].numpy()
+    raw = binarize_logits(_forward(m.segmenter, [x], batch or m.batch["segmenter"], m)[:1, 0])[0].numpy()
     return SegResult(raw, remove_small_components(raw, m.min_area))
 
 
 def gradcam_processed(x: np.ndarray, target: int, models: LoadedModels | None = None) -> np.ndarray:
-    """Pre-ReLU layer4 Grad-CAM (8x8) of class index ``target``, computed as in P5 (bf16 on CUDA, fp32 on CPU)."""
+    """Pre-ReLU layer4 Grad-CAM (8x8) of class index ``target``, computed as in P5 (bf16 on CUDA at P5-XAI-002's batch size,
+    fp32 on CPU). Each slot's gradient depends only on its own image (eval-mode batch norm), so the copies change no gradient."""
     m = models or load_models()
-    tensor = _tensor(x, m)
+    tensor = _batch([x], m.batch["gradcam"], m)
     with m.lock:
         m.classifier.eval()
-        out = gradcam.compute_cams(m.classifier, tensor, [int(target)], gradcam.target_layer(m.classifier, m.gradcam_layer),
-                                   m.gradcam_map_size, m.amp)
+        out = gradcam.compute_cams(m.classifier, tensor, [int(target)] * len(tensor),
+                                   gradcam.target_layer(m.classifier, m.gradcam_layer), m.gradcam_map_size, m.amp)
     return out.low[0]
+
+
+def cpu_numerics_note(config_path: str | Path = DEFAULT_CONFIG) -> dict:
+    """A22: on CPU, say that the answer can differ, with the counts read from the parity run (never typed by hand)."""
+    path = repo_path(load_config(repo_path(config_path))["inference"]["parity_json"])
+    row = json.loads(path.read_text())["metrics"]["diagnostics"]["classifier"]["cpu_fp32_batch1"]
+    return {"code": "cpu_numerics", "severity": "info",
+            "message": CPU_NOTE_TEMPLATE.format(n_diff=row["n"] - row["n_decision_agree"], n=row["n"])}
 
 
 # ------------------------------------------------------------------ output blocks
@@ -167,7 +201,8 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
     with _timed(latency, "preprocessing"):
         processed = preprocess_gray(upload, m.preprocess_params)
     with _timed(latency, "classification"):
-        probs = classify_processed(processed.processed, m)
+        rotation_probs = classify_rotations(processed.processed, m)
+        probs = rotation_probs[0]
         detection, classification, decision = _classification(probs, m)
     with _timed(latency, "plane"):
         plane_probs = plane_processed(processed.processed, m)
@@ -197,9 +232,9 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
         "location": location,
         "gradcam": cam,
         "warnings": [dict(FALLBACK_WARNING)] if processed.fallback else [],
-        "notes": [],
+        "notes": [cpu_numerics_note()] if m.device.type == "cpu" else [],
         "models": {k: dict(v) for k, v in m.info.items()},
         "latency_ms": latency,
-        "device": {"type": m.device.type, "precision": m.precision},
+        "device": {"type": m.device.type, "precision": m.precision, "batch": dict(m.batch)},
         "disclaimer": DISCLAIMER,
     }

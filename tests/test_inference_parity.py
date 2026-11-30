@@ -24,11 +24,25 @@ PER_CLASS = 6
 PARITY = CFG["parity"]
 
 
+def reference_order(meta: pd.DataFrame, key: str) -> list[str]:
+    """The order in which the saved reference was computed (it fixes which images shared a batch)."""
+    if key == "cls":
+        return meta["basename"].tolist()
+    return pd.read_parquet(repo_path(PARITY["reference"]["plane"]))["image_id"].tolist()
+
+
+def split_batches(order: list[str], batch: int) -> tuple[list[str], list[str]]:
+    full = len(order) // batch * batch
+    return order[:full], order[full:]
+
+
 def fixed_names(meta: pd.DataFrame) -> list[str]:
-    """Evenly spaced over each class's sorted basenames: deterministic, covers the planes, not chosen by outcome."""
+    """Evenly spaced over each class's sorted basenames, among images whose reference batches were full (A22 primary scope):
+    deterministic, not chosen by outcome."""
+    pool = set(split_batches(reference_order(meta, "cls"), 32)[0]) & set(split_batches(reference_order(meta, "plane"), 32)[0])
     out = []
     for c in ("gl", "me", "pi", "no"):
-        names = sorted(meta.loc[meta["class_code"] == c, "basename"])
+        names = sorted(n for n in meta.loc[meta["class_code"] == c, "basename"] if n in pool)
         out += [names[i] for i in np.linspace(0, len(names) - 1, PER_CLASS).round().astype(int)]
     return out
 
@@ -41,9 +55,12 @@ def run():
     m = load_models()
     if m.device.type != "cuda":
         pytest.skip("the references were made on CUDA with bf16; this machine has no CUDA device")
+    return meta, names, m, preprocess_all(meta, names, m)
+
+
+def preprocess_all(meta: pd.DataFrame, names: list[str], m) -> dict:
     raw = repo_path(PARITY["raw_dir"])
-    processed = {n: preprocess_upload(raw / meta.at[n, "rel_path"], params=m.preprocess_params) for n in names}
-    return meta, names, m, processed
+    return {n: preprocess_upload(raw / meta.at[n, "rel_path"], params=m.preprocess_params) for n in names}
 
 
 def test_preprocessing_is_pixel_exact(run):
@@ -54,26 +71,44 @@ def test_preprocessing_is_pixel_exact(run):
             assert np.array_equal(array, saved), f"{n}: {column}"
 
 
+def classifier_diff(names: list[str], processed: dict, m, batch: int | None = None) -> float:
+    """Max |dp| against the saved calibrated probabilities; also asserts the A15 decisions."""
+    ref = pd.read_parquet(repo_path(PARITY["reference"]["cls_calibrated"])).set_index("image_id").loc[names]
+    mine = np.stack([classify_processed(processed[n].processed, m, batch) for n in names])
+    decisions = [m.class_order[int(np.argmax(p[:3]))] if 1 - p[m.no_idx] >= m.threshold else "no" for p in mine]
+    assert m.no_idx == 3 and decisions == ref["pred_threshold"].tolist()
+    return float(np.abs(mine - ref[[f"prob_{c}" for c in m.class_order]].to_numpy(float)).max())
+
+
+def plane_diff(names: list[str], processed: dict, m, batch: int | None = None) -> float:
+    ref = pd.read_parquet(repo_path(PARITY["reference"]["plane"])).set_index("image_id")
+    mine = np.stack([plane_processed(processed[n].processed, m, batch) for n in names])
+    saved = ref.loc[names, [f"prob_{c}" for c in m.plane_order]].to_numpy(float)
+    assert (mine.argmax(1) == saved.argmax(1)).all()
+    return float(np.abs(mine - saved).max())
+
+
 def test_classifier_probabilities_and_decisions(run):
     _, names, m, processed = run
-    ref = pd.read_parquet(repo_path(PARITY["reference"]["cls_calibrated"])).set_index("image_id").loc[names]
-    mine = np.stack([classify_processed(processed[n].processed, m) for n in names])
-    diff = np.abs(mine - ref[[f"prob_{c}" for c in m.class_order]].to_numpy(float)).max(axis=1)
-    decisions = [m.class_order[int(np.argmax(p))] if 1 - p[m.no_idx] >= m.threshold else "no" for p in mine]
-    assert decisions == ref["pred_threshold"].tolist()
-    assert diff.max() <= PARITY["prob_tolerance"], f"max |dp| {diff.max():.2e}; {(diff > PARITY['prob_tolerance']).sum()}/24 above"
+    diff = classifier_diff(names, processed, m)
+    assert diff <= PARITY["prob_tolerance"], f"max |dp| {diff:.2e}"
 
 
 def test_plane_probabilities(run):
     _, names, m, processed = run
-    ref = pd.read_parquet(repo_path(PARITY["reference"]["plane"])).set_index("image_id")
-    have = [n for n in names if n in ref.index]
-    assert len(have) >= 20
-    mine = np.stack([plane_processed(processed[n].processed, m) for n in have])
-    saved = ref.loc[have, [f"prob_{c}" for c in m.plane_order]].to_numpy(float)
-    assert (mine.argmax(1) == saved.argmax(1)).all()
-    diff = np.abs(mine - saved).max()
+    diff = plane_diff(names, processed, m)
     assert diff <= PARITY["prob_tolerance"], f"max |dp| {diff:.2e}"
+
+
+def test_last_partial_batches_match_at_their_own_size(run):
+    """The images the evaluation ran in a smaller last batch (classifier 16, plane 15) reproduce at that batch size."""
+    meta, _, m, _ = run
+    cls_rest = split_batches(reference_order(meta, "cls"), 32)[1]
+    plane_rest = split_batches(reference_order(meta, "plane"), 32)[1]
+    assert (len(cls_rest), len(plane_rest)) == (16, 15)
+    processed = preprocess_all(meta, sorted(set(cls_rest) | set(plane_rest)), m)
+    assert classifier_diff(cls_rest, processed, m, batch=len(cls_rest)) <= PARITY["prob_tolerance"]
+    assert plane_diff(plane_rest, processed, m, batch=len(plane_rest)) <= PARITY["prob_tolerance"]
 
 
 def test_segmenter_dice(run):

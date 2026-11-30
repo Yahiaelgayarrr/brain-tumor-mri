@@ -27,6 +27,8 @@ from btmri.utils.metrics_io import load_config, repo_path
 from btmri.xai import model_io
 
 PREPROCESS_KEYS = ("threshold", "morph_kernel", "crop_margin", "fallback_contour_frac", "out_size", "zero_background")
+N_ROTATIONS = 4
+CPU_BATCH = {"classifier": N_ROTATIONS, "plane": 1, "segmenter": 1, "gradcam": 1}      # fp32: no padding needed
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,7 @@ class LoadedModels:
     gradcam_layer: str
     gradcam_map_size: int
     info: dict                                             # per model: run_id, file, sha256
+    batch: dict                                            # forward batch size per model call (see _batch_sizes)
     lock: threading.Lock = field(default_factory=threading.Lock)   # Grad-CAM hooks live on the shared classifier
 
     @property
@@ -75,6 +78,25 @@ def _check_sha(name: str, sha: str, reference: str) -> None:
     expected = json.loads(repo_path(reference).read_text())["metrics"]["checkpoint_sha256"]
     if sha != expected:
         raise RuntimeError(f"{name}: checkpoint sha256 {sha[:12]}... differs from the evaluated one {expected[:12]}... ({reference})")
+
+
+def _batch_sizes(cfg: dict, device: torch.device, model_cfgs: dict) -> dict:
+    """Batch size of every forward pass.
+
+    Why a single uploaded image is run as a whole batch on CUDA (A22): in bf16, cuDNN chooses its convolution kernel from the batch
+    shape, so the same pixels give slightly different probabilities and masks at batch 1 than in the batched evaluation. Filling the
+    reference batch reproduces the evaluated arithmetic; only one slot (or the four rotation slots) is read. On CPU, fp32 does not
+    depend on the batch size, so nothing is padded.
+    """
+    if device.type != "cuda":
+        return dict(CPU_BATCH)
+    sizes = {k: int(v) for k, v in cfg["inference"]["reference_batch"].items()}
+    for name, model_cfg in model_cfgs.items():
+        if sizes[name] != int(model_cfg["train"]["batch_size"]):
+            raise RuntimeError(f"{name}: reference_batch {sizes[name]} is not the batch size of its validation run")
+    if sizes["classifier"] < N_ROTATIONS:
+        raise RuntimeError("the classifier batch must hold the four rotations")
+    return sizes
 
 
 def _entry(models_dir: Path, spec: dict, sha: str) -> dict:
@@ -135,7 +157,8 @@ def _load(device_name: str, config_path: str) -> LoadedModels:
         location_cfg=load_config(repo_path(cfg["paths"]["location_config"])),
         gradcam_layer=cfg["gradcam"]["layer"], gradcam_map_size=int(cfg["gradcam"]["map_size"]),
         info={"classifier": _entry(models_dir, cls, clf.checkpoint_sha256), "plane": _entry(models_dir, pln, plane_sha),
-              "segmenter": _entry(models_dir, seg, seg_sha)})
+              "segmenter": _entry(models_dir, seg, seg_sha)},
+        batch=_batch_sizes(cfg, device, {"classifier": clf.cfg, "plane": plane_cfg, "segmenter": seg_cfg}))
 
 
 def load_models(device: str | None = None, config_path: str | Path = DEFAULT_CONFIG) -> LoadedModels:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib
 import io
+import json
 
 import cv2
 import numpy as np
@@ -39,13 +40,16 @@ def force(monkeypatch, probs: list[float], square: bool = True) -> None:
     mask = np.zeros((256, 256), bool)
     if square:
         mask[60:100, 150:190] = True
-    monkeypatch.setattr(pp, "classify_processed", lambda x, models=None: np.array(probs, float))
+    monkeypatch.setattr(pp, "classify_rotations", lambda x, models=None, batch=None: np.tile(np.array(probs, float), (4, 1)))
     monkeypatch.setattr(pp, "segment_processed", lambda x, models=None: pp.SegResult(mask, mask))
 
 
 def check_schema(out: dict, shape: tuple[int, int]) -> None:
     assert set(out) == KEYS
-    assert out["schema_version"] == "1.0" and out["disclaimer"] == DISCLAIMER and out["notes"] == []
+    assert out["schema_version"] == "1.0" and out["disclaimer"] == DISCLAIMER
+    assert [n["code"] for n in out["notes"] if n["code"] == "cpu_numerics"] == (["cpu_numerics"] if out["device"]["type"] == "cpu" else [])
+    for item in out["warnings"] + out["notes"]:
+        assert set(item) == {"code", "severity", "message"} and item["message"]
     assert out["input"]["original_shape"] == list(shape)
     seg, cam = out["segmentation"], out["gradcam"]
     assert seg["mask"].dtype == np.uint8 and seg["mask"].shape == shape and set(np.unique(seg["mask"])) <= {0, 255}
@@ -60,7 +64,8 @@ def check_schema(out: dict, shape: tuple[int, int]) -> None:
     for entry in out["models"].values():
         assert set(entry) == {"run_id", "file", "sha256"} and len(entry["sha256"]) == 64 and not entry["file"].startswith("/")
     assert {"preprocessing", "classification", "plane", "segmentation", "location", "gradcam", "total"} <= set(out["latency_ms"])
-    assert set(out["device"]) == {"type", "precision"}
+    assert set(out["device"]) == {"type", "precision", "batch"}
+    assert set(out["device"]["batch"]) == {"classifier", "plane", "segmenter", "gradcam"}
 
 
 # ------------------------------------------------------------------ input errors (no model needed)
@@ -86,7 +91,47 @@ def test_input_error_for_truncated_unsupported_format_and_mode(tmp_path):
         predict(head(), plane_override="oblique")
 
 
+# ------------------------------------------------------------------ A22: the CPU note is rendered from the parity JSON
+def expected_cpu_note() -> str:
+    """The A22 template, written out here independently of the code, filled from the JSON."""
+    row = json.loads(repo_path("reports/metrics/p6_parity.json").read_text())["metrics"]["diagnostics"]["classifier"]["cpu_fp32_batch1"]
+    return ("Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer "
+            f"({row['n'] - row['n_decision_agree']} of {row['n']} validation decisions differed; see p6_parity.json).")
+
+
+def test_cpu_note_text_matches_the_json():
+    note = pp.cpu_numerics_note()
+    assert note == {"code": "cpu_numerics", "severity": "info", "message": expected_cpu_note()}
+
+
 # ------------------------------------------------------------------ schema (models)
+@needs_models
+def test_cpu_predict_carries_the_note_and_runs_without_padding():
+    out = predict(head(), device="cpu")
+    check_schema(out, (H, W))
+    assert out["device"] == {"type": "cpu", "precision": "fp32", "batch": {"classifier": 4, "plane": 1, "segmenter": 1, "gradcam": 1}}
+    assert [n["message"] for n in out["notes"] if n["code"] == "cpu_numerics"] == [expected_cpu_note()]
+
+
+@needs_models
+def test_gpu_batches_are_the_evaluation_batches():
+    from btmri.inference import load_models
+
+    m = load_models()
+    if m.device.type != "cuda":
+        pytest.skip("this machine has no CUDA device")
+    assert m.batch == {"classifier": 32, "plane": 32, "segmenter": 16, "gradcam": 16}
+    x = np.zeros((256, 256), np.uint8)
+    x[60:180, 80:150] = 90
+    turned = pp.rotations(x)
+    assert np.array_equal(turned[0], x) and np.array_equal(turned[1], np.rot90(x, k=-1))      # slot 1 = 90 degrees clockwise
+    assert turned[1][80:150, 76:196].all() and np.array_equal(np.rot90(turned[3], k=-1), x)
+    batch = pp._batch(turned, 32, m)
+    assert batch.shape == (32, 3, 256, 256) and all(bool((batch[i] == batch[0]).all()) for i in range(4, 32))
+    probs = pp.classify_rotations(x, m)
+    assert probs.shape == (4, 4) and np.allclose(probs.sum(1), 1)
+
+
 @needs_models
 def test_tumor_path(monkeypatch):
     force(monkeypatch, [0.05, 0.85, 0.05, 0.05])

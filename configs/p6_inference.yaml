@@ -10,6 +10,11 @@ device: auto                        # auto | cuda | cpu. CUDA: bf16 autocast (as
 input:
   allowed_formats: [PNG, JPEG]      # D-020 upload guidance
   allowed_modes: ["1", "L", "LA", "P", "RGB", "RGBA"]   # 16/32-bit modes are refused: PIL's "L" conversion would clip them
+inference:
+  # A22 (P6.1 QUESTION, option A): on CUDA each model runs at the batch size its saved validation outputs were made with, because
+  # cuDNN picks its bf16 convolution kernel from the batch shape. CPU (fp32) is batch-independent and is not padded.
+  reference_batch: {classifier: 32, plane: 32, segmenter: 16, gradcam: 16}   # gradcam: as P5-XAI-002
+  parity_json: reports/metrics/p6_parity.json            # source of the numbers in the cpu_numerics note
 classifier:
   run_id: P3-CLS-006
   weights: best.pt
@@ -34,6 +39,10 @@ parity:                             # P6.1: dev fold-0 validation only, inferenc
   expected_n: 784
   prob_tolerance: 1.0e-4
   dice_tolerance: 0.999
+  slot_check_n: 32                  # images for "slot 0 does not depend on the other slots"
+  slot_tolerance: 1.0e-6
+  latency_n: 20                     # warm GPU predict() calls
+  latency_limit_ms: 2000            # median above this: stop and ask
   raw_dir: data/raw/brisc2025
   folds_csv: data/processed/folds.csv
   internal_test_csv: data/processed/internal_test.csv   # basenames only, for the "not in it" assertion

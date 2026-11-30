@@ -6,8 +6,10 @@ For every fold-0 validation image, starting from the raw file: preprocessing aga
 probabilities against the saved P3 predictions, segmenter masks against the saved P4 masks, and the inverse mapping on the raw
 ground-truth masks. Writes ``p6_parity.json`` and ``p6_inverse_mapping_check.png``.
 
-If a model check fails, the same images are re-run in the reference's exact batching and in other precision modes, so that the
-cause can be told apart from a bug. The script then exits with code 2: nothing is adjusted here to make a check pass.
+Scope (A22): ``predict()`` fills each model's reference batch with copies of the image. The primary checks cover the images whose
+saved output was computed in a FULL reference batch. The few images of each reference's smaller last batch are verified at that
+batch size and reported separately. The other precision and batching modes are always recorded as diagnostics. The script exits
+with code 2 if a check fails: nothing is adjusted here to make a check pass.
 """
 from __future__ import annotations
 
@@ -28,7 +30,8 @@ from btmri.eval.seg_metrics import remove_small_components
 from btmri.eval.seg_predict import binarize_logits, load_masks
 from btmri.inference.mapping import geometry_row, mask_to_original
 from btmri.inference.models import LoadedModels, load_models
-from btmri.inference.predict import (_tensor, classify_processed, gradcam_processed, plane_processed, predict, segment_processed)
+from btmri.inference.predict import (_forward, _tensor, classify_processed, gradcam_processed, plane_processed, predict,
+                                     rotations, segment_processed)
 from btmri.inference.preprocess import Processed, load_upload, preprocess_gray
 from btmri.preprocessing.standardize import dice_iou, load_gray, load_mask, standardize_one, to_original_coords
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
@@ -98,20 +101,14 @@ def dice_stats(dice: np.ndarray, names: list[str], tolerance: float) -> dict:
 
 # ------------------------------------------------------------------ batched modes (diagnostics)
 @torch.no_grad()
-def batched(model: torch.nn.Module, images: list[np.ndarray], m: LoadedModels, batch: int, amp: torch.dtype | None,
-            repeat_single: bool = False) -> torch.Tensor:
-    """Outputs of ``model`` in the given order. ``repeat_single`` feeds each image alone, copied ``batch`` times."""
+def batched(model: torch.nn.Module, images: list[np.ndarray], m: LoadedModels, batch: int, amp: torch.dtype | None) -> torch.Tensor:
+    """Outputs of ``model`` for ``images`` in consecutive batches of ``batch`` (the way the evaluation loaders ran them)."""
     model.eval()
     out = []
-    context = lambda: nullcontext() if amp is None else torch.autocast(m.device.type, dtype=amp)
-    step = 1 if repeat_single else batch
-    for i in range(0, len(images), step):
-        x = torch.cat([_tensor(img, m) for img in images[i:i + step]])
-        if repeat_single:
-            x = x.repeat(batch, 1, 1, 1)
-        with context():
-            y = model(x)
-        out.append((y[:1] if repeat_single else y).float().cpu())
+    for i in range(0, len(images), batch):
+        x = torch.cat([_tensor(img, m) for img in images[i:i + batch]])
+        with nullcontext() if amp is None else torch.autocast(m.device.type, dtype=amp):
+            out.append(model(x).float().cpu())
     return torch.cat(out)
 
 
@@ -124,11 +121,8 @@ def classifier_modes(images: list[np.ndarray], ref: np.ndarray, ref_decision: np
         probs = apply_temperature(logits.numpy(), m.temperature)
         return with_decisions(prob_stats(probs, ref, tol), probs, ref_decision, m)
 
-    repeated = batched(m.classifier, images, m, batch, m.amp, repeat_single=True)
-    above = np.abs(apply_temperature(repeated.numpy(), m.temperature) - ref).max(axis=1) > tol
     out = {f"bf16_batch{batch}_reference_order": row(batched(m.classifier, images, m, batch, m.amp)),
            "bf16_batch1": row(batched(m.classifier, images, m, 1, m.amp)),
-           f"bf16_single_image_repeated_{batch}x": {**row(repeated), **split_by_batch(above, batch)},
            "fp32_batch1_tf32_default": row(batched(m.classifier, images, m, 1, None)),
            f"fp32_batch{batch}_tf32_default": row(batched(m.classifier, images, m, batch, None))}
     previous = torch.backends.cudnn.allow_tf32
@@ -142,16 +136,56 @@ def classifier_modes(images: list[np.ndarray], ref: np.ndarray, ref_decision: np
     out["tf32_off_batch1_vs_batch_max_abs_dp"] = float(np.abs(
         apply_temperature(one.numpy(), m.temperature) - apply_temperature(many.numpy(), m.temperature)).max())
     cpu = load_models("cpu")
-    probs = np.stack([classify_processed(x, cpu) for x in images])
-    out["cpu_fp32_batch1"] = with_decisions(prob_stats(probs, ref, tol), probs, ref_decision, m)
+    alone = batched(cpu.classifier, images, cpu, 1, None)
+    out["cpu_fp32_batch1"] = row(alone)
+    sample = evenly_spaced(len(images), cfg["parity"]["slot_check_n"])       # CPU predict() runs the four rotations as a batch
+    mine = np.stack([classify_processed(images[i], cpu) for i in sample])
+    out["cpu_predict_mode_vs_batch1_max_abs_dp"] = float(np.abs(
+        mine - apply_temperature(alone[sample].numpy(), cpu.temperature)).max())
     return out
 
 
-def split_by_batch(exceeds: np.ndarray, batch: int) -> dict:
-    """Where the failures sit: in the reference's full batches or in its smaller last batch (``exceeds`` in reference order)."""
-    full = len(exceeds) // batch * batch
-    return {"reference_batch": batch, "n_in_full_batches": int(full), "n_failing_in_full_batches": int(exceeds[:full].sum()),
-            "n_in_last_partial_batch": int(len(exceeds) - full), "n_failing_in_last_partial_batch": int(exceeds[full:].sum())}
+def evenly_spaced(n: int, k: int) -> list[int]:
+    """``k`` deterministic positions spread over ``range(n)``."""
+    return [int(i) for i in np.linspace(0, n - 1, k).round()]
+
+
+def slot_independence(images: list[np.ndarray], cfg: dict, m: LoadedModels) -> dict:
+    """Does the upright result in slot 0 depend on what fills the other slots? Copies vs predict()'s layout vs all rotations."""
+    pc, size = cfg["parity"], m.batch["classifier"]
+    diffs = {"copies_vs_predict_layout": 0.0, "copies_vs_all_other_slots_rotated": 0.0}
+    for i in evenly_spaced(len(images), pc["slot_check_n"]):
+        x = images[i]
+        turned = rotations(x)
+        layouts = {"copies": [x], "predict": turned, "rotated": [x] + [turned[1 + j % 3] for j in range(size - 1)]}
+        probs = {k: apply_temperature(_forward(m.classifier, v, size, m)[:1].numpy(), m.temperature) for k, v in layouts.items()}
+        for key, other in (("copies_vs_predict_layout", "predict"), ("copies_vs_all_other_slots_rotated", "rotated")):
+            diffs[key] = max(diffs[key], float(np.abs(probs["copies"] - probs[other]).max()))
+    return {"n_images": pc["slot_check_n"], "batch": size, "tolerance": pc["slot_tolerance"], "max_abs_dp": diffs,
+            "pass": bool(max(diffs.values()) <= pc["slot_tolerance"])}
+
+
+def latency_check(meta: pd.DataFrame, cfg: dict, m: LoadedModels) -> dict:
+    """Median wall time of a warm predict() call on the GPU, model loading excluded."""
+    pc = cfg["parity"]
+    paths = [repo_path(pc["raw_dir"]) / meta["rel_path"].iat[i] for i in evenly_spaced(len(meta), pc["latency_n"])]
+    predict(paths[0], device=m.device.type)                                  # warm-up, not counted
+    wall, stages = [], []
+    for path in paths:
+        start = time.perf_counter()
+        out = predict(path, device=m.device.type)
+        wall.append((time.perf_counter() - start) * 1000.0)
+        stages.append(out["latency_ms"])
+    median = float(np.median(wall))
+    return {"device": m.device.type, "gpu": torch.cuda.get_device_name(0), "n_images": len(paths), "batch": dict(m.batch),
+            "median_ms": median, "min_ms": float(min(wall)), "max_ms": float(max(wall)),
+            "median_ms_per_stage": {k: float(np.median([s[k] for s in stages])) for k in stages[0]},
+            "limit_ms": pc["latency_limit_ms"], "pass": bool(median <= pc["latency_limit_ms"])}
+
+
+def full_batch_count(n: int, batch: int) -> int:
+    """How many of ``n`` reference rows (in reference order) were computed in a full batch."""
+    return n // batch * batch
 
 
 # ------------------------------------------------------------------ main passes
@@ -229,7 +263,8 @@ def gradcam_comparison(images: list[np.ndarray], names: list[str], cfg: dict, m:
     a, b = gradcam.upsample(low), gradcam.upsample(saved)
     diff = np.abs(a - b).max(axis=(1, 2))
     dist = np.linalg.norm(gradcam.argmax_xy(a) - gradcam.argmax_xy(b), axis=1)
-    return {"note": "same target class as P5; upsampled maps in [0, 1]; batch 1 here, batch 16 in P5", "n": int(len(diff)),
+    return {"note": "information, not a gate; same target class as P5; upsampled maps in [0, 1]", "batch": m.batch["gradcam"],
+            "n": int(len(diff)),
             "max_abs_diff": float(diff.max()), "median_abs_diff": float(np.median(diff)),
             "argmax_distance_px_median": float(np.median(dist)), "argmax_distance_px_max": float(dist.max()),
             "n_argmax_within_15px": int((dist <= 15).sum())}
@@ -299,7 +334,7 @@ def run(cfg: dict) -> dict:
         pre["pass"] = bool(pre["max_abs_pixel_diff_zeroed_model_input"] == 0 and pre["max_abs_pixel_diff_unzeroed_crop"] == 0
                            and pre["n_geometry_equal_to_metadata"] == len(names))
 
-        # classifier: calibrated probabilities and A15 decisions
+        # classifier: calibrated probabilities and A15 decisions. names order = the reference's batching order
         a15 = pd.read_parquet(repo_path(ref_paths["cls_calibrated"])).set_index("image_id")
         logits = pd.read_parquet(repo_path(ref_paths["cls_logits"])).set_index("image_id")
         assert set(a15.index) == set(names) == set(logits.index), "classifier reference covers a different image set"
@@ -307,80 +342,92 @@ def run(cfg: dict) -> dict:
         ref = a15.loc[names, [f"prob_{c}" for c in cls_order]].to_numpy(float)
         ref_decision = a15.loc[names, "pred_threshold"].to_numpy()
         probs = np.stack(got["probs"])
-        cls = with_decisions(prob_stats(probs, ref, tol), probs, ref_decision, m)
-        cls["reference"] = ref_paths["cls_calibrated"]
+        batch = m.batch["classifier"]
+        full = full_batch_count(len(names), batch)
+        cls = {**with_decisions(prob_stats(probs[:full], ref[:full], tol), probs[:full], ref_decision[:full], m),
+               "scope": f"images whose reference batch of {batch} was full", "reference": ref_paths["cls_calibrated"]}
+        redo = np.stack([classify_processed(x, m, batch=len(names) - full) for x in got["processed"][full:]])
+        cls["last_partial_batch"] = {"reference_batch": len(names) - full, **with_decisions(
+            prob_stats(redo, ref[full:], tol), redo, ref_decision[full:], m)}
+        cls["all_images_as_predict_runs"] = with_decisions(prob_stats(probs, ref, tol), probs, ref_decision, m)
         cls["max_abs_dp_reference_vs_saved_logits_over_T"] = float(np.abs(ref - apply_temperature(
             logits.loc[names, [f"logit_{c}" for c in cls_order]].to_numpy(np.float32), m.temperature)).max())
+        cls["pass"] = bool(cls["pass"] and cls["n_decision_agree"] == full and cls["last_partial_batch"]["pass"])
         d = np.abs(probs - ref).max(axis=1)
-        cls["worst"] = [{"image_id": names[i], "abs_dp": float(d[i]), "p_tumor": float(1 - probs[i, m.no_idx]),
-                         "p_tumor_reference": float(1 - ref[i, m.no_idx])} for i in np.argsort(d)[::-1][:5]]
+        cls["worst_all_images"] = [{"image_id": names[i], "abs_dp": float(d[i]), "reference_batch_full": bool(i < full),
+                                    "p_tumor": float(1 - probs[i, m.no_idx]), "p_tumor_reference": float(1 - ref[i, m.no_idx])}
+                                   for i in np.argsort(d)[::-1][:5]]
 
         # plane: images with a noisy plane label have no saved reference
         pl = pd.read_parquet(repo_path(ref_paths["plane"]))
         position = {n: i for i, n in enumerate(names)}
         pl_names = pl["image_id"].tolist()                 # saved order = the reference's batching order
         pl_ref = pl[[f"prob_{c}" for c in m.plane_order]].to_numpy(float)
+        pl_images = [got["processed"][position[n]] for n in pl_names]
         pl_mine = np.stack(got["plane"])[[position[n] for n in pl_names]]
-        plane = {**prob_stats(pl_mine, pl_ref, tol), "reference": ref_paths["plane"],
+        pl_batch = m.batch["plane"]
+        pl_full = full_batch_count(len(pl_names), pl_batch)
+        plane = {**prob_stats(pl_mine[:pl_full], pl_ref[:pl_full], tol),
+                 "scope": f"images whose reference batch of {pl_batch} was full", "reference": ref_paths["plane"],
                  "images_without_reference": sorted(set(names) - set(pl_names))}
+        redo = np.stack([plane_processed(x, m, batch=len(pl_names) - pl_full) for x in pl_images[pl_full:]])
+        plane["last_partial_batch"] = {"reference_batch": len(pl_names) - pl_full, **prob_stats(redo, pl_ref[pl_full:], tol)}
+        plane["all_images_as_predict_runs"] = prob_stats(pl_mine, pl_ref, tol)
+        plane["pass"] = bool(plane["pass"] and plane["last_partial_batch"]["pass"])
 
-        # segmenter: processed space, before and after the min-area rule
+        # segmenter: processed space, before and after the min-area rule (every reference batch of 16 is full)
         saved = load_masks(repo_path(ref_paths["seg_masks"]))
         rehearsal = load_masks(repo_path(ref_paths["seg_masks_rehearsal"]))
         assert set(saved) == set(names), "segmentation reference covers a different image set"
+        assert full_batch_count(len(names), m.batch["segmenter"]) == len(names), "the segmenter reference has a partial batch"
         table = pd.read_parquet(repo_path(ref_paths["seg_table"])).set_index("image_id")
-        raw_dice = np.array([dice_iou(got["seg_raw"][i], saved[n])[0] for i, n in enumerate(names)])
         saved_post = {n: remove_small_components(saved[n], m.min_area) for n in names}
-        post_dice = np.array([dice_iou(got["seg_post"][i], saved_post[n])[0] for i, n in enumerate(names)])
-        seg = {"reference": ref_paths["seg_masks"], "stored": "binary masks at sigmoid 0.5, 256x256, BEFORE min-area removal",
+
+        def mask_rows(raw: list[np.ndarray], post: list[np.ndarray]) -> dict:
+            return {"before_min_area": dice_stats(np.array([dice_iou(raw[i], saved[n])[0] for i, n in enumerate(names)]), names, dtol),
+                    "after_min_area": dice_stats(np.array([dice_iou(post[i], saved_post[n])[0] for i, n in enumerate(names)]),
+                                                 names, dtol)}
+
+        seg = {"scope": f"all images (every reference batch of {m.batch['segmenter']} was full)", "reference": ref_paths["seg_masks"],
+               "stored": "binary masks at sigmoid 0.5, 256x256, BEFORE min-area removal",
                "n_rehearsal_masks_differing_from_reference": int(sum(not np.array_equal(saved[n], rehearsal[n]) for n in names)),
                "n_saved_post_area_differs_from_rehearsal_table": int(sum(
                    int(saved_post[n].sum()) != int(table.at[n, "pp_pred_area"]) for n in names)),
-               "before_min_area": dice_stats(raw_dice, names, dtol), "after_min_area": dice_stats(post_dice, names, dtol)}
+               **mask_rows(got["seg_raw"], got["seg_post"])}
         seg["pass"] = bool(seg["before_min_area"]["pass"] and seg["after_min_area"]["pass"])
-        seg["n_empty_vs_non_empty_agree_after_min_area"] = int(sum(got["seg_post"][i].any() == saved_post[n].any()
-                                                                  for i, n in enumerate(names)))
 
         end_to_end = {"n": len(names), "max_abs_dp_predict_vs_internals": float(max(got["predict_dp"])),
                       "n_mask_processed_equal_to_internals": int(sum(got["predict_mask_equal"])),
                       "n_predicted_tumor": int(sum(got["predict_tumor"]))}
+        slots = slot_independence(got["processed"], cfg, m)
+        latency = latency_check(meta, cfg, m)
 
-        # failures: the reference's exact batching and other modes, so noise and bugs can be told apart
-        diagnostics = {}
-        cls_batch = int(load_config(Path(m.info["classifier"]["file"]).parent / "config.yaml")["train"]["batch_size"])
-        if not cls["pass"]:
-            print("classifier parity failed: running the diagnostic modes", flush=True)
-            diagnostics["classifier"] = classifier_modes(got["processed"], ref, ref_decision, m, cfg, cls_batch)
-        if not plane["pass"]:
-            pl_batch = int(load_config(Path(m.info["plane"]["file"]).parent / "config.yaml")["train"]["batch_size"])
-            images = [got["processed"][position[n]] for n in pl_names]
-            redo = apply_temperature(batched(m.plane, images, m, pl_batch, m.amp).numpy(), None)
-            one = apply_temperature(batched(m.plane, images, m, pl_batch, m.amp, repeat_single=True).numpy(), None)
-            diagnostics["plane"] = {
-                f"bf16_batch{pl_batch}_reference_order": prob_stats(redo, pl_ref, tol),
-                f"bf16_single_image_repeated_{pl_batch}x": {
-                    **prob_stats(one, pl_ref, tol), **split_by_batch(np.abs(one - pl_ref).max(axis=1) > tol, pl_batch)}}
-        if not seg["pass"]:
-            sg_batch = int(load_config(Path(m.info["segmenter"]["file"]).parent / "config.yaml")["train"]["batch_size"])
-            diagnostics["segmenter"] = {}
-            for label, repeat in ((f"bf16_batch{sg_batch}_reference_order", False), (f"bf16_single_image_repeated_{sg_batch}x", True)):
-                logits_s = batched(m.segmenter, got["processed"], m, sg_batch, m.amp, repeat_single=repeat)
-                redo = binarize_logits(logits_s[:, 0]).numpy()
-                dice = np.array([dice_iou(redo[i], saved[n])[0] for i, n in enumerate(names)])
-                diagnostics["segmenter"][f"{label}_before_min_area"] = {**dice_stats(dice, names, dtol),
-                                                                        **split_by_batch(dice < dtol, sg_batch)}
+        # diagnostics: the reference's own batching, batch 1 and the other precisions, so noise and bugs can be told apart
+        print("running the diagnostic modes", flush=True)
+        diagnostics = {"classifier": classifier_modes(got["processed"], ref, ref_decision, m, cfg, batch)}
+        diagnostics["plane"] = {
+            f"bf16_batch{pl_batch}_reference_order": prob_stats(
+                apply_temperature(batched(m.plane, pl_images, m, pl_batch, m.amp).numpy(), None), pl_ref, tol),
+            "bf16_batch1": prob_stats(apply_temperature(batched(m.plane, pl_images, m, 1, m.amp).numpy(), None), pl_ref, tol)}
+        diagnostics["segmenter"] = {}
+        for label, size in ((f"bf16_batch{m.batch['segmenter']}_reference_order", m.batch["segmenter"]), ("bf16_batch1", 1)):
+            masks = list(binarize_logits(batched(m.segmenter, got["processed"], m, size, m.amp)[:, 0]).numpy())
+            diagnostics["segmenter"][label] = mask_rows(masks, [remove_small_components(x, m.min_area) for x in masks])
 
         cam = gradcam_comparison(got["processed"], names, cfg, m)
         mapping = inverse_mapping_pass(meta, cfg, m)
         gt_small = {n: _png(meta.at[n, "mask_path"]) > 127 for n in names if meta.at[n, "class_code"] != "no"}
         picks = make_figure(meta, {n: dice_iou(got["seg_post"][position[n]], g)[0] for n, g in gt_small.items()}, cfg, m)
 
-    checks = {"preprocessing": pre["pass"], "classifier": cls["pass"], "plane": plane["pass"], "segmenter": seg["pass"]}
+    checks = {"preprocessing": pre["pass"], "classifier": cls["pass"], "plane": plane["pass"], "segmenter": seg["pass"],
+              "slot_independence": slots["pass"], "latency": latency["pass"]}
     return {"fold": pc["fold"], "n_images": len(names), "inference_only": True, "device": m.device.type, "precision": m.precision,
-            "batch_size_predict": 1, "prob_tolerance": tol, "dice_tolerance": dtol, "models": m.info,
+            "batch_size_predict": dict(m.batch), "decision": "A22: evaluated-batch mode", "prob_tolerance": tol,
+            "dice_tolerance": dtol, "models": m.info,
             "temperature": m.temperature, "threshold": m.threshold, "min_area": m.min_area,
             "val_only_assert": "every image is a dev fold-0 row, on neither held-out list; processed PNG reads guarded",
             "preprocessing": pre, "classifier": cls, "plane": plane, "segmenter": seg, "predict_end_to_end": end_to_end,
+            "slot_independence": slots, "latency": latency,
             "diagnostics": diagnostics, "gradcam_vs_p5_val": cam, "inverse_mapping": mapping, "figure_images": picks,
             "checks": checks, "all_checks_pass": all(checks.values())}
 
