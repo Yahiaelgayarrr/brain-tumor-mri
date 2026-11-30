@@ -276,6 +276,11 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P5-XAI-005 | 2026-11-30 | P3-CLS-006 | analysis, no inference: Grad-CAM vs masks and 3 baselines, internal-test tumor images, saved maps of P5-XAI-003 | — | — | — | `reports/metrics/p5_gradcam_eval.json` | internal-test n=779, layer4 bf16: strict 0.304 [0.262, 0.349], 15 px 0.610 [0.563, 0.657], energy 0.118 [0.106, 0.132]; CAM − uniform energy +0.089 [+0.079, +0.101]; pituitary CAM below the centre point at pointing |
 | P5-XAI-006 | 2026-11-30 | P3-CLS-006 | analysis, no inference: no-tumor attention regions and specificity by plane from saved maps and predictions | — | — | — | `reports/metrics/p5_notumor_attention.json` | internal-test no-tumor n=200: ring + background energy 0.0706 [0.0640, 0.0783] (area 0.4692); flag not raised |
 
+## P6 — Inference pipeline and app
+| ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
+|---|---|---|---|---|---|---|---|---|
+| P6-APP-001 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (frozen) | inference only (no training): `predict()` parity, all fold-0 val, batch 1, bf16 | preprocessing pixel diff 0; classifier max \|Δp\| 1.39e-02, decisions 784/784; plane argmax 783/783; seg mean Dice vs saved 0.99951, min 0.9325 | — | — | `reports/metrics/p6_parity.json` | tolerances NOT met at batch 1; reference batching reproduces exactly: STOP and ask |
+
 ## P7 — Reproduction run
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
 |---|---|---|---|---|---|---|---|---|
