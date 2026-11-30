@@ -55,12 +55,17 @@ def _paths(rows: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
+def gray_to_3ch(gray: np.ndarray) -> np.ndarray:
+    """uint8 HxW -> HxWx3 (one channel replicated, D-004), shared by the datasets and P6 inference."""
+    return np.repeat(gray[:, :, None], 3, axis=2)
+
+
 def read_gray3(path: str | Path) -> np.ndarray:
     """Grayscale PNG -> uint8 HxWx3 (one channel replicated, D-004)."""
     g = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
     if g is None:
         raise FileNotFoundError(path)
-    return np.repeat(g[:, :, None], 3, axis=2)
+    return gray_to_3ch(g)
 
 
 class _Base(Dataset):

@@ -36,10 +36,15 @@ class Stop(Exception):
 
 
 # ------------------------------------------------------------------ pure functions
+def gray_from_pil(im: Image.Image) -> np.ndarray:
+    """The one grayscale conversion (PIL "L"), shared with P6 inference so an upload is converted exactly like the training data."""
+    return np.asarray(im.convert("L"), dtype=np.uint8)
+
+
 def load_gray(path: str | Path) -> np.ndarray:
     """Decode to single-channel uint8 (same conversion as P1/P2.1)."""
     with Image.open(path) as im:
-        return np.asarray(im.convert("L"), dtype=np.uint8)
+        return gray_from_pil(im)
 
 
 def load_mask(path: str | Path, binarize: int = 127) -> np.ndarray:

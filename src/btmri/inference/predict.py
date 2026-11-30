@@ -1,0 +1,205 @@
+"""``predict()``: one uploaded slice -> detection, type, plane, mask, location text and Grad-CAM (output schema: docs/APP.md).
+
+Why one function: the app, the tests and the parity run must all go through the same code, so that what is demonstrated is what
+was evaluated. Inference only: nothing is trained, tuned or re-calibrated here.
+"""
+from __future__ import annotations
+
+import time
+from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
+from typing import Iterator
+
+import numpy as np
+import torch
+
+from btmri.data.datasets import gray_to_3ch
+from btmri.eval.calibration import apply_temperature
+from btmri.eval.metrics import decide_threshold
+from btmri.eval.seg_metrics import remove_small_components
+from btmri.eval.seg_predict import THRESHOLD as SIGMOID_THRESHOLD
+from btmri.eval.seg_predict import binarize_logits
+from btmri.inference.mapping import bbox_of, heatmap_to_original, mask_to_original
+from btmri.inference.models import LoadedModels, load_models
+from btmri.inference.preprocess import ImageInput, InputError, Processed, load_upload, preprocess_gray
+from btmri.location.brain import brain_mask_from_processed
+from btmri.location.describe import PLANES, describe_location, location_sentence
+from btmri.xai import gradcam
+
+SCHEMA_VERSION = "1.0"
+DISCLAIMER = "Research prototype for education. Not a medical device. Not for diagnosis or treatment decisions."   # D-020 item 5
+NO_TUMOR_SENTENCE = "No tumor region found."
+NO_BRAIN_SENTENCE = "Location unavailable: no brain region was found."
+CLASS_NAMES = {"gl": "glioma", "me": "meningioma", "pi": "pituitary", "no": "no tumor"}
+PLANE_CODES = {"axial": "ax", "coronal": "co", "sagittal": "sa"}
+MASK_VALUE = 255
+FALLBACK_WARNING = {"code": "no_brain_region",
+                    "message": "No brain region was found, so the whole image was used. Check that this is a brain MRI slice."}
+
+
+# ------------------------------------------------------------------ model calls on a processed image
+def _tensor(x: np.ndarray, m: LoadedModels) -> torch.Tensor:
+    """Processed uint8 256x256 -> 1x3x256x256, with the evaluation transform (channel replicate, ImageNet mean/std)."""
+    if x.dtype != np.uint8 or x.shape != (256, 256):
+        raise ValueError(f"expected a processed uint8 256x256 image, got {x.dtype} {x.shape}")
+    return m.transform(image=gray_to_3ch(x))["image"].unsqueeze(0).to(m.device)
+
+
+def _forward(model: torch.nn.Module, x: np.ndarray, m: LoadedModels) -> torch.Tensor:
+    """Eval-mode forward pass under the evaluation precision; float32 output on the CPU."""
+    tensor = _tensor(x, m)
+    context = nullcontext() if m.amp is None else torch.autocast(m.device.type, dtype=m.amp)
+    with m.lock, torch.no_grad():
+        model.eval()
+        with context:
+            out = model(tensor)
+    return out.float().cpu()
+
+
+def classify_processed(x: np.ndarray, models: LoadedModels | None = None) -> np.ndarray:
+    """Calibrated probabilities (4,) in the order ``models.class_order`` (gl, me, pi, no) for one processed image."""
+    m = models or load_models()
+    return apply_temperature(_forward(m.classifier, x, m).numpy(), m.temperature)[0]
+
+
+def plane_processed(x: np.ndarray, models: LoadedModels | None = None) -> np.ndarray:
+    """Plane probabilities (3,) in the order ``models.plane_order``; the plane model is not temperature-scaled."""
+    m = models or load_models()
+    return apply_temperature(_forward(m.plane, x, m).numpy(), None)[0]
+
+
+@dataclass(frozen=True)
+class SegResult:
+    raw: np.ndarray       # bool 256x256, sigmoid > 0.5
+    mask: np.ndarray      # bool 256x256, components smaller than min_area removed
+
+
+def segment_processed(x: np.ndarray, models: LoadedModels | None = None) -> SegResult:
+    """U-Net mask of one processed image, before and after the min-area rule."""
+    m = models or load_models()
+    raw = binarize_logits(_forward(m.segmenter, x, m)[:, 0])[0].numpy()
+    return SegResult(raw, remove_small_components(raw, m.min_area))
+
+
+def gradcam_processed(x: np.ndarray, target: int, models: LoadedModels | None = None) -> np.ndarray:
+    """Pre-ReLU layer4 Grad-CAM (8x8) of class index ``target``, computed as in P5 (bf16 on CUDA, fp32 on CPU)."""
+    m = models or load_models()
+    tensor = _tensor(x, m)
+    with m.lock:
+        m.classifier.eval()
+        out = gradcam.compute_cams(m.classifier, tensor, [int(target)], gradcam.target_layer(m.classifier, m.gradcam_layer),
+                                   m.gradcam_map_size, m.amp)
+    return out.low[0]
+
+
+# ------------------------------------------------------------------ output blocks
+def _plane_code(plane: str) -> str:
+    """Accept "ax"/"co"/"sa" or "axial"/"coronal"/"sagittal"."""
+    if plane not in PLANES:
+        raise InputError(f"plane_override must be one of {sorted(PLANES)}, got {plane!r}")
+    return PLANE_CODES[PLANES[plane]]
+
+
+def _classification(probs: np.ndarray, m: LoadedModels) -> tuple[dict, dict, int]:
+    """A15: tumor if P(tumor) = 1 - P(no) >= threshold, then type = argmax over the three tumor classes."""
+    decision = int(decide_threshold(probs[None], m.threshold, m.no_idx)[0])
+    tumor = decision != m.no_idx
+    code = m.class_order[decision]
+    detection = {"tumor": tumor, "decision": "tumor" if tumor else "no_tumor", "p_tumor": float(1.0 - probs[m.no_idx]),
+                 "threshold": m.threshold, "rule": "A15: tumor if calibrated P(tumor) >= threshold"}
+    classification = {"probabilities": {c: float(p) for c, p in zip(m.class_order, probs)}, "temperature": float(m.temperature),
+                      "argmax": m.class_order[int(probs.argmax())], "decision": code, "decision_name": CLASS_NAMES[code],
+                      "type": code if tumor else None, "type_name": CLASS_NAMES[code] if tumor else None,
+                      "type_probability": float(probs[decision]) if tumor else None}
+    return detection, classification, decision
+
+
+def _segmentation(result: SegResult | None, processed: Processed, m: LoadedModels) -> dict:
+    """Mask in both frames. When the classifier says "no tumor" the segmenter is not run and both masks are zero."""
+    small = np.zeros((256, 256), bool) if result is None else result.mask
+    full = mask_to_original(small, processed)
+    return {"ran": result is not None, "mask": full.astype(np.uint8) * MASK_VALUE,
+            "mask_processed": small.astype(np.uint8) * MASK_VALUE, "bbox": bbox_of(full), "area_px": int(full.sum()),
+            "area_px_processed": int(small.sum()), "sigmoid_threshold": SIGMOID_THRESHOLD, "min_area": m.min_area}
+
+
+def _location(result: SegResult | None, processed: Processed, mask_original: np.ndarray, plane: str, m: LoadedModels) -> dict:
+    """Location facts are computed in the processed frame (as in P5); the centroid of the mapped mask is also given."""
+    out = {"available": False, "sentence": NO_TUMOR_SENTENCE, "plane": PLANES[plane], "frame": "processed_256", "facts": None,
+           "centroid_original": None}
+    if result is None or not result.mask.any():
+        return out
+    if not processed.processed.any():
+        return {**out, "sentence": NO_BRAIN_SENTENCE}
+    facts = describe_location(result.mask, brain_mask_from_processed(processed.processed), plane, m.location_cfg)
+    ys, xs = np.nonzero(mask_original)             # from the mask that is drawn, so the point and the overlay agree
+    return {**out, "available": True, "sentence": location_sentence(facts), "facts": facts,
+            "centroid_original": [float(xs.mean()), float(ys.mean())] if len(xs) else None}
+
+
+def _gradcam(low: np.ndarray, processed: Processed, target: int, m: LoadedModels) -> dict:
+    heat = gradcam.upsample(low[None])[0]
+    return {"map": heatmap_to_original(heat, processed), "target_class": m.class_order[target],
+            "target_rule": "the A15 decision (tumor type, or 'no'), as in P5", "layer": m.gradcam_layer,
+            "map_size": m.gradcam_map_size, "precision": m.precision, "all_zero": bool(gradcam.is_all_zero(low[None])[0])}
+
+
+@contextmanager
+def _timed(store: dict, name: str) -> Iterator[None]:
+    start = time.perf_counter()
+    yield
+    store[name] = (time.perf_counter() - start) * 1000.0
+
+
+# ------------------------------------------------------------------ the entry point
+def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = None, *, device: str | None = None) -> dict:
+    """Run the whole pipeline on one image.
+
+    ``rotate`` (0/90/180/270, clockwise) is applied before preprocessing, and every coordinate in the result refers to the rotated
+    original. ``plane_override`` replaces the predicted plane in the location text; both are reported. Raises :class:`InputError`
+    for an unusable upload, before any model is loaded. ``latency_ms`` excludes the one-time model loading.
+    """
+    override = None if plane_override is None else _plane_code(plane_override)
+    latency: dict[str, float] = {}
+    with _timed(latency, "decode"):
+        upload = load_upload(image, rotate)
+    m = load_models(device)
+    with _timed(latency, "preprocessing"):
+        processed = preprocess_gray(upload, m.preprocess_params)
+    with _timed(latency, "classification"):
+        probs = classify_processed(processed.processed, m)
+        detection, classification, decision = _classification(probs, m)
+    with _timed(latency, "plane"):
+        plane_probs = plane_processed(processed.processed, m)
+        predicted = m.plane_order[int(plane_probs.argmax())]
+    used = override or predicted
+    with _timed(latency, "segmentation"):
+        result = segment_processed(processed.processed, m) if detection["tumor"] else None
+        segmentation = _segmentation(result, processed, m)
+    with _timed(latency, "location"):
+        location = _location(result, processed, segmentation["mask"], used, m)
+    with _timed(latency, "gradcam"):
+        cam = _gradcam(gradcam_processed(processed.processed, decision, m), processed, decision, m)
+    latency["total"] = sum(latency.values())
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "input": {"source_type": upload.source_type, "format": upload.format, "mode": upload.mode,
+                  "uploaded_shape": list(upload.uploaded_shape), "original_shape": list(processed.original_shape), "rotate": upload.rotate},
+        "preprocessing": {"crop_box": list(processed.crop_box), "pad": dict(processed.pad), "square_side": processed.square_side,
+                          "scale": processed.scale, "interp": processed.interp, "out_size": int(m.preprocess_params["out_size"]),
+                          "fallback": processed.fallback, "fallback_reason": processed.fallback_reason,
+                          "contour_area_frac": processed.contour_area_frac},
+        "detection": detection,
+        "classification": classification,
+        "plane": {"predicted": predicted, "probabilities": {c: float(p) for c, p in zip(m.plane_order, plane_probs)},
+                  "override": override, "used": used},
+        "segmentation": segmentation,
+        "location": location,
+        "gradcam": cam,
+        "warnings": [dict(FALLBACK_WARNING)] if processed.fallback else [],
+        "notes": [],
+        "models": {k: dict(v) for k, v in m.info.items()},
+        "latency_ms": latency,
+        "device": {"type": m.device.type, "precision": m.precision},
+        "disclaimer": DISCLAIMER,
+    }
