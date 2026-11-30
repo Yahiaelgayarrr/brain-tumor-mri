@@ -301,3 +301,209 @@ The identity check uses the P3 evaluation's mixed-precision inference. Full prec
 **Open question (stop).** Which maps does the test run save and score, now that the rule did not pass? See the P5.4 QUESTION block.
 
 **Not changed.** `06_RUBRIC_MAP.md` (the Grad-CAM row stays Planned: no evaluation yet). T, the A15 rule, `configs/location.yaml`.
+
+## 2026-11-30 — P5.5: the one `--final` Grad-CAM run, metrics vs baselines, no-tumor attention
+
+**Status: DONE.**
+
+**SUB-DIRECTOR DECISION (2026-11-30 ~01:45, before any test scoring; verbatim):**
+
+> "The A2 fp32/bf16 equivalence rule failed on val (layer4 median Spearman 0.9727 ≥ 0.90; argmax within 15 px 0.8635 < 0.95). Primary maps = bf16 under P3's autocast, because they reproduce the evaluated model's decisions (val: 0/784 differ; fp32: 4/784). fp32 maps are saved and scored as a labelled secondary row. No pointing-game or energy score had been computed under either precision when this was decided."
+
+**Done.** (1) The test path now computes bf16 (primary) and fp32 (secondary) maps; the "refuse if the rule failed" guard was replaced by a guard that the decision is recorded (`configs/xai.yaml` → gradcam.precision_decision); checkpoint and library guards kept. (2) One `--final` run, P5-XAI-003. (3) Scoring against three baselines (`btmri.xai.evaluate`), first on val, then internal-test. (4) No-tumor attention (`btmri.xai.notumor`). (5) Three figures (`btmri.xai.figures`).
+
+**Concepts.** The *pointing game* asks whether the map's brightest pixel is on the tumor. *Energy in mask* is the part of the map's total weight that lies on the tumor. A *baseline* is a guess that never looks at the model (the middle of the head, or weight spread evenly), so a map is only informative where it beats it. A *paired difference* compares both on the same image.
+
+**LEAKAGE note.** One logged `--final` XAI run (test-set log: `P3-CLS-006 · gradcam`, internal_test, P5-XAI-003). Everything after it reads the saved npz and saved P3 predictions; scoring refuses to construct a torch module. Nothing was tuned, chosen or changed on internal-test results; definitions were fixed in the task before any score existed.
+
+**Order of runs** (code committed before each): `2e571c7` test path → dry run of that path on fold-0 val with log and outputs in a scratch folder (its maps equal the saved val maps) → P5-XAI-003 → `cc5189a` scoring code → val rehearsal (`8e83b09`) → internal-test scoring and no-tumor analysis with the same code → `fa88bb0` figure code → figures.
+
+**Files.** `src/btmri/xai/{run,evaluate,notumor,figures}.py`, `configs/xai.yaml`, `tests/{test_xai,test_xai_eval}.py`.
+
+**Commands.** `python -m btmri.xai.run --split internal_test --final` (once), `python -m btmri.xai.evaluate --split val`, `... --split internal_test`, `python -m btmri.xai.notumor`, `python -m btmri.xai.figures`, `pytest -q`.
+
+**Decisions used.** D-016, D-015 (A19), D-011 (A15), D-012, D-018 (A9), D-019; CLAUDE.md L1, L5, L8, L9.
+
+### Integrity of the run
+
+| item | value | JSON |
+|---|---|---|
+| images | 979 | `reports/metrics/P5-XAI-003.json` → metrics.n |
+| bf16 pass vs saved A15 decision: differ | 0 (max \|ΔP(tumor)\| 0.0049) | `reports/metrics/P5-XAI-003.json` → metrics.bf16_vs_saved_decision |
+| fp32 pass vs saved A15 decision: differ | 7 (max \|ΔP(tumor)\| 0.1120) | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision |
+| library equality, max \|difference\| (2 layers × 2 precisions) | 0.0e+00 (tolerance 1e-05) | `reports/metrics/P5-XAI-003.json` → metrics.library_equality |
+| all-zero maps | fp32_layer4 0, fp32_layer3 13, bf16_layer4 0, bf16_layer3 13 | `reports/metrics/P5-XAI-003.json` → metrics.n_all_zero |
+| loop time / peak GPU memory | 26.9 s / 2149 MiB | `reports/metrics/P5-XAI-003.json` → metrics.runtime |
+| maps file | 2,340,500 bytes | `reports/metrics/P5-XAI-003.json` → metrics.npz_bytes |
+
+fp32 disagreements:
+
+| image | true | saved decision | fp32 decision | P(tumor) saved | P(tumor) fp32 | JSON |
+|---|---|---|---|---|---|---|
+| brisc2025_train_00347_gl_ax_t1.jpg | gl | gl | me | 0.7922 | 0.8464 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_01259_me_ax_t1.jpg | me | gl | me | 0.9693 | 0.9719 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_01604_me_co_t1.jpg | me | pi | me | 0.9891 | 0.9924 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_03809_pi_ax_t1.jpg | pi | me | pi | 0.9956 | 0.9956 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_03844_pi_ax_t1.jpg | pi | gl | pi | 0.9945 | 0.9934 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_04072_pi_co_t1.jpg | pi | me | pi | 0.9910 | 0.9920 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+| brisc2025_train_04190_pi_co_t1.jpg | pi | me | pi | 0.9867 | 0.9908 | `reports/metrics/P5-XAI-003.json` → metrics.fp32_vs_saved_decision.images |
+
+### Primary row (layer4, bf16): Grad-CAM vs baselines, internal-test tumor images
+
+779 tumor images: 751 correct, 28 misclassified (2 of them called no tumor) (`reports/metrics/p5_gradcam_eval.json` → metrics.population). Means with 95% cluster bootstrap (split_group, 1,000, seed 42). Gaussian σ = 0.5 r_eq; its pointing values equal the centre point's (same peak; 0 images have the centroid outside the head mask). A point has no energy (—).
+
+| group (n) | metric | Grad-CAM | centre point | centred Gaussian | uniform | CAM − centre | CAM − Gaussian | CAM − uniform | JSON |
+|---|---|---|---|---|---|---|---|---|---|
+| all (779) | pointing_strict | 0.304 [0.262, 0.349] | 0.151 [0.096, 0.210] | 0.151 [0.096, 0.210] | 0.029 [0.026, 0.032] | +0.153 [+0.080, +0.229] | +0.153 [+0.080, +0.229] | +0.275 [+0.234, +0.319] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.overall |
+| all (779) | pointing_15px | 0.610 [0.563, 0.657] | 0.448 [0.389, 0.508] | 0.448 [0.389, 0.508] | 0.087 [0.082, 0.092] | +0.162 [+0.084, +0.234] | +0.162 [+0.084, +0.234] | +0.523 [+0.476, +0.569] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.overall |
+| all (779) | energy | 0.118 [0.106, 0.132] | — | 0.045 [0.041, 0.049] | 0.029 [0.026, 0.032] | — | +0.073 [+0.064, +0.084] | +0.089 [+0.079, +0.101] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.overall |
+| all correct (751) | pointing_strict | 0.306 [0.264, 0.352] | 0.153 [0.101, 0.210] | 0.153 [0.101, 0.210] | 0.029 [0.026, 0.032] | +0.153 [+0.081, +0.225] | +0.153 [+0.081, +0.225] | +0.277 [+0.237, +0.322] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.correct |
+| all correct (751) | pointing_15px | 0.613 [0.568, 0.655] | 0.445 [0.383, 0.505] | 0.445 [0.383, 0.505] | 0.086 [0.081, 0.092] | +0.168 [+0.094, +0.243] | +0.168 [+0.094, +0.243] | +0.526 [+0.482, +0.567] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.correct |
+| all correct (751) | energy | 0.119 [0.106, 0.132] | — | 0.045 [0.040, 0.049] | 0.029 [0.026, 0.032] | — | +0.074 [+0.064, +0.085] | +0.090 [+0.080, +0.101] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.correct |
+| all misclassified (28) | pointing_strict | 0.250 [0.071, 0.445] | 0.107 [0.000, 0.241] | 0.107 [0.000, 0.241] | 0.032 [0.024, 0.043] | +0.143 [+0.000, +0.308] | +0.143 [+0.000, +0.308] | +0.218 [+0.038, +0.418] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.misclassified |
+| all misclassified (28) | pointing_15px | 0.536 [0.310, 0.731] | 0.536 [0.276, 0.760] | 0.536 [0.276, 0.760] | 0.093 [0.077, 0.113] | +0.000 [-0.280, +0.308] | +0.000 [-0.280, +0.308] | +0.442 [+0.209, +0.645] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.misclassified |
+| all misclassified (28) | energy | 0.096 [0.067, 0.128] | — | 0.051 [0.038, 0.066] | 0.032 [0.024, 0.043] | — | +0.046 [+0.015, +0.077] | +0.064 [+0.035, +0.096] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.misclassified |
+| glioma correct (221) | pointing_strict | 0.217 [0.163, 0.280] | 0.077 [0.041, 0.120] | 0.077 [0.041, 0.120] | 0.038 [0.033, 0.045] | +0.140 [+0.067, +0.216] | +0.140 [+0.067, +0.216] | +0.179 [+0.126, +0.241] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.gl_correct |
+| glioma correct (221) | pointing_15px | 0.462 [0.387, 0.536] | 0.308 [0.234, 0.386] | 0.308 [0.234, 0.386] | 0.106 [0.096, 0.118] | +0.154 [+0.038, +0.261] | +0.154 [+0.038, +0.261] | +0.355 [+0.287, +0.428] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.gl_correct |
+| glioma correct (221) | energy | 0.099 [0.085, 0.114] | — | 0.056 [0.047, 0.066] | 0.038 [0.033, 0.045] | — | +0.042 [+0.034, +0.052] | +0.060 [+0.050, +0.072] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.gl_correct |
+| glioma misclassified (8) | pointing_strict | 0.250 [0.000, 0.625] | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.035 [0.018, 0.051] | +0.250 [+0.000, +0.625] | +0.250 [+0.000, +0.625] | +0.215 [-0.048, +0.589] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.gl_misclassified |
+| glioma misclassified (8) | pointing_15px | 0.375 [0.000, 0.857] | 0.125 [0.000, 0.429] | 0.125 [0.000, 0.429] | 0.096 [0.068, 0.122] | +0.250 [-0.250, +0.715] | +0.250 [-0.250, +0.715] | +0.279 [-0.095, +0.771] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.gl_misclassified |
+| glioma misclassified (8) | energy | 0.092 [0.048, 0.141] | — | 0.046 [0.025, 0.069] | 0.035 [0.018, 0.051] | — | +0.046 [-0.007, +0.104] | +0.057 [+0.013, +0.112] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.gl_misclassified |
+| meningioma correct (247) | pointing_strict | 0.543 [0.452, 0.624] | 0.045 [0.013, 0.088] | 0.045 [0.013, 0.088] | 0.036 [0.031, 0.042] | +0.498 [+0.415, +0.584] | +0.498 [+0.415, +0.584] | +0.506 [+0.418, +0.586] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.me_correct |
+| meningioma correct (247) | pointing_15px | 0.830 [0.771, 0.884] | 0.219 [0.151, 0.289] | 0.219 [0.151, 0.289] | 0.099 [0.090, 0.108] | +0.611 [+0.527, +0.693] | +0.611 [+0.527, +0.693] | +0.731 [+0.676, +0.782] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.me_correct |
+| meningioma correct (247) | energy | 0.202 [0.178, 0.227] | — | 0.049 [0.041, 0.057] | 0.036 [0.031, 0.042] | — | +0.153 [+0.136, +0.170] | +0.166 [+0.147, +0.186] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.me_correct |
+| meningioma misclassified (14) | pointing_strict | 0.143 [0.000, 0.357] | 0.071 [0.000, 0.273] | 0.071 [0.000, 0.273] | 0.037 [0.023, 0.053] | +0.071 [-0.167, +0.308] | +0.071 [-0.167, +0.308] | +0.106 [-0.048, +0.325] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.me_misclassified |
+| meningioma misclassified (14) | pointing_15px | 0.571 [0.250, 0.846] | 0.714 [0.364, 1.000] | 0.714 [0.364, 1.000] | 0.105 [0.079, 0.137] | -0.143 [-0.615, +0.385] | -0.143 [-0.615, +0.385] | +0.466 [+0.128, +0.749] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.me_misclassified |
+| meningioma misclassified (14) | energy | 0.083 [0.053, 0.124] | — | 0.059 [0.037, 0.086] | 0.037 [0.023, 0.053] | — | +0.025 [-0.008, +0.053] | +0.046 [+0.018, +0.078] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.me_misclassified |
+| pituitary correct (283) | pointing_strict | 0.170 [0.121, 0.225] | 0.307 [0.181, 0.443] | 0.307 [0.181, 0.443] | 0.015 [0.012, 0.017] | -0.138 [-0.263, -0.018] | -0.138 [-0.263, -0.018] | +0.155 [+0.106, +0.209] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.pi_correct |
+| pituitary correct (283) | pointing_15px | 0.541 [0.451, 0.629] | 0.749 [0.646, 0.847] | 0.749 [0.646, 0.847] | 0.060 [0.055, 0.065] | -0.208 [-0.322, -0.101] | -0.208 [-0.322, -0.101] | +0.480 [+0.393, +0.563] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.pi_correct |
+| pituitary correct (283) | energy | 0.061 [0.052, 0.072] | — | 0.032 [0.027, 0.037] | 0.015 [0.012, 0.017] | — | +0.030 [+0.025, +0.036] | +0.047 [+0.039, +0.055] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.pi_correct |
+| pituitary misclassified (6) | pointing_strict | 0.500 [0.000, 0.875] | 0.333 [0.000, 0.667] | 0.333 [0.000, 0.667] | 0.017 [0.007, 0.025] | +0.167 [+0.000, +0.375] | +0.167 [+0.000, +0.375] | +0.483 [-0.008, +0.851] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.pi_misclassified |
+| pituitary misclassified (6) | pointing_15px | 0.667 [0.200, 1.000] | 0.667 [0.200, 1.000] | 0.667 [0.200, 1.000] | 0.063 [0.042, 0.078] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.604 [+0.147, +0.931] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.pi_misclassified |
+| pituitary misclassified (6) | energy | 0.131 [0.028, 0.211] | — | 0.038 [0.015, 0.056] | 0.017 [0.007, 0.025] | — | +0.093 [+0.012, +0.158] | +0.114 [+0.020, +0.187] | `reports/metrics/p5_gradcam_eval.json` → metrics.headline.groups.pi_misclassified |
+
+**Flag "CAM does not beat uniform on energy-in-mask": not raised** (overall paired difference +0.0890 [+0.0791, +0.1008]; `reports/metrics/p5_gradcam_eval.json` → metrics.flags). Median per-image ratio CAM energy / uniform energy: 4.09 [3.83, 4.41] (`reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.overall). Tied maxima: 0; all-zero maps: 0 (same).
+
+### Primary row by class, plane and tumor size (all tumor images, correct and misclassified together)
+
+| group (n) | pointing strict | pointing 15 px | energy | strict: CAM − centre | 15 px: CAM − centre | energy: CAM − Gaussian | energy: CAM − uniform | JSON |
+|---|---|---|---|---|---|---|---|---|
+| glioma (229) | 0.218 | 0.459 | 0.099 | +0.144 [+0.076, +0.209] | +0.157 [+0.055, +0.252] | +0.042 [+0.034, +0.052] | +0.060 [+0.050, +0.071] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_class.gl |
+| meningioma (261) | 0.521 | 0.816 | 0.196 | +0.475 [+0.393, +0.555] | +0.571 [+0.474, +0.665] | +0.146 [+0.129, +0.163] | +0.159 [+0.141, +0.178] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_class.me |
+| pituitary (289) | 0.176 | 0.543 | 0.063 | -0.131 [-0.260, -0.017] | -0.204 [-0.319, -0.099] | +0.031 [+0.025, +0.038] | +0.048 [+0.040, +0.057] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_class.pi |
+| axial (248) | 0.319 | 0.536 | 0.130 | +0.278 [+0.198, +0.370] | +0.169 [+0.014, +0.314] | +0.072 [+0.048, +0.100] | +0.092 [+0.067, +0.123] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_plane.axial |
+| coronal (288) | 0.333 | 0.712 | 0.122 | -0.014 [-0.144, +0.134] | +0.163 [+0.064, +0.273] | +0.079 [+0.067, +0.093] | +0.095 [+0.083, +0.108] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_plane.coronal |
+| sagittal (243) | 0.255 | 0.564 | 0.100 | +0.222 [+0.157, +0.290] | +0.152 [+0.019, +0.295] | +0.067 [+0.054, +0.082] | +0.079 [+0.066, +0.094] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_plane.sagittal |
+| small (≤ 693 px) (266) | 0.102 | 0.455 | 0.037 | -0.004 [-0.089, +0.078] | +0.008 [-0.099, +0.129] | +0.021 [+0.017, +0.024] | +0.028 [+0.024, +0.032] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_size_tertile.small |
+| medium (694–1485 px) (259) | 0.286 | 0.602 | 0.099 | +0.073 [-0.038, +0.188] | +0.031 [-0.071, +0.142] | +0.062 [+0.053, +0.070] | +0.078 [+0.070, +0.086] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_size_tertile.medium |
+| large (> 1485 px) (254) | 0.535 | 0.780 | 0.222 | +0.398 [+0.295, +0.488] | +0.457 [+0.350, +0.560] | +0.139 [+0.119, +0.158] | +0.164 [+0.143, +0.183] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.per_size_tertile.large |
+
+### Secondary rows and Gaussian sensitivity (all tumor images)
+
+| row | pointing strict | pointing 15 px | energy | strict: CAM − centre | 15 px: CAM − centre | energy: CAM − uniform | all-zero / tied | JSON |
+|---|---|---|---|---|---|---|---|---|
+| layer4_bf16 (primary) | 0.304 [0.262, 0.349] | 0.610 [0.563, 0.657] | 0.118 [0.106, 0.132] | +0.153 [+0.080, +0.229] | +0.162 [+0.084, +0.234] | +0.089 [+0.079, +0.101] | 0 / 0 | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.overall |
+| layer4_fp32 (secondary) | 0.294 [0.255, 0.337] | 0.616 [0.571, 0.663] | 0.117 [0.105, 0.131] | +0.142 [+0.073, +0.218] | +0.168 [+0.094, +0.241] | +0.088 [+0.078, +0.100] | 0 / 0 | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_fp32.overall |
+| layer3_bf16 (secondary; precision-unstable on val: median Spearman 0.76) | 0.228 [0.194, 0.268] | 0.317 [0.276, 0.361] | 0.079 [0.067, 0.091] | +0.077 [+0.002, +0.148] | -0.131 [-0.209, -0.043] | +0.050 [+0.040, +0.060] | 1 / 50 | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer3_bf16.overall |
+| layer3_fp32 (secondary; precision-unstable on val: median Spearman 0.76) | 0.214 [0.180, 0.253] | 0.306 [0.267, 0.351] | 0.076 [0.065, 0.089] | +0.063 [-0.012, +0.138] | -0.142 [-0.221, -0.053] | +0.047 [+0.037, +0.058] | 0 / 48 | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer3_fp32.overall |
+
+| Gaussian σ | baseline energy | CAM − Gaussian (energy) | JSON |
+|---|---|---|---|
+| 0.25 r_eq | 0.077 [0.069, 0.085] | +0.040 [+0.028, +0.053] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.overall |
+| 0.5 r_eq | 0.045 [0.041, 0.049] | +0.073 [+0.064, +0.084] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.overall |
+| 1.0 r_eq | 0.033 [0.030, 0.036] | +0.085 [+0.075, +0.096] | `reports/metrics/p5_gradcam_eval.json` → metrics.rows.layer4_bf16.overall |
+
+Dev rehearsal (nothing chosen from it): val overall pointing strict 0.280, 15 px 0.593, energy 0.114 (n = 624, `reports/metrics/p5_gradcam_eval_val.json`); internal-test 0.304, 0.610, 0.118 (n = 779, `reports/metrics/p5_gradcam_eval.json`).
+
+### No-tumor attention (layer4, bf16, ring = 0.10 r_eq)
+
+Regions: **head interior / head-edge ring / zeroed background**. Note: the head mask is the non-zero area of the processed image: it includes P2's unzeroed 10-px margin and the scalp/skull (no skull stripping) (`reports/metrics/p5_notumor_attention.json` → metrics.regions).
+
+Energy share (area share of the same region, i.e. what a uniform map would give):
+
+| group (n) | head interior | head-edge ring | zeroed background | ring + background [95% CI] | inside tumor mask | mean ring width, px | JSON |
+|---|---|---|---|---|---|---|---|
+| no tumor (200) | 0.9294 (0.5308) | 0.0370 (0.1406) | 0.0335 (0.3287) | 0.0706 [0.0640, 0.0783] (0.4692) | — | 11.8 | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.10.no_tumor |
+| tumor (779) | 0.9750 (0.6163) | 0.0164 (0.1507) | 0.0086 (0.2329) | 0.0250 [0.0237, 0.0265] (0.3837) | 0.1178 (0.0218) | 12.6 | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.10.tumor |
+| no tumor, axial (63) | 0.9507 (0.5676) | 0.0287 (0.1425) | 0.0206 (0.2899) | 0.0493 [0.0410, 0.0597] (0.4324) | — | 12.1 | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.10.no_tumor_per_plane.axial |
+| no tumor, coronal (61) | 0.8743 (0.4025) | 0.0571 (0.1122) | 0.0686 (0.4853) | 0.1257 [0.1168, 0.1339] (0.5975) | — | 10.3 | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.10.no_tumor_per_plane.coronal |
+| no tumor, sagittal (76) | 0.9560 (0.6032) | 0.0278 (0.1617) | 0.0161 (0.2351) | 0.0440 [0.0409, 0.0475] (0.3968) | — | 12.6 | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.10.no_tumor_per_plane.sagittal |
+
+| row, ring f | no tumor: ring + background energy (area) | tumor: ring + background energy (area) | no tumor − tumor, energy | no tumor − tumor, area | n no tumor / tumor (all-zero left out) | JSON |
+|---|---|---|---|---|---|---|
+| layer4_bf16 (primary), 0.05 | 0.0497 (0.4006) | 0.0154 (0.3081) | +0.0343 [+0.0290, +0.0408] | +0.0926 [+0.0721, +0.1145] | 200 / 779 (0 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.05 |
+| layer4_bf16 (primary), 0.10 | 0.0706 (0.4692) | 0.0250 (0.3837) | +0.0455 [+0.0386, +0.0539] | +0.0856 [+0.0671, +0.1055] | 200 / 779 (0 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.10 |
+| layer4_bf16 (primary), 0.15 | 0.0973 (0.5327) | 0.0389 (0.4547) | +0.0583 [+0.0495, +0.0688] | +0.0780 [+0.0616, +0.0961] | 200 / 779 (0 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_bf16.ring.0.15 |
+| layer4_fp32 (secondary), 0.05 | 0.0502 (0.4006) | 0.0159 (0.3081) | +0.0343 [+0.0287, +0.0409] | +0.0926 [+0.0721, +0.1145] | 200 / 779 (0 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_fp32.ring.0.05 |
+| layer4_fp32 (secondary), 0.10 | 0.0717 (0.4692) | 0.0259 (0.3837) | +0.0458 [+0.0386, +0.0543] | +0.0856 [+0.0671, +0.1055] | 200 / 779 (0 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_fp32.ring.0.10 |
+| layer4_fp32 (secondary), 0.15 | 0.0994 (0.5327) | 0.0404 (0.4547) | +0.0590 [+0.0502, +0.0698] | +0.0780 [+0.0616, +0.0961] | 200 / 779 (0 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer4_fp32.ring.0.15 |
+| layer3_bf16 (secondary; precision-unstable on val: median Spearman 0.76), 0.05 | 0.2090 (0.3963) | 0.0865 (0.3081) | +0.1226 [+0.0748, +0.1737] | +0.0881 [+0.0675, +0.1092] | 188 / 778 (12 / 1) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer3_bf16.ring.0.05 |
+| layer3_bf16 (secondary; precision-unstable on val: median Spearman 0.76), 0.10 | 0.2666 (0.4653) | 0.1321 (0.3837) | +0.1346 [+0.0788, +0.1944] | +0.0816 [+0.0633, +0.1007] | 188 / 778 (12 / 1) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer3_bf16.ring.0.10 |
+| layer3_bf16 (secondary; precision-unstable on val: median Spearman 0.76), 0.15 | 0.3273 (0.5292) | 0.1911 (0.4548) | +0.1363 [+0.0756, +0.2031] | +0.0744 [+0.0579, +0.0919] | 188 / 778 (12 / 1) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer3_bf16.ring.0.15 |
+| layer3_fp32 (secondary; precision-unstable on val: median Spearman 0.76), 0.05 | 0.1838 (0.3990) | 0.0908 (0.3081) | +0.0930 [+0.0521, +0.1356] | +0.0909 [+0.0710, +0.1116] | 187 / 779 (13 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer3_fp32.ring.0.05 |
+| layer3_fp32 (secondary; precision-unstable on val: median Spearman 0.76), 0.10 | 0.2382 (0.4679) | 0.1368 (0.3837) | +0.1013 [+0.0536, +0.1517] | +0.0842 [+0.0662, +0.1031] | 187 / 779 (13 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer3_fp32.ring.0.10 |
+| layer3_fp32 (secondary; precision-unstable on val: median Spearman 0.76), 0.15 | 0.2960 (0.5316) | 0.1953 (0.4547) | +0.1007 [+0.0482, +0.1564] | +0.0769 [+0.0608, +0.0940] | 187 / 779 (13 / 0) | `reports/metrics/p5_notumor_attention.json` → metrics.rows.layer3_fp32.ring.0.15 |
+
+**Flag "no-tumor attention mostly outside the head interior": not raised** (primary no-tumor ring + background share 0.0706 [0.0640, 0.0783], threshold 0.50; `reports/metrics/p5_notumor_attention.json` → metrics.flags).
+
+### Specificity and sensitivity by plane (saved P3-CLS-006 internal-test predictions; no new pass)
+
+| rule | measure | plane | k/n | rate | Wilson 95% | cluster bootstrap 95% | JSON |
+|---|---|---|---|---|---|---|---|
+| A15 | no tumor specificity | overall | 199/200 | 0.9950 | [0.9722, 0.9991] | [0.9840, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.no_tumor_specificity.overall |
+| A15 | no tumor specificity | axial | 62/63 | 0.9841 | [0.9154, 0.9972] | [0.9434, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.no_tumor_specificity.axial |
+| A15 | no tumor specificity | coronal | 61/61 | 1.0000 | [0.9408, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.no_tumor_specificity.coronal |
+| A15 | no tumor specificity | sagittal | 76/76 | 1.0000 | [0.9519, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.no_tumor_specificity.sagittal |
+| A15 | tumor sensitivity | overall | 777/779 | 0.9974 | [0.9907, 0.9993] | [0.9933, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.tumor_sensitivity.overall |
+| A15 | tumor sensitivity | axial | 246/248 | 0.9919 | [0.9711, 0.9978] | [0.9789, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.tumor_sensitivity.axial |
+| A15 | tumor sensitivity | coronal | 288/288 | 1.0000 | [0.9868, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.tumor_sensitivity.coronal |
+| A15 | tumor sensitivity | sagittal | 243/243 | 1.0000 | [0.9844, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.a15.tumor_sensitivity.sagittal |
+| plain argmax | no tumor specificity | overall | 199/200 | 0.9950 | [0.9722, 0.9991] | [0.9840, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.no_tumor_specificity.overall |
+| plain argmax | no tumor specificity | axial | 62/63 | 0.9841 | [0.9154, 0.9972] | [0.9434, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.no_tumor_specificity.axial |
+| plain argmax | no tumor specificity | coronal | 61/61 | 1.0000 | [0.9408, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.no_tumor_specificity.coronal |
+| plain argmax | no tumor specificity | sagittal | 76/76 | 1.0000 | [0.9519, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.no_tumor_specificity.sagittal |
+| plain argmax | tumor sensitivity | overall | 777/779 | 0.9974 | [0.9907, 0.9993] | [0.9933, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.tumor_sensitivity.overall |
+| plain argmax | tumor sensitivity | axial | 246/248 | 0.9919 | [0.9711, 0.9978] | [0.9789, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.tumor_sensitivity.axial |
+| plain argmax | tumor sensitivity | coronal | 288/288 | 1.0000 | [0.9868, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.tumor_sensitivity.coronal |
+| plain argmax | tumor sensitivity | sagittal | 243/243 | 1.0000 | [0.9844, 1.0000] | [1.0000, 1.0000] | `reports/metrics/p5_notumor_attention.json` → metrics.specificity_by_plane.argmax.tumor_sensitivity.sagittal |
+
+### LEAKAGE CHECK (A16: derived tumor / no-tumor values ≥ 0.99)
+
+Specificity 199/200 (coronal 61/61, sagittal 76/76) and sensitivity 777/779 are ≥ 0.99. They are the same predictions as P3 (tp 777, fp 1, tn 199, fn 2; `reports/metrics/P3-CLS-006_internal_test.json` → metrics.rules.threshold.overall.panel.binary_tumor), now split by plane; no new pass. **What overlap or confound exists:** no split group crosses dev and internal-test (`p2_splits.json`, `tests/test_p2_leakage.py`), but no-tumor images come from another source: header and thumbnail probes separate them (P1–P3), and coronal and sagittal no-tumor images are often rotated or inverted (A19 item 3, a geometric source cue; the P5-XAI-001 counterfactual on val agrees). Axial no-tumor images, where that review found no rotation (only 9 dev tiles; `reports/metrics/p5_orientation_review.json` → metrics.summary.planes.axial.notumor), are also almost all correct (62/63), so orientation is not the only possible cue. **What was checked here:** where the map puts its weight (above). Grad-CAM shows *where*, not *what*: contrast, texture, resolution or orientation cues inside the head would also appear as interior attention, so the interior result does **not** clear the source-confound explanation. The binary figures are not clinical detection performance.
+
+### Reading these numbers
+
+- Over all tumor images Grad-CAM beats every baseline on all three measures (paired differences above zero; first table).
+- It is far from a localizer: the strict hit rate is 0.304 and the mean energy on the tumor 0.118.
+- **Pituitary: the brain-centre point beats Grad-CAM at pointing** (CAM − centre strict -0.131 [-0.260, -0.017], 15 px -0.204 [-0.319, -0.099]); CAM still has more energy on the tumor than the Gaussian (+0.031 [+0.025, +0.038]). Likely reason (not tested): these tumors lie close to the centre of the head.
+- Small tumors: pointing is not distinguishable from the centre point (strict -0.004 [-0.089, +0.078], 15 px +0.008 [-0.099, +0.129]). An 8×8 map has 32 px cells.
+- Misclassified images are few (n = 28); their intervals are wide and class-level differences there should not be read.
+- layer4 fp32 gives nearly the same summary numbers as bf16 (secondary-row table), so the primary choice does not drive the conclusions. layer3 is weaker and, at 15 px, below the centre point.
+- No-tumor images put more weight on ring + background than tumor images (+0.0455 [+0.0386, +0.0539]), but they also have more such area (+0.0856 [+0.0671, +0.1055]), and in both groups the share is far below the area share. Coronal no-tumor images have the highest share.
+- The ring is narrow (mean widths above) and the head mask includes the 10 px margin, so "head interior" still contains scalp and skull: attention to them cannot be separated from attention to brain tissue.
+
+**Figures.**
+- `reports/figures/p5_gradcam_overlays.png`: layer4 bf16 overlays on internal-test tumor images, 3 random correct and 4 of the misclassified per true class, with mask outline, map maximum and 15 px circle.
+- `reports/figures/p5_gradcam_vs_baselines.png`: pointing strict, pointing 15 px and energy, Grad-CAM vs the baselines, per class, correct vs misclassified, with CIs and n.
+- `reports/figures/p5_notumor_attention.png`: (A) region shares, energy next to area, no-tumor vs tumor and no-tumor per plane; (B) 12 random internal-test no-tumor maps.
+
+**Builder observations (visual, not measured).**
+- Overlays are broad blobs; several maxima sit near the middle of the head while the mask lies to one side.
+- In the no-tumor panel the ring's inner edge runs at about the outer scalp, so the ring is mostly the zeroing margin.
+- Several coronal and sagittal no-tumor tiles are rotated, as in the A19 review.
+
+**Local choices.**
+- Run IDs: P5-XAI-004 val rehearsal, P5-XAI-005 internal-test scoring, P5-XAI-006 no-tumor analysis.
+- Dry run of the new test path on fold-0 val before `--final`, outputs and log in a scratch folder (not committed).
+- Centroid rounded with floor(v + 0.5); the Gaussian is centred on the same pixel, so its pointing is exactly the centre point's.
+- Tied maxima are counted among non-zero maps only. All-zero maps are left out of no-tumor region shares (counted).
+- Ring distance = Euclidean distance transform of the head mask; the image border counts as head boundary.
+- Plane and size-tertile breakdowns are not split further by correctness. CIs also given for the CAM and baseline means.
+- No-tumor minus tumor: two separate samples, split groups drawn independently (existing `cluster_bootstrap_difference`).
+- Overlay figure: where more than 4 images of a class are misclassified, 4 random ones (seed 42).
+- Size-tertile cut-points are checked against `models/P4-SEG-005/seg_meta.json`.
+- Okabe-Ito colours (project convention); the palette validator needs node, which is not installed, so it was not run.
+
+**Problems / fixes.** None in the runs.
+
+**Not done.** Randomized-weights sanity check (Adebayo): **deferred to P8** (recorded in the scoring JSON). Optional layer3 appendix figure: not made. DEFENSE, GLOSSARY and PHASE_5_REPORT belong to the phase-final task. No retraining; T, the A15 rule, min-area and `configs/location.yaml` unchanged.
