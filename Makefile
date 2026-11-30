@@ -116,7 +116,11 @@ train-seg:
 xai:
 	$(PY) -m btmri.xai.run --config configs/xai.yaml --split val
 
-app reproduce:
+# P6.3: local demo at http://localhost:8501 (server settings: .streamlit/config.toml).
+app:
+	.venv/bin/streamlit run app/streamlit_app.py
+
+reproduce:
 	@echo "not yet implemented — phase N ($@)"
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)

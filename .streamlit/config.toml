@@ -1,0 +1,7 @@
+# Local demo only: no usage statistics sent, no first-run e-mail prompt, not reachable from the network.
+[browser]
+gatherUsageStats = false
+[server]
+headless = true
+address = "localhost"
+port = 8501

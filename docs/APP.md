@@ -1,5 +1,42 @@
 # Inference and app
 
+## Run the app
+
+```bash
+make app          # = .venv/bin/streamlit run app/streamlit_app.py
+```
+
+Then open **http://localhost:8501** in the Windows browser. Stop it with Ctrl+C. It needs the three checkpoints in `models/`; the
+sample picker also needs `data/raw` and the split lists in `data/processed` (without them it is hidden and upload still works).
+The server listens on localhost only and sends no usage statistics (`.streamlit/config.toml`). The first result takes longer
+because the models are loaded once.
+
+## What the screen shows
+
+**Always:** the disclaimer and upload guidance at the top; an "About the model" expander at the bottom with internal-test numbers
+and guard rates, each read from a JSON file at run time and shown with its path, followed by the limitations.
+
+**Sidebar:** upload (PNG/JPG), sample picker (five dev fold-0 validation images, rules in `configs/p6_app.yaml`), "rotate the
+image clockwise by" (0/90/180/270), and the slice plane ("Auto (predicted: ...)" or a manual choice, used for the location words).
+
+**Results, in order:**
+
+| panel | content |
+|---|---|
+| ① warnings | `missed_tumor`, `small_input`, `no_brain_region`, above the answer |
+| ② Detection | tumor yes/no and P(tumor) |
+| ③ Tumor type | the type, and all four calibrated class probabilities |
+| ④ Tumor region | the analysed image, mask overlay and bounding box; or "No tumor region found." |
+| ⑤ Location | the location sentence with the side and orientation caveats; for glioma, its location agreement rate |
+| ⑥ Grad-CAM | attention map on the image: "Model attention, not a diagnosis.", with the pituitary / small-tumor caveat |
+| ⑦ notes | `orientation_sensitivity`, `uncertain`, `cpu_numerics`, below the results |
+| ⑧ Model details | run IDs, short sha256, device, precision, batch mode, latency per stage |
+
+**Warning or note?** A *warning* (yellow, top) means "do not take this answer at face value": possibly a missed tumor, or an input
+the models were not made for. A *note* (blue, below) is background information that is common on correct results.
+
+An unusable file shows an error message instead of results.
+
 ## Output schema (`schema_version` "1.0")
 
 ```python

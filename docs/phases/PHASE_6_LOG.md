@@ -281,3 +281,40 @@ guards were wired in) with identical metrics; the JSON is from the second run (`
 **Files.** `src/btmri/inference/{guards,guard_sweep,predict,models}.py`, `configs/p6_inference.yaml` (guard.threshold = 0.30),
 `tests/test_inference_{guards,schema}.py`, `reports/predictions/P6-APP-002_val_guard.parquet`. **Decisions used.** D-020/A21, D-015/A19,
 D-011/A15, D-016/A20, A22. **Checks.** `pytest -q`: 666 passed, 0 skipped. The configured t is asserted equal to the JSON's.
+
+## 2026-11-30 19:32 — P6.3: Streamlit app and AppTest smoke test
+
+**Done.** `app/streamlit_app.py` (screen only), `inference/app_support.py` (samples, numbers quoted from JSON),
+`inference/render.py` (overlays), `configs/p6_app.yaml`, `.streamlit/config.toml`, `make app`, `tests/test_app_smoke.py`, two
+sections in `docs/APP.md`. No training or evaluation run, no new metrics JSON or figure, no `--final`, no held-out image opened
+(the two split lists are read for basenames only; the internal-test numbers shown are existing JSON values).
+
+**Concepts.** A *smoke test* only checks that the program starts and shows what it should. Streamlit's *AppTest* runs the app
+script without a browser and lets a test read the widgets and click them.
+
+**Sample-selection rules** (written in `configs/p6_app.yaml`; `app_support.select_samples` re-derives the list, a test compares).
+
+| sample | rule | file |
+|---|---|---|
+| glioma, meningioma, pituitary | `p6_parity.json` → metrics.figure_images (median-Dice val images) | train_00863, train_02420, train_04053 |
+| no tumor | fold-0 val no-tumor, predicted no-tumor, no warnings: median P(tumor), lower middle one if the count is even | train_02965 |
+| rotated demo | first id among val tumor images that rot90cw turns into "no tumor"; rotated 90° cw in memory | train_00115 |
+
+Every sample is asserted to be a fold-0 val row and on neither `internal_test.csv` nor `exclusions.csv`, at app start and in the test.
+
+**UI choices (local).** Disclaimer and upload guidance in a bordered box at the top of every render; an uploaded file takes priority
+over a picked sample; changing the plane re-runs `predict()` with the override (cached per file hash, rotation, plane); the
+analysed (rotated) image is shown next to the overlay; amber mask, blue box, `inferno` Grad-CAM; location panel says "not
+applicable" when there is no region; without `data/raw` or the split lists the sample picker is hidden.
+`.streamlit/config.toml`: usage statistics off, headless, bound to localhost:8501.
+
+**Checks.** `pytest -q`: 674 passed, 0 skipped. `make app` served http://localhost:8501 (health "ok", HTTP 200) and was stopped.
+No `torch` or `cv2` in `app/`. AppTest cannot show how the page looks; that is checked by the screenshots (P6.4 commits them).
+
+**Observations on the samples (not changed, the rules are fixed).**
+- Glioma sample: the Grad-CAM peak is away from the predicted mask (the mask itself is a small region).
+- No-tumor sample `train_02965` is labelled coronal in its file name and predicted coronal, but looks like an axial slice
+  (visual impression only). Reported to the Sub-Director.
+- Rotated demo: warning at rotate 0, gone at rotate 270, answer "tumor" (AppTest).
+
+**Files.** As above plus `Makefile`. **Decisions used.** D-014, D-015/A18/A19, D-016/A20, D-020/A21, A22.

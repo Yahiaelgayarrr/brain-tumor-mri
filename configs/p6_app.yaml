@@ -1,0 +1,36 @@
+# P6.3 Streamlit app (D-020). Sample images are read from data/raw at run time and never copied into git (CLAUDE.md §5).
+# Every sample is a dev fold-0 validation row, on neither internal_test.csv nor exclusions.csv (checked at app start and in
+# tests/test_app_smoke.py). `btmri.inference.app_support.select_samples` re-derives the list from the rules below.
+#
+# Fixed rules:
+#   glioma, meningioma, pituitary: the three median-Dice validation images of p6_parity.json -> metrics.figure_images.
+#   no_tumor: among fold-0 val no-tumor images predicted no-tumor with no warnings (stored as-is, P6-APP-002 guard table),
+#             the one with the median P(tumor). Sorted by (P(tumor), id); for an even count the lower of the two middle ones.
+#   rotated_demo: the first image by id among the val tumor images that rot90cw turns into "no tumor" (P6-APP-002 table);
+#             it is rotated 90 degrees clockwise in memory (pre_rotate) before the sidebar rotation is applied.
+paths:
+  raw_train_dir: data/raw/brisc2025/brisc2025/classification_task/train
+  folds_csv: data/processed/folds.csv
+  internal_test_csv: data/processed/internal_test.csv      # basenames only, for the "not in it" assertion
+  exclusions_csv: data/processed/exclusions.csv            # basenames only, for the "not in it" assertion
+  inference_config: configs/p6_inference.yaml
+fold: 0
+samples:
+  - {key: glioma, label: "Sample: glioma (validation image)", basename: brisc2025_train_00863_gl_sa_t1.jpg, pre_rotate: 0}
+  - {key: meningioma, label: "Sample: meningioma (validation image)", basename: brisc2025_train_02420_me_sa_t1.jpg, pre_rotate: 0}
+  - {key: pituitary, label: "Sample: pituitary (validation image)", basename: brisc2025_train_04053_pi_co_t1.jpg, pre_rotate: 0}
+  - {key: no_tumor, label: "Sample: no tumor (validation image)", basename: brisc2025_train_02965_no_co_t1.jpg, pre_rotate: 0}
+  - {key: rotated_demo, label: "Demo: tumor slice uploaded rotated 90°", basename: brisc2025_train_00115_gl_ax_t1.jpg, pre_rotate: 90}
+overlay:
+  mask_color: [255, 176, 0]      # amber, colour-blind safe on grey
+  mask_alpha: 0.4
+  box_color: [0, 114, 255]       # blue
+  cam_colormap: inferno
+  cam_alpha: 0.45
+about_json:                      # every number in "About the model" is read from these files at run time
+  classification: reports/metrics/p3_eval_internal_test.json
+  segmentation: reports/metrics/p4_seg_eval_internal_test.json
+  location: reports/metrics/p5_location_agreement.json
+  gradcam: reports/metrics/p5_gradcam_eval.json
+  guard: reports/metrics/p6_guard_threshold.json
+  leakage: reports/metrics/p1_dup_threshold_decision.json
