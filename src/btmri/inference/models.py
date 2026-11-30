@@ -51,6 +51,7 @@ class LoadedModels:
     gradcam_map_size: int
     info: dict                                             # per model: run_id, file, sha256
     batch: dict                                            # forward batch size per model call (see _batch_sizes)
+    guard: dict                                            # D-020/A21: threshold, uncertainty, min_short_side
     lock: threading.Lock = field(default_factory=threading.Lock)   # Grad-CAM hooks live on the shared classifier
 
     @property
@@ -158,7 +159,8 @@ def _load(device_name: str, config_path: str) -> LoadedModels:
         gradcam_layer=cfg["gradcam"]["layer"], gradcam_map_size=int(cfg["gradcam"]["map_size"]),
         info={"classifier": _entry(models_dir, cls, clf.checkpoint_sha256), "plane": _entry(models_dir, pln, plane_sha),
               "segmenter": _entry(models_dir, seg, seg_sha)},
-        batch=_batch_sizes(cfg, device, {"classifier": clf.cfg, "plane": plane_cfg, "segmenter": seg_cfg}))
+        batch=_batch_sizes(cfg, device, {"classifier": clf.cfg, "plane": plane_cfg, "segmenter": seg_cfg}),
+        guard=dict(cfg["guard"]))
 
 
 def load_models(device: str | None = None, config_path: str | Path = DEFAULT_CONFIG) -> LoadedModels:

@@ -186,6 +186,9 @@ def make_figure(m: dict, cfg: dict) -> None:
     top = max(r["ci_hi"] for r in panels[0][3]) * 100
     axes[0].set_ylim(0, max(top, 100 * sc["revisit_above"]) * 1.25)
     axes[1].set_ylim(0, 108)
+    axes[1].text(0.5, 0.45, "100% follows from the test's construction:\none guard rotation of each transformed image\n"
+                            "gives back the upright image or its mirror.\nTilts and other misorientations were not tested.",
+                 transform=axes[1].transAxes, ha="center", va="center", fontsize=9, color="#222222")
     for ax in axes:
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8.5, frameon=False)
     fig.suptitle("Missed-tumor guard on dev fold-0 validation (rotations of the 256x256 model input)", fontsize=12)

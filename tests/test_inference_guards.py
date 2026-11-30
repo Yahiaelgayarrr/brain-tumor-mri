@@ -1,10 +1,21 @@
 """D-020/A21 guards: the pure function, the selection rule, and (with models) the cases the guard exists for."""
 from __future__ import annotations
 
+import json
+
+import numpy as np
+import pandas as pd
 import pytest
 
+from btmri.inference import InputError, load_models, predict
 from btmri.inference.guard_sweep import choose_threshold
 from btmri.inference.guards import evaluate_guards, input_warnings, rotation_inputs
+from btmri.inference.parity import val_rows
+from btmri.utils.metrics_io import load_config, repo_path
+
+CFG = load_config(repo_path("configs/p6_inference.yaml"))
+WEIGHTS = [repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"] for k in ("classifier", "plane", "segmenter")]
+needs_models = pytest.mark.skipif(not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)")
 
 A21_TEXT = ("No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and in standard "
             "orientation; treat this result with caution.")
@@ -87,3 +98,44 @@ def test_selection_rule_takes_the_smallest_qualifying_t():
     none = pick([0.09, 0.08, 0.08, 0.07, 0.07, 0.06, 0.06])
     assert none["chosen_t"] == 0.50 and not none["any_t_qualifies"] and not none["d020_revisit"]
     assert pick([0.2] * 7)["d020_revisit"]
+
+
+def test_configured_threshold_is_the_one_the_sweep_chose():
+    record = json.loads(repo_path(CFG["guard_sweep"]["metrics_json"]).read_text())["metrics"]
+    fw = {float(t): row["rate"] for t, row in record["false_warning"]["table"].items()}
+    sc = CFG["guard_sweep"]
+    assert CFG["guard"]["threshold"] == record["selection"]["chosen_t"]
+    assert record["selection"] == choose_threshold(fw, sc["max_false_warning"], sc["revisit_above"])
+    assert record["selection"]["fw_at_chosen_t"] <= sc["revisit_above"] and not record["selection"]["d020_revisit"]
+
+
+# ------------------------------------------------------------------ through predict()
+def test_corrupt_bytes_raise_input_error():
+    with pytest.raises(InputError):
+        predict(b"\x89PNG\r\n\x1a\nnot really a png")
+
+
+@needs_models
+def test_small_input_warning():
+    image = np.zeros((100, 100), np.uint8)
+    image[20:85, 25:75] = 120
+    out = predict(image)
+    assert [w["code"] for w in out["warnings"] if w["code"] == "small_input"] == ["small_input"]
+    assert all(w["code"] != "small_input" for w in predict(np.pad(image, 14))["warnings"])       # 128 px is not small
+
+
+@needs_models
+def test_rotated_tumor_that_is_missed_gets_the_warning():
+    """A real fold-0 val tumor image that P5 found flipping to "no tumor" when rotated 90 degrees clockwise (the surest flip)."""
+    if load_models().device.type != "cuda":
+        pytest.skip("the flip was established on the GPU (bf16)")
+    meta = val_rows(CFG)                                    # asserts: dev, fold 0, on neither held-out list
+    table = pd.read_parquet(repo_path(CFG["guard_sweep"]["p5_table"]))
+    flips = table[(table["transform"] == "rot90cw") & (table["class_code"] != "no") & (table["pred"] == "no")]
+    name = flips.sort_values(["p_no", "image_id"], ascending=[False, True])["image_id"].iat[0]
+    path = repo_path(CFG["parity"]["raw_dir"]) / meta.at[name, "rel_path"]
+    upright = predict(path)
+    assert upright["detection"]["tumor"] and all(w["code"] != "missed_tumor" for w in upright["warnings"])
+    rotated = predict(path, rotate=90)
+    assert not rotated["detection"]["tumor"]
+    assert [w["message"] for w in rotated["warnings"] if w["code"] == "missed_tumor"] == [A21_TEXT]

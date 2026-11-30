@@ -21,6 +21,7 @@ from btmri.eval.metrics import decide_threshold
 from btmri.eval.seg_metrics import remove_small_components
 from btmri.eval.seg_predict import THRESHOLD as SIGMOID_THRESHOLD
 from btmri.eval.seg_predict import binarize_logits
+from btmri.inference.guards import evaluate_guards, input_warnings, rotation_inputs
 from btmri.inference.mapping import bbox_of, heatmap_to_original, mask_to_original
 from btmri.inference.models import N_ROTATIONS, LoadedModels, load_models
 from btmri.inference.preprocess import DEFAULT_CONFIG, ImageInput, InputError, Processed, load_upload, preprocess_gray
@@ -38,8 +39,6 @@ PLANE_CODES = {"axial": "ax", "coronal": "co", "sagittal": "sa"}
 MASK_VALUE = 255
 CPU_NOTE_TEMPLATE = ("Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer "
                      "({n_diff} of {n} validation decisions differed; see p6_parity.json).")                       # A22
-FALLBACK_WARNING = {"code": "no_brain_region", "severity": "warning",
-                    "message": "No brain region was found, so the whole image was used. Check that this is a brain MRI slice."}
 
 
 # ------------------------------------------------------------------ model calls on a processed image
@@ -122,7 +121,7 @@ def cpu_numerics_note(config_path: str | Path = DEFAULT_CONFIG) -> dict:
     """A22: on CPU, say that the answer can differ, with the counts read from the parity run (never typed by hand)."""
     path = repo_path(load_config(repo_path(config_path))["inference"]["parity_json"])
     row = json.loads(path.read_text())["metrics"]["diagnostics"]["classifier"]["cpu_fp32_batch1"]
-    return {"code": "cpu_numerics", "severity": "info",
+    return {"code": "cpu_numerics", "severity": "note",
             "message": CPU_NOTE_TEMPLATE.format(n_diff=row["n"] - row["n_decision_agree"], n=row["n"])}
 
 
@@ -198,6 +197,8 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
     with _timed(latency, "decode"):
         upload = load_upload(image, rotate)
     m = load_models(device)
+    if m.guard["threshold"] is None:
+        raise RuntimeError("guard.threshold is not set in the config: run btmri.inference.guard_sweep")
     with _timed(latency, "preprocessing"):
         processed = preprocess_gray(upload, m.preprocess_params)
     with _timed(latency, "classification"):
@@ -208,6 +209,11 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
         plane_probs = plane_processed(processed.processed, m)
         predicted = m.plane_order[int(plane_probs.argmax())]
     used = override or predicted
+    warnings = input_warnings(processed.original_shape, processed.fallback, m.guard["min_short_side"])
+    guard_warnings, notes = evaluate_guards(**rotation_inputs(rotation_probs, m.class_order, m.threshold),
+                                            t=m.guard["threshold"], uncertainty=m.guard["uncertainty"])
+    if m.device.type == "cpu":
+        notes.append(cpu_numerics_note())
     with _timed(latency, "segmentation"):
         result = segment_processed(processed.processed, m) if detection["tumor"] else None
         segmentation = _segmentation(result, processed, m)
@@ -231,8 +237,8 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
         "segmentation": segmentation,
         "location": location,
         "gradcam": cam,
-        "warnings": [dict(FALLBACK_WARNING)] if processed.fallback else [],
-        "notes": [cpu_numerics_note()] if m.device.type == "cpu" else [],
+        "warnings": warnings + guard_warnings,
+        "notes": notes,
         "models": {k: dict(v) for k, v in m.info.items()},
         "latency_ms": latency,
         "device": {"type": m.device.type, "precision": m.precision, "batch": dict(m.batch)},

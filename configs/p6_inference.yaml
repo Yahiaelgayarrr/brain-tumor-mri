@@ -16,7 +16,7 @@ inference:
   reference_batch: {classifier: 32, plane: 32, segmenter: 16, gradcam: 16}   # gradcam: as P5-XAI-002
   parity_json: reports/metrics/p6_parity.json            # source of the numbers in the cpu_numerics note
 guard:                              # D-020 as amended by A21
-  threshold:                        # missed-tumor t: chosen on fold-0 val by guard_sweep (P6-APP-002), copied from its JSON
+  threshold: 0.30                   # missed-tumor t: p6_guard_threshold.json -> metrics.selection.chosen_t (A21 rule, fold-0 val)
   uncertainty: 0.6                  # "uncertain" notice below this max calibrated probability (D-020 range 0.5-0.7)
   min_short_side: 128               # px; smaller uploads get a small_input warning (local choice)
 guard_sweep:                        # P6.2: dev fold-0 validation only, inference only

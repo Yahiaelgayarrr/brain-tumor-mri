@@ -101,7 +101,7 @@ def expected_cpu_note() -> str:
 
 def test_cpu_note_text_matches_the_json():
     note = pp.cpu_numerics_note()
-    assert note == {"code": "cpu_numerics", "severity": "info", "message": expected_cpu_note()}
+    assert note == {"code": "cpu_numerics", "severity": "note", "message": expected_cpu_note()}
 
 
 # ------------------------------------------------------------------ schema (models)
