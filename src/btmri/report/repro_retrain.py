@@ -180,6 +180,19 @@ def preflight() -> dict:
 
 
 # ------------------------------------------------------------------ training stages
+def forget_postprocess(model_dir: Path) -> None:
+    """Drop the min-area file an earlier retrain left in its own P7 folder.
+
+    Why: the trainer's val evaluation applies it if it exists. The first run had none, so a re-run that kept it would write a
+    val table that differs from the released one for a reason that has nothing to do with training.
+    """
+    from btmri.eval.seg_runner import POSTPROCESS
+
+    if not model_dir.name.startswith("P7-"):
+        raise ValueError(f"{model_dir}: only a P7 retraining folder may be reset")
+    (model_dir / POSTPROCESS).unlink(missing_ok=True)
+
+
 def train(key: str, p: Places) -> None:
     cfg, run_id = recipe(key, p.smoke), p.run_id(key)
     experiments = REPO_ROOT / "docs" / "03_EXPERIMENTS.md"           # read only (run-ID and test-log checks)
@@ -187,6 +200,7 @@ def train(key: str, p: Places) -> None:
         from btmri.train.segment import SegTrainDirs, train_seg
 
         dirs = SegTrainDirs(p.models, p.metrics, p.preds(key), p.logs, experiments)
+        forget_postprocess(p.models / run_id)
         train_seg(cfg, FOLD, run_id, dirs=dirs, overwrite=True)
     else:
         from btmri.train.classify import TrainDirs, train_run

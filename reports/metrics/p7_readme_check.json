@@ -324,7 +324,20 @@
       "SKIPPED [1] tests/test_app_smoke.py:125: models/ or data/raw is absent (git-ignored)",
       "2 passed, 8 skipped in 12.95s"
     ],
-    "pass": true
+    "pass": true,
+    "hf_recheck": {
+      "timestamp": "2026-12-01T01:36:04+02:00",
+      "git_hash": "134274f",
+      "git_dirty": true,
+      "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91",
+      "hf_repo": "yahiaelgayarrr/brain-tumor-mri",
+      "hf_revision": "14ba37fa390eba72133a891f85770eb8a0fb296c",
+      "n_expected": 10,
+      "n_sha256_match": 10,
+      "model_card_sha256": "a27bc1988256852cf05778d932e0d4d02824681b5ab2ca0e07acdbb084265c3c",
+      "model_card_equals_committed": true,
+      "pass": true
+    }
   },
   "artifacts": [
     "reports/metrics/p7_readme_check.json"

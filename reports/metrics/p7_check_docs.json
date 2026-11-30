@@ -2,9 +2,9 @@
   "run_id": "p7_check_docs",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T01:28:06+02:00",
-  "git_hash": "a46277d",
-  "git_dirty": false,
+  "timestamp": "2026-12-01T01:36:48+02:00",
+  "git_hash": "134274f",
+  "git_dirty": true,
   "config": {
     "seed": 42,
     "dataset": {
@@ -228,7 +228,7 @@
   "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
   "split": null,
   "metrics": {
-    "strict": false,
+    "strict": true,
     "checked": {
       "paths": 147,
       "rubric_rows": 46,
@@ -243,7 +243,7 @@
         "P6",
         "P7"
       ],
-      "glossary_entries": 156
+      "glossary_entries": 170
     },
     "missing": {
       "paths": [],
@@ -260,11 +260,8 @@
       "glossary": 0
     },
     "n_missing": 0,
-    "pending": [
-      "docs/DEFENSE.md: P0 pending P7.8",
-      "docs/DEFENSE.md: P7 pending P7.8"
-    ],
-    "n_pending": 2,
+    "pending": [],
+    "n_pending": 0,
     "pass": true
   },
   "artifacts": [
@@ -276,5 +273,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "e1a19ae17dbec65bc13570a0a7821ea751da28f878a452371f8a256a9a57660c"
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
 }

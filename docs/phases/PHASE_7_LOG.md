@@ -382,3 +382,29 @@ mirror).
 tumor / no-tumor, plane; PHASE_3 and PHASE_4 reports) and carry the D-015 A20 wording.
 **Test sets.** None read for scoring; no test-log row. **Tests.** `pytest -q`: 793 passed (`logs/p7_pytest_p77.log`).
 **Rubric map.** No row needs the README; unchanged. **Decisions used.** D-015 (+A18–A20), D-017, D-018, D-019, D-020, D-021.
+
+## 2026-12-01 01:41 — P7.8: cue wording, HF card refresh, APP.md, DEFENSE (P0, P7), GLOSSARY; end-to-end run to be launched
+
+**Wording (step 1).** The A20 sentence now names the cue inside it: "Orientation cue: tumor-only measures … are not expected to
+depend on it; …"; the other words are as approved. `consolidate.name_cue` derives it from the decision record, so nothing is
+retyped. Changed: README, model card (the "On tumor/no-tumor values:" lead-in was dropped), RESULTS.md and
+`p7_final_results.json` (note and run metadata only). The release notes never contained that sentence. The app text and the P5/P6
+reports and DEFENSE P5 were not changed.
+**HF mirror.** Only `README.md` (model card) uploaded; revision `14ba37fa390eba72133a891f85770eb8a0fb296c`, pinned in
+`configs/models_hf.yaml`. The only file that differs from the previous revision is `README.md` (Hub tree listing). New
+`scripts/check_hf_mirror.py`: download into an empty folder, sha256 10/10, card equal to the committed one
+(`reports/metrics/p7_readme_check.json` → metrics.hf_recheck; `git_dirty` true, it ran before this commit).
+**APP.md.** Public route `make models MODELS_SOURCE=hf` added beside the `gh` route (template and page); the limitation line about
+`gh auth login` updated. P6 report unchanged.
+**No-tumor caption (step 3).** Already complete in the P6 report, its template and the README; nothing added.
+**DEFENSE / GLOSSARY.** P0 and P7 sections written; new P7 glossary terms. `make check-docs STRICT=1`: 0 missing, 0 pending
+(`reports/metrics/p7_check_docs.json`).
+**Problem found and fixed (re-run of R3).** A second `make repro-retrain` would have found the `postprocess.json` the first run left
+in `models/P7-SEG-001`; the segmenter's training-time val evaluation would then have applied min_area, and its saved table would
+have differed from P4-SEG-005's. `repro_retrain.forget_postprocess` removes that one file (P7 folders only) before training; unit
+test added. Found by reading the code (P7.6 had listed this re-run as not verified); no training behaviour changed.
+**End-to-end run (R8).** Launched after this commit with `make reproduce FORCE=1`, log `logs/p7_reproduce_final.log`. It re-runs
+R4 on the test sets under E-P7 (13 more `reproduction` rows). Its outputs are not committed here (P7.9).
+**LEAKAGE CHECK (L8).** No new metric. **Test sets.** None read before the launch.
+**Tests.** `pytest -q`: 794 passed (`logs/p7_pytest_p78.log`).
+**Decisions used.** D-015 (+A20), D-017, D-019, D-021; L1, L5, L9, E-P7.

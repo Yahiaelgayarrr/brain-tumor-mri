@@ -2,9 +2,9 @@
   "run_id": "p7_final_results",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T01:02:22+02:00",
-  "git_hash": "1e30541",
-  "git_dirty": false,
+  "timestamp": "2026-12-01T01:34:56+02:00",
+  "git_hash": "134274f",
+  "git_dirty": true,
   "config": {
     "seed": 42,
     "dataset": {
@@ -5067,7 +5067,7 @@
           {
             "title": "Orientation of dev images: rotated or inverted (visual review, image-level sample)",
             "kind": "other",
-            "note": "Approved wording (D-015 A20): \"Tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be helped by it\"",
+            "note": "Approved wording (D-015 A20), cue named: \"Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on it; no-tumor specificity and overall accuracy may be helped by it\"",
             "rows": [
               {
                 "label": "axial, tumor",
@@ -5684,5 +5684,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "0411498797ab07d748668721d526968fe9aab773b3fdd427641ea098cdd52665"
+  "code_hash": "5d988f02a5cbce050c7d01c8c9b15d3d8e500066229e3284776b7f5a070bd599"
 }

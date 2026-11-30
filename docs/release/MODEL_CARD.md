@@ -56,7 +56,7 @@ Segmentation (per image, foreground only, tumor images):
 
 Plane classifier accuracy on the internal test: 0.9990 [0.9967, 1.0000].
 
-On tumor/no-tumor values: Tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be helped by it.
+Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on it; no-tumor specificity and overall accuracy may be helped by it.
 
 ## Training data
 

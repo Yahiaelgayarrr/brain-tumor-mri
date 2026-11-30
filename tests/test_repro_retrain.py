@@ -69,3 +69,19 @@ def test_history_comparison_ignores_only_timing_and_memory():
 
 def test_binary_accuracy_by_hand():
     assert binary_accuracy(tp=3, tn=1, n=5) == 0.8
+
+
+def test_a_rerun_starts_without_the_old_min_area_file(tmp_path):
+    from btmri.eval.seg_runner import POSTPROCESS, configured_min_area
+    from btmri.report.repro_retrain import forget_postprocess
+
+    own, released = tmp_path / "P7-SEG-001", tmp_path / "P4-SEG-005"
+    for folder in (own, released):
+        folder.mkdir()
+        (folder / POSTPROCESS).write_text('{"min_area": 42}')
+    forget_postprocess(own)
+    forget_postprocess(own)                                              # nothing to remove is fine
+    assert configured_min_area(own, {"eval": {"min_area": 0}}) == (0, "config eval.min_area")
+    with pytest.raises(ValueError):
+        forget_postprocess(released)
+    assert (released / POSTPROCESS).is_file()

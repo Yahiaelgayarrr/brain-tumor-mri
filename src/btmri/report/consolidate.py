@@ -166,6 +166,17 @@ def quote_a20(decisions: str) -> str:
     return " ".join(match.group(1).split())
 
 
+def name_cue(sentence: str) -> str:
+    """The A20 sentence with the cue named inside it; every other word stays as approved.
+
+    Why: quoted on its own, "this cue" does not say which cue is meant.
+    """
+    start, vague = "Tumor-only measures", "depend on this cue;"
+    if not sentence.startswith(start) or sentence.count(vague) != 1:
+        raise ValueError("the A20 wording changed: the cue-naming rule no longer applies")
+    return "Orientation cue: t" + sentence[1:].replace(vague, "depend on it;")
+
+
 def quoted_phrase(decisions: str, phrase: str) -> str:
     """Return ``phrase`` only if the decision records contain it (approved wording stays traceable)."""
     if phrase not in " ".join(decisions.split()):
@@ -393,7 +404,7 @@ def _data_quality(b: Builder, decisions: str) -> None:
     b.row("rubric limit for retained outliers (%)", f, f"{M}/verdict/threshold_pct")
     f = "p5_orientation_review.json"
     b.block("Orientation of dev images: rotated or inverted (visual review, image-level sample)", "other",
-            f"Approved wording (D-015 A20): \"{quote_a20(decisions)}\"")
+            f"Approved wording (D-015 A20), cue named: \"{name_cue(quote_a20(decisions))}\"")
     for plane in ("axial", "coronal", "sagittal"):
         for group in ("tumor", "notumor"):
             base = f"{M}/summary/planes/{plane}/{group}"

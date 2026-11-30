@@ -63,7 +63,7 @@ Same machine, environment and seed. Other GPUs may differ in the last bits.
 
 ## Download
 
-- **Public:** https://huggingface.co/yahiaelgayarrr/brain-tumor-mri (revision `1e6f51e8c32866130cafa03e7a5473c1258c23d9`), or `make models MODELS_SOURCE=hf`.
+- **Public:** https://huggingface.co/yahiaelgayarrr/brain-tumor-mri (revision `14ba37fa390eba72133a891f85770eb8a0fb296c`), or `make models MODELS_SOURCE=hf`.
 - **Collaborators:** GitHub release `models-v1` of this repository: `gh auth login`, then `make models`.
 
 ## Known limitations

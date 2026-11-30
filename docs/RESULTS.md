@@ -510,7 +510,7 @@ official — paper-comparable, leakage-affected. Exploratory, not a pre-register
 
 ### Orientation of dev images: rotated or inverted (visual review, image-level sample)
 
-Approved wording (D-015 A20): "Tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be helped by it"
+Approved wording (D-015 A20), cue named: "Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on it; no-tumor specificity and overall accuracy may be helped by it"
 
 | quantity | value | file | key |
 |---|---|---|---|

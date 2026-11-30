@@ -42,7 +42,19 @@ Headline numbers: _TBD (P7)_.
 
 ## Part C — Phase entries
 ### P0 — Scaffolding
-_Concepts:_ _TBD_ · _Q&A:_ _TBD_
+**Key concepts (one sentence each)**
+1. **Project environment:** a Python environment that belongs only to this project, so that another project cannot change what my code runs on.
+2. **Pinned versions (A7):** torch and torchvision are fixed to the exact builds verified on this GPU and are never upgraded afterwards.
+3. **Compute capability:** the GPU generation number; a PyTorch build must ship kernels for it or the GPU cannot be used.
+4. **bf16:** a 16-bit number format that saves memory and keeps the range of 32-bit numbers, with fewer digits.
+5. **Git-ignored:** files git is told not to record, here the data, the weights, the logs and any secret.
+
+**Examiner Q&A (rehearse under 45 seconds each)**
+1. **What did you set up and how did you check it?** Python 3.11.18, torch 2.15.0+cu132, CUDA 13.2 on an NVIDIA GeForce RTX 5070 Laptop GPU with 7.93 GiB, compute capability 12.0, bf16 supported (`reports/metrics/env_check.json`). `make env-check` runs real forward and backward passes of the three model families, an image-and-mask augmentation and Grad-CAM, so a broken installation fails before any experiment.
+2. **Why are torch and torchvision pinned separately (A7)?** The GPU is recent and not every build supports it. torch 2.15.0 and torchvision 0.29.2 are pinned in `requirements-torch.txt` and installed from the PyTorch cu132 index; other packages are installed only after a dry run shows they would not change them. A fresh clone matched both pins (`reports/metrics/p7_repro_env.json` → torch_pins).
+3. **Why a dedicated environment?** The only CUDA torch on the machine at the start belonged to another project. Sharing it would let that project change my results, so I stopped and created `.venv` for this one (`docs/phases/PHASE_0_LOG.md`).
+4. **Why is the data not in the repository?** It is large and it is not my data: BRISC is downloaded from its source, kept read-only in `data/raw`, and checked file by file against a sha256 manifest. A fresh download matched 15591 of 15591 files (`reports/metrics/p7_repro_data.json` → raw).
+5. **How do you protect the Kaggle token?** It stays in `~/.kaggle/kaggle.json`, outside the repository, with owner-only permissions (mode 0o600, checked by `reports/metrics/env_check.json`). The code never prints or copies it, and `.gitignore` also lists `kaggle.json`. The GitHub repository was private from the first push (D-017).
 ### P1 — Data audit
 _Numbers come from `reports/metrics/*.json`; paths are in `docs/04_DATA_AUDIT.md` and `docs/phases/PHASE_1_REPORT.md`._
 
@@ -208,6 +220,27 @@ _Numbers come from `reports/metrics/*.json`; paths are in `docs/04_DATA_AUDIT.md
 10. **What can the app not do?** It does not diagnose and is not a medical device. It reads one 2D T1 contrast-enhanced slice, names no lobes, cannot tell patient left from right, and was not tested on tilted slices, other sequences or other hospitals. A result without a warning is not thereby correct.
 <!-- p6-defense:end -->
 ### P7 — Reproduction
-_TBD_
+**Key concepts (one sentence each)**
+1. **Reproducibility vs replication:** reproducibility is getting the same numbers from the same code and data; replication is finding the same conclusion with new data or an independent implementation, which I have **not** done.
+2. **sha256 fingerprint:** a short code computed from a file's bytes, so two files with the same code are the same file for all practical purposes.
+3. **Bit-exact vs tolerance band:** bit-exact means no difference at all; a tolerance band is a largest allowed difference written down before the comparison.
+4. **Determinism flags:** settings that ask PyTorch to use algorithms that give the same result on every run, sometimes at a cost in speed.
+5. **Exception E-P7:** a written permission to run already-evaluated models on the test sets again, only to compare outputs with the saved ones.
+6. **Release and mirror:** the same weight files are attached to a GitHub pre-release (private) and copied to a public Hugging Face repository.
+7. **Constraints file:** a list of the exact versions of the other packages, used while installing so a later install does not silently pick newer ones.
+
+**Examiner Q&A (rehearse under 45 seconds each)**
+1. **Can someone else get your numbers?** The saved numbers, yes with the released weights: in a fresh clone all 18 of 18 comparisons of recomputed predictions were exact (`reports/metrics/p7_final_results.json`; detail in `reports/metrics/p7_repro_weights.json`). The processed data rebuilt from raw had 0 differences among 16801 files that had to be identical (`reports/metrics/p7_repro_data.json`). That was my machine and my environment; I have not tested another machine.
+2. **What does `make reproduce` do, and what is NOT reproduced?** It checks the raw data, verifies the released weights, rebuilds `data/processed`, retrains the three final models and compares them on validation, recomputes the saved predictions with the released weights, regenerates `docs/RESULTS.md` and checks the docs; it stops at the first failure. **Not** re-run: the ablations, the sweeps (including cross-validation and baselines), the seed runs, the official-test probe audits and the interactive CT review rounds. Their JSON files stay as the evidence (Phase 7 brief).
+3. **How close were the retrained models?** 8 checks within tolerance and 0 outside; and not just close: 0 of 320, 0 of 360 and 0 of 278 weight tensors differ for classifier, plane model and segmenter (`reports/metrics/p7_repro_retrain.json` → exact_match). It shows the recipe repeats, not that the result is insensitive to the seed.
+4. **Why did you touch the test sets again?** To prove that the reported test numbers come from the released weights. The models were already evaluated and frozen; the run only compares outputs with the saved per-image files, computes no new metric to report and chooses nothing (`reports/metrics/p7_repro_weights.json` → purpose, label_metrics_computed). It is allowed by exception E-P7, and each pass adds 13 rows labelled "reproduction" to the test-set log in `docs/03_EXPERIMENTS.md`.
+5. **The U-Net ran with deterministic off. Why is the retrain bit-identical, and would it be on another GPU?** It was observed, not guaranteed. I turned the setting off because it cost 27.6% per training step against a limit of 20% (`reports/metrics/p4_seg_step_timing.json`), with the seed still fixed and cuDNN benchmarking off. The timing check listed no operation without a deterministic implementation, and an earlier same-seed repeat already differed by 0.0 per image (`reports/metrics/p4_seg_replicate.json`); my reading is that the same kernels were chosen on the same hardware, which I did not prove. On another GPU or torch build I would **not** expect bit-identical weights, and I have not tested it.
+6. **Would another seed give the same Dice?** No. For the segmenter recipe the three seeds give mean 0.8465 with standard deviation 0.0162, from 0.8279 to 0.8571 (`reports/metrics/p4_seed_variance.json`). That is wider than the ±0.010 retrain band, and the released model is the pre-registered seed 42, which happens to be the highest of the three.
+7. **What did rebuilding the data find?** Two real defects. First, the column order of `metadata.parquet` depended on run history: every value matched, but the original had been re-run on an existing table, so one pass from raw gave different bytes; the order is now fixed in code. Second, two tests wrote into `data/processed`, which silently rewrote real files; they now write to a temporary folder (`docs/phases/PHASE_7_LOG.md`, P7.2-fix1). After the fix the rebuild passed (`reports/metrics/p7_repro_data.json`).
+8. **Why were the CT review rounds not replayed?** They were visual decisions: each round's candidate list depended on the verdicts of the round before, so they are a dated record, not a computation. The scores are recomputed from raw and match, and the recorded verdicts are applied again from `configs/ct_review.yaml`, giving the same 67 confirmed CT images and the same closure table (45, 18, 0 new per round) (`reports/metrics/p7_repro_data.json` → ct_screen). So the verdicts are reproduced as data, not re-judged.
+9. **Why is the code private but the weights public?** Repository visibility was left to me at release (Phase 7 brief, R9), and it is private now; examiners get a collaborator invite or a source archive. The weights are mirrored publicly so that anyone can download exactly the evaluated files without an account; this is the case D-021 named for a mirror. The public download of 10 of 10 files matched the sha256 list (`reports/metrics/p7_readme_check.json` → hf_recheck). The data is not in either place.
+10. **Why check sha256 and not file names or sizes?** A file can be changed without changing its name or size. The sha256 list is committed in `configs/models.yaml`, so a wrong or damaged weight file stops the run instead of producing slightly different numbers.
+11. **Why does the no-tumor demo slice look FLAIR-like?** `brisc2025_train_02631_no_ax_t1.jpg` has a FLAIR-like appearance by my visual impression, although the data is described as contrast-enhanced T1. That is a known limitation of the dataset (D-019: suspected non-T1-CE no-tumor images); I excluded confirmed CT but had no objective signal for MRI sequence, so these stay in. It means "no tumor" may partly be learned from sequence appearance; I have not measured that.
+12. **Why a constraints file?** `requirements.txt` names packages without versions, and a later dry run already picked newer ones. `constraints.txt` holds the versions the project ran with; the fresh environment differed from the original in 0 packages (`reports/metrics/p7_repro_env.json` → freeze_diff).
 ### P8 — Extras
 _TBD_

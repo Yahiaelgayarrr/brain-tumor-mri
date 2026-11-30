@@ -8,7 +8,7 @@ Placeholders (``{{kind::arg::...}}``):
   ``j::file::a/b/c[::fmt]``             a value under ``metrics`` of reports/metrics/<file> (``env/...`` = the record's env)
   ``c::key``                            configs/models_hf.yaml
   ``table::name``                       headline | segmentation | checksums
-  ``a20`` / ``disclaimer``              the approved D-015 A20 sentence / the app's disclaimer
+  ``a20`` / ``disclaimer``              the approved D-015 A20 sentence, cue named / the app's disclaimer
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from btmri.report.consolidate import DECISIONS, RESULTS_JSON, TEST_SETS, quote_a20
+from btmri.report.consolidate import DECISIONS, RESULTS_JSON, TEST_SETS, name_cue, quote_a20
 from btmri.utils.paths import CONFIGS, DOCS, METRICS, REPO_ROOT
 
 TEMPLATES = DOCS / "templates"
@@ -99,7 +99,7 @@ def resolve(token: str, res: dict) -> str:
     if kind == "table":
         return table(res, args[0])
     if kind == "a20":
-        return quote_a20(DECISIONS.read_text(encoding="utf-8"))
+        return name_cue(quote_a20(DECISIONS.read_text(encoding="utf-8")))
     if kind == "disclaimer":
         from btmri.inference import DISCLAIMER
         return DISCLAIMER

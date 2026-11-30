@@ -53,7 +53,7 @@ with its source file and key, is in [docs/RESULTS.md](docs/RESULTS.md).
   0.5292 [0.4798, 0.5795] on the internal test.
 - **Orientation is a source cue the classifier uses.** Rotated or inverted dev images in the visual review: no-tumor coronal
   37 / 45 and sagittal 41 / 45, tumor coronal
-  0 / 63 and sagittal 0 / 63. Tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be helped by it.
+  0 / 63 and sagittal 0 / 63. Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on it; no-tumor specificity and overall accuracy may be helped by it.
 
 ### What the model does and does not rely on
 
@@ -104,7 +104,7 @@ Without a CUDA GPU the app runs on the CPU (slower; borderline answers can diffe
 been built (full reproduction).
 
 `make models MODELS_SOURCE=hf` is the public path: it downloads from
-[huggingface.co/yahiaelgayarrr/brain-tumor-mri](https://huggingface.co/yahiaelgayarrr/brain-tumor-mri) at revision `1e6f51e8c32866130cafa03e7a5473c1258c23d9`, with no login, and
+[huggingface.co/yahiaelgayarrr/brain-tumor-mri](https://huggingface.co/yahiaelgayarrr/brain-tumor-mri) at revision `14ba37fa390eba72133a891f85770eb8a0fb296c`, with no login, and
 checks every file against the sha256 list in `configs/models.yaml`. Collaborators can use the GitHub release `models-v1`
 instead: `gh auth login`, then `make models`.
 
