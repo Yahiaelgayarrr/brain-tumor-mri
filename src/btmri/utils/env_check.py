@@ -1,6 +1,7 @@
-"""Environment check: ``python -m btmri.utils.env_check`` -> reports/metrics/env_check.json (run P0-ENV-001)."""
+"""Environment check: ``python -m btmri.utils.env_check`` -> reports/metrics/env_check.json (run P0-ENV-001; other runs: --run-id/--out)."""
 from __future__ import annotations
 
+import argparse
 import os
 import platform
 import shutil
@@ -161,7 +162,12 @@ def _has(dist: str) -> bool:
         return False
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--run-id", default="P0-ENV-001")
+    ap.add_argument("--out", type=Path, default=METRICS / "env_check.json",
+                    help="record path; a later re-check (P7) writes elsewhere so the P0 evidence is not overwritten")
+    args = ap.parse_args(argv)
     set_seed(42)
     checks = {
         "a_cuda_matmul_4096": _run("a", check_matmul),
@@ -175,8 +181,8 @@ def main() -> None:
     }
     metrics = {"system": system_info(), "checks": checks,
                "all_passed": all(c["pass"] for c in checks.values())}
-    out = METRICS / "env_check.json"
-    rec = build_run_record("P0-ENV-001", 0, "ENV", {"amp_dtype": str(_amp_dtype())}, 42, metrics,
+    out = args.out.resolve()
+    rec = build_run_record(args.run_id, int(args.run_id[1]), "ENV", {"amp_dtype": str(_amp_dtype())}, 42, metrics,
                            [str(out.relative_to(REPO_ROOT))])
     save_run_record(rec, out)
     for k, c in checks.items():

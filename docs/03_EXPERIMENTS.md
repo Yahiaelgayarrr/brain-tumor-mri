@@ -286,7 +286,8 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 ## P7 — Reproduction run
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
 |---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+| P7-ENV-001 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (download only) | fresh clone: new .venv, `make env-check`, freeze diff, `make models` | — | — | — | `reports/metrics/p7_repro_env.json` | checks all pass; 0 package differences from the P1 freeze; 10/10 released files verified |
+| P7-REP-001 | 2026-11-30 | — | fresh clone: Kaggle download, per-file sha256 against the P1 manifest (no model, no scoring) | — | — | — | `reports/metrics/p7_repro_data.json` | raw_source = kaggle; 15591/15591 match, 0 missing, 0 extra |
 
 ## P8 — Extras (external test, ablations)
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

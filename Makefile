@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: repro-data repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -19,7 +19,7 @@ ct-candidates: groups  # P2.3b only; superseded by ct-screen (refuses to overwri
 	$(PY) -m btmri.preprocessing.ct_candidates --config configs/splits.yaml
 
 env-check:
-	$(PY) -m btmri.utils.env_check
+	$(PY) -m btmri.utils.env_check $(ENV_CHECK_ARGS)
 
 test:
 	$(PY) -m pytest -q
@@ -125,8 +125,29 @@ MODELS_DIR ?= models
 models:
 	$(PY) scripts/download_models.py --dest $(MODELS_DIR)
 
+# P7 (R8): fresh-clone reproduction. Stages run in this order, one at a time (.NOTPARALLEL: never two GPU stages at once), stop at
+# the first failure and are logged to logs/reproduce_<timestamp>.log. A stage that is not written yet EXITS NON-ZERO, so a
+# half-built chain can never look like a pass. Nothing here may point at another clone.
+.NOTPARALLEL:
+REPRO_STAGES := repro-data repro-retrain repro-weights results check-docs
+
 reproduce:
-	@echo "not yet implemented — phase N ($@)"
+	@$(PY) -m btmri.report.reproduce $(REPRO_STAGES)
+
+repro-data:  # R2
+	@echo "NOT IMPLEMENTED (P7.2): $@"; exit 1
+
+repro-retrain:  # R3
+	@echo "NOT IMPLEMENTED (P7.3): $@"; exit 1
+
+repro-weights:  # R4
+	@echo "NOT IMPLEMENTED (P7.4): $@"; exit 1
+
+results:  # R5
+	@echo "NOT IMPLEMENTED (P7.5): $@"; exit 1
+
+check-docs:  # R6
+	@echo "NOT IMPLEMENTED (P7.5): $@"; exit 1
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)
 probes-docs:
