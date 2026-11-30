@@ -149,8 +149,11 @@ repro-retrain:
 	$(PY) -m btmri.report.repro_retrain run $(if $(filter 1,$(SMOKE)),--smoke)
 	$(if $(filter 1,$(SMOKE)),,$(PY) -m btmri.report.repro_retrain review)
 
-repro-weights:  # R4
-	@echo "NOT IMPLEMENTED (P7.4): $@"; exit 1
+# R4 (Brief exception E-P7): sha256 check of models/ (fails if missing or different), then the released checkpoints recompute the
+# saved predictions: fold-0 val first (gate), then the test sets. Equality only; each run appends 13 rows to the test-set log.
+repro-weights:
+	$(PY) scripts/download_models.py --dest models --verify-only
+	$(PY) -m btmri.report.repro_weights
 
 results:  # R5
 	@echo "NOT IMPLEMENTED (P7.5): $@"; exit 1
