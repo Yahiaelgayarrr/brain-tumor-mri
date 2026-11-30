@@ -336,3 +336,49 @@ splitting the stage string (`"check-docs STRICT=1"`). The full `make reproduce` 
 **LEAKAGE CHECK (L8).** No new metric. **Tests.** `pytest -q`: 777 passed (`logs/p7_pytest_p76fix1.log`).
 **Files.** `scripts/backfill_experiments.py`, `src/btmri/report/{check_docs,consolidate,reproduce}.py`, three test files, `Makefile`,
 `docs/{03_EXPERIMENTS,06_RUBRIC_MAP,RESULTS}.md`, `p7_final_results.json`, `p7_check_docs.json`. **Decisions used.** D-017, D-018.
+
+## 2026-12-01 01:27 — P7.7: README, constraints, HF mirror, release-notes draft, source archive, no-tumor screenshot (R7, R9 prep)
+
+**Step 0 (quoted from the P7.6-fix1 entry above).** "**Test-set check of the 40 (no STOP).** None ran a model on a test set or a
+`--final` evaluation." So no backfilled run evaluated a test set without a test-log row.
+
+**Constraints.** `constraints.txt` = `reports/env/p7_repro_freeze.txt` without the editable line, torch and torchvision (torchaudio
+is not in it). `uv pip install --dry-run -r requirements.txt -c constraints.txt --python .venv/bin/python` → "Would make no
+changes". This answers the unpinned-requirements problem of P7.1.
+
+**Hugging Face mirror (public, approved by Yahia).** https://huggingface.co/yahiaelgayarrr/brain-tumor-mri, revision
+`1e6f51e8c32866130cafa03e7a5473c1258c23d9`: the 10 `models-v1` files under their release asset names, `SHA256SUMS.txt` and the
+model card (`docs/release/MODEL_CARD.md`, licence CC BY 4.0). `hf` 2.4.0, already in the environment; nothing installed. Before
+upload the 10 files matched `configs/models.yaml`, and a text search of them for home paths, the user name, tokens and e-mail
+addresses found nothing.
+
+**Download.** `scripts/download_models.py --source {github,hf}` (default github), `make models MODELS_SOURCE=hf`. hf = standard
+library, pinned revision, same sha256 checks. `configs/models.yaml` is unchanged.
+
+**Generated pages.** `btmri.report.public_docs` (`make public-docs`) renders `README.md`, the model card and
+`docs/release/RELEASE_NOTES_v1.0.md` (draft) from `docs/templates/` and the committed JSONs. `LICENSE` = MIT. `make archive
+REF=<ref>` writes `dist/brain-tumor-mri-<ref>.zip` (git-ignored); the v1.0 zip is made only after the tag.
+
+**Screenshot (A23 Q3 swap to `brisc2025_train_02631_no_ax_t1.jpg`).** `reports/figures/p6_app_notumor.png` rebuilt from
+`logs/screens/notumor_raw_{1,2,3}.png`: crop x = 985–1957; y = 395–1340, 317–1110, 395–1336; stacked in that order. Browser,
+taskbar and sidebar are cut (`p6_app_tumor.png` has no sidebar). As in the P6 figures, a header row naming the sidebar settings and
+grey separators were added; each stacked block was checked byte-identical to its crop. The caption in the P6 report and its
+template was replaced (it also adds the D-019 FLAIR-like visual impression). This closes the "Pending" screenshot note of P6.
+
+**Examiner path** (`reports/metrics/p7_readme_check.json`; clone of commit `a46277d` in `/tmp/btmri-readme-check`): README quick
+start commands read from the file and run in order → all exit 0; `make models MODELS_SOURCE=hf` with no token; sha256 10/10;
+`tests/test_app_smoke.py` 2 passed, 8 skipped (no `data/raw` in a fresh clone); `make app` headless, `/_stcore/health` → ok.
+`git clone` used this machine's GitHub credentials (private repo). The health check shows the server starts; no image was
+uploaded there, so model loading in that clone was not exercised.
+**Cleanup NOT done:** deleting `/tmp/btmri-readme-check` was denied by the permission check; the folder is still there.
+
+**Local choices.** Mirror location in a separate `configs/models_hf.yaml` (so `models.yaml` and `make_release.py` stay untouched).
+Third screenshot crop ends after the Grad-CAM explanation line, before the expanders. README wall times come from JSONs of
+separate P7 runs; `models`, `results` and `check-docs` have no recorded time and say so (refresh in P7.8). The README was checked
+by an extra test that reads the headline cells back from `p7_final_results.json`.
+**Not changed, now partly outdated.** `docs/APP.md` and the P6 report still say the weights need `gh auth login` (no mention of the
+mirror).
+**LEAKAGE CHECK (L8).** No new metric. The README, model card and release notes repeat values ≥ 0.99 already discussed (derived
+tumor / no-tumor, plane; PHASE_3 and PHASE_4 reports) and carry the D-015 A20 wording.
+**Test sets.** None read for scoring; no test-log row. **Tests.** `pytest -q`: 793 passed (`logs/p7_pytest_p77.log`).
+**Rubric map.** No row needs the README; unchanged. **Decisions used.** D-015 (+A18–A20), D-017, D-018, D-019, D-020, D-021.
