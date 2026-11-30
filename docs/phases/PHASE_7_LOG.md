@@ -217,3 +217,51 @@ but denied again by the permission check; both folders are still there (git-igno
 **Local choices.** FAR OUTSIDE for an "equal" row (band 0) = any difference. The review record notes `git_dirty` = True: it ran before
 this commit.
 **Decisions used.** D-011 (+A15), D-013 (+A17), D-017, D-020 (+A21/A23); L1, L8.
+
+## 2026-12-01 00:35 — P7.5: released-weights verification (R4) — STATUS: DONE (18/18 EXACT)
+
+**What was done.** `make repro-weights` (new: `btmri.report.repro_weights`): sha256 check of `models/` (10 files verified, 0 downloaded),
+then the released checkpoints recomputed the committed files of P3-CLS-006, P3-PLN-002, P4-SEG-005 and P5-XAI-002/003 with the
+evaluation's own loaders, bf16 autocast, batch sizes (cls 32, plane 32, seg 16, Grad-CAM 16) and image order. All five val comparisons ran
+before any test set. New predictions only under `logs/p7_r4_preds/`. Intuition: equal outputs show the saved per-image results came from
+these weights.
+
+**Result** (generated from `reports/metrics/p7_repro_weights.json`; run code `cbcbfdb`, clean at start).
+
+| model | set | n | equality | verdict | wall (s) |
+|---|---|---|---|---|---|
+| classifier | val | 784 | max abs Δp 0; max abs Δlogit 0; argmax equal 784/784; other columns differing 0 | EXACT | 6.9 |
+| classifier | val_a15 | 784 | max abs Δp 0; max abs Δlogit 0; argmax equal 784/784; A15 equal 784/784; other columns differing 0 | EXACT | 4.8 |
+| classifier | internal_test | 979 | max abs Δp 0; max abs Δlogit 0; argmax equal 979/979; A15 equal 979/979; other columns differing 0 | EXACT | 5.6 |
+| classifier | official | 1000 | max abs Δp 0; max abs Δlogit 0; argmax equal 1000/1000; A15 equal 1000/1000; other columns differing 0 | EXACT | 2.4 |
+| classifier | clean_t1 | 424 | max abs Δp 0; max abs Δlogit 0; argmax equal 424/424; A15 equal 424/424; other columns differing 0 | EXACT | 1.5 |
+| classifier | clean_t2 | 294 | max abs Δp 0; max abs Δlogit 0; argmax equal 294/294; A15 equal 294/294; other columns differing 0 | EXACT | 1.5 |
+| plane | val | 783 | max abs Δp 0; max abs Δlogit 0; argmax equal 783/783; other columns differing 0 | EXACT | 1.6 |
+| plane | internal_test | 973 | max abs Δp 0; max abs Δlogit 0; argmax equal 973/973; other columns differing 0 | EXACT | 1.6 |
+| plane | official | 991 | max abs Δp 0; max abs Δlogit 0; argmax equal 991/991; other columns differing 0 | EXACT | 1.7 |
+| plane | clean_t1 | 424 | max abs Δp 0; max abs Δlogit 0; argmax equal 424/424; other columns differing 0 | EXACT | 1.2 |
+| plane | clean_t2 | 294 | max abs Δp 0; max abs Δlogit 0; argmax equal 294/294; other columns differing 0 | EXACT | 1.5 |
+| segmenter | val | 784 | masks identical 784/784, min Dice 1; 28 columns: max abs Δ 0, other differing 0; min_area 0 | EXACT | 4.8 |
+| segmenter | internal_test | 979 | masks identical 979/979, min Dice 1; counterfactual masks 731/731; 37 columns: max abs Δ 0, other differing 0; min_area 42 | EXACT | 10.6 |
+| segmenter | official | 1000 | masks identical 1000/1000, min Dice 1; 29 columns: max abs Δ 0, other differing 0; min_area 42 | EXACT | 7.6 |
+| segmenter | clean_t1 | 424 | masks identical 424/424, min Dice 1; 28 columns: max abs Δ 0, other differing 0; min_area 42 | EXACT | 4.1 |
+| segmenter | clean_t2 | 294 | masks identical 294/294, min Dice 1; 28 columns: max abs Δ 0, other differing 0; min_area 42 | EXACT | 3.0 |
+| gradcam | val | 784 | max abs Δ 0; layer4_low 784/784, layer3_low 784/784, layer4_low_bf16 784/784, layer3_low_bf16 784/784; max abs Δp_tumor 0 | EXACT | 21.1 |
+| gradcam | internal_test | 979 | max abs Δ 0; layer4_low 979/979, layer3_low 979/979, layer4_low_bf16 979/979, layer3_low_bf16 979/979; max abs Δp_tumor 0 | EXACT | 25.5 |
+
+No row needed the bf16 tolerance. The JSON holds equality statistics only; **L8 red-flag check not applicable (no metric against labels
+computed)**. The evaluation's counterfactual and prediction-table helpers compute label-based values internally; only their equality with the
+saved columns is recorded, and the summaries are discarded.
+
+**Run ID.** The task text said P7-REP-003, which already belongs to the R3 retrain; the user chose **P7-REP-004** (2026-12-01).
+**Settings per file** come from each committed run JSON: `P3-CLS-006_val` has no temperature or threshold; `P4-SEG-005_val_seg` has
+min_area 0 (written before the min-area choice). Counterfactual columns and masks are recomputed where the saved file has them.
+**Local choices.** CAM maps have no documented bf16 band, so anything above 1e-6 would FAIL. A changed label or decision is a FAIL even if
+Δp is within tolerance. Each later `make repro-weights` / `make reproduce` run appends 13 new rows to the test-set log and overwrites
+`p7_repro_weights.json`. `--val-only` writes its JSON to the scratch folder.
+**Not covered.** The `plane_label_noisy` predictions stored inside the P3-PLN-002 metrics JSONs (not in the listed prediction files) were not
+compared. Same machine and environment only.
+**Unchanged.** `reports/predictions/` and every P0–P6 metrics file (`git diff --stat`); test-set log: 13 new rows, all `reproduction`.
+`06_RUBRIC_MAP.md` has no R4 row, so it is unchanged.
+**Files.** `src/btmri/report/repro_weights.py`, `tests/test_repro_weights.py`, `Makefile`, `reports/metrics/p7_repro_weights.json`,
+`docs/03_EXPERIMENTS.md`, this log. **Decisions used.** D-011 (+A15), D-012, D-013 (+A17), D-016 (+A20), D-017, D-021 (+A22); L1, L5, E-P7.

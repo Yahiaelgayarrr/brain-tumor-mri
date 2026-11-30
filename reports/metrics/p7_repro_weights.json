@@ -1,0 +1,565 @@
+{
+  "run_id": "P7-REP-004",
+  "phase": 7,
+  "task": "REP",
+  "timestamp": "2026-12-01T00:32:20+02:00",
+  "git_hash": "cbcbfdb",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv"
+    },
+    "models": [
+      "P3-CLS-006",
+      "P3-PLN-002",
+      "P4-SEG-005"
+    ],
+    "released_weights": "configs/models.yaml"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "fold-0 val + test sets",
+  "metrics": {
+    "purpose": "reproduction (E-P7): saved predictions re-computed and compared; nothing chosen",
+    "exception": "Brief exception E-P7",
+    "label_metrics_computed": false,
+    "red_flag_check": "not applicable: no metric against labels is computed",
+    "tolerances": {
+      "exact_max_abs": 1e-06,
+      "bf16_prob": 0.0001,
+      "bf16_min_dice": 0.999,
+      "gradcam": "max |Δ| <= 1e-6; no bf16 band is documented for CAM maps"
+    },
+    "amp_dtype": "bfloat16",
+    "scratch": "logs/p7_r4_preds (git-ignored)",
+    "git_at_start": {
+      "hash": "cbcbfdb",
+      "dirty": false
+    },
+    "test_sets_read": true,
+    "complete": true,
+    "classifier": {
+      "val": {
+        "saved_file": "reports/predictions/P3-CLS-006_val.parquet",
+        "batch_size": 32,
+        "n": 784,
+        "max_abs_dp_per_column": {
+          "prob_gl": 0.0,
+          "prob_me": 0.0,
+          "prob_pi": 0.0,
+          "prob_no": 0.0,
+          "cf_A1_prob_no": 0.0,
+          "cf_A2_prob_no": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 784,
+        "n_a15_equal": null,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "cf_A1_pred": 0,
+          "cf_A2_pred": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 6.9
+      },
+      "val_a15": {
+        "saved_file": "reports/predictions/P3-CLS-006_val_a15.parquet",
+        "batch_size": 32,
+        "n": 784,
+        "max_abs_dp_per_column": {
+          "prob_gl": 0.0,
+          "prob_me": 0.0,
+          "prob_pi": 0.0,
+          "prob_no": 0.0,
+          "cf_A1_prob_no": 0.0,
+          "cf_A2_prob_no": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 784,
+        "n_a15_equal": 784,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "pred_threshold": 0,
+          "pred_t_rule": 0,
+          "cf_A1_pred_argmax": 0,
+          "cf_A1_pred": 0,
+          "cf_A2_pred_argmax": 0,
+          "cf_A2_pred": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 4.8
+      },
+      "internal_test": {
+        "saved_file": "reports/predictions/P3-CLS-006_internal_test.parquet",
+        "batch_size": 32,
+        "n": 979,
+        "max_abs_dp_per_column": {
+          "prob_gl": 0.0,
+          "prob_me": 0.0,
+          "prob_pi": 0.0,
+          "prob_no": 0.0,
+          "cf_A1_prob_no": 0.0,
+          "cf_A2_prob_no": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 979,
+        "n_a15_equal": 979,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "pred_threshold": 0,
+          "pred_t_rule": 0,
+          "cf_A1_pred_argmax": 0,
+          "cf_A1_pred": 0,
+          "cf_A2_pred_argmax": 0,
+          "cf_A2_pred": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 5.6
+      },
+      "official": {
+        "saved_file": "reports/predictions/P3-CLS-006_official.parquet",
+        "batch_size": 32,
+        "n": 1000,
+        "max_abs_dp_per_column": {
+          "prob_gl": 0.0,
+          "prob_me": 0.0,
+          "prob_pi": 0.0,
+          "prob_no": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 1000,
+        "n_a15_equal": 1000,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group_all": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "is_excluded": 0,
+          "pred_threshold": 0,
+          "pred_t_rule": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 2.4
+      },
+      "clean_t1": {
+        "saved_file": "reports/predictions/P3-CLS-006_clean_t1.parquet",
+        "batch_size": 32,
+        "n": 424,
+        "max_abs_dp_per_column": {
+          "prob_gl": 0.0,
+          "prob_me": 0.0,
+          "prob_pi": 0.0,
+          "prob_no": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 424,
+        "n_a15_equal": 424,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group_all": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "pred_threshold": 0,
+          "pred_t_rule": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.5
+      },
+      "clean_t2": {
+        "saved_file": "reports/predictions/P3-CLS-006_clean_t2.parquet",
+        "batch_size": 32,
+        "n": 294,
+        "max_abs_dp_per_column": {
+          "prob_gl": 0.0,
+          "prob_me": 0.0,
+          "prob_pi": 0.0,
+          "prob_no": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 294,
+        "n_a15_equal": 294,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group_all": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "pred_threshold": 0,
+          "pred_t_rule": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.5
+      }
+    },
+    "plane": {
+      "val": {
+        "saved_file": "reports/predictions/P3-PLN-002_val.parquet",
+        "batch_size": 32,
+        "n": 783,
+        "max_abs_dp_per_column": {
+          "prob_ax": 0.0,
+          "prob_co": 0.0,
+          "prob_sa": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 783,
+        "n_a15_equal": null,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "tumor_class": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.6
+      },
+      "internal_test": {
+        "saved_file": "reports/predictions/P3-PLN-002_internal_test.parquet",
+        "batch_size": 32,
+        "n": 973,
+        "max_abs_dp_per_column": {
+          "prob_ax": 0.0,
+          "prob_co": 0.0,
+          "prob_sa": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 973,
+        "n_a15_equal": null,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "tumor_class": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.6
+      },
+      "official": {
+        "saved_file": "reports/predictions/P3-PLN-002_official.parquet",
+        "batch_size": 32,
+        "n": 991,
+        "max_abs_dp_per_column": {
+          "prob_ax": 0.0,
+          "prob_co": 0.0,
+          "prob_sa": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 991,
+        "n_a15_equal": null,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group_all": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "tumor_class": 0,
+          "is_excluded": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.7
+      },
+      "clean_t1": {
+        "saved_file": "reports/predictions/P3-PLN-002_clean_t1.parquet",
+        "batch_size": 32,
+        "n": 424,
+        "max_abs_dp_per_column": {
+          "prob_ax": 0.0,
+          "prob_co": 0.0,
+          "prob_sa": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 424,
+        "n_a15_equal": null,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group_all": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "tumor_class": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.2
+      },
+      "clean_t2": {
+        "saved_file": "reports/predictions/P3-PLN-002_clean_t2.parquet",
+        "batch_size": 32,
+        "n": 294,
+        "max_abs_dp_per_column": {
+          "prob_ax": 0.0,
+          "prob_co": 0.0,
+          "prob_sa": 0.0
+        },
+        "max_abs_dp": 0.0,
+        "max_abs_dlogit": 0.0,
+        "n_argmax_equal": 294,
+        "n_a15_equal": null,
+        "max_abs_diff_other_numeric": 0.0,
+        "n_differ_per_column": {
+          "image_id": 0,
+          "true_label": 0,
+          "true_idx": 0,
+          "pred_argmax": 0,
+          "split_group_all": 0,
+          "plane": 0,
+          "orig_crop_side_px": 0,
+          "orig_side_bin": 0,
+          "tumor_class": 0
+        },
+        "verdict": "EXACT",
+        "wall_seconds": 1.5
+      }
+    },
+    "segmenter": {
+      "val": {
+        "saved_file": "reports/predictions/P4-SEG-005_val_seg.parquet",
+        "batch_size": 16,
+        "min_area": 0,
+        "n": 784,
+        "masks": {
+          "n": 784,
+          "n_identical": 784,
+          "min_dice_new_vs_saved": 1.0
+        },
+        "n_columns_compared": 28,
+        "max_abs_diff_numeric_columns": 0.0,
+        "n_differ_other_columns": 0,
+        "verdict": "EXACT",
+        "wall_seconds": 4.8
+      },
+      "internal_test": {
+        "saved_file": "reports/predictions/P4-SEG-005_internal_test_seg.parquet",
+        "batch_size": 16,
+        "min_area": 42,
+        "n": 979,
+        "masks": {
+          "n": 979,
+          "n_identical": 979,
+          "min_dice_new_vs_saved": 1.0
+        },
+        "counterfactual_masks": {
+          "n": 731,
+          "n_identical": 731,
+          "min_dice_new_vs_saved": 1.0
+        },
+        "n_columns_compared": 37,
+        "max_abs_diff_numeric_columns": 0.0,
+        "n_differ_other_columns": 0,
+        "verdict": "EXACT",
+        "wall_seconds": 10.6
+      },
+      "official": {
+        "saved_file": "reports/predictions/P4-SEG-005_official_seg.parquet",
+        "batch_size": 16,
+        "min_area": 42,
+        "n": 1000,
+        "masks": {
+          "n": 1000,
+          "n_identical": 1000,
+          "min_dice_new_vs_saved": 1.0
+        },
+        "n_columns_compared": 29,
+        "max_abs_diff_numeric_columns": 0.0,
+        "n_differ_other_columns": 0,
+        "verdict": "EXACT",
+        "wall_seconds": 7.6
+      },
+      "clean_t1": {
+        "saved_file": "reports/predictions/P4-SEG-005_clean_t1_seg.parquet",
+        "batch_size": 16,
+        "min_area": 42,
+        "n": 424,
+        "masks": {
+          "n": 424,
+          "n_identical": 424,
+          "min_dice_new_vs_saved": 1.0
+        },
+        "n_columns_compared": 28,
+        "max_abs_diff_numeric_columns": 0.0,
+        "n_differ_other_columns": 0,
+        "verdict": "EXACT",
+        "wall_seconds": 4.1
+      },
+      "clean_t2": {
+        "saved_file": "reports/predictions/P4-SEG-005_clean_t2_seg.parquet",
+        "batch_size": 16,
+        "min_area": 42,
+        "n": 294,
+        "masks": {
+          "n": 294,
+          "n_identical": 294,
+          "min_dice_new_vs_saved": 1.0
+        },
+        "n_columns_compared": 28,
+        "max_abs_diff_numeric_columns": 0.0,
+        "n_differ_other_columns": 0,
+        "verdict": "EXACT",
+        "wall_seconds": 3.0
+      }
+    },
+    "gradcam": {
+      "val": {
+        "saved_file": "reports/predictions/P5-XAI-002_val_cam.npz",
+        "batch_size": 16,
+        "n": 784,
+        "maps": {
+          "layer4_low": {
+            "n": 784,
+            "n_identical": 784,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          },
+          "layer3_low": {
+            "n": 784,
+            "n_identical": 784,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          },
+          "layer4_low_bf16": {
+            "n": 784,
+            "n_identical": 784,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          },
+          "layer3_low_bf16": {
+            "n": 784,
+            "n_identical": 784,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          }
+        },
+        "max_abs_diff": 0.0,
+        "n_differ_stored_labels": {
+          "class_true": 0,
+          "class_target": 0,
+          "fp32_decision": 0
+        },
+        "max_abs_diff_p_tumor": 0.0,
+        "verdict": "EXACT",
+        "wall_seconds": 21.1
+      },
+      "internal_test": {
+        "saved_file": "reports/predictions/P5-XAI-003_internal_test_cam.npz",
+        "batch_size": 16,
+        "n": 979,
+        "maps": {
+          "layer4_low": {
+            "n": 979,
+            "n_identical": 979,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          },
+          "layer3_low": {
+            "n": 979,
+            "n_identical": 979,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          },
+          "layer4_low_bf16": {
+            "n": 979,
+            "n_identical": 979,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          },
+          "layer3_low_bf16": {
+            "n": 979,
+            "n_identical": 979,
+            "max_abs_diff": 0.0,
+            "n_above_exact_tolerance": 0
+          }
+        },
+        "max_abs_diff": 0.0,
+        "n_differ_stored_labels": {
+          "class_true": 0,
+          "class_target": 0,
+          "fp32_decision": 0
+        },
+        "max_abs_diff_p_tumor": 0.0,
+        "verdict": "EXACT",
+        "wall_seconds": 25.5
+      }
+    },
+    "val_gate_passed": true,
+    "status": "all comparisons within tolerance",
+    "wall_seconds": 109.8
+  },
+  "artifacts": [
+    "reports/metrics/p7_repro_weights.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "73866513dd3afbea70d1fc79a9f82b92f27b3f75ffffcfe633863b1985c95515"
+}
