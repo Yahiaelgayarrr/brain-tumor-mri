@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 from btmri.xai import evaluate as ev
+from btmri.xai import figures
 from btmri.xai import notumor as nt
 
 
@@ -141,7 +142,7 @@ def test_primary_row_is_layer4_bf16():
 
 
 def test_scoring_modules_import_no_model():
-    code = ("import sys, btmri.xai.evaluate, btmri.xai.notumor\n"
+    code = ("import sys, btmri.xai.evaluate, btmri.xai.notumor, btmri.xai.figures\n"
             "bad = ['btmri.models', 'btmri.xai.model_io', 'btmri.xai.run', 'btmri.eval.runner', 'btmri.train.engine', 'timm',"
             " 'segmentation_models_pytorch']\n"
             "found = [m for m in bad if m in sys.modules]\n"
@@ -201,3 +202,10 @@ def test_specificity_by_plane_by_hand():
     assert spec["sagittal"] == {"k": 0, "n": 0}
     assert 0 < spec["axial"]["wilson95_lo"] < 0.5 < spec["axial"]["wilson95_hi"] < 1
     assert out["a15"]["tumor_sensitivity"]["sagittal"]["rate"] == 1.0 and out["argmax"]["tumor_sensitivity"]["overall"]["k"] == 0
+
+
+def test_figure_sampling_is_seeded_and_keeps_all_when_few():
+    names = [f"n{i}" for i in range(10)]
+    assert figures.pick(["b", "a"], 4, np.random.default_rng(42)) == ["a", "b"]
+    first = figures.pick(names, 3, np.random.default_rng(42))
+    assert len(set(first)) == 3 and first == figures.pick(names[::-1], 3, np.random.default_rng(42))
