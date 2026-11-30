@@ -26,8 +26,8 @@ coordinates are (x = column, y = row) from the top-left; bounding boxes `[x0, y0
 | `segmentation` | `ran` (False when no tumor), `mask` (uint8 0/255, original H×W), `mask_processed` (uint8 0/255, 256×256), `bbox` (original, or None), `area_px`, `area_px_processed`, `sigmoid_threshold`, `min_area` (px at 256×256) |
 | `location` | `available`, `sentence`, `plane`, `frame` (`processed_256`), `facts` (the `btmri.location` dictionary, processed coordinates, or None), `centroid_original` [x, y] or None |
 | `gradcam` | `map` (float32 0–1, original H×W, 0 outside the crop), `target_class` (the decision), `target_rule`, `layer`, `map_size`, `precision`, `all_zero` |
-| `warnings` | list of {`code`, `severity`, `message`}; at present only `no_brain_region` (preprocessing fallback) |
-| `notes` | list of {`code`, `severity`, `message`}; at present only `cpu_numerics` (on CPU) |
+| `warnings` | list of {`code`, `severity` = warning, `message`}: `no_brain_region`, `small_input`, `missed_tumor` (see Guards) |
+| `notes` | list of {`code`, `severity` = note or notice, `message`}: `orientation_sensitivity`, `uncertain`, `cpu_numerics` (see Guards) |
 | `models` | `classifier`, `plane`, `segmenter`: {`run_id`, `file`, `sha256`} |
 | `latency_ms` | `decode`, `preprocessing`, `classification`, `plane`, `segmentation`, `location`, `gradcam`, `total`; model loading excluded |
 | `device` | `type` (cuda, cpu), `precision` (bf16, fp16, fp32), `batch` {classifier, plane, segmenter, gradcam}: the forward batch sizes (see Numerics) |
@@ -38,7 +38,8 @@ coordinates are (x = column, y = row) from the top-left; bounding boxes `[x0, y0
 
 **Helpers.** `classify_processed(x)` returns the 4 calibrated probabilities (order gl, me, pi, no) and `segment_processed(x)` the mask
 before and after the minimum-area rule, for a processed uint8 256×256 array. `preprocess_upload(image)` returns the processed array
-and the geometry. `load_models(device)` loads the three models once and verifies their checksums.
+and the geometry. `load_models(device)` loads the three models once and verifies their checksums. `classify_rotations(x)` gives the probabilities of the
+four rotations (rows 0, 90, 180, 270 degrees clockwise).
 
 ## Numerics: which arithmetic produces the answer (A22)
 
@@ -53,3 +54,28 @@ and the geometry. `load_models(device)` loads the three models once and verifies
 - **Batch-1 fallback.** Allowed by A22 only if the GPU mode took over 2 s per image. It is not used.
 - **Model files.** `predict()` needs each model's `best.pt`, its `config.yaml` and its calibration / post-processing JSON; per A22 the
   release includes the `config.yaml` files.
+
+## Guards (D-020 as amended by A21)
+
+The same function (`btmri.inference.guards`) runs in `predict()` and in the validation sweep. "Rotations" are 90, 180 and 270
+degrees clockwise turns of the 256×256 model input; "upright" is the image as uploaded (after the user's `rotate`).
+
+| code | list / severity | when | text shown |
+|---|---|---|---|
+| `missed_tumor` | warnings / warning | upright says no tumor AND a rotation says tumor, or raises P(tumor) by at least t = 0.30 | "No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and in standard orientation; treat this result with caution." |
+| `orientation_sensitivity` | notes / note | upright says tumor AND a rotation says no tumor, or rotations that say tumor disagree on the type | the result depends on the image orientation |
+| `uncertain` | notes / notice | highest calibrated class probability < 0.6 | uncertain prediction |
+| `no_brain_region` | warnings / warning | no brain contour found, whole image used | check that this is a brain MRI slice |
+| `small_input` | warnings / warning | short side of the upload < 128 px | results may be unreliable |
+| `cpu_numerics` | notes / note | running on CPU | A22 text, counts read from `p6_parity.json` |
+
+Unsupported or unreadable files raise `InputError` instead of returning a result. Every result carries the disclaimer.
+
+**How t was chosen** (dev fold-0 validation only, `reports/metrics/p6_guard_threshold.json`): the smallest value from 0.20 to 0.50 whose false-warning rate is at most 5% on
+healthy images answered "no tumor". At t = 0.30 the rate is 7/157 = 4.5% [1.4%, 8.1%] (→ false_warning.table). The orientation note appears
+on 132/784 = 16.8% [13.5%, 20.8%] of upright validation images (→ upright_rates_by_true_class).
+
+**What the guards do not show.** On rotated or flipped validation tumor images answered "no tumor" the warning fired in
+160/160 cases (→ catch), but this follows from the construction of that test: one of the guard's rotations restores the
+upright image or its mirror. Tilted slices, other misorientations, non-MRI images and other sequences are not covered. No warning
+does not mean the result is right.

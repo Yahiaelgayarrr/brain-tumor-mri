@@ -211,3 +211,73 @@ It is to be reported next to calibration: a calibrated probability near the deci
 **Files.** `configs/p6_inference.yaml`, `src/btmri/inference/{models,predict,parity,__init__}.py`, `tests/test_inference_{schema,parity}.py`,
 `docs/APP.md`. **Decisions used.** A22, D-011/A15, D-013/A17, D-016/A20. **Local choices.** `device.batch` added to the output;
 parity test images are drawn from full reference batches, with one extra test for the partial batches.
+
+## 2026-11-30 19:20 — P6.2: D-020/A21 guards and the missed-tumor threshold (run P6-APP-002)
+
+**Done.** `inference/guards.py` (one pure function, used by `predict()` and by the sweep), `inference/guard_sweep.py`, guards wired
+into `predict()`, tests, `docs/APP.md` guards section. All 784 fold-0 val images as stored, A22 batch mode, inference only; no
+held-out image opened, no `--final`. One Claude Code process in the repo (L9).
+
+**Concepts.** A *false warning* is the guard speaking up on a healthy image that was already answered "no tumor". The *catch rate* is
+the share of missed tumors the guard flags. A *cluster bootstrap* interval resamples whole groups of look-alike images.
+
+**Rule (A21).** A21: t = the smallest value in the grid {0.20, 0.25, ..., 0.50} whose false-warning rate is <= 5% on fold-0 val images truly no-tumor and predicted no-tumor at 0 degrees; if none qualifies, t = 0.50. D-020 revisit if FW > 10% at t = 0.50.
+
+**Rotations.** clockwise rotations of the processed 256x256 input, np.rot90(k=-i), as P5 rotation_cf.
+
+**False-warning rate** (population: 157 of 160 val images labelled no-tumor, predicted no-tumor as stored):
+
+| t | FW [95% CI] | axial | coronal | sagittal | source |
+|---|---|---|---|---|---|
+| 0.20 | 12/157 = 7.6% [3.4%, 12.6%] | 8/40 | 3/56 | 1/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.20 |
+| 0.25 | 10/157 = 6.4% [2.1%, 11.1%] | 7/40 | 2/56 | 1/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.25 |
+| 0.30 | 7/157 = 4.5% [1.4%, 8.1%] | 4/40 | 2/56 | 1/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.30 |
+| 0.35 | 6/157 = 3.8% [1.3%, 7.1%] | 4/40 | 2/56 | 0/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.35 |
+| 0.40 | 6/157 = 3.8% [1.3%, 7.1%] | 4/40 | 2/56 | 0/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.40 |
+| 0.45 | 6/157 = 3.8% [1.3%, 7.1%] | 4/40 | 2/56 | 0/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.45 |
+| 0.50 | 5/157 = 3.2% [0.7%, 6.2%] | 4/40 | 1/56 | 0/61 | `reports/metrics/p6_guard_threshold.json` → false_warning.table.0.50 |
+
+Threshold-free part (a rotation says "tumor"): 5/157 = 3.2% [0.7%, 6.2%] (`reports/metrics/p6_guard_threshold.json` → false_warning.rotation_to_tumor_trigger_alone).
+
+**Chosen t = 0.30**: the smallest grid value with FW ≤ 5% (FW 4.5%); FW at t = 0.50 is 3.2%, so the D-020
+revisit trigger (> 10%) does not fire (`reports/metrics/p6_guard_threshold.json` → selection). The interval at the chosen t reaches 8.1%: with 157 images the
+5% limit is met by the point estimate, not guaranteed. Axial slices have the highest false-warning count.
+Figure `reports/figures/p6_guard_threshold.png`: false-warning rate and pooled catch rate against t, with intervals, the 5% and 10%
+limits and the chosen t.
+
+**Catch rate** at t = 0.30: pooled 160/160 = 100.0% [100.0%, 100.0%], and the same at every t (`reports/metrics/p6_guard_threshold.json` → catch.table).
+
+| transform of a val tumor image | caught / predicted no-tumor | P5-XAI-001 count | why the guard sees a tumor |
+|---|---|---|---|
+| rot90cw | 77/77 | 77 (same images) | guard rotation 270cw = upright |
+| rot180 | 18/18 | 18 (same images) | guard rotation 180 = upright |
+| rot90ccw | 51/51 | 51 (same images) | guard rotation 90cw = upright |
+| vflip | 14/14 | 14 (same images) | guard rotation 180 = left-right mirror |
+
+**Read this catch rate as a property of the test, not as evidence of robustness.** For each of the four transforms one of the guard's
+own rotations gives back the upright image or its left-right mirror, which the model reads as tumor, so the rotation-to-tumor trigger
+alone already catches 160/160 (`reports/metrics/p6_guard_threshold.json` → catch.rotation_to_tumor_trigger_alone_pooled; restored_views). The threshold t plays
+no part in it. The zero-width interval is what a percentile bootstrap gives when every case succeeds; it is not certainty. Tilted
+slices and other misorientations were not tested. The predicted-no-tumor counts match P5 image for image.
+
+**Upright val images, by true class** (note and notice do not depend on t):
+
+| true class | orientation_sensitivity note | uncertain notice (< 0.6) | missed_tumor warning |
+|---|---|---|---|
+| all | 132/784 = 16.8% [13.5%, 20.8%] | 10/784 = 1.3% [0.4%, 2.6%] | 7/784 = 0.9% [0.3%, 1.6%] |
+| glioma | 30/184 = 16.3% [10.3%, 24.0%] | 1/184 = 0.5% [0.0%, 2.0%] | 0/184 = 0.0% [0.0%, 0.0%] |
+| meningioma | 53/209 = 25.4% [17.1%, 33.5%] | 2/209 = 1.0% [0.0%, 2.3%] | 0/209 = 0.0% [0.0%, 0.0%] |
+| pituitary | 47/231 = 20.3% [13.3%, 29.0%] | 3/231 = 1.3% [0.0%, 3.7%] | 0/231 = 0.0% [0.0%, 0.0%] |
+| no tumor | 2/160 = 1.2% [0.0%, 3.8%] | 4/160 = 2.5% [0.0%, 6.6%] | 7/160 = 4.4% [1.7%, 7.6%] |
+
+Source: `reports/metrics/p6_guard_threshold.json` → upright_rates_by_true_class. The orientation note is common on correctly read tumor images, so the app should
+present it as information, not as an alarm. Input warnings on val: small_input 0, no_brain_region 0 (→ input_warnings_on_val).
+
+**Local choices.** `small_input` below a short side of 128 px; uncertainty limit 0.6 (D-020 range 0.5-0.7); rotations
+clockwise on the processed 256×256 input; severities `warning` (in `warnings`), `note` and `notice` (in `notes`); `cpu_numerics`
+severity changed from "info" to "note" to fit them; t does not affect the notes. The sweep was run twice (before and after the
+guards were wired in) with identical metrics; the JSON is from the second run (`git_hash` 97bf7dc, `git_dirty` false).
+
+**Files.** `src/btmri/inference/{guards,guard_sweep,predict,models}.py`, `configs/p6_inference.yaml` (guard.threshold = 0.30),
+`tests/test_inference_{guards,schema}.py`, `reports/predictions/P6-APP-002_val_guard.parquet`. **Decisions used.** D-020/A21, D-015/A19,
+D-011/A15, D-016/A20, A22. **Checks.** `pytest -q`: 666 passed, 0 skipped. The configured t is asserted equal to the JSON's.

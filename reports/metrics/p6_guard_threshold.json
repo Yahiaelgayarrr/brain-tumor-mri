@@ -1,0 +1,931 @@
+{
+  "run_id": "P6-APP-002",
+  "phase": 6,
+  "task": "APP",
+  "timestamp": "2026-11-30T19:17:30+02:00",
+  "git_hash": "97bf7dc",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "models_dir": "models",
+      "location_config": "configs/location.yaml"
+    },
+    "device": "auto",
+    "input": {
+      "allowed_formats": [
+        "PNG",
+        "JPEG"
+      ],
+      "allowed_modes": [
+        "1",
+        "L",
+        "LA",
+        "P",
+        "RGB",
+        "RGBA"
+      ]
+    },
+    "inference": {
+      "reference_batch": {
+        "classifier": 32,
+        "plane": 32,
+        "segmenter": 16,
+        "gradcam": 16
+      },
+      "parity_json": "reports/metrics/p6_parity.json"
+    },
+    "guard": {
+      "threshold": 0.3,
+      "uncertainty": 0.6,
+      "min_short_side": 128
+    },
+    "guard_sweep": {
+      "run_id": "P6-APP-002",
+      "grid": [
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5
+      ],
+      "max_false_warning": 0.05,
+      "revisit_above": 0.1,
+      "catch_transforms": [
+        "rot90cw",
+        "rot180",
+        "rot90ccw",
+        "vflip"
+      ],
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group",
+      "p5_json": "reports/metrics/p5_rotation_counterfactual_val.json",
+      "p5_table": "reports/predictions/P5-XAI-001_val_rotation_cf.parquet",
+      "predictions": "reports/predictions/P6-APP-002_val_guard.parquet",
+      "metrics_json": "reports/metrics/p6_guard_threshold.json",
+      "figure": "reports/figures/p6_guard_threshold.png",
+      "fig_dpi": 150
+    },
+    "classifier": {
+      "run_id": "P3-CLS-006",
+      "weights": "best.pt",
+      "sha_reference": "reports/metrics/p5_rotation_counterfactual_val.json",
+      "expected_temperature": 0.776,
+      "decision_threshold": 0.5
+    },
+    "plane": {
+      "run_id": "P3-PLN-002",
+      "weights": "best.pt",
+      "sha_reference": "reports/metrics/P3-PLN-002_val.json"
+    },
+    "segmenter": {
+      "run_id": "P4-SEG-005",
+      "weights": "best.pt",
+      "sha_reference": "reports/metrics/P4-SEG-005_val_seg.json",
+      "expected_min_area": 42
+    },
+    "gradcam": {
+      "layer": "layer4",
+      "map_size": 8
+    },
+    "parity": {
+      "run_id": "P6-APP-001",
+      "fold": 0,
+      "expected_n": 784,
+      "prob_tolerance": 0.0001,
+      "dice_tolerance": 0.999,
+      "slot_check_n": 32,
+      "slot_tolerance": 1e-06,
+      "latency_n": 20,
+      "latency_limit_ms": 2000,
+      "raw_dir": "data/raw/brisc2025",
+      "folds_csv": "data/processed/folds.csv",
+      "internal_test_csv": "data/processed/internal_test.csv",
+      "exclusions_csv": "data/processed/exclusions.csv",
+      "reference": {
+        "cls_calibrated": "reports/predictions/P3-CLS-006_val_a15.parquet",
+        "cls_logits": "reports/predictions/P3-CLS-006_val.parquet",
+        "plane": "reports/predictions/P3-PLN-002_val.parquet",
+        "seg_masks": "reports/predictions/P4-SEG-005_val_seg_masks.npz",
+        "seg_masks_rehearsal": "reports/predictions/P4-SEG-005_val_rehearsal_seg_masks.npz",
+        "seg_table": "reports/predictions/P4-SEG-005_val_rehearsal_seg.parquet",
+        "cam": "reports/predictions/P5-XAI-002_val_cam.npz"
+      },
+      "metrics_json": "reports/metrics/p6_parity.json",
+      "figure": "reports/figures/p6_inverse_mapping_check.png",
+      "figure_alpha": 0.4,
+      "fig_dpi": 150
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "dev fold-0 validation",
+  "metrics": {
+    "fold": 0,
+    "n_images": 784,
+    "inference_only": true,
+    "device": "cuda",
+    "precision": "bf16",
+    "batch": {
+      "classifier": 32,
+      "plane": 32,
+      "segmenter": 16,
+      "gradcam": 16
+    },
+    "models": {
+      "classifier": {
+        "run_id": "P3-CLS-006",
+        "file": "models/P3-CLS-006/best.pt",
+        "sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f"
+      }
+    },
+    "rule": "A21: t = the smallest value in the grid {0.20, 0.25, ..., 0.50} whose false-warning rate is <= 5% on fold-0 val images truly no-tumor and predicted no-tumor at 0 degrees; if none qualifies, t = 0.50. D-020 revisit if FW > 10% at t = 0.50.",
+    "rotations": "clockwise rotations of the processed 256x256 input, np.rot90(k=-i), as P5 rotation_cf",
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "cluster_col": "split_group",
+      "level": 0.95
+    },
+    "val_only_assert": "every image is a dev fold-0 row, on neither held-out list",
+    "false_warning": {
+      "population": "fold-0 val images labelled no-tumor and predicted no-tumor as stored",
+      "n": 157,
+      "n_labelled_no_tumor": 160,
+      "rotation_to_tumor_trigger_alone": {
+        "n": 157,
+        "n_clusters": 131,
+        "count": 5,
+        "rate": 0.03184713375796178,
+        "ci_lo": 0.006711409395973154,
+        "ci_hi": 0.062121506211180115
+      },
+      "table": {
+        "0.20": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 12,
+          "rate": 0.07643312101910828,
+          "ci_lo": 0.034013605442176874,
+          "ci_hi": 0.12637884267631103,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 8,
+              "rate": 0.2,
+              "ci_lo": 0.06451612903225806,
+              "ci_hi": 0.32435575109993714
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 3,
+              "rate": 0.05357142857142857,
+              "ci_lo": 0.0,
+              "ci_hi": 0.125
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 1,
+              "rate": 0.01639344262295082,
+              "ci_lo": 0.0,
+              "ci_hi": 0.05172413793103448
+            }
+          }
+        },
+        "0.25": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 10,
+          "rate": 0.06369426751592357,
+          "ci_lo": 0.021119424882629106,
+          "ci_hi": 0.11112745098039213,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 7,
+              "rate": 0.175,
+              "ci_lo": 0.05128205128205128,
+              "ci_hi": 0.2972972972972973
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 2,
+              "rate": 0.03571428571428571,
+              "ci_lo": 0.0,
+              "ci_hi": 0.09259259259259259
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 1,
+              "rate": 0.01639344262295082,
+              "ci_lo": 0.0,
+              "ci_hi": 0.05172413793103448
+            }
+          }
+        },
+        "0.30": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 7,
+          "rate": 0.044585987261146494,
+          "ci_lo": 0.013513513513513514,
+          "ci_hi": 0.08053691275167785,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 4,
+              "rate": 0.1,
+              "ci_lo": 0.02702702702702703,
+              "ci_hi": 0.2
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 2,
+              "rate": 0.03571428571428571,
+              "ci_lo": 0.0,
+              "ci_hi": 0.09259259259259259
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 1,
+              "rate": 0.01639344262295082,
+              "ci_lo": 0.0,
+              "ci_hi": 0.05172413793103448
+            }
+          }
+        },
+        "0.35": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 6,
+          "rate": 0.03821656050955414,
+          "ci_lo": 0.012738853503184714,
+          "ci_hi": 0.07144024276377216,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 4,
+              "rate": 0.1,
+              "ci_lo": 0.02702702702702703,
+              "ci_hi": 0.2
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 2,
+              "rate": 0.03571428571428571,
+              "ci_lo": 0.0,
+              "ci_hi": 0.09259259259259259
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 0,
+              "rate": 0.0,
+              "ci_lo": 0.0,
+              "ci_hi": 0.0
+            }
+          }
+        },
+        "0.40": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 6,
+          "rate": 0.03821656050955414,
+          "ci_lo": 0.012738853503184714,
+          "ci_hi": 0.07144024276377216,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 4,
+              "rate": 0.1,
+              "ci_lo": 0.02702702702702703,
+              "ci_hi": 0.2
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 2,
+              "rate": 0.03571428571428571,
+              "ci_lo": 0.0,
+              "ci_hi": 0.09259259259259259
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 0,
+              "rate": 0.0,
+              "ci_lo": 0.0,
+              "ci_hi": 0.0
+            }
+          }
+        },
+        "0.45": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 6,
+          "rate": 0.03821656050955414,
+          "ci_lo": 0.012738853503184714,
+          "ci_hi": 0.07144024276377216,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 4,
+              "rate": 0.1,
+              "ci_lo": 0.02702702702702703,
+              "ci_hi": 0.2
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 2,
+              "rate": 0.03571428571428571,
+              "ci_lo": 0.0,
+              "ci_hi": 0.09259259259259259
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 0,
+              "rate": 0.0,
+              "ci_lo": 0.0,
+              "ci_hi": 0.0
+            }
+          }
+        },
+        "0.50": {
+          "n": 157,
+          "n_clusters": 131,
+          "count": 5,
+          "rate": 0.03184713375796178,
+          "ci_lo": 0.006711409395973154,
+          "ci_hi": 0.062121506211180115,
+          "by_plane": {
+            "ax": {
+              "n": 40,
+              "n_clusters": 29,
+              "count": 4,
+              "rate": 0.1,
+              "ci_lo": 0.02702702702702703,
+              "ci_hi": 0.2
+            },
+            "co": {
+              "n": 56,
+              "n_clusters": 47,
+              "count": 1,
+              "rate": 0.017857142857142856,
+              "ci_lo": 0.0,
+              "ci_hi": 0.061224489795918366
+            },
+            "sa": {
+              "n": 61,
+              "n_clusters": 55,
+              "count": 0,
+              "rate": 0.0,
+              "ci_lo": 0.0,
+              "ci_hi": 0.0
+            }
+          }
+        }
+      }
+    },
+    "selection": {
+      "chosen_t": 0.3,
+      "any_t_qualifies": true,
+      "fw_at_chosen_t": 0.044585987261146494,
+      "fw_at_last_t": 0.03184713375796178,
+      "d020_revisit": false
+    },
+    "catch": {
+      "population": "val tumor images whose transformed input is predicted no-tumor; guard run on that input",
+      "n_tumor_images": 624,
+      "n_predicted_no_tumor": {
+        "rot90cw": 77,
+        "rot180": 18,
+        "rot90ccw": 51,
+        "vflip": 14
+      },
+      "rotation_to_tumor_trigger_alone_pooled": {
+        "n": 160,
+        "n_clusters": 73,
+        "count": 160,
+        "rate": 1.0,
+        "ci_lo": 1.0,
+        "ci_hi": 1.0
+      },
+      "table": {
+        "0.20": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        },
+        "0.25": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        },
+        "0.30": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        },
+        "0.35": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        },
+        "0.40": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        },
+        "0.45": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        },
+        "0.50": {
+          "pooled": {
+            "n": 160,
+            "n_clusters": 73,
+            "count": 160,
+            "rate": 1.0,
+            "ci_lo": 1.0,
+            "ci_hi": 1.0
+          },
+          "per_transform": {
+            "rot90cw": {
+              "n": 77,
+              "n_clusters": 60,
+              "count": 77,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot180": {
+              "n": 18,
+              "n_clusters": 16,
+              "count": 18,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "rot90ccw": {
+              "n": 51,
+              "n_clusters": 39,
+              "count": 51,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            },
+            "vflip": {
+              "n": 14,
+              "n_clusters": 12,
+              "count": 14,
+              "rate": 1.0,
+              "ci_lo": 1.0,
+              "ci_hi": 1.0
+            }
+          }
+        }
+      }
+    },
+    "restored_views": {
+      "rot90cw": [
+        "guard rotation 270cw = upright"
+      ],
+      "rot180": [
+        "guard rotation 180 = upright"
+      ],
+      "rot90ccw": [
+        "guard rotation 90cw = upright"
+      ],
+      "vflip": [
+        "guard rotation 180 = left-right mirror"
+      ]
+    },
+    "p5_crosscheck": {
+      "rot90cw": {
+        "n_here": 77,
+        "n_p5": 77,
+        "same_images": true,
+        "differing": []
+      },
+      "rot180": {
+        "n_here": 18,
+        "n_p5": 18,
+        "same_images": true,
+        "differing": []
+      },
+      "rot90ccw": {
+        "n_here": 51,
+        "n_p5": 51,
+        "same_images": true,
+        "differing": []
+      },
+      "vflip": {
+        "n_here": 14,
+        "n_p5": 14,
+        "same_images": true,
+        "differing": []
+      }
+    },
+    "upright_rates_by_true_class": {
+      "orientation_sensitivity_note": {
+        "overall": {
+          "n": 784,
+          "n_clusters": 449,
+          "count": 132,
+          "rate": 0.1683673469387755,
+          "ci_lo": 0.13518572993511518,
+          "ci_hi": 0.2084946192393001
+        },
+        "gl": {
+          "n": 184,
+          "n_clusters": 127,
+          "count": 30,
+          "rate": 0.16304347826086957,
+          "ci_lo": 0.10303265479219678,
+          "ci_hi": 0.24003448275862066
+        },
+        "me": {
+          "n": 209,
+          "n_clusters": 111,
+          "count": 53,
+          "rate": 0.2535885167464115,
+          "ci_lo": 0.1707044860627178,
+          "ci_hi": 0.3348038110849298
+        },
+        "no": {
+          "n": 160,
+          "n_clusters": 131,
+          "count": 2,
+          "rate": 0.0125,
+          "ci_lo": 0.0,
+          "ci_hi": 0.038461538461538464
+        },
+        "pi": {
+          "n": 231,
+          "n_clusters": 80,
+          "count": 47,
+          "rate": 0.20346320346320346,
+          "ci_lo": 0.1328097230450237,
+          "ci_hi": 0.28962753134040503
+        }
+      },
+      "uncertain_notice": {
+        "overall": {
+          "n": 784,
+          "n_clusters": 449,
+          "count": 10,
+          "rate": 0.012755102040816327,
+          "ci_lo": 0.0036524412986846475,
+          "ci_hi": 0.025774622436946018
+        },
+        "gl": {
+          "n": 184,
+          "n_clusters": 127,
+          "count": 1,
+          "rate": 0.005434782608695652,
+          "ci_lo": 0.0,
+          "ci_hi": 0.019870860927152317
+        },
+        "me": {
+          "n": 209,
+          "n_clusters": 111,
+          "count": 2,
+          "rate": 0.009569377990430622,
+          "ci_lo": 0.0,
+          "ci_hi": 0.023148148148148147
+        },
+        "no": {
+          "n": 160,
+          "n_clusters": 131,
+          "count": 4,
+          "rate": 0.025,
+          "ci_lo": 0.0,
+          "ci_hi": 0.06622616292986516
+        },
+        "pi": {
+          "n": 231,
+          "n_clusters": 80,
+          "count": 3,
+          "rate": 0.012987012987012988,
+          "ci_lo": 0.0,
+          "ci_hi": 0.03705450733752619
+        }
+      },
+      "missed_tumor_warning_at_chosen_t": {
+        "overall": {
+          "n": 784,
+          "n_clusters": 449,
+          "count": 7,
+          "rate": 0.008928571428571428,
+          "ci_lo": 0.0028068839359519948,
+          "ci_hi": 0.01583483111018686
+        },
+        "gl": {
+          "n": 184,
+          "n_clusters": 127,
+          "count": 0,
+          "rate": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0
+        },
+        "me": {
+          "n": 209,
+          "n_clusters": 111,
+          "count": 0,
+          "rate": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0
+        },
+        "no": {
+          "n": 160,
+          "n_clusters": 131,
+          "count": 7,
+          "rate": 0.04375,
+          "ci_lo": 0.017140422077922077,
+          "ci_hi": 0.0755924452604379
+        },
+        "pi": {
+          "n": 231,
+          "n_clusters": 80,
+          "count": 0,
+          "rate": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0
+        }
+      }
+    },
+    "uncertainty_threshold": 0.6,
+    "input_warnings_on_val": {
+      "min_short_side": 128,
+      "small_input": 0,
+      "no_brain_region": 0
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p6_guard_threshold.json",
+    "reports/figures/p6_guard_threshold.png",
+    "reports/predictions/P6-APP-002_val_guard.parquet"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "77128f7364221f25362e9237e9d6ddb7382fa385b01d70a780ca567cc5e44353"
+}
