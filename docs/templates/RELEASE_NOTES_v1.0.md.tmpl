@@ -1,0 +1,54 @@
+<!-- generated from docs/templates/RELEASE_NOTES_v1.0.md.tmpl by `make public-docs`; DRAFT, not published -->
+# v1.0 — DRAFT release notes
+
+> **{{disclaimer}}**
+
+## Summary
+
+Detection, type classification and localization of brain tumors on single contrast-enhanced T1 MRI slices (BRISC 2025), with a
+leakage-aware evaluation, a local app, and a reproduction from raw data. Headline numbers are from the internal test.
+
+## Headline results
+
+Classifier, primary decision rule, estimate [95% cluster-bootstrap interval]. The official row is paper-comparable and
+**leakage-affected** ({{r::data::Official test images::overall: percent::.1f}}% near-duplicates).
+
+{{table::headline}}
+
+Segmentation (per image, foreground only, tumor images):
+
+{{table::segmentation}}
+
+All values with their sources: `docs/RESULTS.md`.
+
+## Reproduction results (R1–R4)
+
+| check | result |
+|---|---|
+| R1 fresh clone and environment: all checks passed | {{r::repro::R1::all environment checks passed}} |
+| R1 released files verified by sha256 | {{r::repro::R1::released files verified by sha256}} |
+| R2 processed files that had to be identical and differ | {{r::repro::R2::must-be-identical processed files that differ}} |
+| R2 passed | {{r::repro::R2::R2 passed}} |
+| R3 retrain checks within tolerance (validation only) | {{r::repro::R3::checks within tolerance}} |
+| R3 checks outside tolerance | {{r::repro::R3::checks outside tolerance}} |
+| R4 released weights reproduce saved predictions | {{r::repro::R4::overall status}} |
+| R4 comparisons with verdict EXACT | {{r::repro::R4::comparisons with verdict EXACT (derived: count of verdicts)}} |
+
+Same machine, environment and seed. Other GPUs may differ in the last bits.
+
+## Model files and checksums
+
+{{table::checksums}}
+
+## Download
+
+- **Public:** https://huggingface.co/{{c::hf_repo}} (revision `{{c::hf_revision}}`), or `make models MODELS_SOURCE=hf`.
+- **Collaborators:** GitHub release `models-v1` of this repository: `gh auth login`, then `make models`.
+
+## Known limitations
+
+- Research prototype; not externally validated.
+- The classifier uses image orientation as a cue; resolution, CT and suspected FLAIR-like images are further source cues.
+- No patient identifiers: patient-level leakage cannot be ruled out.
+- One 2D slice; patient left/right cannot be verified from pixels; Grad-CAM is model attention only.
+- GPU (bfloat16) and CPU can differ on borderline images. Reproduction was not tested on another machine.

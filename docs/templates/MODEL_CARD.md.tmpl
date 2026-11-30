@@ -1,0 +1,99 @@
+---
+license: cc-by-4.0
+tags:
+- medical-imaging
+- mri
+- brain-tumor
+- image-classification
+- image-segmentation
+- pytorch
+- brisc2025
+---
+
+# Brain tumor MRI: detection, type and location (frozen project weights)
+
+> **{{disclaimer}}**
+
+## What it is
+
+Three models for a single 2D contrast-enhanced T1 MRI slice, with the configuration and calibration files they need:
+
+| run ID | role |
+|---|---|
+| P3-CLS-006 | classifier: glioma, meningioma, pituitary or no tumor (ResNet50), with temperature scaling and decision rule |
+| P3-PLN-002 | plane: axial, coronal or sagittal |
+| P4-SEG-005 | segmenter: U-Net tumor mask, with post-processing settings |
+
+The files are checkpoints for the project's own inference code. They are not a `transformers` model and have no hosted widget.
+
+## Intended use
+
+Research and education only: studying a leakage-aware evaluation of a student project. **This is NOT a medical device.** Do not
+use it for diagnosis, treatment decisions, triage or any care of a real person. It was not externally validated.
+
+## Headline results
+
+Classifier, primary decision rule. Estimate [95% cluster-bootstrap interval]; values are fractions. The internal test (a grouped
+hold-out from the official training set) is the headline. The official test row is only paper-comparable: it is
+**leakage-affected**, because {{r::data::Official test images::overall: percent::.1f}}% of its images have a near-duplicate in the official
+training set.
+
+{{table::headline}}
+
+Segmentation (per image, foreground only, tumor images):
+
+{{table::segmentation}}
+
+Plane classifier accuracy on the internal test: {{r::plane::internal_test::accuracy}}.
+
+On tumor/no-tumor values: {{a20}}.
+
+## Training data
+
+The development split of the BRISC 2025 training set (grouped 5-fold; models trained on all folds but the selection fold). Images
+of the internal test, the official test, label conflicts and visually confirmed CT images were not used for training. Backbones
+started from ImageNet-pretrained weights.
+
+## Known limitations
+
+- **Orientation:** the classifier uses image orientation as a cue (many no-tumor coronal and sagittal training-set images are
+  rotated or inverted). A rotated tumor slice can be answered "no tumor". On validation, a 90° clockwise turn flipped
+  {{r::shortcuts::Validation (dev fold 0): orientation::rot90cw: flips to no-tumor}} tumor images to "no tumor".
+- **Resolution:** original image size differs between classes. A probe using only that size reaches macro-F1
+  {{r::ladder::internal_test::scale-only probe (P3-BAS-003): macro-F1}} on the internal test.
+- **CT images:** BRISC, described as MRI, contains {{r::data::CT images::CT images in total}} visually confirmed CT images, mostly
+  labelled no-tumor. They were excluded, but the finding shows that source cues exist in this data.
+- Suspected non-T1-CE (FLAIR-like) images remain, mostly in no-tumor.
+- **Side words (location):** image left is the patient's right only if the image follows the radiological display convention.
+  This cannot be checked from pixels, and the dataset contains mirrored copies.
+- One 2D slice, T1 contrast-enhanced only. No patient identifiers, so patient-level leakage cannot be ruled out.
+- Lower scores on the clean subsets (tables above), mainly for glioma segmentation.
+- Results were computed on GPU in bfloat16; borderline images can get a different answer on CPU.
+
+## Checksums
+
+{{table::checksums}}
+
+## How to verify
+
+Download all files of this repository into one folder, then run `sha256sum -c SHA256SUMS.txt`. With the project code,
+`make models MODELS_SOURCE=hf` downloads a pinned revision and checks every file against the sha256 list in the repository.
+
+PyTorch checkpoints are pickle files. Load them only after the checksum matches.
+
+## Code access
+
+The code repository is private; access on request, or through the v1.0 source archive.
+
+## Credit and licence
+
+Weights: CC BY 4.0.
+
+Trained on **BRISC 2025** (CC BY 4.0): Fateh et al., *BRISC: Annotated Dataset for Brain Tumor Segmentation and Classification*,
+arXiv:2506.14318 (preprint); Kaggle `briscdataset/brisc2025`, DOI 10.34740/kaggle/ds/7632487.
+
+Source datasets as recorded for this project:
+
+- J. Cheng, *Brain tumor dataset*, figshare (2017), DOI 10.6084/m9.figshare.1512427.
+- M. Nickparvar, *Brain Tumor MRI Dataset*, Kaggle (2021), BRISC's parent corpus, which combines figshare, SARTAJ and Br35H
+  (as described in the BRISC paper).

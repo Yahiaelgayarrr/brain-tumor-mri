@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -102,3 +104,54 @@ def test_models_yaml_matches_the_files_in_models() -> None:
     if not all(p.is_file() for p in paths):
         pytest.skip("models/ is absent (git-ignored)")
     assert [(p.stat().st_size, dm.sha256_of(p)) for p in paths] == [(i.size, i.sha256) for i in items]
+
+
+HF = {"hf_repo": "u/r", "hf_revision": "abc123"}
+
+
+def mocked_urlopen(monkeypatch, content: dict = CONTENT) -> list[str]:
+    """Replace the network with an in-memory mirror; returns the list of requested URLs."""
+    seen: list[str] = []
+
+    def urlopen(request, timeout):
+        seen.append(request.full_url)
+        assert request.get_header("Authorization") is None          # the public mirror needs no token
+        name = request.full_url.rsplit("__", 1)[1]
+        if name not in content:
+            raise urllib.error.URLError("not found")
+        return io.BytesIO(content[name])
+
+    monkeypatch.setattr(dm.urllib.request, "urlopen", urlopen)
+    return seen
+
+
+def run_hf(tmp_path: Path, extra: tuple[str, ...] = ()) -> int:
+    (tmp_path / "models.yaml").write_text(yaml.safe_dump(manifest()))
+    (tmp_path / "hf.yaml").write_text(yaml.safe_dump(HF))
+    return dm.main(["--source", "hf", "--dest", str(tmp_path / "m"), "--config", str(tmp_path / "models.yaml"),
+                    "--hf-config", str(tmp_path / "hf.yaml"), *extra])
+
+
+def test_hf_source_downloads_the_pinned_revision(tmp_path: Path, monkeypatch) -> None:
+    seen = mocked_urlopen(monkeypatch)
+    assert run_hf(tmp_path) == 0
+    assert seen == [f"https://huggingface.co/u/r/resolve/abc123/R-1__{n}" for n in CONTENT]
+    assert {n: (tmp_path / "m" / "R-1" / n).read_bytes() for n in CONTENT} == CONTENT
+
+
+@pytest.mark.parametrize("content", [{**CONTENT, "config.yaml": b"corrupt"}, {"best.pt": CONTENT["best.pt"]}],
+                         ids=["wrong bytes", "missing file"])
+def test_hf_source_applies_the_same_checks(tmp_path: Path, monkeypatch, content: dict) -> None:
+    mocked_urlopen(monkeypatch, content)
+    assert run_hf(tmp_path) == 1
+    assert not list((tmp_path / "m").iterdir())
+
+
+def test_hf_source_refuses_a_tag(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit):
+        run_hf(tmp_path, ("--tag", "x"))
+
+
+def test_hf_config_pins_a_full_commit() -> None:
+    hf = load_config(repo_path("configs/models_hf.yaml"))
+    assert hf["hf_repo"] == "yahiaelgayarrr/brain-tumor-mri" and len(hf["hf_revision"]) == 40

@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -120,10 +120,23 @@ xai:
 app:
 	.venv/bin/streamlit run app/streamlit_app.py
 
-# P6.4 (D-021): fetch the released weights and verify their sha256 (private repo: `gh auth login` first).
+# P6.4 (D-021): fetch the released weights and verify their sha256. MODELS_SOURCE=hf uses the public Hugging Face mirror (no
+# login); the default, github, reads the private release (`gh auth login` first).
 MODELS_DIR ?= models
+MODELS_SOURCE ?= github
 models:
-	$(PY) scripts/download_models.py --dest $(MODELS_DIR)
+	$(PY) scripts/download_models.py --dest $(MODELS_DIR) --source $(MODELS_SOURCE)
+
+# P7.7: README.md, the model card and the release-notes draft, generated from the committed metrics JSONs.
+public-docs:
+	$(PY) -m btmri.report.public_docs
+
+# P7.7: source archive of one commit or tag (tracked files only, so no data and no weights). `make archive REF=v1.0`.
+DIST ?= dist
+archive:
+	@test -n "$(REF)" || { echo "usage: make archive REF=<tag or commit>"; exit 2; }
+	@mkdir -p $(DIST)
+	git archive --format=zip --prefix=brain-tumor-mri-$(REF)/ -o $(DIST)/brain-tumor-mri-$(REF).zip $(REF)
 
 # P7 (R8): fresh-clone reproduction. Stages run in this order, one at a time (.NOTPARALLEL: never two GPU stages at once), stop at
 # the first failure and are logged to logs/reproduce_<timestamp>.log with the wall time per stage. Nothing here may point at another
