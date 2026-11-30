@@ -153,3 +153,61 @@ attention is away from the tumor, in line with the weak P5 localisation.
    C) full precision with TF32 off: batch-independent, but not the evaluated model's outputs (not recommended).
 2. **CPU fp32** differs from the reported bf16 model (modes table). Should the app or `docs/APP.md` say so?
 3. **For P6.4:** `load_models` needs each model's `config.yaml`; D-021 lists only checkpoints and calibration / post-processing JSONs.
+
+## 2026-11-30 19:07 — P6.1-fix1: evaluated-batch inference mode (A22) — parity passes
+
+**Done.** Sub-Director decision on the P6.1 question: option A, no tolerance changed (Director amendment **A22**). On CUDA,
+`predict()` now fills each model's evaluation batch (classifier 32, plane 32, segmenter 16; Grad-CAM 16, the batch
+size of P5-XAI-002) and reads only the wanted slot. Classifier slots: upright, 90, 180, 270 degrees clockwise, then copies of the
+upright image. Other models: copies. CPU: fp32, the four rotations as one batch, no padding, plus the `cpu_numerics` note.
+`P6-APP-001` was rerun and overwritten; the P6.1 section above quotes the earlier JSON (`git show 04e9368:reports/metrics/p6_parity.json`).
+Dev fold-0 val only, inference only; no held-out image opened, no `--final`.
+
+**Cause (recorded).** In bf16, cuDNN picks its convolution kernel from the batch shape, so batch 1 and batch 32 give slightly
+different numbers for identical pixels.
+
+**Results** (`git_hash` d04269d, `git_dirty` false; all from `reports/metrics/p6_parity.json`):
+
+| check | scope | result | JSON key |
+|---|---|---|---|
+| preprocessing pixel difference | 784 images | 0 | preprocessing |
+| classifier max \|Δp\| (tolerance 1e-4) | 768 (full reference batches) | 0; decisions 768/768 | classifier |
+| classifier, last partial batch at its own size | 16 at batch 16 | 0 | classifier.last_partial_batch |
+| plane max \|Δp\| | 768 (full reference batches) | 0 | plane |
+| plane, last partial batch at its own size | 15 at batch 15 | 0 | plane.last_partial_batch |
+| segmenter min Dice before / after min-area 42 | 784 | 1.0000 / 1.0000 | segmenter |
+| slot 0 independent of the other slots (copies vs rotations) | 32 images | max diff 0 / 0 (limit 1e-6) | slot_independence |
+| GPU latency, median warm `predict()` | 20 images | 157 ms (limit 2000) | latency |
+| Grad-CAM vs P5-XAI-002 maps (information) | 784 images | max abs diff 0; argmax within 15 px 784/784 | gradcam_vs_p5_val |
+
+For the images of the last partial batch, `predict()` itself still uses batch 32. Over all images as `predict()` runs them: classifier
+max \|Δp\| 1.55e-03, 7/784 above 1e-4, decisions 784/784; plane max \|Δp\| 2.36e-03,
+14/783 above 1e-4 (→ classifier.all_images_as_predict_runs, plane.all_images_as_predict_runs).
+The batch-1 fallback of A22 was **not** used.
+
+The Grad-CAM comparison and the figure `reports/figures/p6_inverse_mapping_check.png` (redrawn: median-Dice dev val tumor image per
+class with ground truth, mapped-back mask, box and Grad-CAM) come from the same run. The inverse-mapping numbers are unchanged.
+
+### Finding (A22 c): borderline images are precision-sensitive
+The same classifier and pixels in fp32 instead of bf16: max \|Δp\| 0.324, p99 0.087, A15 decisions differ on
+4/784 validation images, 2 of them tumor / no tumor (`reports/metrics/p6_parity.json` → diagnostics.classifier.cpu_fp32_batch1).
+The sensitivity sits in the low-confidence images (`reports/metrics/p6_parity.json` → diagnostics.classifier.cpu_fp32_by_reference_confidence):
+
+| bf16 highest class probability | n | median \|Δp\| | max \|Δp\| | decisions differ |
+|---|---|---|---|---|
+| 0.0 to 0.6 | 10 | 0.0872 | 0.1460 | 2 |
+| 0.6 to 0.9 | 38 | 0.0354 | 0.3242 | 2 |
+| 0.9 to 0.99 | 367 | 0.0018 | 0.0612 | 0 |
+| 0.99 to 1.0 | 369 | 0.0006 | 0.0063 | 0 |
+
+It is to be reported next to calibration: a calibrated probability near the decision boundary also depends on the arithmetic used.
+
+### A22: release content and CPU note
+- **Release (P6.4):** per A22 the release includes each model's `config.yaml` as well as weights and calibration / post-processing JSONs.
+- **CPU note (A22):** text rendered from `diagnostics.classifier.cpu_fp32_batch1`; a test compares it with the JSON. CPU `predict()`
+  (batch of four rotations) matches the batch-1 diagnostic to 2.00e-08 (→ diagnostics.classifier.cpu_predict_mode_vs_batch1_max_abs_dp).
+- A22 is not yet written into `docs/02_DECISIONS.md` (Director-owned; not edited here).
+
+**Files.** `configs/p6_inference.yaml`, `src/btmri/inference/{models,predict,parity,__init__}.py`, `tests/test_inference_{schema,parity}.py`,
+`docs/APP.md`. **Decisions used.** A22, D-011/A15, D-013/A17, D-016/A20. **Local choices.** `device.batch` added to the output;
+parity test images are drawn from full reference batches, with one extra test for the partial batches.

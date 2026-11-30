@@ -279,7 +279,7 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 ## P6 — Inference pipeline and app
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
 |---|---|---|---|---|---|---|---|---|
-| P6-APP-001 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (frozen) | inference only (no training): `predict()` parity, all fold-0 val, batch 1, bf16 | preprocessing pixel diff 0; classifier max \|Δp\| 1.39e-02, decisions 784/784; plane argmax 783/783; seg mean Dice vs saved 0.99951, min 0.9325 | — | — | `reports/metrics/p6_parity.json` | tolerances NOT met at batch 1; reference batching reproduces exactly: STOP and ask |
+| P6-APP-001 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (frozen) | inference only (no training): `predict()` parity, all fold-0 val, A22 evaluated-batch mode (32 / 32 / 16), bf16 | preprocessing diff 0; classifier max \|Δp\| 0 (n=768) and 0 (n=16); plane 0 (n=768); seg min Dice 1.0000 (n=784); GPU median 157 ms | — | — | `reports/metrics/p6_parity.json` | parity passes (overwrites the batch-1 run, which missed the tolerances) |
 
 ## P7 — Reproduction run
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

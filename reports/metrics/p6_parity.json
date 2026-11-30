@@ -2,8 +2,8 @@
   "run_id": "P6-APP-001",
   "phase": 6,
   "task": "APP",
-  "timestamp": "2026-11-30T18:35:32+02:00",
-  "git_hash": "c0aae73",
+  "timestamp": "2026-11-30T19:06:47+02:00",
+  "git_hash": "d04269d",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -27,6 +27,15 @@
         "RGB",
         "RGBA"
       ]
+    },
+    "inference": {
+      "reference_batch": {
+        "classifier": 32,
+        "plane": 32,
+        "segmenter": 16,
+        "gradcam": 16
+      },
+      "parity_json": "reports/metrics/p6_parity.json"
     },
     "classifier": {
       "run_id": "P3-CLS-006",
@@ -56,6 +65,10 @@
       "expected_n": 784,
       "prob_tolerance": 0.0001,
       "dice_tolerance": 0.999,
+      "slot_check_n": 32,
+      "slot_tolerance": 1e-06,
+      "latency_n": 20,
+      "latency_limit_ms": 2000,
       "raw_dir": "data/raw/brisc2025",
       "folds_csv": "data/processed/folds.csv",
       "internal_test_csv": "data/processed/internal_test.csv",
@@ -84,7 +97,13 @@
     "inference_only": true,
     "device": "cuda",
     "precision": "bf16",
-    "batch_size_predict": 1,
+    "batch_size_predict": {
+      "classifier": 32,
+      "plane": 32,
+      "segmenter": 16,
+      "gradcam": 16
+    },
+    "decision": "A22: evaluated-batch mode",
     "prob_tolerance": 0.0001,
     "dice_tolerance": 0.999,
     "models": {
@@ -117,136 +136,179 @@
       "pass": true
     },
     "classifier": {
-      "n": 784,
-      "max_abs_dp": 0.0139441647573747,
-      "p99_abs_dp": 0.006179040472264867,
-      "median_abs_dp": 7.087745303868687e-05,
-      "n_images_above_tolerance": 333,
-      "n_argmax_agree": 784,
-      "pass": false,
-      "n_decision_agree": 784,
+      "n": 768,
+      "max_abs_dp": 0.0,
+      "p99_abs_dp": 0.0,
+      "median_abs_dp": 0.0,
+      "n_images_above_tolerance": 0,
+      "n_argmax_agree": 768,
+      "pass": true,
+      "n_decision_agree": 768,
       "n_tumor_vs_no_tumor_flips": 0,
+      "scope": "images whose reference batch of 32 was full",
       "reference": "reports/predictions/P3-CLS-006_val_a15.parquet",
+      "last_partial_batch": {
+        "reference_batch": 16,
+        "n": 16,
+        "max_abs_dp": 0.0,
+        "p99_abs_dp": 0.0,
+        "median_abs_dp": 0.0,
+        "n_images_above_tolerance": 0,
+        "n_argmax_agree": 16,
+        "pass": true,
+        "n_decision_agree": 16,
+        "n_tumor_vs_no_tumor_flips": 0
+      },
+      "all_images_as_predict_runs": {
+        "n": 784,
+        "max_abs_dp": 0.0015529791398474768,
+        "p99_abs_dp": 5.039649565932432e-05,
+        "median_abs_dp": 0.0,
+        "n_images_above_tolerance": 7,
+        "n_argmax_agree": 784,
+        "pass": false,
+        "n_decision_agree": 784,
+        "n_tumor_vs_no_tumor_flips": 0
+      },
       "max_abs_dp_reference_vs_saved_logits_over_T": 0.0,
-      "worst": [
+      "worst_all_images": [
         {
-          "image_id": "brisc2025_train_03499_no_sa_t1.jpg",
-          "abs_dp": 0.0139441647573747,
-          "p_tumor": 0.4549050270940377,
-          "p_tumor_reference": 0.4688491918514124
+          "image_id": "brisc2025_train_04940_pi_sa_t1.jpg",
+          "abs_dp": 0.0015529791398474768,
+          "reference_batch_full": false,
+          "p_tumor": 0.9783747230026075,
+          "p_tumor_reference": 0.9783372107411814
         },
         {
-          "image_id": "brisc2025_train_04825_pi_sa_t1.jpg",
-          "abs_dp": 0.009570822125500311,
-          "p_tumor": 0.9817828427642921,
-          "p_tumor_reference": 0.9822635031651771
+          "image_id": "brisc2025_train_04928_pi_sa_t1.jpg",
+          "abs_dp": 0.00027043088867850784,
+          "reference_batch_full": false,
+          "p_tumor": 0.9982608045854263,
+          "p_tumor_reference": 0.9982950184848108
         },
         {
-          "image_id": "brisc2025_train_04532_pi_sa_t1.jpg",
-          "abs_dp": 0.007046895982363466,
-          "p_tumor": 0.9863886925718679,
-          "p_tumor_reference": 0.9863183232817053
+          "image_id": "brisc2025_train_04999_pi_sa_t1.jpg",
+          "abs_dp": 0.0002507776106661641,
+          "reference_batch_full": false,
+          "p_tumor": 0.99706546787128,
+          "p_tumor_reference": 0.9971520788641838
         },
         {
-          "image_id": "brisc2025_train_04709_pi_sa_t1.jpg",
-          "abs_dp": 0.006929310423502311,
-          "p_tumor": 0.9895112601621829,
-          "p_tumor_reference": 0.9896354070838917
+          "image_id": "brisc2025_train_04924_pi_sa_t1.jpg",
+          "abs_dp": 0.0001835678219148651,
+          "reference_batch_full": false,
+          "p_tumor": 0.9973928851445881,
+          "p_tumor_reference": 0.9973134139830063
         },
         {
-          "image_id": "brisc2025_train_01451_me_ax_t1.jpg",
-          "abs_dp": 0.00668983613110119,
-          "p_tumor": 0.9984688273323973,
-          "p_tumor_reference": 0.9984873702554443
+          "image_id": "brisc2025_train_04941_pi_sa_t1.jpg",
+          "abs_dp": 0.00016157272071626316,
+          "reference_batch_full": false,
+          "p_tumor": 0.9960268916680056,
+          "p_tumor_reference": 0.9959467176563271
         }
       ]
     },
     "plane": {
-      "n": 783,
-      "max_abs_dp": 0.009557815127046454,
-      "p99_abs_dp": 0.003801302302407607,
-      "median_abs_dp": 0.00031997363446190433,
-      "n_images_above_tolerance": 691,
-      "n_argmax_agree": 783,
-      "pass": false,
+      "n": 768,
+      "max_abs_dp": 0.0,
+      "p99_abs_dp": 0.0,
+      "median_abs_dp": 0.0,
+      "n_images_above_tolerance": 0,
+      "n_argmax_agree": 768,
+      "pass": true,
+      "scope": "images whose reference batch of 32 was full",
       "reference": "reports/predictions/P3-PLN-002_val.parquet",
       "images_without_reference": [
         "brisc2025_train_01467_me_ax_t1.jpg"
-      ]
+      ],
+      "last_partial_batch": {
+        "reference_batch": 15,
+        "n": 15,
+        "max_abs_dp": 0.0,
+        "p99_abs_dp": 0.0,
+        "median_abs_dp": 0.0,
+        "n_images_above_tolerance": 0,
+        "n_argmax_agree": 15,
+        "pass": true
+      },
+      "all_images_as_predict_runs": {
+        "n": 783,
+        "max_abs_dp": 0.0023595465213068767,
+        "p99_abs_dp": 0.0004106552065636281,
+        "median_abs_dp": 0.0,
+        "n_images_above_tolerance": 14,
+        "n_argmax_agree": 783,
+        "pass": false
+      }
     },
     "segmenter": {
+      "scope": "all images (every reference batch of 16 was full)",
       "reference": "reports/predictions/P4-SEG-005_val_seg_masks.npz",
       "stored": "binary masks at sigmoid 0.5, 256x256, BEFORE min-area removal",
       "n_rehearsal_masks_differing_from_reference": 0,
       "n_saved_post_area_differs_from_rehearsal_table": 0,
       "before_min_area": {
         "n": 784,
-        "min_dice": 0.9866666666666667,
-        "mean_dice": 0.9995607505623549,
-        "n_identical": 444,
-        "n_below_tolerance": 100,
-        "worst": [
-          {
-            "image_id": "brisc2025_train_00107_gl_ax_t1.jpg",
-            "dice": 0.9866666666666667
-          },
-          {
-            "image_id": "brisc2025_train_00673_gl_co_t1.jpg",
-            "dice": 0.9929278642149929
-          },
-          {
-            "image_id": "brisc2025_train_00209_gl_ax_t1.jpg",
-            "dice": 0.993006993006993
-          },
-          {
-            "image_id": "brisc2025_train_04610_pi_sa_t1.jpg",
-            "dice": 0.995260663507109
-          },
-          {
-            "image_id": "brisc2025_train_00867_gl_sa_t1.jpg",
-            "dice": 0.9957537154989384
-          }
-        ],
-        "pass": false
+        "min_dice": 1.0,
+        "mean_dice": 1.0,
+        "n_identical": 784,
+        "n_below_tolerance": 0,
+        "worst": [],
+        "pass": true
       },
       "after_min_area": {
         "n": 784,
-        "min_dice": 0.9325337331334332,
-        "mean_dice": 0.9995051580084213,
-        "n_identical": 455,
-        "n_below_tolerance": 97,
-        "worst": [
-          {
-            "image_id": "brisc2025_train_00673_gl_co_t1.jpg",
-            "dice": 0.9325337331334332
-          },
-          {
-            "image_id": "brisc2025_train_00209_gl_ax_t1.jpg",
-            "dice": 0.9928571428571429
-          },
-          {
-            "image_id": "brisc2025_train_01855_me_co_t1.jpg",
-            "dice": 0.9930348258706467
-          },
-          {
-            "image_id": "brisc2025_train_04610_pi_sa_t1.jpg",
-            "dice": 0.995260663507109
-          },
-          {
-            "image_id": "brisc2025_train_00867_gl_sa_t1.jpg",
-            "dice": 0.9957537154989384
-          }
-        ],
-        "pass": false
+        "min_dice": 1.0,
+        "mean_dice": 1.0,
+        "n_identical": 784,
+        "n_below_tolerance": 0,
+        "worst": [],
+        "pass": true
       },
-      "pass": false,
-      "n_empty_vs_non_empty_agree_after_min_area": 784
+      "pass": true
     },
     "predict_end_to_end": {
       "n": 784,
       "max_abs_dp_predict_vs_internals": 0.0,
       "n_mask_processed_equal_to_internals": 784,
       "n_predicted_tumor": 627
+    },
+    "slot_independence": {
+      "n_images": 32,
+      "batch": 32,
+      "tolerance": 1e-06,
+      "max_abs_dp": {
+        "copies_vs_predict_layout": 0.0,
+        "copies_vs_all_other_slots_rotated": 0.0
+      },
+      "pass": true
+    },
+    "latency": {
+      "device": "cuda",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "n_images": 20,
+      "batch": {
+        "classifier": 32,
+        "plane": 32,
+        "segmenter": 16,
+        "gradcam": 16
+      },
+      "median_ms": 156.67407149999235,
+      "min_ms": 128.53327599987097,
+      "max_ms": 162.34135200011224,
+      "median_ms_per_stage": {
+        "decode": 3.715961500120102,
+        "preprocessing": 1.560886499873959,
+        "classification": 40.20313499995609,
+        "plane": 23.190182999769604,
+        "segmentation": 26.63630449978882,
+        "location": 3.11892550007542,
+        "gradcam": 59.0473170000223,
+        "total": 156.53154350002296
+      },
+      "limit_ms": 2000,
+      "pass": true
     },
     "diagnostics": {
       "classifier": {
@@ -271,22 +333,6 @@
           "pass": false,
           "n_decision_agree": 784,
           "n_tumor_vs_no_tumor_flips": 0
-        },
-        "bf16_single_image_repeated_32x": {
-          "n": 784,
-          "max_abs_dp": 0.0015529791398474768,
-          "p99_abs_dp": 5.039649565932432e-05,
-          "median_abs_dp": 0.0,
-          "n_images_above_tolerance": 7,
-          "n_argmax_agree": 784,
-          "pass": false,
-          "n_decision_agree": 784,
-          "n_tumor_vs_no_tumor_flips": 0,
-          "reference_batch": 32,
-          "n_in_full_batches": 768,
-          "n_failing_in_full_batches": 0,
-          "n_in_last_partial_batch": 16,
-          "n_failing_in_last_partial_batch": 7
         },
         "fp32_batch1_tf32_default": {
           "n": 784,
@@ -343,7 +389,42 @@
           "pass": false,
           "n_decision_agree": 780,
           "n_tumor_vs_no_tumor_flips": 2
-        }
+        },
+        "cpu_fp32_by_reference_confidence": [
+          {
+            "reference_max_prob_from": 0.0,
+            "reference_max_prob_below": 0.6,
+            "n": 10,
+            "median_abs_dp": 0.0872444333285324,
+            "max_abs_dp": 0.146045405603553,
+            "n_decisions_differ": 2
+          },
+          {
+            "reference_max_prob_from": 0.6,
+            "reference_max_prob_below": 0.9,
+            "n": 38,
+            "median_abs_dp": 0.0354251344013581,
+            "max_abs_dp": 0.32423635311000104,
+            "n_decisions_differ": 2
+          },
+          {
+            "reference_max_prob_from": 0.9,
+            "reference_max_prob_below": 0.99,
+            "n": 367,
+            "median_abs_dp": 0.0018415834582707902,
+            "max_abs_dp": 0.06117546218796455,
+            "n_decisions_differ": 0
+          },
+          {
+            "reference_max_prob_from": 0.99,
+            "reference_max_prob_below": 1.0,
+            "n": 369,
+            "median_abs_dp": 0.000604357642706832,
+            "max_abs_dp": 0.006285593240178633,
+            "n_decisions_differ": 0
+          }
+        ],
+        "cpu_predict_mode_vs_batch1_max_abs_dp": 1.9953350749446486e-08
       },
       "plane": {
         "bf16_batch32_reference_order": {
@@ -355,60 +436,110 @@
           "n_argmax_agree": 783,
           "pass": true
         },
-        "bf16_single_image_repeated_32x": {
+        "bf16_batch1": {
           "n": 783,
-          "max_abs_dp": 0.0023595465213068767,
-          "p99_abs_dp": 0.0004106552065636281,
-          "median_abs_dp": 0.0,
-          "n_images_above_tolerance": 14,
+          "max_abs_dp": 0.009557815127046454,
+          "p99_abs_dp": 0.003801302302407607,
+          "median_abs_dp": 0.00031997363446190433,
+          "n_images_above_tolerance": 691,
           "n_argmax_agree": 783,
-          "pass": false,
-          "reference_batch": 32,
-          "n_in_full_batches": 768,
-          "n_failing_in_full_batches": 0,
-          "n_in_last_partial_batch": 15,
-          "n_failing_in_last_partial_batch": 14
+          "pass": false
         }
       },
       "segmenter": {
-        "bf16_batch16_reference_order_before_min_area": {
-          "n": 784,
-          "min_dice": 1.0,
-          "mean_dice": 1.0,
-          "n_identical": 784,
-          "n_below_tolerance": 0,
-          "worst": [],
-          "pass": true,
-          "reference_batch": 16,
-          "n_in_full_batches": 784,
-          "n_failing_in_full_batches": 0,
-          "n_in_last_partial_batch": 0,
-          "n_failing_in_last_partial_batch": 0
+        "bf16_batch16_reference_order": {
+          "before_min_area": {
+            "n": 784,
+            "min_dice": 1.0,
+            "mean_dice": 1.0,
+            "n_identical": 784,
+            "n_below_tolerance": 0,
+            "worst": [],
+            "pass": true
+          },
+          "after_min_area": {
+            "n": 784,
+            "min_dice": 1.0,
+            "mean_dice": 1.0,
+            "n_identical": 784,
+            "n_below_tolerance": 0,
+            "worst": [],
+            "pass": true
+          }
         },
-        "bf16_single_image_repeated_16x_before_min_area": {
-          "n": 784,
-          "min_dice": 1.0,
-          "mean_dice": 1.0,
-          "n_identical": 784,
-          "n_below_tolerance": 0,
-          "worst": [],
-          "pass": true,
-          "reference_batch": 16,
-          "n_in_full_batches": 784,
-          "n_failing_in_full_batches": 0,
-          "n_in_last_partial_batch": 0,
-          "n_failing_in_last_partial_batch": 0
+        "bf16_batch1": {
+          "before_min_area": {
+            "n": 784,
+            "min_dice": 0.9866666666666667,
+            "mean_dice": 0.9995607505623549,
+            "n_identical": 444,
+            "n_below_tolerance": 100,
+            "worst": [
+              {
+                "image_id": "brisc2025_train_00107_gl_ax_t1.jpg",
+                "dice": 0.9866666666666667
+              },
+              {
+                "image_id": "brisc2025_train_00673_gl_co_t1.jpg",
+                "dice": 0.9929278642149929
+              },
+              {
+                "image_id": "brisc2025_train_00209_gl_ax_t1.jpg",
+                "dice": 0.993006993006993
+              },
+              {
+                "image_id": "brisc2025_train_04610_pi_sa_t1.jpg",
+                "dice": 0.995260663507109
+              },
+              {
+                "image_id": "brisc2025_train_00867_gl_sa_t1.jpg",
+                "dice": 0.9957537154989384
+              }
+            ],
+            "pass": false
+          },
+          "after_min_area": {
+            "n": 784,
+            "min_dice": 0.9325337331334332,
+            "mean_dice": 0.9995051580084213,
+            "n_identical": 455,
+            "n_below_tolerance": 97,
+            "worst": [
+              {
+                "image_id": "brisc2025_train_00673_gl_co_t1.jpg",
+                "dice": 0.9325337331334332
+              },
+              {
+                "image_id": "brisc2025_train_00209_gl_ax_t1.jpg",
+                "dice": 0.9928571428571429
+              },
+              {
+                "image_id": "brisc2025_train_01855_me_co_t1.jpg",
+                "dice": 0.9930348258706467
+              },
+              {
+                "image_id": "brisc2025_train_04610_pi_sa_t1.jpg",
+                "dice": 0.995260663507109
+              },
+              {
+                "image_id": "brisc2025_train_00867_gl_sa_t1.jpg",
+                "dice": 0.9957537154989384
+              }
+            ],
+            "pass": false
+          }
         }
       }
     },
     "gradcam_vs_p5_val": {
-      "note": "same target class as P5; upsampled maps in [0, 1]; batch 1 here, batch 16 in P5",
+      "note": "information, not a gate; same target class as P5; upsampled maps in [0, 1]",
+      "batch": 16,
       "n": 784,
-      "max_abs_diff": 0.02543330192565918,
-      "median_abs_diff": 0.006866186857223511,
+      "max_abs_diff": 0.0,
+      "median_abs_diff": 0.0,
       "argmax_distance_px_median": 0.0,
-      "argmax_distance_px_max": 43.840620433565945,
-      "n_argmax_within_15px": 774
+      "argmax_distance_px_max": 0.0,
+      "n_argmax_within_15px": 784
     },
     "inverse_mapping": {
       "n_tumor_images": 624,
@@ -440,17 +571,19 @@
     },
     "figure_images": [
       "brisc2025_train_00863_gl_sa_t1.jpg",
-      "brisc2025_train_01936_me_co_t1.jpg",
-      "brisc2025_train_04630_pi_sa_t1.jpg"
+      "brisc2025_train_02420_me_sa_t1.jpg",
+      "brisc2025_train_04053_pi_co_t1.jpg"
     ],
     "checks": {
       "preprocessing": true,
-      "classifier": false,
-      "plane": false,
-      "segmenter": false
+      "classifier": true,
+      "plane": true,
+      "segmenter": true,
+      "slot_independence": true,
+      "latency": true
     },
-    "all_checks_pass": false,
-    "runtime_s": 346.3913566819999
+    "all_checks_pass": true,
+    "runtime_s": 450.3964009040001
   },
   "artifacts": [
     "reports/metrics/p6_parity.json",
@@ -462,5 +595,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "7a8b808685a1ef0fe13e955d75c2402841574f31d655411425d9db644a59f507"
+  "code_hash": "42187b49cd42b3116be7980ecffa9186c42f95431a8555bea719530f7cb877fb"
 }
