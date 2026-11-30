@@ -124,9 +124,11 @@ def classifier_modes(images: list[np.ndarray], ref: np.ndarray, ref_decision: np
         probs = apply_temperature(logits.numpy(), m.temperature)
         return with_decisions(prob_stats(probs, ref, tol), probs, ref_decision, m)
 
+    repeated = batched(m.classifier, images, m, batch, m.amp, repeat_single=True)
+    above = np.abs(apply_temperature(repeated.numpy(), m.temperature) - ref).max(axis=1) > tol
     out = {f"bf16_batch{batch}_reference_order": row(batched(m.classifier, images, m, batch, m.amp)),
            "bf16_batch1": row(batched(m.classifier, images, m, 1, m.amp)),
-           f"bf16_single_image_repeated_{batch}x": row(batched(m.classifier, images, m, batch, m.amp, repeat_single=True)),
+           f"bf16_single_image_repeated_{batch}x": {**row(repeated), **split_by_batch(above, batch)},
            "fp32_batch1_tf32_default": row(batched(m.classifier, images, m, 1, None)),
            f"fp32_batch{batch}_tf32_default": row(batched(m.classifier, images, m, batch, None))}
     previous = torch.backends.cudnn.allow_tf32
@@ -143,6 +145,13 @@ def classifier_modes(images: list[np.ndarray], ref: np.ndarray, ref_decision: np
     probs = np.stack([classify_processed(x, cpu) for x in images])
     out["cpu_fp32_batch1"] = with_decisions(prob_stats(probs, ref, tol), probs, ref_decision, m)
     return out
+
+
+def split_by_batch(exceeds: np.ndarray, batch: int) -> dict:
+    """Where the failures sit: in the reference's full batches or in its smaller last batch (``exceeds`` in reference order)."""
+    full = len(exceeds) // batch * batch
+    return {"reference_batch": batch, "n_in_full_batches": int(full), "n_failing_in_full_batches": int(exceeds[:full].sum()),
+            "n_in_last_partial_batch": int(len(exceeds) - full), "n_failing_in_last_partial_batch": int(exceeds[full:].sum())}
 
 
 # ------------------------------------------------------------------ main passes
@@ -329,6 +338,8 @@ def run(cfg: dict) -> dict:
                    int(saved_post[n].sum()) != int(table.at[n, "pp_pred_area"]) for n in names)),
                "before_min_area": dice_stats(raw_dice, names, dtol), "after_min_area": dice_stats(post_dice, names, dtol)}
         seg["pass"] = bool(seg["before_min_area"]["pass"] and seg["after_min_area"]["pass"])
+        seg["n_empty_vs_non_empty_agree_after_min_area"] = int(sum(got["seg_post"][i].any() == saved_post[n].any()
+                                                                  for i, n in enumerate(names)))
 
         end_to_end = {"n": len(names), "max_abs_dp_predict_vs_internals": float(max(got["predict_dp"])),
                       "n_mask_processed_equal_to_internals": int(sum(got["predict_mask_equal"])),
@@ -344,12 +355,20 @@ def run(cfg: dict) -> dict:
             pl_batch = int(load_config(Path(m.info["plane"]["file"]).parent / "config.yaml")["train"]["batch_size"])
             images = [got["processed"][position[n]] for n in pl_names]
             redo = apply_temperature(batched(m.plane, images, m, pl_batch, m.amp).numpy(), None)
-            diagnostics["plane"] = {f"bf16_batch{pl_batch}_reference_order": prob_stats(redo, pl_ref, tol)}
+            one = apply_temperature(batched(m.plane, images, m, pl_batch, m.amp, repeat_single=True).numpy(), None)
+            diagnostics["plane"] = {
+                f"bf16_batch{pl_batch}_reference_order": prob_stats(redo, pl_ref, tol),
+                f"bf16_single_image_repeated_{pl_batch}x": {
+                    **prob_stats(one, pl_ref, tol), **split_by_batch(np.abs(one - pl_ref).max(axis=1) > tol, pl_batch)}}
         if not seg["pass"]:
             sg_batch = int(load_config(Path(m.info["segmenter"]["file"]).parent / "config.yaml")["train"]["batch_size"])
-            redo = binarize_logits(batched(m.segmenter, got["processed"], m, sg_batch, m.amp)[:, 0]).numpy()
-            diagnostics["segmenter"] = {f"bf16_batch{sg_batch}_reference_order_before_min_area": dice_stats(
-                np.array([dice_iou(redo[i], saved[n])[0] for i, n in enumerate(names)]), names, dtol)}
+            diagnostics["segmenter"] = {}
+            for label, repeat in ((f"bf16_batch{sg_batch}_reference_order", False), (f"bf16_single_image_repeated_{sg_batch}x", True)):
+                logits_s = batched(m.segmenter, got["processed"], m, sg_batch, m.amp, repeat_single=repeat)
+                redo = binarize_logits(logits_s[:, 0]).numpy()
+                dice = np.array([dice_iou(redo[i], saved[n])[0] for i, n in enumerate(names)])
+                diagnostics["segmenter"][f"{label}_before_min_area"] = {**dice_stats(dice, names, dtol),
+                                                                        **split_by_batch(dice < dtol, sg_batch)}
 
         cam = gradcam_comparison(got["processed"], names, cfg, m)
         mapping = inverse_mapping_pass(meta, cfg, m)
