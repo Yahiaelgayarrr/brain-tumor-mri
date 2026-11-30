@@ -1,0 +1,325 @@
+{
+  "run_id": "p7_check_docs",
+  "phase": 7,
+  "task": "REP",
+  "timestamp": "2026-12-01T00:51:07+02:00",
+  "git_hash": "704b92e",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "checked": {
+      "paths": 151,
+      "rubric_rows": 46,
+      "run_ids": 161,
+      "phases": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7"
+      ]
+    },
+    "missing": {
+      "paths": [],
+      "rubric_status": [],
+      "run_ids": [
+        "P1-AUD-001 (in p1_dataset_summary.json)",
+        "P1-AUD-002 (in p1_cls_seg_mapping.json)",
+        "P1-AUD-003 (in p1_metadata_describe.json)",
+        "P1-AUD-004 (in p1_type_checks.json)",
+        "P1-AUD-005 (in p1_duplicates_exact.json)",
+        "P1-AUD-006 (in p1_duplicates_near.json)",
+        "P1-AUD-007 (in p1_dup_causes.json)",
+        "P1-AUD-008 (in p1_dup_boundary_pairs.json)",
+        "P1-AUD-009 (in p1_dup_threshold_decision.json)",
+        "P1-AUD-010 (in p1_dup_pairs_random.json)",
+        "P1-AUD-011 (in p1_missing_summary.json)",
+        "P1-AUD-012 (in p1_imputation_demo.json)",
+        "P1-AUD-013 (in p1_outliers.json)",
+        "P1-AUD-014 (in p1_outlier_gallery.json)",
+        "P1-AUD-015 (in p1_class_balance.json)",
+        "P1-AUD-016 (in p1_pixel_balance.json)",
+        "P1-AUD-017 (in p1_visualizations.json)",
+        "P1-AUD-018 (in p1_probe_error_analysis.json)",
+        "P1-REP-001 (in p1_reproducibility_check.json)",
+        "P2-REP-001 (in p2_reproducibility_check.json)",
+        "P3-REP-017 (in p3_eval_clean_t1.json)",
+        "P3-REP-018 (in p3_eval_clean_t2.json)",
+        "P4-AUD-001 (in p4_brain_area_check.json)",
+        "P4-ENV-001 (in p4_report_facts.json)",
+        "P4-REP-001 (in p4_loss_ablation.json)",
+        "P4-REP-002 (in p4_report_facts.json)",
+        "P4-REP-003 (in p4_report_facts.json)",
+        "P4-REP-004 (in p4_report_facts.json)",
+        "P4-REP-005 (in p4_postprocess.json)",
+        "P4-REP-006 (in p4_epoch_curves.json)",
+        "P4-REP-007 (in p4_report_facts.json)",
+        "P4-REP-008 (in p4_preflight.json)",
+        "P4-REP-009 (in p4_report_facts.json)",
+        "P4-REP-010 (in p4_report_facts.json)",
+        "P4-REP-011 (in p4_report_facts.json)",
+        "P4-REP-012 (in p4_report_facts.json)",
+        "P4-REP-013 (in p4_brisc_comparison.json)",
+        "P4-REP-014 (in p4_report_facts.json)",
+        "P5-LOC-001 (in p5_location_tests.json)",
+        "P5-LOC-002 (in p5_orientation_review.json)"
+      ],
+      "phase_sections": [
+        "docs/GLOSSARY.md: no section for P0",
+        "docs/GLOSSARY.md: no section for P1",
+        "docs/GLOSSARY.md: no section for P2",
+        "docs/GLOSSARY.md: no section for P3",
+        "docs/GLOSSARY.md: no section for P4",
+        "docs/GLOSSARY.md: no section for P5",
+        "docs/GLOSSARY.md: no section for P6"
+      ]
+    },
+    "n_missing_by_check": {
+      "paths": 0,
+      "rubric_status": 0,
+      "run_ids": 40,
+      "phase_sections": 7
+    },
+    "n_missing": 47,
+    "pending": [
+      "docs/DEFENSE.md: P7 pending P7.8",
+      "docs/GLOSSARY.md: P7 pending P7.8"
+    ],
+    "notes": [],
+    "pass": false
+  },
+  "artifacts": [
+    "reports/metrics/p7_check_docs.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "7fd534dd3ce2976546973eb434cb8be12192c139ec5653a01393147b922e49d1"
+}

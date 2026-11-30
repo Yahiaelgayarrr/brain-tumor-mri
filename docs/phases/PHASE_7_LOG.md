@@ -265,3 +265,42 @@ compared. Same machine and environment only.
 `06_RUBRIC_MAP.md` has no R4 row, so it is unchanged.
 **Files.** `src/btmri/report/repro_weights.py`, `tests/test_repro_weights.py`, `Makefile`, `reports/metrics/p7_repro_weights.json`,
 `docs/03_EXPERIMENTS.md`, this log. **Decisions used.** D-011 (+A15), D-012, D-013 (+A17), D-016 (+A20), D-017, D-021 (+A22); L1, L5, E-P7.
+
+## 2026-12-01 00:50 — P7.6: consolidated results, docs check, reproduce chain (R5, R6, R8 wiring) — STATUS: BLOCKED (check-docs fails)
+
+**What was done.** `make results` (`btmri.report.consolidate`) writes `reports/metrics/p7_final_results.json` and `docs/RESULTS.md`
+(sections a–k; every row = value + metrics file + JSON pointer; the approved D-015 A20 sentence is copied from the decision record).
+Intuition: a table that is read from the files cannot drift from them. `tests/test_results_md.py` reads every row back and compares
+it with its source. `make check-docs` (`btmri.report.check_docs`) writes `reports/metrics/p7_check_docs.json`. `make reproduce` now
+runs `raw → models → repro-data → repro-retrain → repro-weights → results → check-docs`. Nothing was recomputed or re-scored; no
+test-set data was read (`make raw` only hashes `data/raw`). The full chain was NOT run (P7.8).
+
+**check-docs result: FAIL** (`reports/metrics/p7_check_docs.json` → `n_missing_by_check`). The task expected 0 missing.
+
+| check | missing | JSON | what it is |
+|---|---|---|---|
+| paths | 0 | `reports/metrics/p7_check_docs.json` | every cited file exists |
+| rubric_status | 0 | `reports/metrics/p7_check_docs.json` | all Done |
+| run_ids | 40 | `reports/metrics/p7_check_docs.json` | audit / report / location runs of P1–P5 that never got a row in `03_EXPERIMENTS.md` |
+| phase_sections | 7 | `reports/metrics/p7_check_docs.json` | `GLOSSARY.md` is one alphabetical table, with no per-phase sections |
+
+Neither gap was patched and the checker was not loosened: adding rows to `03_EXPERIMENTS.md` was outside the task ("none expected"),
+and the glossary layout is a choice for the Director. `DEFENSE.md` P7 is reported as pending P7.8. Its P0 section exists but reads
+_TBD_ (the checker counts it as present). So `make reproduce` would currently stop at its last stage.
+
+**Not available** (listed in `p7_final_results.json` → `not_available`): 5-fold CV for the five baselines; plane noisy-label
+agreement count; classifier resolution-counterfactual flip count; R4 exact/total count as a field.
+
+**Local choices.** `run_id` of the two new JSONs = `p7_final_results` / `p7_check_docs` (no new run ID, so no
+`03_EXPERIMENTS.md` row). Bare file names are also looked up in `data/processed` (the rubric names `clean_test_t2.csv` bare).
+RESULTS.md is in long format (one value per row) with no timestamp, so unchanged sources give an unchanged file. The baseline
+ladder uses internal_test rows from `p3_baseline_vs_final.json`. A new stage `make raw` (download only if absent, then manifest
+sha256). In an already-built clone the chain needs `make reproduce FORCE=1`.
+**Not verified.** The Kaggle download path of `make raw`; re-running `repro-retrain` over existing P7 runs. `repro-weights` appends
+test-log rows on each run, so that stage is not idempotent by design (P7.5).
+**LEAKAGE CHECK (L8).** No new metric. RESULTS.md repeats values ≥ 0.99 already discussed (derived tumor / no-tumor, official
+partner group (a), D-018; PHASE_3 and PHASE_4 reports).
+**Tests.** `pytest -q`: 769 passed (`logs/p7_pytest_p76.log`; the three P7.6 test files re-run after the last `raw_stage.py` edit).
+**Files.** `src/btmri/report/{consolidate,check_docs,raw_stage}.py`, `tests/{test_results_md,test_check_docs,test_reproduce}.py`,
+`Makefile`, `docs/RESULTS.md`, the two JSONs, `06_RUBRIC_MAP.md` (Consolidated row, code `704b92e`), this log.
+**Decisions used.** D-012, D-013 (+A17), D-015 (+A19, A20), D-016 (A20), D-017, D-018, D-019 (A10, A11), D-020 (A21, A23), D-021.

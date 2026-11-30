@@ -80,7 +80,7 @@ not a pipeline action.
 | (Added) Plane classifier | Accuracy, macro-F1, CM | `p3_plane_eval.json`, `p3_plane_cm.png` | P3 | Val part: Done (P3.5 071699f; `p3_plane_eval.json`, `p3_plane_cm_val.png`); test part: Done (P3.6 4d03cea runs, 0975947 summaries; `p3_plane_eval.json` → sections, `p3_plane_cm.png`) |
 | (Added) Grad-CAM vs masks | Pointing game, energy-in-mask vs baselines | `p5_gradcam_eval.json`, `p5_gradcam_overlays.png` | P5 | Done (P5.5 4be81ac; `p5_gradcam_eval.json`, `p5_notumor_attention.json`, `p5_gradcam_overlays.png`, `p5_gradcam_vs_baselines.png`, `p5_notumor_attention.png`; primary row layer4 bf16; randomized-weights sanity check deferred to P8) |
 | (Added) Latency | ms per image on GPU and CPU (D-012) | `p6_latency.json` | P6 | Done (P6.4 7bbd5d3; run P6-APP-003, code 06bd725) |
-| (Added) Consolidated | Final table from all JSON | `p7_final_results.json` | P7 | Planned |
+| (Added) Consolidated | Final table from all JSON | `p7_final_results.json` | P7 | Done (P7.6, commit 704b92e; `p7_final_results.json`, `docs/RESULTS.md`) |
 
 P1.7 additions (not rubric rows): `p1_probe_error_analysis.json` (why the header probes miss part of the test meningioma) and `p1_reproducibility_check.json` (P1 chain rebuilt from `data/raw`, metrics identical) — produced in P1.7.
 
