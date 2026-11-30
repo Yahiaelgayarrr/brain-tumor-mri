@@ -59,3 +59,45 @@ All five stages print NOT IMPLEMENTED and exit non-zero; a trial run stopped at 
 - `btmri.data.download` also writes `data/processed/download_info.json`; it is the only file in `data/processed` now.
 - The git hash in the P7 records is the starting commit with `git_dirty = true` (the P7.1 code was staged, not yet committed);
   `code_hash` ties them to this task's commit.
+
+## 2026-11-30 22:30 — P7.2: data pipeline rebuild and processed-data comparison (R2) — STATUS: BLOCKED (one class-A difference)
+
+**Reference first.** `reports/metrics/p7_processed_reference.json` was written from the original clone's `data/processed` (read only)
+before any rebuild (compare its `timestamp` with `p7_repro_data.json` → `metrics.rebuild.started`). Every hash an earlier phase
+committed matches the original files (`metrics.recorded_hash_checks`), including `data_manifest_hash` of P3-CLS-006, P3-PLN-002 and
+P4-SEG-005.
+**The 20:54 timestamps.** `exclusions.csv` and `metadata.parquet` of the original were rewritten at 20:54 on 2026-11-30 with identical
+bytes: `exclusions.csv` equals the P2.7 hash and `metadata.parquet` equals the hash P5-LOC-003 recorded at 00:52 that day. Cause
+(inferred, not logged): the P6 acceptance `pytest` run; `test_builder_is_idempotent` calls `exclusions.run()` on the real data, which
+writes both files in that order. P3/P4 recorded only the manifest hash, not the metadata hash.
+
+**Pipeline order used.** `make p1-reproduce` → `make ct-scores` → `make p2-reproduce`. No official-test audit target was run.
+**Committed records used instead of interactive steps.** `configs/ct_review.yaml` (CT verdicts; rounds 1–3 not replayed);
+`p2_ct_candidates.json` and `p2_split_groups.json` history blocks read by `ct_closure` / `split_groups*`;
+`p2_reproducibility_check.json` as the "before" hashes of `p2-snapshot`; the verdict figures and reports of P1/P2.
+**CT screen.** `ct_scores.parquet` recomputed from raw is byte-identical; exclusions, the 67 CT ids and the closure table match
+(`p7_repro_data.json` → `metrics.ct_screen`).
+
+**Result** (`p7_repro_data.json` → `metrics.processed`). All CSVs, the three crop folders and all class-B files are byte-identical.
+`metadata.parquet` differs: same 90 columns, values and dtypes, 11 positions in another order; a temporary reordered copy has the
+original sha256 (`semantic_diff`). Reason: `resolution_reference` assigns `orig_crop_side_px` / `orig_side_bin` in place. A single pass
+from raw appends them last; the original kept them before the zeroing columns because later re-runs of the chain moved the zeroing,
+group and split columns behind them. Nothing was changed to force a match.
+**Rewritten evidence.** The chains' regenerated tracked files were copied to `logs/p7_rebuild_reports/`, compared and restored;
+verdicts in `metrics.evidence_json_comparison`. The two JSONs that differ are the P1/P2 check files themselves.
+
+**Problems and fixes** (`p2-reproduce` had never run on an empty `data/processed`; no parameter or output value changed):
+1. `ct_scores.parquet` is needed by the first `exclusions` step → new `btmri.preprocessing.ct_scores_only` (`make ct-scores`), which
+   calls the committed functions with the P2.3d state (original exclusions, review rounds 1–2).
+2. `p2-snapshot` hashed files that did not exist → falls back to the committed P2.7 hashes.
+3. `zero_background --stage safety` needs `role` → moved after `splits` in `p2-reproduce` (it writes only `p2_zeroing.json`).
+4. `zero_background --stage apply` drew its review figure from `role` → figure skipped when the column is absent (found by a first
+   rebuild attempt that stopped there; its output is in `data/processed_prev_20261130_214720/`, git-ignored).
+
+**Tests.** `pytest -q`: 713 passed, 0 skipped (`logs/p7_pytest_p72.log`), including everything that failed in P7.1; `data/processed`
+hashes were the same before and after. Tests added after that run were run separately (`tests/test_repro_data.py`).
+**Wall time.** `p7_repro_data.json` → `metrics.rebuild.wall_s`.
+**`make repro-data`** exits non-zero while the difference stands, so `make reproduce` does not yet get past this stage.
+**Local choices.** Reference also stores the original CT scores per image (comparison works without the original clone);
+`ORIGINAL=<dir>` is optional, for the semantic diff; `wip:` commits before the rebuild so the records show a clean tree.
+**Decisions used.** D-004 (+A9/A12), D-005, D-006, D-017, D-018 (+A9/A14/A16), D-019 (+A10/A11).

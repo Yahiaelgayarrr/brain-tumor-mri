@@ -2,6 +2,7 @@
 
 ``python -m btmri.report.repro_data reference --original <dir>``  write ``p7_processed_reference.json`` from the original build
 ``python -m btmri.report.repro_data run [--force] [--original <dir>]``  rebuild, compare, write ``p7_repro_data.json``
+``python -m btmri.report.repro_data diff --original <dir>``  add the semantic diff to the result without rebuilding
 ``python -m btmri.report.repro_data verify``  re-compare the current ``data/processed`` only (writes nothing)
 
 Why: "the splits and crops can be rebuilt" must be a per-file sha256 comparison, not a claim. The reference is committed, so a
@@ -20,6 +21,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
@@ -119,6 +121,22 @@ def summarize_comparison(reference: dict[str, str], current: dict[str, str]) -> 
 
 
 # ------------------------------------------------------------------ semantic diff (needs the original folder)
+def column_order_diagnostic(a: Path, b: Path) -> dict:
+    """For two parquet tables with the same columns: is column order the WHOLE difference? Reorders a temporary copy only."""
+    x, y = pd.read_parquet(a), pd.read_parquet(b)
+    if set(x.columns) != set(y.columns) or list(x.columns) == list(y.columns):
+        return {}
+    r = y[list(x.columns)]
+    with tempfile.TemporaryDirectory() as tmp:
+        copy = Path(tmp) / "reordered.parquet"
+        r.to_parquet(copy, index=False)
+        sha = sha256_file(copy)
+    return {"frames_equal_after_reorder": bool(x.equals(r)), "sha256_reference": sha256_file(a), "sha256_current": sha256_file(b),
+            "sha256_of_reordered_copy": sha, "reordered_copy_equals_reference": sha == sha256_file(a),
+            "n_positions_differing": sum(i != j for i, j in zip(x.columns, y.columns)),
+            "order_reference": list(x.columns), "order_current": list(y.columns)}
+
+
 def _table(path: Path) -> pd.DataFrame:
     return pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path)
 
@@ -157,6 +175,8 @@ def semantic_diff(comparison: dict, original: Path, current: Path) -> dict:
             continue
         if a.suffix in (".parquet", ".csv"):
             out[name] = table_diff(a, b)
+            if a.suffix == ".parquet" and not out[name]["column_order_equal"]:
+                out[name]["column_order"] = column_order_diagnostic(a, b)
         elif a.suffix == ".npy":
             x, y = np.load(a), np.load(b)
             if x.shape != y.shape:
@@ -448,6 +468,21 @@ def _print_summary(section: dict) -> None:
     print(f"evidence JSONs regenerated {ev['n_json']}, equal {ev['n_json_equal']}; PASS: {section['pass']}")
 
 
+def add_semantic_diff(original: Path) -> int:
+    """Recompute the comparison and semantic diff of the current build and merge them into the result (no rebuild)."""
+    rec = _json(DATA_JSON)
+    comparison = summarize_comparison(reference_hashes(_json(REFERENCE_JSON)), hash_tree(PROCESSED))
+    if comparison["n_files_equal"] != rec["metrics"]["processed"]["n_files_equal"]:
+        raise SystemExit("data/processed changed since the recorded rebuild: rebuild instead")
+    rec["metrics"]["processed"]["semantic_diff"] = json_safe(semantic_diff(comparison, original, PROCESSED))
+    rec["metrics"]["processed"]["semantic_diff_provenance"] = {
+        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"), "code_hash": compute_code_hash()}
+    save_run_record(rec, DATA_JSON)
+    print(json.dumps({k: {i: v[i] for i in v if i != "column_order"} | {"column_order": {i: j for i, j in v.get("column_order", {}).items()
+          if not i.startswith("order_")}} for k, v in rec["metrics"]["processed"]["semantic_diff"].items()}, indent=1))
+    return 0
+
+
 def verify() -> int:
     comparison = summarize_comparison(reference_hashes(_json(REFERENCE_JSON)), hash_tree(PROCESSED))
     print(json.dumps({k: comparison[k] for k in ("per_class", "n_files_reference", "n_files_equal", "class_a_identical",
@@ -464,11 +499,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--force", action="store_true")
     r.add_argument("--original", type=Path, help="optional original data/processed, for a semantic diff of any difference")
     sub.add_parser("verify")
+    d = sub.add_parser("diff")
+    d.add_argument("--original", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd == "reference":
         return write_reference(a.original.resolve())
     if a.cmd == "run":
         return run(a.force, a.original.resolve() if a.original else None)
+    if a.cmd == "diff":
+        return add_semantic_diff(a.original.resolve())
     return verify()
 
 

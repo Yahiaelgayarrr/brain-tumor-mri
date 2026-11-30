@@ -1,7 +1,8 @@
 """P7.2: the processed-data comparison and the rebuild guard, on tiny temporary folders."""
+import pandas as pd
 import pytest
 
-from btmri.report.repro_data import classify, compare_hashes, guard_processed, hash_tree, strip_volatile, summarize_comparison
+from btmri.report.repro_data import classify, column_order_diagnostic, compare_hashes, guard_processed, hash_tree, strip_volatile, summarize_comparison
 
 
 @pytest.fixture()
@@ -71,3 +72,13 @@ def test_the_p71_files_do_not_block(tmp_path):
 def test_strip_volatile_removes_run_specific_keys_at_any_depth():
     a = {"timestamp": "1", "metrics": [{"runtime_s": 3, "n": 1, "env": {}, "git_hash": "x"}]}
     assert strip_volatile(a) == {"metrics": [{"n": 1}]}
+
+
+def test_column_order_only_difference_is_recognised(tmp_path):
+    a = pd.DataFrame({"x": [1, 2], "y": ["a", "b"]})
+    a.to_parquet(tmp_path / "a.parquet", index=False)
+    a[["y", "x"]].to_parquet(tmp_path / "b.parquet", index=False)
+    got = column_order_diagnostic(tmp_path / "a.parquet", tmp_path / "b.parquet")
+    assert got["frames_equal_after_reorder"] and got["reordered_copy_equals_reference"] and got["n_positions_differing"] == 2
+    a.assign(x=[1, 3])[["y", "x"]].to_parquet(tmp_path / "c.parquet", index=False)
+    assert not column_order_diagnostic(tmp_path / "a.parquet", tmp_path / "c.parquet")["frames_equal_after_reorder"]

@@ -1,227 +1,690 @@
 {
-  "run_id": "P7-REP-001",
+  "run_id": "P7-REP-002",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-11-30T21:22:01+02:00",
-  "git_hash": "c27de8b",
-  "git_dirty": true,
+  "timestamp": "2026-11-30T22:14:34+02:00",
+  "git_hash": "def9d7d",
+  "git_dirty": false,
   "config": {
-    "seed": 42,
-    "dataset": {
-      "slug": "briscdataset/brisc2025",
-      "search_term": "brisc2025",
-      "zip_name": "brisc2025.zip"
-    },
-    "paths": {
-      "raw_dir": "data/raw/brisc2025",
-      "zip_dir": "data/raw/_zips",
-      "processed_dir": "data/processed",
-      "manifest_csv": "data/processed/manifest.csv",
-      "download_info": "data/processed/download_info.json",
-      "metrics_dir": "reports/metrics"
-    },
-    "release_manifest": {
-      "subdir": "brisc2025",
-      "csv": "manifest.csv",
-      "json": "manifest.json"
-    },
-    "tolerance_pct": 1.0,
-    "expected": {
-      "cls_class": {
-        "train": {
-          "gl": 1147,
-          "me": 1329,
-          "pi": 1457,
-          "no": 1067
-        },
-        "test": {
-          "gl": 254,
-          "me": 306,
-          "pi": 300,
-          "no": 140
-        }
+    "audit": {
+      "seed": 42,
+      "dataset": {
+        "slug": "briscdataset/brisc2025",
+        "search_term": "brisc2025",
+        "zip_name": "brisc2025.zip"
       },
-      "cls_plane": {
-        "train": {
-          "ax": 1550,
-          "co": 1660,
-          "sa": 1790
-        },
-        "test": {
-          "ax": 387,
-          "co": 316,
-          "sa": 297
-        }
+      "paths": {
+        "raw_dir": "data/raw/brisc2025",
+        "zip_dir": "data/raw/_zips",
+        "processed_dir": "data/processed",
+        "manifest_csv": "data/processed/manifest.csv",
+        "download_info": "data/processed/download_info.json",
+        "metrics_dir": "reports/metrics"
       },
-      "class_plane": {
-        "train": {
-          "gl": {
-            "ax": 347,
-            "co": 428,
-            "sa": 372
+      "release_manifest": {
+        "subdir": "brisc2025",
+        "csv": "manifest.csv",
+        "json": "manifest.json"
+      },
+      "tolerance_pct": 1.0,
+      "expected": {
+        "cls_class": {
+          "train": {
+            "gl": 1147,
+            "me": 1329,
+            "pi": 1457,
+            "no": 1067
           },
-          "me": {
-            "ax": 423,
-            "co": 426,
-            "sa": 480
-          },
-          "pi": {
-            "ax": 428,
-            "co": 496,
-            "sa": 533
-          },
-          "no": {
-            "ax": 352,
-            "co": 310,
-            "sa": 405
+          "test": {
+            "gl": 254,
+            "me": 306,
+            "pi": 300,
+            "no": 140
           }
         },
-        "test": {
-          "gl": {
-            "ax": 85,
-            "co": 81,
-            "sa": 88
+        "cls_plane": {
+          "train": {
+            "ax": 1550,
+            "co": 1660,
+            "sa": 1790
           },
-          "me": {
-            "ax": 134,
-            "co": 89,
-            "sa": 83
-          },
-          "pi": {
-            "ax": 116,
-            "co": 98,
-            "sa": 86
-          },
-          "no": {
-            "ax": 52,
-            "co": 48,
-            "sa": 40
+          "test": {
+            "ax": 387,
+            "co": 316,
+            "sa": 297
           }
+        },
+        "class_plane": {
+          "train": {
+            "gl": {
+              "ax": 347,
+              "co": 428,
+              "sa": 372
+            },
+            "me": {
+              "ax": 423,
+              "co": 426,
+              "sa": 480
+            },
+            "pi": {
+              "ax": 428,
+              "co": 496,
+              "sa": 533
+            },
+            "no": {
+              "ax": 352,
+              "co": 310,
+              "sa": 405
+            }
+          },
+          "test": {
+            "gl": {
+              "ax": 85,
+              "co": 81,
+              "sa": 88
+            },
+            "me": {
+              "ax": 134,
+              "co": 89,
+              "sa": 83
+            },
+            "pi": {
+              "ax": 116,
+              "co": 98,
+              "sa": 86
+            },
+            "no": {
+              "ax": 52,
+              "co": 48,
+              "sa": 40
+            }
+          }
+        },
+        "seg_tumor_total": 4793,
+        "cls_total": {
+          "train": 5000,
+          "test": 1000
         }
       },
-      "seg_tumor_total": 4793,
-      "cls_total": {
-        "train": 5000,
-        "test": 1000
-      }
-    },
-    "mapping": {
-      "list_cap": 200,
-      "pixel_compare_workers": 8
-    },
-    "index": {
-      "workers": 8
-    },
-    "metadata": {
-      "brain_threshold": 20,
-      "brain_open_kernel": 5,
-      "near_black_threshold": 10,
-      "mask_binarize": 127,
-      "mask_ambiguous_band": [
-        32,
-        223
-      ],
-      "n_workers": 8,
-      "sample_seed": 42,
-      "parquet": "data/processed/metadata.parquet"
-    },
-    "duplicates": {
-      "size": 64,
-      "interpolation": "INTER_AREA",
-      "keep_min": 0.9,
-      "sweep": [
-        0.9,
-        0.92,
-        0.94,
-        0.95,
-        0.96,
-        0.97,
-        0.98,
-        0.985,
-        0.99,
-        0.995
-      ],
-      "candidates": [
-        0.97,
-        0.98,
-        0.985,
-        0.99
-      ],
-      "provisional": 0.98,
-      "chunk_rows": 1024,
-      "dtype": "float32",
-      "allow_tf32": false,
-      "grid_bands": [
-        [
-          0.96,
-          0.97
+      "mapping": {
+        "list_cap": 200,
+        "pixel_compare_workers": 8
+      },
+      "index": {
+        "workers": 8
+      },
+      "metadata": {
+        "brain_threshold": 20,
+        "brain_open_kernel": 5,
+        "near_black_threshold": 10,
+        "mask_binarize": 127,
+        "mask_ambiguous_band": [
+          32,
+          223
         ],
-        [
+        "n_workers": 8,
+        "sample_seed": 42,
+        "parquet": "data/processed/metadata.parquet"
+      },
+      "duplicates": {
+        "size": 64,
+        "interpolation": "INTER_AREA",
+        "keep_min": 0.9,
+        "sweep": [
+          0.9,
+          0.92,
+          0.94,
+          0.95,
+          0.96,
+          0.97,
+          0.98,
+          0.985,
+          0.99,
+          0.995
+        ],
+        "candidates": [
+          0.97,
+          0.98,
+          0.985,
+          0.99
+        ],
+        "provisional": 0.98,
+        "chunk_rows": 1024,
+        "dtype": "float32",
+        "allow_tf32": false,
+        "grid_bands": [
+          [
+            0.96,
+            0.97
+          ],
+          [
+            0.97,
+            0.98
+          ],
+          [
+            0.98,
+            0.99
+          ]
+        ],
+        "grid_pairs_per_band": 8,
+        "reference_bands": [
+          [
+            0.995,
+            1.0001
+          ],
+          [
+            0.93,
+            0.95
+          ]
+        ],
+        "reference_pairs_per_band": 4,
+        "symmetry_sample": 1000,
+        "seed": 42,
+        "locked_threshold": 0.98,
+        "locked_range": [
+          0.97,
+          0.99
+        ],
+        "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+        "verdicts": {
+          "reviewer": "Sub-Director (visual)",
+          "date": "2026-11-24",
+          "rules": [
+            {
+              "labels": "#1-#16",
+              "verdict": "different images (neighbouring slice; likely same patient)"
+            },
+            {
+              "labels": "#17-#24",
+              "verdict": "same image (rescaled/re-cropped copy)"
+            },
+            {
+              "labels": "R1-R4",
+              "verdict": "same image (mirrored copy)"
+            },
+            {
+              "labels": "R5-R8",
+              "verdict": "different images"
+            }
+          ]
+        },
+        "split_grouping_thresholds": [
+          0.93,
+          0.94,
+          0.95,
+          0.96,
           0.97,
           0.98
         ],
-        [
-          0.98,
-          0.99
+        "split_group_max_pct_train": 2.0,
+        "odd_cluster_probes": [
+          "brisc2025_train_01303_me_ax_t1.jpg",
+          "brisc2025_test_00261_me_ax_t1.jpg",
+          "brisc2025_train_01250_me_ax_t1.jpg",
+          "brisc2025_train_01294_me_ax_t1.jpg"
         ]
-      ],
-      "grid_pairs_per_band": 8,
-      "reference_bands": [
-        [
-          0.995,
-          1.0001
-        ],
-        [
-          0.93,
-          0.95
-        ]
-      ],
-      "reference_pairs_per_band": 4,
-      "symmetry_sample": 1000,
+      }
+    },
+    "preprocess": {
       "seed": 42,
-      "locked_threshold": 0.98,
-      "locked_range": [
-        0.97,
-        0.99
-      ],
-      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
-      "verdicts": {
-        "reviewer": "Sub-Director (visual)",
-        "date": "2026-11-24",
-        "rules": [
-          {
-            "labels": "#1-#16",
-            "verdict": "different images (neighbouring slice; likely same patient)"
-          },
-          {
-            "labels": "#17-#24",
-            "verdict": "same image (rescaled/re-cropped copy)"
-          },
-          {
-            "labels": "R1-R4",
-            "verdict": "same image (mirrored copy)"
-          },
-          {
-            "labels": "R5-R8",
-            "verdict": "different images"
-          }
-        ]
+      "paths": {
+        "raw_dir": "data/raw/brisc2025",
+        "processed_dir": "data/processed",
+        "manifest_csv": "data/processed/manifest.csv",
+        "metadata_parquet": "data/processed/metadata.parquet",
+        "metrics_dir": "reports/metrics"
       },
-      "split_grouping_thresholds": [
-        0.93,
-        0.94,
-        0.95,
-        0.96,
-        0.97,
-        0.98
-      ],
-      "split_group_max_pct_train": 2.0,
-      "odd_cluster_probes": [
-        "brisc2025_train_01303_me_ax_t1.jpg",
-        "brisc2025_test_00261_me_ax_t1.jpg",
-        "brisc2025_train_01250_me_ax_t1.jpg",
-        "brisc2025_train_01294_me_ax_t1.jpg"
-      ]
+      "audit_config": "configs/audit.yaml",
+      "exclusions": {
+        "label_conflicts_csv": "data/processed/label_conflicts.csv",
+        "dup_pairs_parquet": "data/processed/dup_pairs_t1.parquet",
+        "ct_prefixes": [
+          "train_01303",
+          "train_01384",
+          "test_00261",
+          "test_00314"
+        ],
+        "ct_evidence": "reports/metrics/p1_outlier_gallery.json",
+        "ct_expected_cluster": "c00260",
+        "ct_review_file": "configs/ct_review.yaml",
+        "ct_scores_parquet": "data/processed/ct_scores.parquet",
+        "expected": {
+          "total": 73,
+          "train": 63,
+          "test": 10,
+          "train_label_conflict": 4,
+          "train_non_mri_ct": 59,
+          "test_label_conflict": 2,
+          "test_non_mri_ct": 8
+        },
+        "plane_noisy_expected": {
+          "pairs": 29,
+          "images": 43
+        },
+        "dedup": {
+          "pool_split": "train",
+          "keep": "min_index",
+          "mask_binarize": 127,
+          "p1_pixel_hash_groups": 134
+        }
+      },
+      "standardize": {
+        "threshold": 20,
+        "morph_kernel": 5,
+        "crop_margin": 5,
+        "fallback_contour_frac": 0.05,
+        "out_size": 256,
+        "mask_binarize": 127,
+        "noop_box_frac": 0.95,
+        "workers": 8,
+        "out_images": "data/processed/crops/images",
+        "out_masks": "data/processed/crops/masks",
+        "idempotence_sample": 20,
+        "low_brain_frac": 0.2,
+        "figures_dir": "reports/figures",
+        "fig_dpi": 150,
+        "zero_background": {
+          "enabled": true,
+          "dilation_px": 10,
+          "candidates": [
+            5,
+            10,
+            15
+          ],
+          "out_images": "data/processed/crops_z/images"
+        }
+      },
+      "probes_p2": {
+        "seed": 42,
+        "dilate_px": 10,
+        "fft_low": 0.125,
+        "fft_high": 0.25,
+        "workers": 8,
+        "n_splits": 5,
+        "features_parquet": "data/processed/probe_features_p2.parquet",
+        "features_parquet_zeroed": "data/processed/probe_features_p2_zeroed.parquet",
+        "cv_predictions_zeroed": "p2_probe_predictions_cv_zeroed.parquet",
+        "blur_sigmas": [
+          0.5,
+          1.0
+        ],
+        "criterion": {
+          "binary": 0.65,
+          "four_class": 0.4
+        },
+        "label_shuffle_repeats": 5,
+        "traces": {
+          "no_if_gain_le": 0.02,
+          "yes_if_retained_ge": 0.5,
+          "scale_bins": [
+            0.0,
+            0.6,
+            0.8,
+            9.0
+          ]
+        },
+        "cv_json": "p2_probe_cv.json",
+        "test_json": "p2_probe_test_audit.json",
+        "cv_predictions": "p2_probe_predictions_cv.parquet",
+        "test_predictions": "p2_probe_predictions_official.parquet"
+      },
+      "data": {
+        "image_variant": "zeroed",
+        "variants": {
+          "zeroed": "processed_z_path",
+          "processed": "processed_path"
+        },
+        "class_order": [
+          "gl",
+          "me",
+          "pi",
+          "no"
+        ],
+        "plane_order": [
+          "ax",
+          "co",
+          "sa"
+        ],
+        "imagenet": {
+          "mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "std": [
+            0.229,
+            0.224,
+            0.225
+          ]
+        },
+        "augmentation": {
+          "hflip_p": 0.5,
+          "affine": {
+            "rotate": [
+              -15,
+              15
+            ],
+            "scale": [
+              0.9,
+              1.1
+            ],
+            "p": 0.5
+          },
+          "brightness_contrast": {
+            "brightness": 0.2,
+            "contrast": 0.2,
+            "p": 0.5
+          },
+          "extra": []
+        },
+        "augment": {
+          "downscale": {
+            "scale_min": 0.5,
+            "scale_max": 1.0,
+            "p": 0.4
+          }
+        },
+        "resolution_reference": {
+          "counterfactual_target_side_px": 344,
+          "scale_bin_inner_edges_px": [
+            396,
+            456,
+            487
+          ],
+          "counterfactual": {
+            "space": "raw",
+            "target_side": 344,
+            "variants": {
+              "A1": {
+                "jpeg_quality": null
+              },
+              "A2": {
+                "jpeg_quality": 90
+              }
+            }
+          },
+          "provenance": "reports/metrics/p2_resolution_reference.json"
+        },
+        "loader": {
+          "num_workers": 4,
+          "pin_memory": true,
+          "persistent_workers": true
+        }
+      }
+    },
+    "splits": {
+      "seed": 42,
+      "paths": {
+        "raw_dir": "data/raw/brisc2025",
+        "processed_dir": "data/processed",
+        "manifest_csv": "data/processed/manifest.csv",
+        "metadata_parquet": "data/processed/metadata.parquet",
+        "metrics_dir": "reports/metrics",
+        "figures_dir": "reports/figures"
+      },
+      "audit_config": "configs/audit.yaml",
+      "preprocess_config": "configs/preprocess.yaml",
+      "groups": {
+        "provisional": false,
+        "decision_evidence": {
+          "task": "P2.3b",
+          "verdict": "Sub-Director verdict after visual review of p2_split_pairs_review.png and p2_tier2_pairs_review.png: all 30 NCC pairs (0.93-0.98) and all 24 tier-2-added pairs look like neighbouring slices of one subject; cross-class share <= 2.1% vs 74.1% random. Chosen: split_ncc_threshold = 0.93 (range 0.93-0.97), tier-2 ON with centered cosine = 0.87 (range 0.85-0.97; knee of the combined (NCC 0.93 ∪ tier-2) curve: largest 34 at 0.87 vs 92 at 0.86 and 115 at 0.85; tier-2 alone 20 / 36 / 64). Exclusions are NOT changed in P2.3b (a Director escalation about CT images is pending).",
+          "figures": [
+            "reports/figures/p2_split_pairs_review.png",
+            "reports/figures/p2_tier2_pairs_review.png",
+            "reports/figures/p2_split_threshold_sweep.png",
+            "reports/figures/p2_tier2_sweep.png"
+          ]
+        },
+        "limit_rule": {
+          "retry_cosines": [
+            0.88,
+            0.89,
+            0.9
+          ]
+        },
+        "tier1_threshold": 0.98,
+        "split_ncc_threshold": 0.93,
+        "split_ncc_sweep": [
+          0.93,
+          0.94,
+          0.95,
+          0.96,
+          0.97
+        ],
+        "split_ncc_bands": [
+          [
+            0.93,
+            0.94
+          ],
+          [
+            0.94,
+            0.95
+          ],
+          [
+            0.95,
+            0.96
+          ],
+          [
+            0.96,
+            0.97
+          ],
+          [
+            0.97,
+            0.98
+          ]
+        ],
+        "keep_min": 0.9,
+        "tier2": {
+          "use": true,
+          "backbone": "resnet50",
+          "pretrained": true,
+          "input_size": 256,
+          "imagenet_mean": [
+            0.485,
+            0.456,
+            0.406
+          ],
+          "imagenet_std": [
+            0.229,
+            0.224,
+            0.225
+          ],
+          "centering": "train_mean",
+          "cosine": 0.87,
+          "cosine_sweep": [
+            0.85,
+            0.86,
+            0.87,
+            0.88,
+            0.89,
+            0.9,
+            0.91,
+            0.92,
+            0.93,
+            0.94,
+            0.95,
+            0.96,
+            0.97
+          ],
+          "batch_size": 64,
+          "feats_npy": "data/processed/tier2_feats_resnet50.npy",
+          "names_txt": "data/processed/tier2_feats_resnet50.names.txt"
+        },
+        "tier2_bands": [
+          [
+            0.85,
+            0.88
+          ],
+          [
+            0.88,
+            0.91
+          ],
+          [
+            0.91,
+            0.94
+          ],
+          [
+            0.94,
+            0.97
+          ]
+        ],
+        "max_group_frac": 0.02,
+        "pool_expected": 4899,
+        "limit_expected": 97,
+        "hist_bins": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            11,
+            20
+          ],
+          [
+            21,
+            50
+          ],
+          [
+            51,
+            null
+          ]
+        ],
+        "baseline_pairs": 10000,
+        "review_pairs_per_band": 6,
+        "pairs_crop_parquet": "data/processed/dup_pairs_crop.parquet",
+        "fig_dpi": 150
+      },
+      "ct_candidates": {
+        "seed_file_indices": [
+          2560,
+          2592,
+          2628,
+          2662,
+          2691,
+          2692,
+          2731,
+          2732,
+          2744,
+          2756,
+          2788,
+          2805,
+          2807,
+          2813,
+          2828
+        ],
+        "reference_reason": "non_mri_ct",
+        "cosine_to_seed": 0.8,
+        "ring": {
+          "threshold": 20,
+          "erode_px": 12,
+          "bright": 230,
+          "top_n": 40
+        },
+        "max_tiles": 80,
+        "tile_cols": 10
+      },
+      "ct_screen": {
+        "review_file": "configs/ct_review.yaml",
+        "r1_expected": {
+          "ct": 45,
+          "ref_excluded": 4,
+          "not_ct": 5
+        },
+        "r1_expected_ct_by_split_class": {
+          "train/no": 41,
+          "train/me": 1,
+          "test/no": 2,
+          "test/me": 1
+        },
+        "round2": {
+          "min_cos_confirmed": 0.6,
+          "ring_rank_max": 150,
+          "tiles_per_figure": 80,
+          "tile_cols": 10
+        },
+        "stopping_bins": [
+          [
+            0.6,
+            0.7
+          ],
+          [
+            0.7,
+            0.8
+          ],
+          [
+            0.8,
+            1.01
+          ]
+        ],
+        "scores_parquet": "data/processed/ct_scores.parquet",
+        "round2_expected": {
+          "ct": 18,
+          "not_ct": 87,
+          "reviewed": 105
+        },
+        "round2_expected_ct_by_split_class": {
+          "train/no": 15,
+          "test/no": 3
+        },
+        "cumulative_expected_by_split_class_incl_ref": {
+          "train/no": 56,
+          "train/me": 3,
+          "test/no": 5,
+          "test/me": 3
+        },
+        "a10_limit_train_no_tumor": 53,
+        "round3": {
+          "min_cos_confirmed": 0.4,
+          "tiles_per_figure": 80,
+          "tile_cols": 10
+        },
+        "round3_bins": [
+          [
+            0.4,
+            0.5
+          ],
+          [
+            0.5,
+            0.6
+          ],
+          [
+            0.6,
+            1.01
+          ]
+        ],
+        "frozen_group_hashes": {
+          "split_group": "e08aacbfcf5c0c47c7b5f07d6479108375b146bb8f02207ca490f9641adfbecd",
+          "split_group_all": "eb156e994bee69563776ee1563af80051b56810f2affff82440abf5359c25290"
+        }
+      },
+      "splits": {
+        "seed": 42,
+        "n_splits": 5,
+        "balance_tol_pp": 2.0,
+        "min_class_internal_test": 150,
+        "pool_expected": 4899,
+        "pool_expected_per_class": {
+          "gl": 1147,
+          "me": 1307,
+          "pi": 1443,
+          "no": 1002
+        },
+        "official_test_non_excluded_expected": 990,
+        "fig_dpi": 150
+      }
     }
   },
   "seed": 42,
@@ -271,11 +734,758 @@
           ".gitkeep"
         ],
         "only_in_this_clone": []
+      },
+      "provenance": {
+        "run_id": "P7-REP-001",
+        "timestamp": "2026-11-30T21:22:01+02:00",
+        "git_hash": "c27de8b",
+        "git_dirty": true,
+        "code_hash": "1fbd42880ec128b2215cb3646b3964a0ff55842816ccf7cd4d6bfec19ded83e1"
       }
-    }
+    },
+    "rebuild": {
+      "started": "2026-11-30T21:47:20+02:00",
+      "chain": [
+        "p1-reproduce",
+        "ct-scores",
+        "p2-reproduce"
+      ],
+      "exit_code": 0,
+      "wall_s": {
+        "p1-reproduce": 244.5,
+        "ct-scores": 46.7,
+        "p2-reproduce": 1381.9
+      },
+      "total_wall_s": 1673.6,
+      "forced_previous_moved_to": "processed_prev_20261130_214720"
+    },
+    "evidence_json_comparison": {
+      "json": {
+        "reports/metrics/p1_class_balance.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_cls_seg_mapping.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_dataset_summary.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_dup_boundary_pairs.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_dup_causes.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_dup_pairs_random.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_dup_threshold_decision.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_duplicates_exact.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_duplicates_near.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_imputation_demo.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_metadata_describe.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_missing_summary.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_outlier_gallery.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_outliers.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_pixel_balance.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_probe_cv.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_probe_error_analysis.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_probe_smote.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_reproducibility_check.json": {
+          "equal": false,
+          "n_differing_keys": 5,
+          "differing_keys": [
+            "metrics.current_code_hash",
+            "metrics.files.p1_probe_error_analysis.json.identical",
+            "metrics.files.p1_probe_error_analysis.json.status",
+            "metrics.n_compared",
+            "metrics.n_identical"
+          ]
+        },
+        "reports/metrics/p1_type_checks.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p1_visualizations.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_counterfactual_validity.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_ct_candidates.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_dedup_actions.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_duplicates_tier2.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_exclusion_effect.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_jpeg_traces.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_loader_smoke.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_missing_actions.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_outliers_after.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_preprocess.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_probe_comparison.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_probe_cv.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_reproducibility_check.json": {
+          "equal": false,
+          "n_differing_keys": 23,
+          "differing_keys": [
+            "metrics.current_code_hash",
+            "metrics.explanations.p2_ct_candidates.json (missing on one side)",
+            "metrics.explanations.p2_preprocess.json (missing on one side)",
+            "metrics.explanations.p2_probe_cv.json (missing on one side)",
+            "metrics.explanations.p2_split_groups.json (missing on one side)",
+            "metrics.explanations.p2_zeroing.json (missing on one side)",
+            "metrics.files.p2_ct_candidates.json.differing_keys (length 2 vs 1)",
+            "metrics.files.p2_ct_candidates.json.first_differing_key",
+            "metrics.files.p2_ct_candidates.json.n_differing_keys",
+            "metrics.files.p2_preprocess.json.differing_keys (length 1 vs 0)",
+            "metrics.files.p2_preprocess.json.first_differing_key",
+            "metrics.files.p2_preprocess.json.identical",
+            "metrics.files.p2_preprocess.json.n_differing_keys",
+            "metrics.files.p2_probe_cv.json.differing_keys (length 24 vs 3)",
+            "metrics.files.p2_probe_cv.json.first_differing_key",
+            "metrics.files.p2_probe_cv.json.n_differing_keys",
+            "metrics.files.p2_split_groups.json.differing_keys (length 4 vs 2)",
+            "metrics.files.p2_split_groups.json.first_differing_key",
+            "metrics.files.p2_split_groups.json.n_differing_keys",
+            "metrics.files.p2_zeroing.json.differing_keys (length 2 vs 1)",
+            "metrics.files.p2_zeroing.json.first_differing_key",
+            "metrics.files.p2_zeroing.json.n_differing_keys",
+            "metrics.n_identical"
+          ]
+        },
+        "reports/metrics/p2_resolution_reference.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_split_groups.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_splits.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        },
+        "reports/metrics/p2_zeroing.json": {
+          "equal": true,
+          "n_differing_keys": 0,
+          "differing_keys": []
+        }
+      },
+      "other": {
+        "docs/03_EXPERIMENTS.md": {
+          "n_lines_head": 359,
+          "n_lines_new": 359,
+          "n_lines_only_one_side": 206
+        }
+      },
+      "figures_restored": [],
+      "new_untracked_moved": [],
+      "n_json": 38,
+      "n_json_equal": 36,
+      "chain_checks": {
+        "p1_repro_check": {
+          "timestamp": "2026-11-30T21:51:18+02:00",
+          "n_files": 21,
+          "n_compared": 21,
+          "n_identical": 21,
+          "all_identical": true,
+          "differing": {}
+        },
+        "p2_compare": {
+          "timestamp": "2026-11-30T22:14:32+02:00",
+          "all_split_and_exclusion_files_identical": true,
+          "n_files": 17,
+          "n_compared": 16,
+          "n_identical": 12,
+          "all_compared_identical": false,
+          "differing": {
+            "p2_ct_candidates.json": [
+              "closure_provenance.git_hash"
+            ],
+            "p2_probe_cv.json": [
+              "a12.git_hash",
+              "zeroed.diagnostics_blur.git_hash",
+              "zeroed.git_hash"
+            ],
+            "p2_split_groups.json": [
+              "after_a11_exclusions_provenance.git_hash",
+              "split_group_all_tier2_provenance.git_hash"
+            ],
+            "p2_zeroing.json": [
+              "safety_after_fixing.git_hash"
+            ]
+          }
+        }
+      }
+    },
+    "processed": {
+      "reference": "reports/metrics/p7_processed_reference.json",
+      "files": {
+        ".gitkeep": {
+          "class": "C",
+          "status": "missing",
+          "equal": false
+        },
+        "clean_test_t1.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "clean_test_t2.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "ct_scores.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "download_info.json": {
+          "class": "C",
+          "status": "different",
+          "equal": false
+        },
+        "dup_clusters_t1_candidates.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "dup_gray64_t1.npy": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "dup_nn_t1.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "dup_pairs_crop.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "dup_pairs_t1.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "exclusions.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "folds.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "internal_test.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "label_conflicts.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "manifest.csv": {
+          "class": "A",
+          "status": "equal",
+          "equal": true
+        },
+        "metadata.parquet": {
+          "class": "A",
+          "status": "different",
+          "equal": false
+        },
+        "p2_hashes_before.json": {
+          "class": "C",
+          "status": "different",
+          "equal": false
+        },
+        "probe_features_p2.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "probe_features_p2_zeroed.parquet": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "thumb8.names.txt": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "thumb8.npy": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "tier2_feats_resnet50.info.json": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "tier2_feats_resnet50.names.txt": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        },
+        "tier2_feats_resnet50.npy": {
+          "class": "B",
+          "status": "equal",
+          "equal": true
+        }
+      },
+      "folders": {
+        "crops/images": {
+          "class": "A",
+          "n_total": 6000,
+          "n_current": 6000,
+          "n_equal": 6000,
+          "manifest_sha256_reference": "ac9d6bba1dc80b8ee28ff2a0af756b5615dedd8fcaa0b84a8e47b5e97f9f9eaf",
+          "manifest_sha256_current": "ac9d6bba1dc80b8ee28ff2a0af756b5615dedd8fcaa0b84a8e47b5e97f9f9eaf",
+          "manifest_equal": true,
+          "not_equal": {},
+          "equal": true
+        },
+        "crops/masks": {
+          "class": "A",
+          "n_total": 4793,
+          "n_current": 4793,
+          "n_equal": 4793,
+          "manifest_sha256_reference": "ead2b7a02d697004988a9a6e8f8f12368d442257784b5c1b321b94cf3b0fa130",
+          "manifest_sha256_current": "ead2b7a02d697004988a9a6e8f8f12368d442257784b5c1b321b94cf3b0fa130",
+          "manifest_equal": true,
+          "not_equal": {},
+          "equal": true
+        },
+        "crops_z/images": {
+          "class": "A",
+          "n_total": 6000,
+          "n_current": 6000,
+          "n_equal": 6000,
+          "manifest_sha256_reference": "07a79dcd6d0c1f992b3da6828ac2a7f57ac969fa4b2af87c597d7df038a2f384",
+          "manifest_sha256_current": "07a79dcd6d0c1f992b3da6828ac2a7f57ac969fa4b2af87c597d7df038a2f384",
+          "manifest_equal": true,
+          "not_equal": {},
+          "equal": true
+        }
+      },
+      "per_class": {
+        "A": {
+          "n_entries": 11,
+          "n_equal": 10
+        },
+        "B": {
+          "n_entries": 13,
+          "n_equal": 13
+        }
+      },
+      "n_files_reference": 16817,
+      "n_files_equal": 16813,
+      "n_class_a_files": 16801,
+      "n_class_a_not_identical": 1,
+      "class_a_not_identical": [
+        "metadata.parquet"
+      ],
+      "class_a_identical": false,
+      "class_c_excluded": {
+        "download_info.json": "holds the download timestamp",
+        "p2_hashes_before.json": "snapshot taken at the start of the chain",
+        ".gitkeep": "empty placeholder"
+      },
+      "generated_empty_mask_folders": "none on disk (D-013 empty masks are made by the loader)",
+      "semantic_diff": {
+        "metadata.parquet": {
+          "shape_reference": [
+            6000,
+            90
+          ],
+          "shape_current": [
+            6000,
+            90
+          ],
+          "columns_only_in_reference": [],
+          "columns_only_in_current": [],
+          "column_order_equal": false,
+          "dtypes_differ": {},
+          "columns_differing": {},
+          "n_rows_differing": 0,
+          "only_file_or_schema_metadata": false,
+          "column_order": {
+            "frames_equal_after_reorder": true,
+            "sha256_reference": "d0c3b91e33fe518484bc74d3c457b49c57f432370999830593bcb0ae21d35243",
+            "sha256_current": "e185738798879670c721dc73160e47d6665b8f8b21e0b47123598386cc1882f2",
+            "sha256_of_reordered_copy": "d0c3b91e33fe518484bc74d3c457b49c57f432370999830593bcb0ae21d35243",
+            "reordered_copy_equals_reference": true,
+            "n_positions_differing": 11,
+            "order_reference": [
+              "rel_path",
+              "basename",
+              "split",
+              "folder_label",
+              "class_code",
+              "plane_code",
+              "index",
+              "sha256",
+              "seg_image_rel_path",
+              "mask_rel_path",
+              "ext",
+              "pil_format",
+              "format_matches_ext",
+              "width",
+              "height",
+              "aspect",
+              "pil_mode",
+              "n_channels",
+              "rgb_identical",
+              "rgb_max_channel_diff",
+              "file_bytes",
+              "jpeg_n_qtables",
+              "jpeg_qt_luma_mean",
+              "jpeg_qt_chroma_mean",
+              "jpeg_qt_hash",
+              "jpeg_subsampling",
+              "int_mean",
+              "int_std",
+              "int_min",
+              "int_max",
+              "int_p1",
+              "int_p99",
+              "near_black_frac",
+              "brain_frac",
+              "otsu_threshold",
+              "has_mask",
+              "mask_area_px",
+              "mask_area_pct",
+              "mask_n_components",
+              "mask_n_unique_raw",
+              "mask_is_binary_raw",
+              "mask_nonbinary_px_frac",
+              "mask_ambiguous_px",
+              "mask_size_matches_image",
+              "mask_centroid_x_norm",
+              "mask_centroid_y_norm",
+              "mask_empty",
+              "dup_cluster_t1",
+              "dup_cluster_t1_size",
+              "dup_cluster_t1_has_train",
+              "dup_cluster_t1_has_test",
+              "dup_cluster_t1_spans_splits",
+              "test_has_train_match_t1",
+              "is_excluded",
+              "exclusion_reason",
+              "plane_label_noisy",
+              "dedup_group",
+              "dedup_drop",
+              "dedup_kept_basename",
+              "crop_x0",
+              "crop_y0",
+              "crop_x1",
+              "crop_y1",
+              "pad_top",
+              "pad_bottom",
+              "pad_left",
+              "pad_right",
+              "scale",
+              "interp",
+              "processed_path",
+              "mask_path",
+              "fallback",
+              "fallback_reason",
+              "contour_area_frac",
+              "fg_outside_crop_frac",
+              "crop_is_noop",
+              "mask_px_raw",
+              "mask_px_outside_crop",
+              "mask_px_processed",
+              "orig_crop_side_px",
+              "orig_side_bin",
+              "processed_z_path",
+              "zeroed_px_frac",
+              "split_group",
+              "split_group_all",
+              "dup_cluster_t1u",
+              "role",
+              "fold",
+              "clean_t1",
+              "clean_t2"
+            ],
+            "order_current": [
+              "rel_path",
+              "basename",
+              "split",
+              "folder_label",
+              "class_code",
+              "plane_code",
+              "index",
+              "sha256",
+              "seg_image_rel_path",
+              "mask_rel_path",
+              "ext",
+              "pil_format",
+              "format_matches_ext",
+              "width",
+              "height",
+              "aspect",
+              "pil_mode",
+              "n_channels",
+              "rgb_identical",
+              "rgb_max_channel_diff",
+              "file_bytes",
+              "jpeg_n_qtables",
+              "jpeg_qt_luma_mean",
+              "jpeg_qt_chroma_mean",
+              "jpeg_qt_hash",
+              "jpeg_subsampling",
+              "int_mean",
+              "int_std",
+              "int_min",
+              "int_max",
+              "int_p1",
+              "int_p99",
+              "near_black_frac",
+              "brain_frac",
+              "otsu_threshold",
+              "has_mask",
+              "mask_area_px",
+              "mask_area_pct",
+              "mask_n_components",
+              "mask_n_unique_raw",
+              "mask_is_binary_raw",
+              "mask_nonbinary_px_frac",
+              "mask_ambiguous_px",
+              "mask_size_matches_image",
+              "mask_centroid_x_norm",
+              "mask_centroid_y_norm",
+              "mask_empty",
+              "dup_cluster_t1",
+              "dup_cluster_t1_size",
+              "dup_cluster_t1_has_train",
+              "dup_cluster_t1_has_test",
+              "dup_cluster_t1_spans_splits",
+              "test_has_train_match_t1",
+              "is_excluded",
+              "exclusion_reason",
+              "plane_label_noisy",
+              "dedup_group",
+              "dedup_drop",
+              "dedup_kept_basename",
+              "crop_x0",
+              "crop_y0",
+              "crop_x1",
+              "crop_y1",
+              "pad_top",
+              "pad_bottom",
+              "pad_left",
+              "pad_right",
+              "scale",
+              "interp",
+              "processed_path",
+              "mask_path",
+              "fallback",
+              "fallback_reason",
+              "contour_area_frac",
+              "fg_outside_crop_frac",
+              "crop_is_noop",
+              "mask_px_raw",
+              "mask_px_outside_crop",
+              "mask_px_processed",
+              "processed_z_path",
+              "zeroed_px_frac",
+              "split_group",
+              "split_group_all",
+              "dup_cluster_t1u",
+              "role",
+              "fold",
+              "clean_t1",
+              "clean_t2",
+              "orig_crop_side_px",
+              "orig_side_bin"
+            ]
+          }
+        }
+      },
+      "semantic_diff_provenance": {
+        "timestamp": "2026-11-30T22:19:32+02:00",
+        "code_hash": "5ce0e7dd2d14b920646f7da76b036d554982fd24d24d2c807ddda1299b905376"
+      }
+    },
+    "ct_screen": {
+      "scores_vs_reference": {
+        "n_reference": 6000,
+        "n_current": 6000,
+        "same_image_set": true,
+        "ring": {
+          "max_abs_delta": 0.0,
+          "n_differing": 0,
+          "identical_rank_order": true,
+          "spearman": 0.9999999999999999
+        },
+        "max_cos_confirmed": {
+          "max_abs_delta": 0.0,
+          "n_differing": 0,
+          "identical_rank_order": true,
+          "spearman": 0.9999999999999999
+        }
+      },
+      "n_exclusion_rows": 73,
+      "n_confirmed_ct": 67,
+      "by_split_class": {
+        "test/me": 3,
+        "test/no": 5,
+        "train/me": 3,
+        "train/no": 56
+      },
+      "ids_equal_reference": true,
+      "ids_equal_verdicts": true,
+      "counts_equal_expected": true,
+      "closure_table_round_reviewed_new_ct": [
+        [
+          1,
+          54,
+          45
+        ],
+        [
+          2,
+          105,
+          18
+        ],
+        [
+          3,
+          160,
+          0
+        ]
+      ],
+      "closure_closed": true,
+      "final_round_new_ct": 0,
+      "rounds_1_to_3_replayed": false,
+      "verdict_source": "configs/ct_review.yaml (dated interactive record)",
+      "pass": true
+    },
+    "pass": false
   },
   "artifacts": [
-    "reports/metrics/p7_repro_data.json"
+    "reports/metrics/p7_repro_data.json",
+    "reports/metrics/p7_processed_reference.json",
+    "logs/p7_repro_data.log"
   ],
   "env": {
     "python": "3.11.18",
@@ -283,5 +1493,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "1fbd42880ec128b2215cb3646b3964a0ff55842816ccf7cd4d6bfec19ded83e1"
+  "code_hash": "8b91cb01a9ecab854b01faba812fa99291a7b83d675580bda0a5a0ae68fb3e59"
 }
