@@ -69,9 +69,39 @@ def test_meningioma_sample_shows_all_outputs() -> None:
 @needs_all
 def test_plane_override_changes_the_location_text() -> None:
     at = pick("meningioma")                                    # predicted sagittal
-    at.selectbox(key="plane").select("ax").run()
+    at.selectbox(key="plane").select("axial").run()
     assert not at.exception
     assert any("posterior" in m.value or "anterior" in m.value for m in at.markdown)
+
+
+def assert_auto_label(at: AppTest, plane: str) -> None:
+    """The box holds "auto", shows this image's predicted plane, and that label is sent to the browser (set_value)."""
+    box = at.selectbox(key="plane")
+    label = f"Auto (predicted: {plane})"
+    assert box.value == "auto"
+    assert box.options == [label, "axial", "coronal", "sagittal"]
+    assert box.proto.set_value and box.proto.raw_value == label
+
+
+@needs_all
+def test_plane_selector_follows_the_current_image() -> None:
+    at = pick("meningioma")
+    assert_auto_label(at, "sagittal")
+    at.selectbox(key="sample").select(LABELS["no_tumor"]).run()
+    assert not at.exception
+    assert_auto_label(at, "coronal")
+    at.selectbox(key="sample").select(LABELS["rotated_demo"]).run()
+    assert not at.exception
+    assert at.selectbox(key="plane").value is not None
+
+
+@needs_all
+def test_manual_plane_stays_selected_across_samples() -> None:
+    at = pick("meningioma")
+    at.selectbox(key="plane").select("axial").run()
+    at.selectbox(key="sample").select(LABELS["no_tumor"]).run()
+    assert not at.exception
+    assert at.selectbox(key="plane").value == "axial"
 
 
 @needs_all

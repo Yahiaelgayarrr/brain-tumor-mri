@@ -318,3 +318,27 @@ No `torch` or `cv2` in `app/`. AppTest cannot show how the page looks; that is c
 - Rotated demo: warning at rotate 0, gone at rotate 270, answer "tumor" (AppTest).
 
 **Files.** As above plus `Makefile`. **Decisions used.** D-014, D-015/A18/A19, D-016/A20, D-020/A21, A22.
+
+## 2026-11-30 20:12 — P6.3-fix1: plane selector and app screenshots
+
+**Bug (seen in Yahia's captures).** "Slice plane" kept the previous sample's label after switching samples (the no-tumor
+sample showed "Auto (predicted: sagittal)") and could become empty ("Choose an option" on the demo). Cause (read in the
+installed Streamlit 1.67 selectbox code): with a widget key the widget keeps its identity while its labels change, and the
+browser stores the choice as label text.
+
+**Fix.** Stable values `auto, axial, coronal, sagittal`; only the "auto" label depends on the image (`format_func`). The value is
+written back through session state before the widget is drawn, so Streamlit sends the current label to the browser; it is never
+None. A manual choice stays selected when the sample changes. Tests: label and value across meningioma → no tumor → demo, and the
+manual choice. AppTest has no browser: it checks the label sent to the browser, not the rendered page.
+
+**Screenshots.** `reports/figures/p6_app_{tumor,notumor,rotation_warning}.png`: screenshots captured by Yahia (12 browser
+captures), stitched by the Sub-Director: crop + stack only, no pixel edits; header row names the sidebar settings;
+title/disclaimer block taken from the first capture of the same session (shown on every page). Captions: tumor = meningioma
+validation sample with mask, box, location and Grad-CAM; notumor = no-tumor validation sample; rotation_warning = rotated demo
+with the missed-tumor warning.
+
+**Note on a sample.** The no-tumor sample (train_02965, labelled and predicted coronal) may be a mislabelled plane (kept: fixed
+selection rule; D-019 filename = truth).
+
+**Other.** `.gitignore` now ignores `*:Zone.Identifier` (Windows side files next to the copied PNGs; nothing deleted).
+**Files.** `app/streamlit_app.py`, `tests/test_app_smoke.py`, `.gitignore`, the three PNGs. **Decisions used.** D-014, D-019, D-020.

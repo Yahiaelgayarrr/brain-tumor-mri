@@ -28,6 +28,8 @@ ORIENTATION_CAVEAT = ("Vertical words assume an upright slice (orientation was r
 PLANE_NAMES = {"ax": "axial", "co": "coronal", "sa": "sagittal"}
 CLASS_LABELS = {"gl": "glioma", "me": "meningioma", "pi": "pituitary", "no": "no tumor"}
 NONE_OPTION = "(none)"
+AUTO_PLANE = "auto"
+PLANE_OPTIONS = [AUTO_PLANE, *PLANE_NAMES.values()]               # stable values; only the "auto" label depends on the image
 
 
 @st.cache_resource(show_spinner="Loading the three models…")
@@ -84,10 +86,18 @@ def sidebar_inputs(cfg: dict) -> tuple[bytes | None, int]:
 
 
 def plane_choice(predicted: str) -> str | None:
-    """None = use the predicted plane."""
+    """None = use the predicted plane, else the chosen plane code.
+
+    Why the value is written back before the widget is drawn: the browser remembers a selectbox choice by its label text, and
+    the "Auto" label changes with the image. Without the write-back it kept the previous image's label, or showed an empty box.
+    Setting the value through session state makes Streamlit send the current label to the browser.
+    """
+    current = st.session_state.get("plane")
+    st.session_state["plane"] = current if current in PLANE_OPTIONS else AUTO_PLANE
     auto = f"Auto (predicted: {PLANE_NAMES[predicted]})"
-    return st.sidebar.selectbox("Slice plane", [None, *PLANE_NAMES],
-                                format_func=lambda c: auto if c is None else PLANE_NAMES[c], key="plane")
+    choice = st.sidebar.selectbox("Slice plane", PLANE_OPTIONS, format_func=lambda v: auto if v == AUTO_PLANE else v,
+                                  key="plane")
+    return {name: code for code, name in PLANE_NAMES.items()}.get(choice)
 
 
 def show_results(out: dict, gray: np.ndarray, cfg: dict) -> None:
