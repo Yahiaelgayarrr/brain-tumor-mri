@@ -304,3 +304,35 @@ partner group (a), D-018; PHASE_3 and PHASE_4 reports).
 **Files.** `src/btmri/report/{consolidate,check_docs,raw_stage}.py`, `tests/{test_results_md,test_check_docs,test_reproduce}.py`,
 `Makefile`, `docs/RESULTS.md`, the two JSONs, `06_RUBRIC_MAP.md` (Consolidated row, code `704b92e`), this log.
 **Decisions used.** D-012, D-013 (+A17), D-015 (+A19, A20), D-016 (A20), D-017, D-018, D-019 (A10, A11), D-020 (A21, A23), D-021.
+
+## 2026-12-01 01:02 — P7.6-fix1: run-ID backfill, amended docs check, R5/R6 finished — STATUS: DONE
+
+Sub-Director decision on the P7.6 question: option B with amendments (the task's own step-3 rule is amended; no decision record changes).
+
+**Backfill.** `scripts/backfill_experiments.py` added 40 rows to `03_EXPERIMENTS.md` from each record's run_id, timestamp, phase, task,
+file path and git_hash (no metric value), each marked "backfilled in P7.6 — record existed, row was missing". A second run adds 0.
+P3-REP-017/018 were already covered by the range row "P3-REP-015..018"; the check does not expand ranges, so they now have own rows too.
+
+**Test-set check of the 40 (no STOP).** None ran a model on a test set or a `--final` evaluation.
+- Read official train and test files, audit only: P1-AUD-001..011 and 013..017. P1-AUD-012 used train rows only.
+- Post-processing of saved outputs: P1-AUD-018 (saved official probe audit), P3-REP-017/018 (saved predictions of the P3-CLS-006
+  clean_t1 / clean_t2 `--final` runs), P4-REP-009..014 (saved outputs of the four P4-SEG-005 `--final` runs). Those `--final` runs
+  have their rows in the Test-set evaluation log.
+- Rebuild checks, official probe audit not re-run: P1-REP-001, P2-REP-001.
+- Dev or synthetic only: P4-AUD-001, P4-ENV-001, P4-REP-001..008, P5-LOC-001, P5-LOC-002.
+
+**check-docs (amended).** (iv) now: DEFENSE.md has a non-empty section per P0–P7 (placeholder-only counts as empty); GLOSSARY.md is
+non-empty, each entry has a term and a definition, no duplicate terms. Default mode passes with pending items listed; `STRICT=1`
+also requires none pending, and `make reproduce` uses it. Result (`reports/metrics/p7_check_docs.json`): 0 missing, 2 pending
+(DEFENSE P0 and P7); STRICT=1 fails on those two until P7.8, as intended.
+
+**Derived counts** (labelled "derived" in RESULTS.md and `p7_final_results.json`): classifier flip count = rate × n (refused unless
+integral within 1e-9 and n is the rate's denominator); number of EXACT verdicts in `p7_repro_weights.json`. The baseline 5-fold CV
+and the plane noisy-label agreement stay "not available": listed in the JSON only.
+
+**Problem and fix.** The first placeholder pattern did not match `_TBD_` (underscores are word characters), so the real DEFENSE.md
+showed 0 pending; fixed before commit. **Local choices.** An absent P0 or P7 heading is also pending; stage variables are passed by
+splitting the stage string (`"check-docs STRICT=1"`). The full `make reproduce` chain was not run (P7.8).
+**LEAKAGE CHECK (L8).** No new metric. **Tests.** `pytest -q`: 777 passed (`logs/p7_pytest_p76fix1.log`).
+**Files.** `scripts/backfill_experiments.py`, `src/btmri/report/{check_docs,consolidate,reproduce}.py`, three test files, `Makefile`,
+`docs/{03_EXPERIMENTS,06_RUBRIC_MAP,RESULTS}.md`, `p7_final_results.json`, `p7_check_docs.json`. **Decisions used.** D-017, D-018.

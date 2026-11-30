@@ -2,8 +2,8 @@
   "run_id": "p7_check_docs",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T00:51:07+02:00",
-  "git_hash": "704b92e",
+  "timestamp": "2026-12-01T01:02:31+02:00",
+  "git_hash": "1e30541",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -228,8 +228,9 @@
   "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
   "split": null,
   "metrics": {
+    "strict": false,
     "checked": {
-      "paths": 151,
+      "paths": 147,
       "rubric_rows": 46,
       "run_ids": 161,
       "phases": [
@@ -241,76 +242,30 @@
         "P5",
         "P6",
         "P7"
-      ]
+      ],
+      "glossary_entries": 156
     },
     "missing": {
       "paths": [],
       "rubric_status": [],
-      "run_ids": [
-        "P1-AUD-001 (in p1_dataset_summary.json)",
-        "P1-AUD-002 (in p1_cls_seg_mapping.json)",
-        "P1-AUD-003 (in p1_metadata_describe.json)",
-        "P1-AUD-004 (in p1_type_checks.json)",
-        "P1-AUD-005 (in p1_duplicates_exact.json)",
-        "P1-AUD-006 (in p1_duplicates_near.json)",
-        "P1-AUD-007 (in p1_dup_causes.json)",
-        "P1-AUD-008 (in p1_dup_boundary_pairs.json)",
-        "P1-AUD-009 (in p1_dup_threshold_decision.json)",
-        "P1-AUD-010 (in p1_dup_pairs_random.json)",
-        "P1-AUD-011 (in p1_missing_summary.json)",
-        "P1-AUD-012 (in p1_imputation_demo.json)",
-        "P1-AUD-013 (in p1_outliers.json)",
-        "P1-AUD-014 (in p1_outlier_gallery.json)",
-        "P1-AUD-015 (in p1_class_balance.json)",
-        "P1-AUD-016 (in p1_pixel_balance.json)",
-        "P1-AUD-017 (in p1_visualizations.json)",
-        "P1-AUD-018 (in p1_probe_error_analysis.json)",
-        "P1-REP-001 (in p1_reproducibility_check.json)",
-        "P2-REP-001 (in p2_reproducibility_check.json)",
-        "P3-REP-017 (in p3_eval_clean_t1.json)",
-        "P3-REP-018 (in p3_eval_clean_t2.json)",
-        "P4-AUD-001 (in p4_brain_area_check.json)",
-        "P4-ENV-001 (in p4_report_facts.json)",
-        "P4-REP-001 (in p4_loss_ablation.json)",
-        "P4-REP-002 (in p4_report_facts.json)",
-        "P4-REP-003 (in p4_report_facts.json)",
-        "P4-REP-004 (in p4_report_facts.json)",
-        "P4-REP-005 (in p4_postprocess.json)",
-        "P4-REP-006 (in p4_epoch_curves.json)",
-        "P4-REP-007 (in p4_report_facts.json)",
-        "P4-REP-008 (in p4_preflight.json)",
-        "P4-REP-009 (in p4_report_facts.json)",
-        "P4-REP-010 (in p4_report_facts.json)",
-        "P4-REP-011 (in p4_report_facts.json)",
-        "P4-REP-012 (in p4_report_facts.json)",
-        "P4-REP-013 (in p4_brisc_comparison.json)",
-        "P4-REP-014 (in p4_report_facts.json)",
-        "P5-LOC-001 (in p5_location_tests.json)",
-        "P5-LOC-002 (in p5_orientation_review.json)"
-      ],
-      "phase_sections": [
-        "docs/GLOSSARY.md: no section for P0",
-        "docs/GLOSSARY.md: no section for P1",
-        "docs/GLOSSARY.md: no section for P2",
-        "docs/GLOSSARY.md: no section for P3",
-        "docs/GLOSSARY.md: no section for P4",
-        "docs/GLOSSARY.md: no section for P5",
-        "docs/GLOSSARY.md: no section for P6"
-      ]
+      "run_ids": [],
+      "defense_sections": [],
+      "glossary": []
     },
     "n_missing_by_check": {
       "paths": 0,
       "rubric_status": 0,
-      "run_ids": 40,
-      "phase_sections": 7
+      "run_ids": 0,
+      "defense_sections": 0,
+      "glossary": 0
     },
-    "n_missing": 47,
+    "n_missing": 0,
     "pending": [
-      "docs/DEFENSE.md: P7 pending P7.8",
-      "docs/GLOSSARY.md: P7 pending P7.8"
+      "docs/DEFENSE.md: P0 pending P7.8",
+      "docs/DEFENSE.md: P7 pending P7.8"
     ],
-    "notes": [],
-    "pass": false
+    "n_pending": 2,
+    "pass": true
   },
   "artifacts": [
     "reports/metrics/p7_check_docs.json"
@@ -321,5 +276,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "7fd534dd3ce2976546973eb434cb8be12192c139ec5653a01393147b922e49d1"
+  "code_hash": "0411498797ab07d748668721d526968fe9aab773b3fdd427641ea098cdd52665"
 }

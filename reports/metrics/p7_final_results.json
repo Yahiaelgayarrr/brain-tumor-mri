@@ -2,8 +2,8 @@
   "run_id": "p7_final_results",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T00:50:35+02:00",
-  "git_hash": "704b92e",
+  "timestamp": "2026-12-01T01:02:22+02:00",
+  "git_hash": "1e30541",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -1308,7 +1308,7 @@
           {
             "title": "5-fold grouped CV on dev, ResNet50 recipe, argmax (mean ± std)",
             "kind": "dev",
-            "note": "Baselines have no 5-fold CV (see Not available).",
+            "note": "",
             "rows": [
               {
                 "label": "macro-F1",
@@ -4417,6 +4417,17 @@
                 ]
               },
               {
+                "label": "classifier: images flipped to no-tumor (derived: flip rate × n)",
+                "value": "0 / 731",
+                "derived": "flip_count",
+                "json": "reports/metrics/p3_shortcut_checks.json",
+                "pointers": [
+                  "/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/flip_rate",
+                  "/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/n",
+                  "/metrics/counterfactual/rules/threshold/variants/A1/non_identity/overall/n_predicted_tumor_original"
+                ]
+              },
+              {
                 "label": "classifier: mean change in P(no tumor)",
                 "value": "0.0005 [0.0002, 0.0008]",
                 "raw": [
@@ -5403,6 +5414,18 @@
                 ]
               },
               {
+                "label": "comparisons with verdict EXACT (derived: count of verdicts)",
+                "value": "18 / 18",
+                "derived": "exact_count",
+                "json": "reports/metrics/p7_repro_weights.json",
+                "pointers": [
+                  "/metrics/classifier",
+                  "/metrics/plane",
+                  "/metrics/segmenter",
+                  "/metrics/gradcam"
+                ]
+              },
+              {
                 "label": "classifier, val",
                 "value": "EXACT",
                 "raw": [
@@ -5613,14 +5636,6 @@
       {
         "item": "plane classifier: number of noisy-label images whose prediction agrees with the filename plane",
         "reason": "p3_plane_eval.json records one entry per noisy-label image but no agreement count"
-      },
-      {
-        "item": "resolution counterfactual (classifier): number of flipped images as a count",
-        "reason": "p3_shortcut_checks.json stores the flip rate and the number of images, not the count of flips"
-      },
-      {
-        "item": "R4: number of exact comparisons out of the total, as one field",
-        "reason": "p7_repro_weights.json stores a verdict per comparison and an overall status, not a count"
       }
     ],
     "source_files": [
@@ -5669,5 +5684,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "7fd534dd3ce2976546973eb434cb8be12192c139ec5653a01393147b922e49d1"
+  "code_hash": "0411498797ab07d748668721d526968fe9aab773b3fdd427641ea098cdd52665"
 }
