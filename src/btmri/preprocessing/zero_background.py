@@ -290,8 +290,11 @@ def main(argv: list[str] | None = None) -> None:
                               "max_zeroed_px_frac": float(meta["zeroed_px_frac"].max()), "out_images": z["out_images"], "image_variant_default": cfg["data"]["image_variant"]})
     write_metrics_json(out_json, run_id=RUN_ID, phase=2, task="PRE", cfg=cfg, metrics=rec2, split="all_6000",
                        artifacts=["data/processed/metadata.parquet", z["out_images"], "reports/figures/p2_zeroing_review.png"])
-    from btmri.preprocessing.zeroing_figure import make_figure
-    make_figure(meta, cfg)
+    if "role" in meta.columns:     # the review figure samples dev images; on a fresh build `splits` has not created roles yet (P7.2)
+        from btmri.preprocessing.zeroing_figure import make_figure
+        make_figure(meta, cfg)
+    else:
+        print("review figure skipped: metadata has no `role` column yet (written by `make splits`)")
     print(f"wrote {len(meta)} zeroed images to {z['out_images']}; tumor px zeroed {chk['tumor_px_zeroed_total']}; idempotent {idem}")
 
 
