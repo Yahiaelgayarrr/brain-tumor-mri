@@ -19,15 +19,19 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import yaml
 
+from btmri.utils.code_hash import compute_code_hash
 from btmri.utils.config import load_run_config, load_seg_config
 from btmri.utils.metrics_io import load_config, repo_path, sha256_file, write_metrics_json
 from btmri.utils.paths import DATA_PROCESSED, LOGS, METRICS, MODELS, REPO_ROOT
+from btmri.utils.run_meta import git_state
 
 RUN_ID = "P7-REP-003"
 OUT = "p7_repro_retrain.json"
@@ -353,6 +357,107 @@ def recompute(p: Places) -> None:
     say(f"red flags: {metrics['red_flag']} -> {path}")
 
 
+# ------------------------------------------------------------------ review of a finished run (verdicts, exact match, L8)
+TIMING_KEYS = ("sec", "vram")                   # history columns that measure the machine, not the training
+L8_ACCURACY = 0.99
+
+
+def add_bands(table: list[dict]) -> list[dict]:
+    """Band, 2x band and the FAR OUTSIDE mark (|difference| > 2x band; for "equal" rows any difference) per row."""
+    out = []
+    for r in table:
+        d, band = r["difference"], r["tolerance"]
+        far = r["verdict"] == "OUTSIDE" and (d is None or abs(d) > 2 * band + TOL_EPS)
+        out.append({**r, "band": band, "two_x_band": 2 * band, "far_outside": far})
+    return out
+
+
+def same_history(a: list[dict], b: list[dict]) -> bool:
+    """True if two epoch histories are equal in everything except timing and memory columns."""
+    def strip(h: list[dict]) -> list[dict]:
+        return [{k: v for k, v in row.items() if not any(t in k for t in TIMING_KEYS)} for row in h]
+
+    return strip(a) == strip(b)
+
+
+def binary_accuracy(tp: int, tn: int, n: int) -> float:
+    """Tumor / no-tumor accuracy, the derived value L8 also covers."""
+    return (tp + tn) / n
+
+
+def exact_match(key: str, p: Places) -> dict:
+    """Compare weights, epoch history and saved val predictions of one retrained model with its released run."""
+    import numpy as np
+    import torch
+
+    source, new = MODEL_PLAN[key].source, p.run_id(key)
+    a, b = (torch.load(MODELS / r / "best.pt", map_location="cpu", weights_only=False) for r in (source, new))
+    sa, sb = a["state_dict"], b["state_dict"]
+    runs = [json.loads((METRICS / f"{r}.json").read_text()) for r in (source, new)]
+    # the segmenter keeps its history inside the run JSON, the classifiers in a second file
+    hist = [r["metrics"].get("history") or json.loads((METRICS / f"{i}_history.json").read_text())["metrics"]["history"]
+            for i, r in zip((source, new), runs)]
+    preds = {}
+    for suffix in {"cls": ("val", "val_a15"), "pln": ("val",), "seg": ("val_seg",)}[key]:
+        old = pd.read_parquet(REPO_ROOT / "reports" / "predictions" / f"{source}_{suffix}.parquet")
+        got = pd.read_parquet(p.preds(key) / f"{new}_{suffix}.parquet")
+        shared = [c for c in got.columns if c in old.columns]
+        preds[suffix] = {"n_rows": [len(old), len(got)], "n_shared_columns": len(shared),
+                         "columns_only_in_original": [c for c in old.columns if c not in got.columns],
+                         "columns_only_in_retrain": [c for c in got.columns if c not in old.columns],
+                         "shared_columns_equal": bool(old[shared].equals(got[shared]))}
+    out = {"source_run": source, "n_tensors": len(sa),
+           "n_tensors_unequal": sum(k not in sb or not torch.equal(sa[k], sb[k]) for k in sa) + len(set(sb) - set(sa)),
+           "n_epochs": [len(h) for h in hist], "history_equal_except_timing": same_history(*hist), "predictions": preds,
+           "deterministic_algorithms": {"original": runs[0]["metrics"]["deterministic_algorithms"],
+                                        "retrain": runs[1]["metrics"]["deterministic_algorithms"]},
+           "git_hash": {"original": runs[0]["git_hash"], "retrain": runs[1]["git_hash"]},
+           "same_env": runs[0]["env"] == runs[1]["env"]}
+    if key == "seg":
+        with np.load(REPO_ROOT / "reports" / "predictions" / f"{source}_val_seg_masks.npz") as old, \
+                np.load(p.preds(key) / f"{new}_val_seg_masks.npz") as got:
+            out["masks"] = {"n_arrays": len(old.files), "same_names": set(old.files) == set(got.files),
+                            "n_unequal": sum(k not in got.files or not np.array_equal(old[k], got[k]) for k in old.files)}
+    return out
+
+
+def review(p: Places) -> None:
+    """Add the verdict bands, the exact-match evidence and the full L8 check to the tolerance record. Reads val files only."""
+    path = p.metrics / OUT
+    record = json.loads(path.read_text())
+    m = record["metrics"]
+    m["tolerance_table"] = add_bands(m["tolerance_table"])
+    m["n_far_outside"] = sum(r["far_outside"] for r in m["tolerance_table"])
+    m["exact_match"] = {p.run_id(k): exact_match(k, p) for k in MODEL_PLAN}
+
+    sweep = json.loads((METRICS / "p4_postprocess.json").read_text())["metrics"]["sweep"]
+    guard = json.loads((METRICS / "p6_guard_threshold.json").read_text())["metrics"]["false_warning"]["table"]
+    m["selection_curves_equal"] = {"min_area_sweep": sweep == m["min_area"]["sweep"],
+                                   "guard_false_warning_table": guard == m["guard"]["false_warning"]["table"]}
+
+    n_val = m["exact_match"][p.run_id("cls")]["predictions"]["val"]["n_rows"][1]
+    values = {f"classifier derived binary accuracy ({rule})": binary_accuracy(v["tp"], v["tn"], n_val)
+              for rule, v in m["a15_check"]["reproduced"].items()}
+    values.update({f"classifier 4-class accuracy ({rule})": v["accuracy"] for rule, v in m["a15_check"]["reproduced"].items()})
+    for label, at in (("min_area 0", m["min_area"]["at_min_area_0"]), ("chosen min_area", m["min_area"]["at_chosen"])):
+        tp, tn = at["n_tumor"] - at["n_tumor_empty"], at["n_no_tumor"] - at["n_fp"]
+        values[f"segmenter mask-derived accuracy ({label})"] = binary_accuracy(tp, tn, at["n_tumor"] + at["n_no_tumor"])
+    m["red_flag"].update({"threshold_accuracy": L8_ACCURACY, "n_val": n_val, "accuracies": values,
+                          "at_or_above_threshold": [k for k, v in values.items() if v >= L8_ACCURACY],
+                          "plane": "exempt (CLAUDE.md L8)"})
+    m["explanations"] = {r["quantity"]: None for r in m["tolerance_table"] if r["verdict"] == "OUTSIDE"}
+    m["review"] = {"timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"),
+                   "git_hash": git_state()[0], "git_dirty": git_state()[1], "code_hash": compute_code_hash()}
+    path.write_text(json.dumps(record, indent=2) + "\n")
+    for r in m["tolerance_table"]:
+        say(f"{r['verdict']:7s} {r['quantity']}: difference {r['difference']} band {r['band']} far_outside {r['far_outside']}")
+    for run_id, e in m["exact_match"].items():
+        say(f"{run_id}: {e['n_tensors_unequal']}/{e['n_tensors']} tensors differ, history equal {e['history_equal_except_timing']}, "
+            f"deterministic {e['deterministic_algorithms']}")
+    say(f"selection curves equal: {m['selection_curves_equal']}")
+    say(f"L8 accuracies: {values}")
+
+
 # ------------------------------------------------------------------ chain
 def run(smoke: bool) -> int:
     p = places(smoke)
@@ -374,13 +479,16 @@ def run(smoke: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=("run", "stage"))
+    ap.add_argument("command", choices=("run", "stage", "review"))
     ap.add_argument("stage", nargs="?", choices=STAGES)
     ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args(argv)
     if a.command == "run":
         return run(a.smoke)
     p = places(a.smoke)
+    if a.command == "review":
+        review(p)
+        return 0
     recompute(p) if a.stage == "recompute" else train(a.stage, p)
     return 0
 

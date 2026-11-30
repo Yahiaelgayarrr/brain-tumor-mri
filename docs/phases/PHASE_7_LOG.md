@@ -150,3 +150,70 @@ guard sweep is skipped (the A21 rule uses only the false-warning rate); the new 
 **Files.** `Makefile`, `src/btmri/report/repro_retrain.py`, `src/btmri/train/{runs,classify,segment}.py`,
 `src/btmri/eval/{runner,seg_runner,seg_postprocess}.py`, `tests/test_repro_retrain.py`.
 **Decisions used.** D-008, D-010 (+A12), D-011 (+A15), D-013 (+A17), D-014, D-017, D-020 (+A21/A23); L1, L9.
+
+## 2026-11-30 23:44 — P7.4: retrain results, val tolerance table (R3) — STATUS: PARTIAL (R3 PASS; scratch-copy cleanup denied)
+
+**Run state.** `logs/p7_repro_retrain.log` ends with "all stages finished"; no retrain process was left running.
+
+**Result** (generated from `reports/metrics/p7_repro_retrain.json`; fold-0 val only; 8 PASS, 0 OUTSIDE, 0 FAR OUTSIDE).
+
+| metric | original | original path | retrain | Δ | band | 2× band | verdict |
+|---|---|---|---|---|---|---|---|
+| classifier val macro-F1 (argmax) | 0.9639 | `reports/metrics/P3-CLS-006_val.json` | 0.9639 | 0 | ±0.01 | ±0.02 | PASS |
+| classifier val macro-F1 (A15 rule) | 0.9653 | `reports/metrics/P3-CLS-006_val_a15.json` | 0.9653 | 0 | ±0.01 | ±0.02 | PASS |
+| plane val accuracy | 0.9974 | `reports/metrics/P3-PLN-002_val.json` | 0.9974 | 0 | ±0.005 | ±0.01 | PASS |
+| seg val mean Dice (min_area 0) | 0.8571 | `reports/metrics/P4-SEG-005_val_seg.json` | 0.8571 | 0 | ±0.01 | ±0.02 | PASS |
+| seg val mean Dice (chosen min_area) | 0.8575 | `reports/metrics/p4_postprocess.json` | 0.8575 | 0 | ±0.01 | ±0.02 | PASS |
+| temperature T | 0.7758 | `reports/metrics/p3_calibration.json` | 0.7758 | 0 | ±0.05 | ±0.1 | PASS |
+| seg min_area (px) | 42 | `reports/metrics/p4_postprocess.json` | 42 | 0 | ±0 | ±0 | PASS |
+| guard threshold t | 0.3000 | `reports/metrics/p6_guard_threshold.json` | 0.3000 | 0 | ±0 | ±0 | PASS |
+
+No row is OUTSIDE, so no row needs an explanation. No reported number changes; the headline stays with the released P3/P4 weights.
+
+**Why the differences are exactly zero.** An exact zero could also come from reading the original files, so it was checked
+separately (new step `repro_retrain review`, also run by `make repro-retrain`; `reports/metrics/p7_repro_retrain.json` → `metrics.exact_match`).
+
+| run | source run | tensors differing | epochs (original / retrain) | history equal except timing | shared val prediction columns equal | deterministic algorithms (original / retrain) |
+|---|---|---|---|---|---|---|
+| P7-CLS-001 | P3-CLS-006 | 0 of 320 | 14 / 14 | True | True | True / True |
+| P7-PLN-001 | P3-PLN-002 | 0 of 360 | 30 / 30 | True | True | True / True |
+| P7-SEG-001 | P4-SEG-005 | 0 of 278 | 44 / 44 | True | True | False / False |
+
+Segmenter val masks: 0 of 785 stored arrays differ. The min-area sweep and the guard false-warning table equal the
+originals row for row (`metrics.selection_curves_equal`). The original classifier tables have extra `cf_*` / `pred_t_rule` columns that a
+val retrain does not produce. Earlier same-seed repeats were also exact: classifier max |Δlogit| 0.0 (`reports/metrics/p3_cv_replicates.json`),
+segmenter with deterministic algorithms off |Δ mean Dice| 0.0 (`reports/metrics/p4_seg_replicate.json`).
+
+**What this does not show.** Same machine, same environment, same seed: it shows the recipe repeats, not that it is insensitive to the
+seed. For the P4-SEG-005 recipe, val mean Dice by seed is 42: 0.8571, 0: 0.8279, 1: 0.8544 (std 0.0162;
+`reports/metrics/p4_seed_variance.json`), a spread wider than the ±0.010 band. A retrain with another seed could fall outside it.
+Nothing was run on another GPU or torch build.
+
+### LEAKAGE CHECK (L8)
+| accuracy on fold-0 val (retrain) | value | ≥ 0.99 | JSON |
+|---|---|---|---|
+| classifier derived binary accuracy (argmax) | 0.9949 | yes | `reports/metrics/p7_repro_retrain.json` |
+| classifier derived binary accuracy (a15_rule) | 0.9962 | yes | `reports/metrics/p7_repro_retrain.json` |
+| classifier 4-class accuracy (argmax) | 0.9630 | no | `reports/metrics/p7_repro_retrain.json` |
+| classifier 4-class accuracy (a15_rule) | 0.9643 | no | `reports/metrics/p7_repro_retrain.json` |
+| segmenter mask-derived accuracy (min_area 0) | 0.9923 | yes | `reports/metrics/p7_repro_retrain.json` |
+| segmenter mask-derived accuracy (chosen min_area) | 0.9936 | yes | `reports/metrics/p7_repro_retrain.json` |
+
+The derived tumor / no-tumor accuracy reaches 0.99; 4-class accuracy and mean Dice do not trigger; the plane model is exempt. The
+retrained models are tensor-for-tensor the released ones, so these are the validation values already discussed in `PHASE_3_LOG.md`
+(P3 LEAKAGE CHECK, extended) and `PHASE_4_REPORT.md` §3.12, not new evidence. **What overlap exists:** training and fold-0 val are
+separated by split groups (`p2_splits.json`; `tests/test_p2_leakage.py` passes) and the retrain asserts dev rows only. **Source confound**
+(likely explanation, not proven): no-tumor images come from a different source than tumor images, so these values are not clinical
+detection performance. The recompute's first record of the red flag covered only 4-class accuracy and Dice; the review step adds the
+derived values.
+
+**Unchanged.** 10 released model files match `configs/models.yaml` (sha256); no tracked P0–P6 file under `reports/` or `configs/` changed;
+`test_sets_read` = False.
+**Cleanup NOT done.** Deleting `data/processed_prev_20261130_214720/` and `data/processed_prev_20261130_222323/` was approved in the task
+but denied again by the permission check; both folders are still there (git-ignored). The original clone was not touched.
+**Tests.** `pytest -q`: 739 passed (`logs/p7_pytest_p74.log`); no file under `data/processed` was rewritten.
+**Files.** `src/btmri/report/repro_retrain.py` (review step), `tests/test_repro_retrain.py`, `Makefile`, `reports/metrics/P7-*.json`,
+`reports/metrics/p7_repro_retrain.json`, `docs/03_EXPERIMENTS.md`. `06_RUBRIC_MAP.md` has no R3 row, so it is unchanged.
+**Local choices.** FAR OUTSIDE for an "equal" row (band 0) = any difference. The review record notes `git_dirty` = True: it ran before
+this commit.
+**Decisions used.** D-011 (+A15), D-013 (+A17), D-017, D-020 (+A21/A23); L1, L8.

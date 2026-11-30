@@ -147,6 +147,7 @@ repro-data:
 # and the tolerance table. Needs the released configs (`make models`). SMOKE=1: tiny epochs, everything under logs/p7_smoke/.
 repro-retrain:
 	$(PY) -m btmri.report.repro_retrain run $(if $(filter 1,$(SMOKE)),--smoke)
+	$(if $(filter 1,$(SMOKE)),,$(PY) -m btmri.report.repro_retrain review)
 
 repro-weights:  # R4
 	@echo "NOT IMPLEMENTED (P7.4): $@"; exit 1
