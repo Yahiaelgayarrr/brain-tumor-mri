@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from pathlib import Path
 
 import cv2
 import matplotlib
@@ -77,14 +78,14 @@ def sweep_masks(preds: list[np.ndarray], gts: list[np.ndarray], is_tumor: np.nda
     return out
 
 
-def load_val(run_id: str, cfg: dict) -> tuple[pd.DataFrame, list[np.ndarray], list[np.ndarray]]:
+def load_val(run_id: str, cfg: dict, predictions_dir: Path = REPORTS / "predictions") -> tuple[pd.DataFrame, list[np.ndarray], list[np.ndarray]]:
     """(saved val table, predicted masks, ground-truth masks); refuses anything that is not a fold-0 dev image."""
-    df = pd.read_parquet(REPORTS / "predictions" / f"{run_id}_val_seg.parquet")
+    df = pd.read_parquet(predictions_dir / f"{run_id}_val_seg.parquet")
     folds = load_folds()
     val_names = set(folds.loc[folds["fold"] == 0, "basename"])
     if set(df["image_id"]) != val_names:
         raise PermissionError("the saved predictions are not exactly the fold-0 validation images")
-    masks = load_masks(REPORTS / "predictions" / f"{run_id}_val_seg_masks.npz")
+    masks = load_masks(predictions_dir / f"{run_id}_val_seg_masks.npz")
     meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]), columns=["basename", "mask_path"])
     paths = meta[meta["basename"].isin(val_names)].set_index("basename")["mask_path"]
     preds, gts = [], []

@@ -29,6 +29,7 @@ from btmri.eval.predictions import arrays_from_frame, predictions_frame, sample_
 from btmri.models import baselines, build_model
 from btmri.train.data import TaskSpec, task_spec
 from btmri.train.engine import amp_dtype, predict
+from btmri.train.runs import phase_of
 from btmri.utils.metrics_io import repo_path, write_metrics_json
 from btmri.utils.paths import DOCS, METRICS, MODELS, REPO_ROOT, REPORTS
 from btmri.utils.run_meta import git_state
@@ -315,7 +316,7 @@ def _evaluate(env: EvalEnv, run_id: str, split: str, final: bool, counterfactual
     env.predictions_dir.mkdir(parents=True, exist_ok=True)
     df.to_parquet(pred_path, index=False)
     task_code = run_id.split("-")[1] if run_id.count("-") == 2 else spec.run_kind
-    write_metrics_json(json_path, run_id=run_id, phase=3, task=task_code, cfg=cfg, metrics=metrics,
+    write_metrics_json(json_path, run_id=run_id, phase=phase_of(run_id, 3), task=task_code, cfg=cfg, metrics=metrics,
                        artifacts=[_rel(json_path), _rel(pred_path)], split=metrics["split_label"])
     return metrics
 

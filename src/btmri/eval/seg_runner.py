@@ -36,6 +36,7 @@ from btmri.eval.bootstrap import cluster_bootstrap
 from btmri.eval.seg_predict import CF_PREFIX, THRESHOLD, predict_masks, save_masks
 from btmri.models.seg import build_unet
 from btmri.train.engine import amp_dtype
+from btmri.train.runs import phase_of
 from btmri.utils.metrics_io import repo_path, write_metrics_json
 from btmri.utils.paths import DOCS, METRICS, MODELS, REPO_ROOT, REPORTS
 from btmri.utils.run_meta import git_state
@@ -284,7 +285,7 @@ def _evaluate(env: SegEvalEnv, run_id: str, split: str, final: bool, counterfact
     masks_path, masks_bytes = _store_masks(env, run_id, stem, masks)
     metrics["masks"] = {"path": _rel(masks_path), "bytes": masks_bytes, "n_masks": len(masks), "format": "np.packbits per image, savez_compressed"}
     metrics["predictions_bytes"] = pred_path.stat().st_size
-    write_metrics_json(json_path, run_id=run_id, phase=4, task="SEG", cfg=cfg, metrics=metrics,
+    write_metrics_json(json_path, run_id=run_id, phase=phase_of(run_id, 4), task="SEG", cfg=cfg, metrics=metrics,
                        artifacts=[_rel(json_path), _rel(pred_path), _rel(masks_path)], split=metrics["split_label"])
     return metrics
 

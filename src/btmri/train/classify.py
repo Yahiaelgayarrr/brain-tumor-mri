@@ -24,7 +24,7 @@ from btmri.eval.predictions import predictions_frame, sample_info
 from btmri.models import build_model, count_parameters
 from btmri.train.data import build_data
 from btmri.train.engine import EarlyStopper, amp_dtype, lr_factor, predict, train_one_epoch
-from btmri.train.runs import reserve_run_id
+from btmri.train.runs import claim_repro_id, phase_of, reserve_run_id
 from btmri.utils.config import load_run_config, out_of_range
 from btmri.utils.metrics_io import write_metrics_json
 from btmri.utils.paths import DOCS, LOGS, METRICS, MODELS, REPORTS
@@ -49,15 +49,16 @@ def _val_loss(logits: np.ndarray, labels: np.ndarray, smoothing: float) -> float
     return float(nn.functional.cross_entropy(torch.from_numpy(logits), torch.from_numpy(labels).long(), label_smoothing=smoothing))
 
 
-def train_run(cfg: dict, fold: int, dirs: TrainDirs | None = None) -> str:
-    """Train, keep the best-val checkpoint, write all outputs; returns the run ID."""
+def train_run(cfg: dict, fold: int, dirs: TrainDirs | None = None, run_id: str | None = None) -> str:
+    """Train, keep the best-val checkpoint, write all outputs; returns the run ID. ``run_id`` is only for P7 retraining."""
     dirs = dirs or TrainDirs()
     tc, seed = cfg["train"], int(cfg["seed"])
     set_seed(seed)
     data = build_data(cfg, fold)
     spec, order, k = data.spec, list(data.spec.order), len(data.spec.order)
     kind = cfg.get("run_kind") or ("BAS" if cfg["model"]["name"] == "small_cnn" else spec.run_kind)
-    run_id = reserve_run_id(kind, dirs.models, [dirs.metrics, dirs.predictions], dirs.experiments_md)
+    run_id = (claim_repro_id(run_id, kind, dirs.models) if run_id
+              else reserve_run_id(kind, dirs.models, [dirs.metrics, dirs.predictions], dirs.experiments_md))
     model_dir = dirs.models / run_id
     dirs.logs.mkdir(parents=True, exist_ok=True)
     log_file = (dirs.logs / f"{run_id}.log").open("w")
@@ -169,9 +170,9 @@ def train_run(cfg: dict, fold: int, dirs: TrainDirs | None = None) -> str:
     artifacts = [str(p) for p in (metrics_path, history_path, pred_path, best_path)]
     artifacts = [a.replace(str(REPORTS.parent) + "/", "") for a in artifacts]
     split = f"dev fold {fold} validation"
-    write_metrics_json(history_path, run_id=run_id, phase=3, task=kind, cfg=cfg, metrics={"history": history},
+    write_metrics_json(history_path, run_id=run_id, phase=phase_of(run_id, 3), task=kind, cfg=cfg, metrics={"history": history},
                        artifacts=artifacts, split=split)
-    write_metrics_json(metrics_path, run_id=run_id, phase=3, task=kind, cfg=cfg, metrics=metrics, artifacts=artifacts, split=split)
+    write_metrics_json(metrics_path, run_id=run_id, phase=phase_of(run_id, 3), task=kind, cfg=cfg, metrics=metrics, artifacts=artifacts, split=split)
     shutil.copyfile(metrics_path, model_dir / "metrics.json")
     log(f"[{run_id}] best epoch {stopper.best_epoch}: val macro-F1 {val_panel['macro_f1']:.4f}, train (eval mode) {train_panel['macro_f1']:.4f}; "
         f"{metrics['seconds_total']:.0f} s, peak VRAM {metrics['peak_vram_gb']} GB -> {metrics_path}")

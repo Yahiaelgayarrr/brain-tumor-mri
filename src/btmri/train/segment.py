@@ -35,7 +35,7 @@ from btmri.eval.seg_runner import SEG_META, SegEvalEnv, run_seg_eval
 from btmri.models import count_parameters
 from btmri.models.seg import build_unet
 from btmri.train.engine import EarlyStopper, amp_dtype, autocast, lr_factor
-from btmri.train.runs import reserve_run_id
+from btmri.train.runs import phase_of, reserve_run_id
 from btmri.train.seg_loss import SegLoss
 from btmri.utils.config import load_seg_config, seg_out_of_range
 from btmri.utils.metrics_io import repo_path, write_metrics_json
@@ -160,7 +160,7 @@ def _claim_run_id(run_id: str | None, dirs: SegTrainDirs, overwrite: bool) -> st
     """Auto-number, or use the given ID if it has no outputs yet (``overwrite`` re-runs its own, never a test-evaluated one)."""
     if run_id is None:
         return reserve_run_id("SEG", dirs.models, [dirs.metrics, dirs.predictions], dirs.experiments_md, phase=PHASE)
-    if not re.fullmatch(rf"P{PHASE}-SEG-\d{{3}}", run_id):
+    if not re.fullmatch(rf"P(?:{PHASE}|7)-SEG-\d{{3}}", run_id):
         raise ValueError(f"run id {run_id!r} is not P{PHASE}-SEG-NNN")
     if dirs.experiments_md.is_file() and any(r == run_id for r, _ in gate.logged_pairs(dirs.experiments_md)):
         raise PermissionError(f"{run_id} has a test-set evaluation in the log; it must not be retrained (L5)")
@@ -302,7 +302,7 @@ def train_seg(cfg: dict, fold: int, run_id: str | None = None, dirs: SegTrainDir
         "red_flag_val_dice_ge_95": bool(best["val_dice"] >= 0.95),
     }
     artifacts = [str(p).replace(str(REPORTS.parent) + "/", "") for p in (metrics_path, eval_json, best_path)]
-    write_metrics_json(metrics_path, run_id=run_id, phase=PHASE, task="SEG", cfg=cfg, metrics=metrics, artifacts=artifacts,
+    write_metrics_json(metrics_path, run_id=run_id, phase=phase_of(run_id, PHASE), task="SEG", cfg=cfg, metrics=metrics, artifacts=artifacts,
                        split=f"dev fold {fold} validation")
     shutil.copyfile(metrics_path, model_dir / "metrics.json")
     log(f"[{run_id}] best epoch {stopper.best_epoch}: val mean Dice {best['val_dice']:.4f}; {train_seconds_total:.0f} s training -> {metrics_path}")

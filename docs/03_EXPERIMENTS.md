@@ -289,6 +289,10 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P7-ENV-001 | 2026-11-30 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (download only) | fresh clone: new .venv, `make env-check`, freeze diff, `make models` | — | — | — | `reports/metrics/p7_repro_env.json` | checks all pass; 0 package differences from the P1 freeze; 10/10 released files verified |
 | P7-REP-001 | 2026-11-30 | — | fresh clone: Kaggle download, per-file sha256 against the P1 manifest (no model, no scoring) | — | — | — | `reports/metrics/p7_repro_data.json` | raw_source = kaggle; 15591/15591 match, 0 missing, 0 extra |
 | P7-REP-002 | 2026-11-30 | 42 | data/processed rebuilt from raw (`make repro-data`: p1-reproduce, ct-scores, p2-reproduce); per-file sha256 against the original; no model, no test scoring | — | — | — | `reports/metrics/p7_repro_data.json`, `reports/metrics/p7_processed_reference.json` | PASS: class A 11/11 entries and class B 13/13 identical; 16814/16817 files equal, the 3 others are class C; CT screen pass (67). An earlier attempt the same day failed on `metadata.parquet` column order (fixed, P7.2-fix1) |
+| P7-CLS-001 | 2026-11-30 | ResNet50 (tumor4) | from-scratch retrain of the P3-CLS-006 recipe, fold 0, seed 42 (R3) | running | — | — | `reports/metrics/P7-CLS-001.json` | running; reproduction check only |
+| P7-PLN-001 | 2026-11-30 | EfficientNet-B0 (plane) | from-scratch retrain of the P3-PLN-002 recipe, fold 0, seed 42 (R3) | running | — | — | `reports/metrics/P7-PLN-001.json` | running; reproduction check only |
+| P7-SEG-001 | 2026-11-30 | U-Net resnet34 (seg) | from-scratch retrain of the P4-SEG-005 recipe, fold 0, seed 42, deterministic off (R3) | running | — | — | `reports/metrics/P7-SEG-001.json` | running; reproduction check only |
+| P7-REP-003 | 2026-11-30 | P7-CLS-001, P7-PLN-001, P7-SEG-001 | val metrics, T, A15 check, min-area, guard t, tolerance table (`make repro-retrain`), fold-0 val only | running | — | — | `reports/metrics/p7_repro_retrain.json` | running |
 
 ## P8 — Extras (external test, ablations)
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

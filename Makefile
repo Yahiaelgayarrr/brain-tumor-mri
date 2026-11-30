@@ -143,8 +143,10 @@ ct-scores:
 repro-data:
 	$(PY) -m btmri.report.repro_data run $(if $(filter 1,$(FORCE)),--force) $(if $(ORIGINAL),--original $(ORIGINAL))
 
-repro-retrain:  # R3
-	@echo "NOT IMPLEMENTED (P7.3): $@"; exit 1
+# R3: retrain cls -> plane -> seg from the released recipes (one GPU job at a time), then T / A15 / min-area / guard t on fold-0 val
+# and the tolerance table. Needs the released configs (`make models`). SMOKE=1: tiny epochs, everything under logs/p7_smoke/.
+repro-retrain:
+	$(PY) -m btmri.report.repro_retrain run $(if $(filter 1,$(SMOKE)),--smoke)
 
 repro-weights:  # R4
 	@echo "NOT IMPLEMENTED (P7.4): $@"; exit 1

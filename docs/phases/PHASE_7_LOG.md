@@ -124,3 +124,29 @@ was denied by the permission check, so both folders are still there (git-ignored
 **Left open (P8).** `zero_background --stage apply` drops and re-appends its two columns, so running `make zero-background` alone on a
 built table moves them last (values unchanged; the full chain is not affected).
 **Decisions used.** D-004 (+A12), D-017, D-019.
+
+## 2026-11-30 23:10 — P7.3: retraining the final models from scratch (R3) — STATUS: launched (results pending)
+
+**What it is.** Retraining from scratch means running each released recipe again from the ImageNet weights, to see whether the
+recipe, not only the saved file, gives a comparably good model. Fold-0 validation only; no reported number changes.
+
+**Done.** `make repro-retrain` (`btmri.report.repro_retrain`): gate (R2 PASS, five processed files re-hashed), dev-only assert on the
+loader rows, then P7-CLS-001 (from P3-CLS-006) → P7-PLN-001 (from P3-PLN-002) → P7-SEG-001 (from P4-SEG-005), one process each, then
+val metrics, temperature, A15 check, min-area, guard threshold and the tolerance table (`reports/metrics/p7_repro_retrain.json`,
+run P7-REP-003).
+**Recipes.** The released `models/<run_id>/config.yaml` (sha256 equal to `configs/models.yaml`), no difference from the committed
+`reports/metrics/<run_id>.json` config; seed 42, fold 0, original determinism flags (segmenter: off). The current base configs differ
+from two released recipes (P3-CLS-006: `model.name`; P4-SEG-005: `label`, `loss.name`, `train.include_empty`) because those runs were
+launched with overrides; the released values are used.
+**Code changes (no training behaviour changed).** The trainers accept a fixed `P7-*` run ID (any other ID is refused, so a released
+folder cannot be written); the phase written in a JSON follows the run ID; `seg_postprocess.load_val` takes the predictions folder.
+**Tolerance rows.** Each is compared with its original val record; macro-F1 and Dice have two rows each (argmax and A15 rule;
+min_area 0 and chosen min_area). "Equal" rows (min-area, guard t) show OUTSIDE if different; the explanation is written with the results.
+**Smoke.** `make repro-retrain SMOKE=1` (1-epoch configs, IDs `P7-*-901` under `logs/p7_smoke/`) ran the whole chain to the JSON with
+exit 0; its values are not results. The scratch folder was deleted (console copy: `logs/p7_retrain_smoke.log`).
+**Local choices.** P7 predictions go to `models/P7-*/preds/` (git-ignored), not `reports/predictions/`; the catch-rate part of the
+guard sweep is skipped (the A21 rule uses only the false-warning rate); the new threshold file lists argmax as the only secondary rule.
+**Note for R8.** R3 reads the released configs, so on a fresh clone `make models` must run before `make reproduce`.
+**Files.** `Makefile`, `src/btmri/report/repro_retrain.py`, `src/btmri/train/{runs,classify,segment}.py`,
+`src/btmri/eval/{runner,seg_runner,seg_postprocess}.py`, `tests/test_repro_retrain.py`.
+**Decisions used.** D-008, D-010 (+A12), D-011 (+A15), D-013 (+A17), D-014, D-017, D-020 (+A21/A23); L1, L9.

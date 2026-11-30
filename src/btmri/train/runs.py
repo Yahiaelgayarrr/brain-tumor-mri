@@ -20,6 +20,20 @@ def used_numbers(kind: str, models_dir: Path, report_dirs: list[Path], experimen
     return {int(m) for text in names for m in pat.findall(text)}
 
 
+def phase_of(run_id: str, default: int) -> int:
+    """Phase number written in a run ID (``P7-CLS-001`` -> 7): a re-run in a later phase must not be recorded as the old one."""
+    m = re.match(r"P(\d)-", run_id)
+    return int(m.group(1)) if m else default
+
+
+def claim_repro_id(run_id: str, kind: str, models_dir: Path) -> str:
+    """A fixed P7 ID for the from-scratch retraining. Only P7 IDs are accepted, so a released run folder cannot be written."""
+    if not re.fullmatch(rf"P7-{kind}-\d{{3}}", run_id):
+        raise ValueError(f"a fixed run id must be P7-{kind}-NNN, got {run_id!r}")
+    (models_dir / run_id).mkdir(parents=True, exist_ok=True)
+    return run_id
+
+
 def reserve_run_id(kind: str, models_dir: Path, report_dirs: list[Path], experiments_md: Path, phase: int = 3) -> str:
     """Next free ID, with its model folder created."""
     if kind not in RUN_KINDS:
