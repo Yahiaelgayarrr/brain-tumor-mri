@@ -17,9 +17,13 @@
 | Baseline | A simple model used as a yardstick, so we can see what the complex model really adds. |
 | Baseline ladder | Models ordered from trivial to complex (majority, probes, logistic regression, small CNN, final CNN) to show what each step adds. |
 | BCE (binary cross-entropy) | A loss that scores each pixel's tumor probability on its own and averages over all pixels. |
+| bf16 (bfloat16) | A 16-bit number format with the range of 32-bit but fewer digits of precision; the classifier was evaluated in it. |
 | Bootstrap confidence interval | Re-sample the test set many times and recompute the metric, to see how much it could move by chance. |
+| Bounding-box IoU (bbox IoU) | Overlap divided by union of the smallest upright rectangles around two masks. |
 | Bright-bone-ring score | Share of pixels ≥ 230 in a 12-px band just inside the head outline; a CT skull is a bright closed ring (score near 1), an MRI head is not. |
 | Calibration | Whether a model's confidence matches how often it is actually right. |
+| Centre-point / Gaussian / uniform baseline | Three guesses that never look at the model: the centre pixel of the head mask, a soft blob centred there, and weight spread evenly over the head; a heatmap is only informative where it beats them. |
+| Centroid | The average position of all pixels of a region. |
 | Chroma subsampling | How much colour detail a JPEG keeps compared with brightness (4:4:4 = full, 4:2:0 = a quarter); an export setting that can identify the source of a file. |
 | Class standardization | Re-weighting each set's per-class scores to one common class mix, to separate "more hard cases" from "same cases scored lower". |
 | Class weights | Making mistakes on rare classes cost more in the loss, so the model doesn't ignore them. |
@@ -30,6 +34,7 @@
 | Clean-t1 / clean-t2 | Reported rows of the official test, final definitions: clean-t1 = non-excluded official-test images whose tier-1 (NCC) cluster contains no official-train image; clean-t2 = non-excluded images whose split group over all 6,000 images (NCC plus tier-2) contains no official-train image, so clean-t2 ⊆ clean-t1 (D-007, D-018). |
 | Closure rule | The stopping rule of the CT screen (A11): keep reviewing the next highest-scoring unreviewed candidates in rounds of at least 50 until a round finds 0 new CT (rounds found 45, 18, 0). |
 | Cluster bootstrap | A bootstrap that resamples whole split groups instead of single images, because images in one group are not independent; gives honest, wider confidence intervals. |
+| Concentration index | Mean gain of P(no tumor) divided by mean loss of P(true class) after a transform; 1/3 would mean the loss spreads evenly over the other three classes, near 1 that it goes to "no tumor". |
 | Confusion matrix | Table of true class vs predicted class; shows which classes get mixed up. |
 | Connected component | One blob of touching predicted pixels. |
 | Contour crop | Cutting the image to the brain's outline to remove black margins and size differences. |
@@ -55,6 +60,7 @@
 | End-to-end pipeline | The classifier and the segmenter run one after the other and judged together, as a user would see them. |
 | Energy inside mask | Share of a heatmap's total "heat" that falls inside the tumor mask. |
 | Epoch | One full pass over the training data. |
+| Equivalent radius (r_eq) | The radius of a circle with the same area as the head mask; used to measure distances independently of head size. |
 | Evaluation gate | The code that lets a model see a test set only with --final, and logs it, once. |
 | F1 score | Harmonic mean of precision and recall; high only if both are high. |
 | False mask | Any predicted tumor area on an image that has no tumor. |
@@ -63,6 +69,7 @@
 | Grad-CAM | A heatmap showing which image regions most influenced a CNN's decision. |
 | Group k-fold | Cross-validation that keeps every group (e.g., a duplicate cluster) inside one fold. |
 | Grouped cross-validation (StratifiedGroupKFold) | Cross-validation that keeps every group (e.g. a duplicate cluster) in one fold while keeping class shares similar across folds. |
+| Head-edge ring | The pixels inside the head mask that lie close to its boundary; the rest of the mask is the head interior and everything outside is zeroed background. |
 | Internal-test | The hold-out carved from official train (979 images, one grouped fold), grouped so no copy or neighbouring slice crosses it; the headline test set, never read for any fitting or probing (D-018). |
 | IoU (Intersection over Union) | Overlap ÷ union of predicted and true masks; stricter than Dice. |
 | IQR rule | Flag values below Q1 − 1.5·IQR or above Q3 + 1.5·IQR as outliers. |
@@ -77,12 +84,14 @@
 | Majority baseline | Always predicting the most frequent training class; the floor any model must beat. |
 | MCAR | Missing completely at random: which cells are missing does not depend on any value; used in our imputation demonstration. |
 | Memorization benefit | Extra score a model gets on test images because near-copies of them were in its training data. |
+| Midline band | A strip around the head's vertical centre line (±0.10 of its width) in which a tumor's side is called "midline". |
 | Min-area filter | Post-processing that deletes predicted blobs smaller than a set number of pixels. |
 | Mixed precision | Doing parts of the arithmetic with 16-bit numbers to save memory and time. |
 | Mixed precision (AMP) | Using 16-bit numbers where safe to train faster with less GPU memory. |
 | NCC (normalized cross-correlation) | A pixel-similarity score from −1 to 1; ≥ 0.98 means "practically the same image". |
 | Near-duplicate | A picture that is the same image after a flip, rescale or re-save (NCC ≥ 0.98), as opposed to a similar-looking neighbouring slice. |
 | Normalized RMSE | Root-mean-square error of imputed values divided by the feature's spread; about 1 means no better than guessing a constant. |
+| Orientation shortcut | A model using which way up a picture is as a hint for its label, because one class was often stored rotated or inverted. |
 | Overfitting | The model memorizes training data and does worse on new data. |
 | Patience (early stopping) | How many epochs without improvement are allowed before training stops. |
 | Patient leakage | Different slices of the same patient appearing in both training and test. |
@@ -103,6 +112,7 @@
 | Resolution counterfactual (A1 / A2) | A test that re-renders a tumor image as if its original crop had been as small as the typical no-tumor crop (344 px; variant A1, A2 = plus a JPEG round trip) and checks whether the model's prediction moves toward "no tumor". |
 | Resolution fingerprint | The original size of an image leaves a trace after resizing to 256² (the resize scale), and no-tumor images were originally smaller; a scale-only probe reaches 0.80 balanced accuracy on tumor vs no-tumor. |
 | ROC-AUC | Probability the model ranks a random positive above a random negative; 0.5 = chance. |
+| Rotation counterfactual | Turning or flipping the same image, predicting again and seeing where the probability moves; no labels are changed and nothing is trained. |
 | Seed | A fixed starting number for randomness so runs can be repeated exactly. |
 | Seed replicate | A repeat of a run with the same seed; identical outputs show the training is deterministic. |
 | Seed variance | How much a result changes when only the random seed changes. |
@@ -132,5 +142,6 @@
 | Weight decay (L2) | A penalty on large weights that discourages overfitting. |
 | Weighted mIoU | Per-class mean IoU averaged with the number of test images of each class as weights. |
 | Weighted sampler | Drawing images of rare classes more often so each epoch is balanced. |
+| Wilson interval | A 95% range for a share that stays usable when the count is 0 or all. |
 | Z-score | How many standard deviations a value is from the mean; > 3 is unusual. |
 | Zero-preserving augmentation | Brightness and contrast changes (and the downscale) are undone on pixels that were exactly 0 after the geometric step, so the zeroed background stays exactly 0 and cannot become a new cue. |
