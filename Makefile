@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: repro-data repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -134,8 +134,14 @@ REPRO_STAGES := repro-data repro-retrain repro-weights results check-docs
 reproduce:
 	@$(PY) -m btmri.report.reproduce $(REPRO_STAGES)
 
-repro-data:  # R2
-	@echo "NOT IMPLEMENTED (P7.2): $@"; exit 1
+# P7.2: recompute the CT-screen scores from raw (committed functions, no verdicts); needs metadata.parquet + label_conflicts.csv.
+ct-scores:
+	$(PY) -m btmri.preprocessing.ct_scores_only --config configs/splits.yaml
+
+# R2: p1-reproduce -> ct-scores -> p2-reproduce into data/processed, then compare with reports/metrics/p7_processed_reference.json.
+# Refuses a non-empty data/processed; FORCE=1 moves it to data/processed_prev_<ts>/. ORIGINAL=<dir> adds a semantic diff of differences.
+repro-data:
+	$(PY) -m btmri.report.repro_data run $(if $(filter 1,$(FORCE)),--force) $(if $(ORIGINAL),--original $(ORIGINAL))
 
 repro-retrain:  # R3
 	@echo "NOT IMPLEMENTED (P7.3): $@"; exit 1
@@ -234,6 +240,8 @@ resolution-reference:
 # rounds 1-3 (`ct-screen`, `ct-screen-r3`: each round's candidate list depended on the previous round's visual verdicts and on the exclusion list of
 # that moment, so they are a dated record, not a rebuildable step). What is rebuilt from `configs/ct_review.yaml` (the committed verdicts): the exclusion
 # list (73 rows) and the closure table (`ct_closure`); `ct_scores.parquet` is read as the retained evidence of the screen; (3) figure-only steps (aug-figure).
+# P7.2: `safety` runs after `splits` (it reports per metadata `role`, which `splits` creates), so the chain also works from an empty
+# data/processed; it only reads images and writes p2_zeroing.json. `ct_scores.parquet` must exist first (`make ct-scores`).
 p2-snapshot:
 	$(PY) -m btmri.audit.p2_repro_check --stage snapshot
 
@@ -244,7 +252,6 @@ p2-reproduce: p2-snapshot
 	$(PY) -m btmri.preprocessing.exclusions --config configs/preprocess.yaml
 	$(PY) -m btmri.preprocessing.standardize --config configs/preprocess.yaml
 	$(PY) -m btmri.preprocessing.zero_background --stage apply
-	$(PY) -m btmri.preprocessing.zero_background --stage safety
 	$(PY) -m btmri.preprocessing.ncc_crop --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.tier2 --config configs/splits.yaml
 	$(PY) -m btmri.preprocessing.split_groups --config configs/splits.yaml
@@ -256,6 +263,7 @@ p2-reproduce: p2-snapshot
 	$(PY) -m btmri.preprocessing.split_groups_docs
 	$(PY) -m btmri.data.splits --config configs/splits.yaml
 	$(PY) -m btmri.data.splits_report
+	$(PY) -m btmri.preprocessing.zero_background --stage safety
 	$(MAKE) probes-p2
 	$(MAKE) outliers-after
 	$(MAKE) smoke

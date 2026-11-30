@@ -41,10 +41,24 @@ def hashes(cfg: dict) -> dict[str, Any]:
             "group_columns": {c: col_hash(meta[c]) for c in ("split_group", "split_group_all")}}
 
 
+def recorded_hashes() -> dict[str, Any]:
+    """The hashes the committed P2.7 check recorded: the "before" state when nothing has been built yet."""
+    rec = json.loads((repo_path("reports/metrics") / OUT_NAME).read_text())["metrics"]["split_and_exclusion_files"]
+    return {"csv": {n: rec[n]["after"] for n in CSVS},
+            "group_columns": {c: rec[f"{c} (value hash)"]["after"] for c in ("split_group", "split_group_all")}}
+
+
 def snapshot(cfg: dict) -> None:
-    """Write the pre-chain hashes (git-ignored) plus the time, so `compare` can tell which JSONs were regenerated."""
+    """Write the pre-chain hashes (git-ignored) plus the time, so `compare` can tell which JSONs were regenerated.
+
+    On a fresh clone the split files do not exist yet (P7.2): the committed P2.7 hashes are the reference then, so `compare`
+    still checks the rebuilt files against the original ones.
+    """
     import time
-    out = {"time": time.time(), **hashes(cfg)}
+    built = all((repo_path(cfg["paths"]["processed_dir"]) / n).exists() for n in CSVS)
+    out = {"time": time.time(), "source": "current files" if built else f"committed {OUT_NAME}",
+           **(hashes(cfg) if built else recorded_hashes())}
+    print("snapshot source:", out["source"])
     repo_path(SNAP).write_text(json.dumps(out, indent=1))
     print("snapshot written:", SNAP)
 
