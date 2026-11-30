@@ -8,10 +8,10 @@ from btmri.report.repro_verify import compare_manifests, freeze_diff
 from btmri.report.reproduce import run_stages
 from btmri.utils.paths import REPO_ROOT
 
-STAGES = ["repro-data", "repro-retrain", "repro-weights", "results", "check-docs"]
+STAGES = ["raw", "models", "repro-data", "repro-retrain", "repro-weights", "results", "check-docs"]
 
 
-def test_reproduce_lists_the_five_stages_in_order():
+def test_reproduce_lists_the_seven_stages_in_order():
     out = subprocess.run(["make", "-n", "reproduce"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout
     line = next(ln for ln in out.splitlines() if "btmri.report.reproduce" in ln)
     assert line.split("btmri.report.reproduce")[1].split() == STAGES

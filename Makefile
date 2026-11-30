@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -126,10 +126,10 @@ models:
 	$(PY) scripts/download_models.py --dest $(MODELS_DIR)
 
 # P7 (R8): fresh-clone reproduction. Stages run in this order, one at a time (.NOTPARALLEL: never two GPU stages at once), stop at
-# the first failure and are logged to logs/reproduce_<timestamp>.log. A stage that is not written yet EXITS NON-ZERO, so a
-# half-built chain can never look like a pass. Nothing here may point at another clone.
+# the first failure and are logged to logs/reproduce_<timestamp>.log with the wall time per stage. Nothing here may point at another
+# clone. In a clone whose data/processed is already built use `make reproduce FORCE=1` (repro-data moves the folder aside).
 .NOTPARALLEL:
-REPRO_STAGES := repro-data repro-retrain repro-weights results check-docs
+REPRO_STAGES := raw models repro-data repro-retrain repro-weights results check-docs
 
 reproduce:
 	@$(PY) -m btmri.report.reproduce $(REPRO_STAGES)
@@ -155,11 +155,17 @@ repro-weights:
 	$(PY) scripts/download_models.py --dest models --verify-only
 	$(PY) -m btmri.report.repro_weights
 
-results:  # R5
-	@echo "NOT IMPLEMENTED (P7.5): $@"; exit 1
+# R5: p7_final_results.json + docs/RESULTS.md, read from the committed metrics JSONs (nothing recomputed).
+results:
+	$(PY) -m btmri.report.consolidate
 
-check-docs:  # R6
-	@echo "NOT IMPLEMENTED (P7.5): $@"; exit 1
+# R6: cited paths, rubric statuses, run IDs and phase sections; exit 1 on any missing item.
+check-docs:
+	$(PY) -m btmri.report.check_docs
+
+# First reproduction stage: download only if data/raw is absent, then sha256 vs the committed P1 manifest hash.
+raw:
+	$(PY) -m btmri.report.raw_stage
 
 # P1.6 docs tables are generated from the probe JSON (no hand-typed numbers)
 probes-docs:
