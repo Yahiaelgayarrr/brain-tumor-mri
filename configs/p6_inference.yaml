@@ -15,6 +15,25 @@ inference:
   # cuDNN picks its bf16 convolution kernel from the batch shape. CPU (fp32) is batch-independent and is not padded.
   reference_batch: {classifier: 32, plane: 32, segmenter: 16, gradcam: 16}   # gradcam: as P5-XAI-002
   parity_json: reports/metrics/p6_parity.json            # source of the numbers in the cpu_numerics note
+guard:                              # D-020 as amended by A21
+  threshold:                        # missed-tumor t: chosen on fold-0 val by guard_sweep (P6-APP-002), copied from its JSON
+  uncertainty: 0.6                  # "uncertain" notice below this max calibrated probability (D-020 range 0.5-0.7)
+  min_short_side: 128               # px; smaller uploads get a small_input warning (local choice)
+guard_sweep:                        # P6.2: dev fold-0 validation only, inference only
+  run_id: P6-APP-002
+  grid: [0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
+  max_false_warning: 0.05           # A21: smallest t with a false-warning rate at or below this, else the last grid value
+  revisit_above: 0.10               # D-020: stop and ask if even the last grid value is above this
+  catch_transforms: [rot90cw, rot180, rot90ccw, vflip]
+  n_resamples: 1000
+  seed: 42
+  cluster_col: split_group
+  p5_json: reports/metrics/p5_rotation_counterfactual_val.json
+  p5_table: reports/predictions/P5-XAI-001_val_rotation_cf.parquet
+  predictions: reports/predictions/P6-APP-002_val_guard.parquet
+  metrics_json: reports/metrics/p6_guard_threshold.json
+  figure: reports/figures/p6_guard_threshold.png
+  fig_dpi: 150
 classifier:
   run_id: P3-CLS-006
   weights: best.pt
