@@ -507,3 +507,5 @@ Specificity 199/200 (coronal 61/61, sagittal 76/76) and sensitivity 777/779 are 
 **Problems / fixes.** None in the runs.
 
 **Not done.** Randomized-weights sanity check (Adebayo): **deferred to P8** (recorded in the scoring JSON). Optional layer3 appendix figure: not made. DEFENSE, GLOSSARY and PHASE_5_REPORT belong to the phase-final task. No retraining; T, the A15 rule, min-area and `configs/location.yaml` unchanged.
+
+**Rubric.** `06_RUBRIC_MAP.md`, Grad-CAM row → Done (evidence commit `4be81ac`).
