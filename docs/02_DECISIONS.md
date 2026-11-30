@@ -686,6 +686,16 @@ even though for those images the upright answer is already "tumor". The guard is
    gives "no tumor", or when the tumor type changes across rotations. Its val rate is reported by class.
 4. The revisit trigger (> 10%) applies to the missed-tumor warning's false-warning rate only.
 All rates come from fold-0 val with cluster-bootstrap CIs; no test images.
+**Outcome (2026-11-30, A23, P6; P6-APP-002).**
+- **Guard threshold:** t = 0.30 (false warnings at 0.20: 12/157, 0.25: 10/157, 0.30: 7/157 = 4.5% [1.4, 8.1], 0.50: 5/157).
+  Chosen by the A21 rule on the point estimate; the CI upper bound (8.1%) and the axial concentration (4/40 at t) are disclosed;
+  the > 10% revisit trigger is not met.
+- **Catch rate:** 160/160 on the val rotation counterfactual. This is true by construction (the same rotations), so tilted
+  (non-90°) slices remain untested (P8).
+- **Orientation-sensitivity note:** 132/784 = 16.8% [13.5, 20.8] of val images (meningioma highest, 53/209). This shows the
+  model's orientation sensitivity is broad, not only a no-tumor shortcut, and is reported as such.
+- **Uncertainty notice:** 1.3%.
+- **Latency:** GPU bf16 160 ms median, CPU fp32 1.08 s.
 
 ### D-021 Model weight hosting   (2026-11-30, accepted)
 **Context.** The checkpoints are ~94 MB (classifier) and ~98 MB (segmenter), plus the plane model; GitHub blocks files > 100 MB
@@ -701,3 +711,12 @@ JSONs. `scripts/download_models.py` (also `make models`) downloads them and veri
 **Defense explanation.** Code is in git, large model files are attached to a versioned release with checksums, so anyone with
 access gets exactly the weights that produced the reported numbers.
 **Revisit if.** The repo stays private and examiners need anonymous access → mirror to a Hugging Face model repo.
+**Outcome / amendment (2026-11-30, A22–A23, P6).**
+- `models-v1` (pre-release) ships the three checkpoints, each `config.yaml` (needed to rebuild the networks), the calibration /
+  threshold / post-processing / seg-meta JSONs and `SHA256SUMS.txt`; `make models` was verified on a clean folder (identical
+  predictions).
+- **Inference numerics (A22):** on CUDA each model runs at its evaluated batch size with copy padding, which gives exact parity
+  with the saved val predictions on full batches. Single-image app calls pad to the full batch, while the evaluation's last
+  batch was partial, so small differences remain (max |Δp| 0.0016, 0 decision changes); this is disclosed. CPU runs fp32 with an
+  in-app note (fp32 vs bf16: 4/784 val decisions differ; CPU masks differ from GPU on some images).
+- **Report finding:** borderline images are sensitive to numeric precision.

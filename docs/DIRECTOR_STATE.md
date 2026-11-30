@@ -18,8 +18,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P3 | Nov 26 – Nov 27 18:08 | Accepted ✅ (1093eef) |
 | P4 | Nov 28 | Accepted ✅ (f74f73a) |
 | P5 | Nov 30 00:07–02:26 | Accepted ✅ (5679ffe) |
-| P6 | Nov 30 – 20:00 | In progress |
-| P7 | Nov 30 – Dec 1 | Not started |
+| P6 | Nov 30 – 20:45 | Accepted ✅ (de604f4; release models-v1) |
+| P7 | Nov 30 night – Dec 1 23:59 | Brief issued |
 | P8 | Dec 2 – 15 | Not started |
 
 ## 3. Key decisions (one line each; full records in 02_DECISIONS.md)
@@ -159,6 +159,17 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   ~10% noise). Missed-tumor warning only when upright = no tumor (rotation → tumor or ΔP ≥ t; t = smallest in 0.20–0.50 with FW
   ≤ 5% on val true-negatives); catch rate on the val rotation counterfactual; orientation-sensitivity note informational.
 
+- **A22** (2026-11-30 ~18:50, P6 FYI): local decisions accepted: evaluated batch sizes on CUDA with copy padding (exact parity;
+  batch-1 fallback disclosed if latency > 2 s); CPU fp32 + in-app numerics note (4/784 val decisions differ in fp32); configs
+  shipped in models-v1; "borderline images are precision-sensitive" as a report finding. P6 ETA ~00:00–01:00 Dec 1.
+  PHASE_7_BRIEF + Sub-Director prompt pre-issued (reproduction scope = final pipeline; E-P7 reproduction rows).
+
+- **A23** (2026-11-30 ~21:00, P6 review): Q1 parity scope accepted (full batches exact; single-image path ≤ 0.0016, 0 decisions,
+  disclosed); Q2 A22 written into D-021 + guard outcome into D-020; Q3 replace demo no-tumor sample train_02965 (looks axial,
+  labelled coronal → suspected plane mislabel, noted for P8) with the next fixed-rule candidate that is visually unambiguous;
+  Q4 repo visibility = Yahia's decision in P7 (Director recommends public; else HF mirror); Q5 t = 0.30 accepted, CI upper
+  8.1% + axial concentration disclosed.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -177,6 +188,6 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User applies docs_A20.zip, pastes Director ACCEPT for P5 (tag p5).
-2. Phase 6 Sub-Director chat (Sonnet 5.5, high) → P6 report by Nov 30 20:00.
-3. Director writes PHASE_7_BRIEF (fresh clone reproduce, CT-screen rebuild, consolidated results, README, repo visibility, v1.0) after P6 review; P7 overnight → Dec 1.
+1. User applies docs_A23.zip, pastes Director ACCEPT for P6 (tag p6, demo-sample swap).
+2. Phase 7 Sub-Director chat (Opus 5.5, high) → v1.0 by Dec 1 23:59. Yahia decides repo visibility.
+3. Director writes the P8 plan (report, slides, video, defense rehearsal, extras) after the P7 review.
