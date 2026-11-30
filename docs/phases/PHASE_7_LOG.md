@@ -101,3 +101,26 @@ hashes were the same before and after. Tests added after that run were run separ
 **Local choices.** Reference also stores the original CT scores per image (comparison works without the original clone);
 `ORIGINAL=<dir>` is optional, for the semantic diff; `wip:` commits before the rebuild so the records show a clean tree.
 **Decisions used.** D-004 (+A9/A12), D-005, D-006, D-017, D-018 (+A9/A14/A16), D-019 (+A10/A11).
+
+## 2026-11-30 23:00 — P7.2-fix1: deterministic metadata column order, clean rebuild from raw (R2) — STATUS: PARTIAL (R2 PASS; cleanup pending)
+
+**Decision.** Sub-Director option A: fix the column order in code, no value change.
+**Cause.** `resolution_reference` assigned `orig_crop_side_px` / `orig_side_bin` in place: an existing column kept its position, a new
+one went last.
+**Finding.** The original `metadata.parquet` layout depended on run history: it came from later re-runs of the chain on an existing
+table, so a single pass from raw could not produce the same bytes although every value matched.
+**Done.** `place_resolution_columns` writes the two columns before `processed_z_path` whether or not they exist. The canonical column
+list was added to `p7_processed_reference.json` (`metrics.metadata_columns`, only after the original file's hash was re-checked).
+Tests: canonical order from three starting layouts, byte-identical second write, and the real table against the reference hash.
+**Test hygiene.** Two tests wrote into `data/processed`: `test_p2_exclusions.py::test_builder_is_idempotent` (`exclusions.csv`,
+`metadata.parquet`; the 20:54 timestamps) and `test_p2_standardize.py::test_idempotent_png_bytes_on_sample` (sample crop PNGs).
+Both now write to `tmp_path`. After the full run no file under `data/processed` was newer than a marker set before it (checked by hand,
+`find -newer`). The original clone keeps the old tests: running `pytest` there still rewrites those files with the same bytes.
+**Rebuild.** `make repro-data FORCE=1` from raw: PASS (`p7_repro_data.json` → `metrics.pass`, `metrics.processed`, `metrics.ct_screen`,
+`metrics.rebuild.wall_s`); the semantic diff is empty (before the fix: column order only, no value or dtype).
+**Cleanup NOT done.** The command that would delete `data/processed_prev_20261130_214720/` and `data/processed_prev_20261130_222323/`
+was denied by the permission check, so both folders are still there (git-ignored copies of this clone's earlier builds).
+**Tests.** `pytest -q`: 719 passed, 0 skipped (`logs/p7_pytest_p72fix1.log`).
+**Left open (P8).** `zero_background --stage apply` drops and re-appends its two columns, so running `make zero-background` alone on a
+built table moves them last (values unchanged; the full chain is not affected).
+**Decisions used.** D-004 (+A12), D-017, D-019.

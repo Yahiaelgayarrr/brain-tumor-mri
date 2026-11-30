@@ -2,8 +2,8 @@
   "run_id": "P7-REP-002",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-11-30T22:14:34+02:00",
-  "git_hash": "def9d7d",
+  "timestamp": "2026-11-30T22:50:34+02:00",
+  "git_hash": "e6b9e20",
   "git_dirty": false,
   "config": {
     "audit": {
@@ -744,7 +744,7 @@
       }
     },
     "rebuild": {
-      "started": "2026-11-30T21:47:20+02:00",
+      "started": "2026-11-30T22:23:23+02:00",
       "chain": [
         "p1-reproduce",
         "ct-scores",
@@ -752,12 +752,12 @@
       ],
       "exit_code": 0,
       "wall_s": {
-        "p1-reproduce": 244.5,
-        "ct-scores": 46.7,
-        "p2-reproduce": 1381.9
+        "p1-reproduce": 250.8,
+        "ct-scores": 48.3,
+        "p2-reproduce": 1369.5
       },
-      "total_wall_s": 1673.6,
-      "forced_previous_moved_to": "processed_prev_20261130_214720"
+      "total_wall_s": 1669.1,
+      "forced_previous_moved_to": "processed_prev_20261130_222323"
     },
     "evidence_json_comparison": {
       "json": {
@@ -984,8 +984,8 @@
       },
       "other": {
         "docs/03_EXPERIMENTS.md": {
-          "n_lines_head": 359,
-          "n_lines_new": 359,
+          "n_lines_head": 360,
+          "n_lines_new": 360,
           "n_lines_only_one_side": 206
         }
       },
@@ -995,7 +995,7 @@
       "n_json_equal": 36,
       "chain_checks": {
         "p1_repro_check": {
-          "timestamp": "2026-11-30T21:51:18+02:00",
+          "timestamp": "2026-11-30T22:27:26+02:00",
           "n_files": 21,
           "n_compared": 21,
           "n_identical": 21,
@@ -1003,7 +1003,7 @@
           "differing": {}
         },
         "p2_compare": {
-          "timestamp": "2026-11-30T22:14:32+02:00",
+          "timestamp": "2026-11-30T22:50:31+02:00",
           "all_split_and_exclusion_files_identical": true,
           "n_files": 17,
           "n_compared": 16,
@@ -1109,8 +1109,8 @@
         },
         "metadata.parquet": {
           "class": "A",
-          "status": "different",
-          "equal": false
+          "status": "equal",
+          "equal": true
         },
         "p2_hashes_before.json": {
           "class": "C",
@@ -1191,7 +1191,7 @@
       "per_class": {
         "A": {
           "n_entries": 11,
-          "n_equal": 10
+          "n_equal": 11
         },
         "B": {
           "n_entries": 13,
@@ -1199,234 +1199,18 @@
         }
       },
       "n_files_reference": 16817,
-      "n_files_equal": 16813,
+      "n_files_equal": 16814,
       "n_class_a_files": 16801,
-      "n_class_a_not_identical": 1,
-      "class_a_not_identical": [
-        "metadata.parquet"
-      ],
-      "class_a_identical": false,
+      "n_class_a_not_identical": 0,
+      "class_a_not_identical": [],
+      "class_a_identical": true,
       "class_c_excluded": {
         "download_info.json": "holds the download timestamp",
         "p2_hashes_before.json": "snapshot taken at the start of the chain",
         ".gitkeep": "empty placeholder"
       },
       "generated_empty_mask_folders": "none on disk (D-013 empty masks are made by the loader)",
-      "semantic_diff": {
-        "metadata.parquet": {
-          "shape_reference": [
-            6000,
-            90
-          ],
-          "shape_current": [
-            6000,
-            90
-          ],
-          "columns_only_in_reference": [],
-          "columns_only_in_current": [],
-          "column_order_equal": false,
-          "dtypes_differ": {},
-          "columns_differing": {},
-          "n_rows_differing": 0,
-          "only_file_or_schema_metadata": false,
-          "column_order": {
-            "frames_equal_after_reorder": true,
-            "sha256_reference": "d0c3b91e33fe518484bc74d3c457b49c57f432370999830593bcb0ae21d35243",
-            "sha256_current": "e185738798879670c721dc73160e47d6665b8f8b21e0b47123598386cc1882f2",
-            "sha256_of_reordered_copy": "d0c3b91e33fe518484bc74d3c457b49c57f432370999830593bcb0ae21d35243",
-            "reordered_copy_equals_reference": true,
-            "n_positions_differing": 11,
-            "order_reference": [
-              "rel_path",
-              "basename",
-              "split",
-              "folder_label",
-              "class_code",
-              "plane_code",
-              "index",
-              "sha256",
-              "seg_image_rel_path",
-              "mask_rel_path",
-              "ext",
-              "pil_format",
-              "format_matches_ext",
-              "width",
-              "height",
-              "aspect",
-              "pil_mode",
-              "n_channels",
-              "rgb_identical",
-              "rgb_max_channel_diff",
-              "file_bytes",
-              "jpeg_n_qtables",
-              "jpeg_qt_luma_mean",
-              "jpeg_qt_chroma_mean",
-              "jpeg_qt_hash",
-              "jpeg_subsampling",
-              "int_mean",
-              "int_std",
-              "int_min",
-              "int_max",
-              "int_p1",
-              "int_p99",
-              "near_black_frac",
-              "brain_frac",
-              "otsu_threshold",
-              "has_mask",
-              "mask_area_px",
-              "mask_area_pct",
-              "mask_n_components",
-              "mask_n_unique_raw",
-              "mask_is_binary_raw",
-              "mask_nonbinary_px_frac",
-              "mask_ambiguous_px",
-              "mask_size_matches_image",
-              "mask_centroid_x_norm",
-              "mask_centroid_y_norm",
-              "mask_empty",
-              "dup_cluster_t1",
-              "dup_cluster_t1_size",
-              "dup_cluster_t1_has_train",
-              "dup_cluster_t1_has_test",
-              "dup_cluster_t1_spans_splits",
-              "test_has_train_match_t1",
-              "is_excluded",
-              "exclusion_reason",
-              "plane_label_noisy",
-              "dedup_group",
-              "dedup_drop",
-              "dedup_kept_basename",
-              "crop_x0",
-              "crop_y0",
-              "crop_x1",
-              "crop_y1",
-              "pad_top",
-              "pad_bottom",
-              "pad_left",
-              "pad_right",
-              "scale",
-              "interp",
-              "processed_path",
-              "mask_path",
-              "fallback",
-              "fallback_reason",
-              "contour_area_frac",
-              "fg_outside_crop_frac",
-              "crop_is_noop",
-              "mask_px_raw",
-              "mask_px_outside_crop",
-              "mask_px_processed",
-              "orig_crop_side_px",
-              "orig_side_bin",
-              "processed_z_path",
-              "zeroed_px_frac",
-              "split_group",
-              "split_group_all",
-              "dup_cluster_t1u",
-              "role",
-              "fold",
-              "clean_t1",
-              "clean_t2"
-            ],
-            "order_current": [
-              "rel_path",
-              "basename",
-              "split",
-              "folder_label",
-              "class_code",
-              "plane_code",
-              "index",
-              "sha256",
-              "seg_image_rel_path",
-              "mask_rel_path",
-              "ext",
-              "pil_format",
-              "format_matches_ext",
-              "width",
-              "height",
-              "aspect",
-              "pil_mode",
-              "n_channels",
-              "rgb_identical",
-              "rgb_max_channel_diff",
-              "file_bytes",
-              "jpeg_n_qtables",
-              "jpeg_qt_luma_mean",
-              "jpeg_qt_chroma_mean",
-              "jpeg_qt_hash",
-              "jpeg_subsampling",
-              "int_mean",
-              "int_std",
-              "int_min",
-              "int_max",
-              "int_p1",
-              "int_p99",
-              "near_black_frac",
-              "brain_frac",
-              "otsu_threshold",
-              "has_mask",
-              "mask_area_px",
-              "mask_area_pct",
-              "mask_n_components",
-              "mask_n_unique_raw",
-              "mask_is_binary_raw",
-              "mask_nonbinary_px_frac",
-              "mask_ambiguous_px",
-              "mask_size_matches_image",
-              "mask_centroid_x_norm",
-              "mask_centroid_y_norm",
-              "mask_empty",
-              "dup_cluster_t1",
-              "dup_cluster_t1_size",
-              "dup_cluster_t1_has_train",
-              "dup_cluster_t1_has_test",
-              "dup_cluster_t1_spans_splits",
-              "test_has_train_match_t1",
-              "is_excluded",
-              "exclusion_reason",
-              "plane_label_noisy",
-              "dedup_group",
-              "dedup_drop",
-              "dedup_kept_basename",
-              "crop_x0",
-              "crop_y0",
-              "crop_x1",
-              "crop_y1",
-              "pad_top",
-              "pad_bottom",
-              "pad_left",
-              "pad_right",
-              "scale",
-              "interp",
-              "processed_path",
-              "mask_path",
-              "fallback",
-              "fallback_reason",
-              "contour_area_frac",
-              "fg_outside_crop_frac",
-              "crop_is_noop",
-              "mask_px_raw",
-              "mask_px_outside_crop",
-              "mask_px_processed",
-              "processed_z_path",
-              "zeroed_px_frac",
-              "split_group",
-              "split_group_all",
-              "dup_cluster_t1u",
-              "role",
-              "fold",
-              "clean_t1",
-              "clean_t2",
-              "orig_crop_side_px",
-              "orig_side_bin"
-            ]
-          }
-        }
-      },
-      "semantic_diff_provenance": {
-        "timestamp": "2026-11-30T22:19:32+02:00",
-        "code_hash": "5ce0e7dd2d14b920646f7da76b036d554982fd24d24d2c807ddda1299b905376"
-      }
+      "semantic_diff": {}
     },
     "ct_screen": {
       "scores_vs_reference": {
@@ -1480,7 +1264,7 @@
       "verdict_source": "configs/ct_review.yaml (dated interactive record)",
       "pass": true
     },
-    "pass": false
+    "pass": true
   },
   "artifacts": [
     "reports/metrics/p7_repro_data.json",
@@ -1493,5 +1277,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "8b91cb01a9ecab854b01faba812fa99291a7b83d675580bda0a5a0ae68fb3e59"
+  "code_hash": "859ef3089141b111971fbc30ea1d602dc9edeb7e8a27f16630ceeb952bdc4072"
 }

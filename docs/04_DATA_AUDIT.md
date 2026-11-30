@@ -1442,4 +1442,4 @@ Every number cites its JSON; figures are in §9–§11 with caption lines. Writt
 - Use a **cluster bootstrap on split groups** for confidence intervals; expect very wide intervals on clean-t1 meningioma (25) and clean-t2 pituitary (20).
 - Open items sent to the Director in `docs/phases/PHASE_2_REPORT.md` §10 (wording of the A12 limit, official-audit gap for the four-class HGB, outlier share, FLAIR-like series).
 
-**P7 reproduction (P7-REP-002, open).** `data/processed` rebuilt from raw: 10/11 class-A entries and 13/13 class-B entries byte-identical; `metadata.parquet` has the same values and dtypes but a different column order — `reports/metrics/p7_repro_data.json` → `metrics.processed`.
+**P7 reproduction (P7-REP-002).** `data/processed` rebuilt from raw: all 11/11 class-A entries and 13/13 class-B entries identical (16814/16817 files; the 3 others are excluded class-C files) — `reports/metrics/p7_repro_data.json` → `metrics.processed`.
