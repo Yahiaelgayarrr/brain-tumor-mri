@@ -138,11 +138,25 @@ def classifier_modes(images: list[np.ndarray], ref: np.ndarray, ref_decision: np
     cpu = load_models("cpu")
     alone = batched(cpu.classifier, images, cpu, 1, None)
     out["cpu_fp32_batch1"] = row(alone)
+    out["cpu_fp32_by_reference_confidence"] = by_confidence(apply_temperature(alone.numpy(), m.temperature), ref, ref_decision, m)
     sample = evenly_spaced(len(images), cfg["parity"]["slot_check_n"])       # CPU predict() runs the four rotations as a batch
     mine = np.stack([classify_processed(images[i], cpu) for i in sample])
     out["cpu_predict_mode_vs_batch1_max_abs_dp"] = float(np.abs(
         mine - apply_temperature(alone[sample].numpy(), cpu.temperature)).max())
     return out
+
+
+def by_confidence(probs: np.ndarray, ref: np.ndarray, ref_decision: np.ndarray, m: LoadedModels) -> list[dict]:
+    """Which images are precision-sensitive: fp32 against the bf16 reference, grouped by the reference's highest probability."""
+    confidence, diff = ref.max(axis=1), np.abs(probs - ref).max(axis=1)
+    differs = np.array(m.class_order)[decide_threshold(probs, m.threshold, m.no_idx)] != ref_decision
+    rows = []
+    for lo, hi in ((0.0, 0.6), (0.6, 0.9), (0.9, 0.99), (0.99, 1.01)):
+        s = (confidence >= lo) & (confidence < hi)
+        rows.append({"reference_max_prob_from": lo, "reference_max_prob_below": min(hi, 1.0), "n": int(s.sum()),
+                     "median_abs_dp": float(np.median(diff[s])) if s.any() else None,
+                     "max_abs_dp": float(diff[s].max()) if s.any() else None, "n_decisions_differ": int(differs[s].sum())})
+    return rows
 
 
 def evenly_spaced(n: int, k: int) -> list[int]:
