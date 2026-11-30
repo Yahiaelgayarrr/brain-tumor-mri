@@ -14,8 +14,8 @@ All dates below are re-based. The lost time is absorbed by the cut list, never b
 | P2 | Preprocessing, split groups, internal-test, dev folds, clean lists, probes, data loaders | Nov 25 – Nov 26 12:00 (aim: Nov 25 night) | Opus 5.5 / high (raised from medium: leakage-critical splits, D-018/D-019) | high for split/leakage/probe code, medium otherwise | Done ✅ (accepted 2026-11-25 ~21:10, ~15 h early) | `p2` |
 | P3 | Classification (Model A) + plane classifier (Model C), calibration, threshold, shortcut checks | Nov 26 – Nov 27 18:08 | Opus 5.5 / high | high for training loop & metrics | Done ✅ (accepted 2026-11-28 ~02:45) | `p3` |
 | P4 | Segmentation (Model B) + end-to-end pipeline metrics | Nov 28 – Nov 29 12:00 (aim: Nov 28 night) | Opus 5.5 / high | high for training loop & metrics | Done ✅ (accepted 2026-11-28 ~07:00, ~29 h early) | `p4` |
-| P5 | Location logic + Grad-CAM evaluation (+ no-tumor attention) | Nov 28 PM – Nov 29 18:00 (aim: Nov 28 night) | Opus 5.5 / high (raised: XAI metrics define a headline claim) | medium; high for Grad-CAM metrics | Brief issued | `p5` |
-| P6 | Inference pipeline, Streamlit app, tests | Nov 30 | Sonnet 5.5 / high | medium | Not started | `p6` |
+| P5 | Location logic + Grad-CAM evaluation (+ no-tumor attention) | Nov 28 PM – Nov 29 18:00 (aim: Nov 28 night) | Opus 5.5 / high (raised: XAI metrics define a headline claim) | medium; high for Grad-CAM metrics | Done ✅ (accepted 2026-11-30 ~02:45; +8.5 h vs plan) | `p5` |
+| P6 | Inference pipeline, Streamlit app with safety guards (D-020), tests, model release (D-021) | Nov 30 – Nov 30 20:00 | Sonnet 5.5 / high | medium; high for inference parity + inverse mapping | Brief issued | `p6` |
 | P7 | Fresh-clone re-run + consolidated evaluation + README | Nov 30 (night launch) – Dec 1 | Opus 5.5 / high | medium; high for debugging | Not started | `v1.0` |
 | P8 | Extras, report, slides, video, defense | Dec 2 – Dec 15 | see §3 | low–medium | Not started | `v1.1`, `final` |
 
@@ -159,6 +159,7 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-25 | P2 escalations: A10/A11 CT exclusion (67 images), A12 resolution fingerprint → criterion redefined, residual documented, counterfactual test + Downscale aug in P3 |
 | 2026-11-25 | P2 accepted (~21:10); A13: A12 wording fix, outlier share 6.96% accepted as justified, CT-screen rebuild → P7, FLAIR check stays P8; PHASE_3_BRIEF issued |
 | 2026-11-26 | A14: scale-only probe once on internal-test (fitted on fold-0 train); bootstrap clusters = split_group_all for official/clean |
+| 2026-11-30 | P5 accepted (~02:45): location agreement 0.908 (all three), Grad-CAM beats baselines overall (pituitary below centre), orientation shortcut measured on val; A18–A20; D-020 app guards, D-021 model hosting; PHASE_6_BRIEF issued |
 | 2026-11-28 | P4 accepted (~07:00): seg Dice 0.861 internal, healthy-brain false masks 2/200, pipeline useful 95.9%; A17: D-013 outcome (BCE, + empty, min-area 42), D-008 wording; PHASE_5_BRIEF issued |
 | 2026-11-28 | P3 accepted (~02:45): internal-test macro-F1 0.971 [0.958, 0.983], official 0.970, counterfactual 0 flips; A16: L8 scope, L9 one Builder session, D-018 outcome note; PHASE_4_BRIEF issued |
 | 2026-11-27 | A15: D-011 threshold rule corrected on val evidence (P(tumor) ≥ 0.5 primary; argmax + pre-registered t as secondary rows); P3 report expected ~21:00 (≈ 3 h past 18:00, within buffer) |

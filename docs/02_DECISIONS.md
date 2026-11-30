@@ -24,6 +24,8 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-016 | Explainability evaluation | accepted |
 | D-017 | Results, reproducibility and versioning rules | accepted |
 | D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012; amended 2026-11-25 |
+| D-020 | App safety guards (orientation, input, uncertainty, disclaimer) | accepted (2026-11-30) |
+| D-021 | Model weight hosting | accepted (2026-11-30) |
 | D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25); amended A10–A11 (CT screening) |
 
 ---
@@ -452,6 +454,13 @@ so sagittal anterior/posterior stays off (image-relative). Decision:
    other tumor classes. A shift concentrated on no-tumor = evidence of an orientation shortcut; diffuse errors = generic
    out-of-distribution behaviour. An internal-test version would be a new pass of the frozen model and is optional in P8,
    only with Director approval.
+**Result and wording (2026-11-30, A20).** The val rotation counterfactual found the shift concentrated on no-tumor
+(concentration rot90cw 0.908, rot90ccw 0.858, rot180 0.691, vflip 0.698 vs 0.33 even; hflip control 0.004; flips to no-tumor
+77 / 51 / 18 / 14 of 624). No-tumor dev images are rotated or inverted in coronal 37/45 and sagittal 41/45 (tumor 0/63).
+**Orientation is therefore a measured source cue the classifier uses.** Approved wording: *"Tumor-only measures
+(sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall
+accuracy may be helped by it"* (the orientation of test images was never reviewed, per L1). Consequences: the app guard
+(D-020) and a rotation-augmented retrain as a P8 ablation.
 
 ### D-016 Explainability evaluation   (accepted)
 **Context.** Grad-CAM heatmaps look convincing but published audits show pointing-game hit rates ≤ 25.5%
@@ -474,6 +483,15 @@ against expert masks (arXiv 2611.11793).
 **Defense explanation.** A heatmap is only evidence if it lands on the tumor more often than a dumb guess
 would. We measure exactly that against the radiologists' masks.
 **Revisit if.** Grad-CAM does not beat the baselines → report it honestly; it becomes a finding, not a failure.
+**Outcome (2026-11-30, A20, P5; run P5-XAI-003).** Layer4 Grad-CAM (bf16, chosen before any test score after the fp32/bf16
+equivalence rule failed; fp32 secondary, close) beats the trivial baselines overall on 779 internal-test tumor images:
+- pointing game strict 0.304 vs centre 0.151 vs uniform 0.029; at 15 px 0.610 vs 0.448;
+- energy inside the mask 0.118 vs centred Gaussian 0.045 vs uniform 0.029.
+By class: meningioma is strong (strict 0.521). **Pituitary is below the centre baseline** (−0.131): the sella lies near the
+slice centre, so the centre guess is unusually strong for pituitary, though CAM energy still beats the Gaussian and uniform
+baselines. Small tumors ≈ centre. Report this as is ("model attention, not proof"). Randomized-weights sanity check → P8.
+No-tumor maps keep 93% of their energy inside the brain interior (ring + background 0.071 vs area share 0.469), so attention
+does not sit on edges, although that cannot rule out global cues such as orientation (D-015/A19, A20).
 
 ### D-017 Results, reproducibility and versioning rules   (accepted)
 **Context.** Every number must be traceable; a fresh clone must reproduce results (P7).
@@ -625,3 +643,44 @@ two CT batches mixed into the release. Decision:
 4. **Reporting:** "BRISC contains ≈ 67 CT images (≈ 5% of train no-tumor), from one or two batches" is a headline
    data-quality finding next to the 56.6% leakage result. The effect on class balance is reported (no-tumor train ≈ 21.3% → ≈ 20.5%).
 5. FLAIR-like series stay a limitation. Because a CT batch exists, a quantitative FLAIR check moves up in the P8 extras list.
+
+
+### D-020 App safety guards   (2026-11-30, accepted)
+**Context.** The model is accurate on curated, upright BRISC slices, but P5 showed that rotated inputs can turn a tumor into
+"no tumor" (val rot90cw: 77/624). P2–P5 also documented source cues (CT, resolution, orientation). An app accepts arbitrary uploads.
+**Options.**
+- (a) Show raw model output only. Pro: simple. Con: silent failures on rotated or out-of-scope images.
+- (b) Add guards: upload guidance, a manual rotate control, a **rotation-consistency check**, input validation and an
+  uncertainty notice. Pro: makes known failure modes visible. Con: some false warnings.
+- (c) Train an orientation classifier. Con: needs orientation labels; no time.
+**Decision.** Option (b):
+1. Upload guidance: "upright slice in standard radiological orientation; T1 contrast-enhanced MRI; PNG/JPG". There is a manual
+   rotate control (0/90/180/270°) and a plane override dropdown (D-014).
+2. **Rotation-consistency check:** run the classifier on the 4 rotations. Warn if the tumor/no-tumor decision or the tumor type
+   changes, or if max |ΔP(tumor)| ≥ 0.3 [range 0.2–0.5, chosen on fold-0 val by false-warning rate on upright images].
+   The val false-warning rate is reported.
+3. **Input validation:** unsupported or unreadable file → clear error. No brain region found (contour fallback) → warning.
+   Very small inputs → warning.
+4. **Uncertainty notice:** if the maximum calibrated class probability is < 0.6 [0.5–0.7], show "uncertain prediction".
+5. **Disclaimer** on every page: "Research prototype for education. Not a medical device. Not for diagnosis or treatment
+   decisions." Grad-CAM is labelled "model attention, not a diagnosis" with the pituitary and small-tumor caveat; the location
+   text carries the A18/A19 caveats.
+**Consequences.** Every app result carries a warnings list; the guards are unit-tested; the false-warning rate is documented.
+**Defense explanation.** We know when the model can be fooled (rotated images), so the app checks for exactly that and tells the
+user, instead of hiding it.
+**Revisit if.** The val false-warning rate on upright images is > 10% at every allowed threshold.
+
+### D-021 Model weight hosting   (2026-11-30, accepted)
+**Context.** The checkpoints are ~94 MB (classifier) and ~98 MB (segmenter), plus the plane model; GitHub blocks files > 100 MB
+in git, and model weights don't belong in git history.
+**Options.**
+- (a) Git LFS: transparent. Con: bandwidth quotas, extra tooling, history bloat.
+- (b) **GitHub Release assets:** one place with the code, 2 GB per file, versioned by tag. Con: access follows repo visibility.
+- (c) Hugging Face Hub model repo: nice model card. Con: a second platform and account to manage.
+**Decision.** Option (b): a release `models-v1` (pre-release) with the three checkpoints and their calibration/post-processing
+JSONs. `scripts/download_models.py` (also `make models`) downloads them and verifies sha256 checksums recorded in
+`configs/models.yaml`. The app and `make reproduce` use the same paths. Repo visibility (and thus public download) is decided in P7.
+**Consequences.** `models/` stays git-ignored; checksums make the weights traceable to run IDs.
+**Defense explanation.** Code is in git, large model files are attached to a versioned release with checksums, so anyone with
+access gets exactly the weights that produced the reported numbers.
+**Revisit if.** The repo stays private and examiners need anonymous access → mirror to a Hugging Face model repo.

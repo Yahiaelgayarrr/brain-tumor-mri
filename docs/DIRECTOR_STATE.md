@@ -17,8 +17,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P2 | Nov 25 | Accepted ✅ (090487e) |
 | P3 | Nov 26 – Nov 27 18:08 | Accepted ✅ (1093eef) |
 | P4 | Nov 28 | Accepted ✅ (f74f73a) |
-| P5 | Nov 30 (started 00:07) | In progress |
-| P6 | Nov 30 | Not started |
+| P5 | Nov 30 00:07–02:26 | Accepted ✅ (5679ffe) |
+| P6 | Nov 30 – 20:00 | Brief issued |
 | P7 | Nov 30 – Dec 1 | Not started |
 | P8 | Dec 2 – 15 | Not started |
 
@@ -75,6 +75,9 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   masks lost. Pipeline (A15 gate → U-Net): Dice 0.8586, useful (≥ 0.5) 95.9%, false masks 1/200, 32 lost (gl 24). Seed check:
   loss rule within noise. 26 internal-test images linked to dev only via official-test bridges → limitation. Checkpoints
   seg 97.9 MB + cls 94.4 MB.
+- **P5 results (accepted 2026-11-30):** location tests 26/26; agreement (774) side 0.949, central 0.954, vertical 0.956, all three
+  0.908 (glioma 0.827); Grad-CAM layer4 bf16 strict 0.304 vs centre 0.151, 15 px 0.610 vs 0.448, energy 0.118 vs 0.045/0.029;
+  pituitary below centre; no-tumor energy 93% in brain interior; specificity by plane 199/200; orientation shortcut (A20).
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -141,6 +144,17 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   relative for that plane); no-tumor rotation/inversion = new data-quality + source-cue finding; label-free orientation
   counterfactual on fold-0 val now; internal-test version optional P8 with approval.
 
+- **P5 FYI (2026-11-30 01:17): orientation shortcut confirmed on fold-0 val** (P3-CLS-006 frozen): share of lost true-class
+  probability going to no-tumor rot90cw 0.908, rot90ccw 0.858, rot180 0.691, vflip 0.698 (uniform 0.33; hflip control 0.004);
+  flips to no-tumor 77/51/18/14 of 624 tumor images. No-tumor dev images top≠superior: coronal 37/45, sagittal 41/45; tumor 0/63.
+  Director: P6 MUST include an orientation guard (upload guidance + rotate control + rotation-consistency check, warning when
+  P(tumor) changes strongly across 0/90/180/270°); report frames detection as partly orientation-driven on no-tumor images;
+  P8 candidate: rotation-augmented / re-oriented retrain as an ablation (headline stays P3-CLS-006).
+
+- **A20** (2026-11-30 ~02:45, P5 review): Q1 bf16 primary accepted; Q2 pituitary framing accepted (stated as is); Q3 sanity
+  check → P8; Q4 headline-effect wording corrected (tumor-only measures unaffected; specificity/accuracy may be helped);
+  Q5 recorded: D-020 app guards (rotation-consistency check etc.), D-021 GitHub Release hosting. PHASE_6_BRIEF issued.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -159,6 +173,6 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User applies docs_A17.zip, pastes Director ACCEPT for P4 to the Builder (tag p4, rubric step-6 wording).
-2. Phase 5 Sub-Director chat (Opus 5.5, high) → P5 short report by Nov 29 18:00 (aim Nov 28 night).
-3. Director writes PHASE_6_BRIEF (inference pipeline + Streamlit app + tests + model hosting decision) after P5 review.
+1. User applies docs_A20.zip, pastes Director ACCEPT for P5 (tag p5).
+2. Phase 6 Sub-Director chat (Sonnet 5.5, high) → P6 report by Nov 30 20:00.
+3. Director writes PHASE_7_BRIEF (fresh clone reproduce, CT-screen rebuild, consolidated results, README, repo visibility, v1.0) after P6 review; P7 overnight → Dec 1.
