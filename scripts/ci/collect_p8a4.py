@@ -87,7 +87,7 @@ def ruleset() -> dict:
         "target_refs": data["conditions"]["ref_name"]["include"],
         "bypass_actors": data["bypass_actors"],
         "created_at": data["created_at"],
-        "rules": {r["type"]: r["parameters"] for r in data["rules"]},
+        "rules": {r["type"]: r.get("parameters") for r in data["rules"]},
     }
 
 
@@ -140,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         "p8a4_v2_ruleset": ruleset(),
         "p8a4_test_tiers": collect_tiers(),
         "p8a4_local_full_suite": test_summary.junit_counts(args.junit_full),
-        "p8a4_measured_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "p8a4_measured": {"at": datetime.now().astimezone().isoformat(timespec="seconds")},
     }
     provenance = {"run_id": RUN_ID, "git_hash": git_hash, "git_dirty": dirty, "code_hash": compute_code_hash()}
     cfg = load_config(repo_path("configs/audit.yaml"))
