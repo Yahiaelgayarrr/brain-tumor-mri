@@ -1,0 +1,15 @@
+# Vulnerabilities the image scan (scripts/docker/grype.sh) is told to accept (P8a.6, D-023, Brief K7).
+#
+# The scan fails the build on a CRITICAL finding that has a fix. An entry here removes one finding id from that gate. Rules,
+# enforced by scripts/ci/policy/policy_grype_ignore.py (make policy; a unit test shows each rule failing):
+#   id       CVE-YYYY-NNNN, GHSA-xxxx-xxxx-xxxx or PYSEC-YYYY-N
+#   reason   written, at least 20 characters: why this finding does not apply to this image, or why it cannot be fixed yet
+#   expires  optional date (YYYY-MM-DD); after it the entry no longer applies and `make policy` fails until it is decided again
+# Prefer fixing: a base-image digest bump or an OS package update. A pinned Python library (D-022) is not changed here:
+# that goes to the Director. The ignored findings are still counted and listed in the scan report; they are not hidden.
+#
+# Example (do not uncomment without a real finding):
+#   - id: CVE-2099-0001
+#     reason: The vulnerable code path is in a module that the app never imports; checked with `python -X importtime`.
+#     expires: 2027-03-31
+ignore: []

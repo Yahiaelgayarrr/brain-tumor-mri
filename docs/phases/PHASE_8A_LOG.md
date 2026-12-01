@@ -1076,3 +1076,60 @@ No test was weakened. `tests/ci/test_ci_requirements.py::run_drift` writes the r
   `df -h /` at the start of the second session: Used 71G of 1007G (8 %); at the end: Used 74G (8 %); `docker system df` start: images 13.14GB, build cache 0B; end: images 13.14GB, build cache 0B, containers 0 (the other images on this machine are not this project's; `btmri:local` is the only tag of this project).
 - A heredoc-heavy command and one containing `git stash list` were refused by the permission checks and re-sent in simpler form; nothing was lost.
 - Not done here (P8a.6): CI job that builds, smoke-tests, enforces the budget, scans and pushes; K5/K6/K7 rows follow once CI runs them.
+
+## 2026-12-02 — P8a.6 (part 1 of 2, **BLOCKED**): pinned Grype scanner and ignore-file policy (K7, scan part); Director escalation on two Critical findings
+
+Status: step 1 of the task is done and committed on branch `p8a/6-docker-ci` (`wip:`). Steps 2–8 (`docker.yml`, `release.yml`, `public-only.yml`, parity targets,
+PR run, metrics) are **not started**: the task says to stop and escalate when a Critical finding with a fix can only be fixed by a change to a pinned Python
+library (D-022 pins). That is the case here. Nothing else depends on the answer except one ignore entry (or one pin bump), so the next session can go straight on.
+
+Decisions used: D-022, D-023 (K7), A26. Before the work: `.venv` torch 2.15.0+cu132, CUDA True; `git status` clean; Docker 29.9.3; gh 2.45.0; CodeQL default setup `not-configured`
+(read-only `gh api .../code-scanning/default-setup`), so the advanced setup will not conflict; P8a.5 PR #4 merged. `df -h /`: Used 73G of 1007G; `docker system df`: images 13.14GB, build cache 0B.
+
+### Scanner = Grype as a pinned binary (no third-party action)
+- Version 0.122.1, released 2026-11-18 (14 days old, over the 7-day rule). `scripts/docker/grype.lock` holds the version, URL and sha256 of `grype_0.122.1_linux_amd64.tar.gz`
+  (`f1ba7e29…37538`), taken from the release's own `grype_0.122.1_checksums.txt` (itself `c471fd77…a551`).
+- Signature: the release publishes `grype_0.122.1_checksums.txt.sigstore.json`. Verified once, now, with sigstore-python 4.6.0 through `uvx` (not installed in `.venv`):
+  `sigstore verify github --bundle … --repository anchore/grype --cert-identity https://github.com/anchore/grype/.github/workflows/release.yaml@refs/heads/main` → `OK`.
+  (First try with `@refs/tags/v0.122.1` failed with "SANs do not match": Anchore's release workflow runs from `main`, so that is the identity in the certificate.)
+  `grype.sh` checks the archive's sha256 against the lock on every run; it does not repeat the signature check (logged, as asked).
+- `scripts/docker/grype.sh IMAGE [OUT]`: downloads on first use into `~/.cache/btmri/grype`, scans `docker:IMAGE` from the daemon, writes `grype.json`, `grype_summary.json`,
+  `grype_summary.md`. The vulnerability database cannot be pinned (daily); its build time is recorded (here `2026-12-01T06:28:10Z`).
+- **Local choice:** the gate is `scripts/docker/grype_report.py`, not `--fail-on critical --only-fixed`. One full scan feeds both the table (total and fixed-only counts side by side)
+  and the gate (Critical, fix state `fixed`, id not ignored). Same rule, one source of truth, unit-tested; a third-party flag would hide the unfixed findings from the table.
+  The report must come from the pinned Grype version (exit 2 otherwise).
+- Ignore file `configs/docker/grype-ignore.yaml` (currently `ignore: []`). Entry = `id` (CVE/GHSA/PYSEC) + written `reason` (≥ 20 characters, no placeholder) + optional `expires`.
+  Rules enforced by `scripts/ci/policy/policy_grype_ignore.py`, which is also the only reader of the file (used by `grype_report.py`); added to `make policy`.
+  An ignored finding stays in the counts and is listed in the report. An expired entry stops muting and makes `make policy` fail.
+- Make targets: `docker-scan` (the script above) and `docker-ci` (docker-build, docker-check, docker-smoke, docker-scan). `make ci` is unchanged.
+
+### Tests
+New, Docker-free: `tests/test_grype_tools.py` (ignore-file rules with a failing file each: no reason, short/placeholder reason, bad id, duplicate, expired, bad date, unknown key,
+malformed YAML, wrong shape; gate logic; related-id matching; severity-table rendering; exit codes incl. wrong Grype version) and `tests/policy/test_policy_grype_ignore.py`
+(the same rules through the command). 45 new tests pass. `make lint` clean, `make policy` all six checks PASS, unit tier 965 passed (before these 45 were added to the count: ran
+with the files present, 965 includes them). No test was weakened.
+
+### Finding: the first scan of the P8a.5 image fails the gate (2 Critical with a fix)
+`make docker-scan` on `btmri:local` (Debian 13.8, 403 findings): Critical 2, High 123, Medium 201, Low 19, Negligible 55, Unknown 3; fix available: 64 in total.
+The two Critical findings with a fix:
+
+| id | package | found version | fixed in | where |
+|---|---|---|---|---|
+| CVE-2026-135736 | `ffmpeg` (generic binary, CPE match) | 9.0.2 | 9.1 | `opencv_python_headless.libs/libavcodec-*.so.63.1.102` (+ libavformat, libavutil, libswresample) |
+| CVE-2026-135743 | `ffmpeg` (generic binary, CPE match) | 9.0.2 | 9.1 | the same files |
+
+Evidence collected (read-only, no change made):
+- The libraries come from the wheel `opencv-python-headless==5.1.0.95` (`requirements/ci-cpu.txt`, a root in `configs/ci/runtime_roots.yaml`). **5.1.0.95 is the newest release on PyPI**
+  (uploaded 2026-11-17); the older ones (4.14.0.94, 5.0.0.93) bundle older FFmpeg. FFmpeg 9.1 was first observed on 2026-11-25, after that wheel. **No wheel with a fixed FFmpeg exists yet.**
+  Debian cannot help: the libraries are not an OS package.
+- Both CVEs are in **libavfilter** filters (`vf_deband`; `dynaudnorm` through `asendcmd`/`azmq` filter commands). The wheel's `.libs` directory holds libavcodec, libavformat, libavutil,
+  libswresample, libswscale (+ codecs libaom, libdav1d, libvpx, libavif) and **no libavfilter**; `cv2/*.so` has no reference to libavfilter. The text "deband" found in libavcodec/libavformat/libswscale is "wideband".
+  Grype matched them from the version string alone (matcher `stock-matcher`, CPE `ffmpeg:ffmpeg` < 9.1).
+- The app never decodes video: no `cv2.VideoCapture` / `VideoWriter` in `src/` or `app/`; images go through `cv2.imread` (PNG/JPEG decoders in OpenCV itself) and PIL.
+- The other 11 High findings with a fix are the same ffmpeg 9.0.2 package (all fixed in 9.1); they do not gate.
+
+Not done, on purpose: no ignore entry, no pin change. See the DIRECTOR ESCALATION in the SUMMARY of this task.
+
+### Housekeeping
+Docker state at the end of part 1: `docker ps -a` empty; `df -h /` Used 81G of 1007G (the Grype database 0.1 GB and the scratch files in the session directory); `docker system df`: images 13.14GB, build cache 0B.
+Not run in part 1: the workflows (nothing was added yet), PR, metrics collector.

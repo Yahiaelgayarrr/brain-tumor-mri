@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: docker-build docker-check docker-smoke docker-negative docker-run docker-compose-check contract contract-download contract-run zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: docker-scan docker-ci docker-build docker-check docker-smoke docker-negative docker-run docker-compose-check contract contract-download contract-run zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -55,7 +55,7 @@ lint:
 	$(PY) -m ruff format --check .
 
 # Policy-as-code (D-022 item 3): L1 isolation, repository hygiene, claims integrity, decision references, and (P8a.5) the
-# Dockerfile rules. All run even if one fails. The fifth check, the secret scan, is `make secrets-scan` (needs Docker; also part of `make ci`).
+# Dockerfile rules, (P8a.6) the scan ignore-file rules. All run even if one fails. The fifth check, the secret scan, is `make secrets-scan` (needs Docker; also part of `make ci`).
 POLICY := scripts/ci/policy
 policy:
 	@status=0; \
@@ -64,6 +64,7 @@ policy:
 	$(PY) $(POLICY)/policy_claims.py || status=1; \
 	$(PY) $(POLICY)/policy_decisions.py || status=1; \
 	$(PY) $(POLICY)/policy_dockerfile.py || status=1; \
+	$(PY) $(POLICY)/policy_grype_ignore.py || status=1; \
 	exit $$status
 
 # gitleaks (pinned image) over the full history.
@@ -407,6 +408,20 @@ docker-check:
 
 docker-smoke:
 	PYTHON=$(PY) scripts/docker/smoke.sh $(DOCKER_IMAGE)
+
+# P8a.6 (D-023, Brief K7): the vulnerability scan, the same script CI runs (pinned Grype binary, scripts/docker/grype.lock; the
+# database is downloaded fresh). Exit 1 on a Critical finding that has a fix and is not in configs/docker/grype-ignore.yaml.
+docker-scan:
+	PYTHON=$(PY) scripts/docker/grype.sh $(DOCKER_IMAGE)
+
+# Local parity with the docker.yml build job: build from HEAD, BuildKit checks, smoke test (K2 flags, no network), scan.
+# Needs a committed HEAD (the image is built from `git archive HEAD`).
+docker-ci:
+	$(MAKE) docker-build
+	$(MAKE) docker-check
+	$(MAKE) docker-smoke
+	$(MAKE) docker-scan
+	@echo "make docker-ci: build, check, smoke and scan passed"
 
 docker-negative: SHELL := /bin/bash
 docker-negative:
