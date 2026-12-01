@@ -230,8 +230,13 @@ results:
 	$(PY) -m btmri.report.consolidate
 
 # R6: cited paths, rubric statuses, run IDs, DEFENSE sections and glossary; exit 1 on any missing item. STRICT=1: pending items fail too.
+# The report goes to the git-ignored reports/ci/, so that checking never changes a tracked file; only `make reproduce` writes
+# the P7 record (CHECK_DOCS_OUT, set below and inherited by its sub-make).
+CHECK_DOCS_OUT ?= reports/ci/check_docs.json
 check-docs:
-	$(PY) -m btmri.report.check_docs $(if $(filter 1,$(STRICT)),--strict)
+	$(PY) -m btmri.report.check_docs --out $(CHECK_DOCS_OUT) $(if $(filter 1,$(STRICT)),--strict)
+
+reproduce: export CHECK_DOCS_OUT := reports/metrics/p7_check_docs.json
 
 # First reproduction stage: download only if data/raw is absent, then sha256 vs the committed P1 manifest hash.
 raw:

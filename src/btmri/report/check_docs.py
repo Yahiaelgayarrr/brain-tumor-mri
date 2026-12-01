@@ -4,8 +4,11 @@ Why: a rubric row or a results table that points at a file that is not there is 
 (i) every file named in ``06_RUBRIC_MAP.md`` and ``RESULTS.md`` exists, (ii) every rubric Status is Done or N/A with a reason,
 (iii) every run ID found in ``reports/metrics`` has an entry in ``03_EXPERIMENTS.md``, (iv) DEFENSE.md and GLOSSARY.md have a
 DEFENSE.md has a non-empty section per phase P0–P7 and GLOSSARY.md is a table of unique terms, each with a definition. It
-writes ``reports/metrics/p7_check_docs.json`` and exits non-zero on any missing item. P0 and P7 of DEFENSE.md are written in
+writes its report to ``--out`` and exits non-zero on any missing item. P0 and P7 of DEFENSE.md are written in
 P7.8: they are listed as pending, which passes by default and fails with ``--strict`` (``make check-docs STRICT=1``).
+
+The default report, ``reports/ci/check_docs.json``, is git-ignored: a check must not change the tree it checks. The tracked
+P7 record ``reports/metrics/p7_check_docs.json`` is written only when named, which ``make reproduce`` does.
 """
 
 from __future__ import annotations
@@ -17,9 +20,9 @@ import sys
 from pathlib import Path
 
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
-from btmri.utils.paths import METRICS, REPO_ROOT
+from btmri.utils.paths import REPO_ROOT
 
-OUT = METRICS / "p7_check_docs.json"
+DEFAULT_OUT = "reports/ci/check_docs.json"
 PATH_DOCS = ("docs/06_RUBRIC_MAP.md", "docs/RESULTS.md")
 EXTENSIONS = "json|png|md|csv|parquet|npz|yaml|py|txt"
 FILE_TOKEN = re.compile(rf"(?<![\w<>./-])([\w<>./-]*[\w>]\.(?:{EXTENSIONS})(?:/\.(?:{EXTENSIONS}))?)(?![\w/])")
@@ -238,16 +241,20 @@ def check(root: Path = REPO_ROOT, strict: bool = False) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--strict", action="store_true", help="pending items fail too")
+    ap.add_argument(
+        "--out", default=DEFAULT_OUT, help=f"report file, from the repository root (default: {DEFAULT_OUT})"
+    )
     args = ap.parse_args(argv)
     result = check(strict=args.strict)
+    out = repo_path(args.out)
     write_metrics_json(
-        OUT,
+        out,
         run_id="p7_check_docs",
         phase=7,
         task="REP",
         cfg=load_config(repo_path("configs/audit.yaml")),
         metrics=result,
-        artifacts=[str(OUT.relative_to(REPO_ROOT))],
+        artifacts=[str(out.relative_to(REPO_ROOT) if out.is_relative_to(REPO_ROOT) else out)],
     )
     for name, items in result["missing"].items():
         print(f"{name}: {len(items)} missing")

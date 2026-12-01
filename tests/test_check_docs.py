@@ -1,10 +1,16 @@
 """P7.6: the docs consistency checker on small made-up repositories (missing path, bad status, missing run ID)."""
 
 import json
+import os
+import subprocess
 
 import pytest
 
+from btmri.report import check_docs
 from btmri.report.check_docs import check, cited_paths, expand, status_ok
+from btmri.utils.paths import REPO_ROOT
+
+RECORD = "reports/metrics/p7_check_docs.json"
 
 RUBRIC = """| Item | Evidence | Status |
 |---|---|---|
@@ -101,3 +107,27 @@ def test_path_extraction():
     assert expand("a.json/.png") == ["a.json", "a.png"]
     got = cited_paths("see `data/raw`, p3_cv5_<model>.json and `make p2-reproduce`; metrics.zeroed.mean")
     assert got == ["data/raw", "p3_cv5_<model>.json"]
+
+
+@pytest.mark.parametrize(
+    "argv, expected",
+    [([], "reports/ci/check_docs.json"), (["--out", RECORD], RECORD)],
+    ids=["default is git-ignored", "record only when named"],
+)
+def test_report_is_written_only_where_asked(monkeypatch, argv, expected):
+    written = []
+    monkeypatch.setattr(check_docs, "write_metrics_json", lambda path, **kw: written.append((path, kw["artifacts"])))
+    check_docs.main(argv)
+    assert written == [(REPO_ROOT / expected, [expected])]
+
+
+@pytest.mark.parametrize("target, expected", [("check-docs", "reports/ci/check_docs.json"), ("reproduce", RECORD)])
+def test_make_gives_the_tracked_record_to_reproduce_only(target, expected):
+    """What the recipes see: a dry run prints check-docs; for reproduce the exported variable is read from its recipe shell."""
+    if target == "check-docs":
+        command = ["make", "-n", "--no-print-directory", "check-docs"]
+    else:
+        command = ["make", "-s", "--no-print-directory", "reproduce", "PY=sh -c 'echo $$CHECK_DOCS_OUT' --"]
+    env = {k: v for k, v in os.environ.items() if k not in ("CHECK_DOCS_OUT", "MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES")}
+    done = subprocess.run(command, cwd=REPO_ROOT, env=env, capture_output=True, text=True, check=True)
+    assert expected in done.stdout
