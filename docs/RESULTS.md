@@ -466,6 +466,8 @@ official — paper-comparable, leakage-affected. Exploratory, not a pre-register
 | (e) no train partner: images | 434 | `reports/metrics/p3_eval_official.json` | `/metrics/leakage_by_partner_location/groups/no_partner/n` |
 | (e) no train partner: accuracy (A15 rule) | 0.9585 [0.9360, 0.9781] | `reports/metrics/p3_eval_official.json` | `/metrics/leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy` |
 
+Caveat: the two groups differ in class mix (glioma 45 / 372 with a copy vs 185 / 294 without; meningioma 182 / 372 vs 28 / 294), so the gap is not an exact measure of memorization.
+
 ## i. Data-quality findings
 
 ### Official test images with a near-duplicate in official train (NCC ≥ 0.98, 8 flips/rotations)

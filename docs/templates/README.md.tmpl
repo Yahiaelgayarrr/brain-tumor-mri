@@ -48,6 +48,7 @@ with its source file and key, is in [docs/RESULTS.md](docs/RESULTS.md).
   ({{j::p3_eval_official.json::rules/threshold/overall/ci95/macro_f1/point::.4f}} against {{j::p3_eval_internal_test.json::rules/threshold/overall/ci95/macro_f1/point::.4f}}). But official tumor images whose near-copy was among the model's training images
   scored accuracy {{j::p3_eval_official.json::leakage_by_partner_location/groups/in_model_training_rows/rules/threshold/accuracy_tumor_images/point::.3f}} (n {{j::p3_eval_official.json::leakage_by_partner_location/groups/in_model_training_rows/n_tumor}}), against
   {{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy_tumor_images/point::.3f}} [{{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy_tumor_images/lo::.3f}}, {{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy_tumor_images/hi::.3f}}] with no copy (n {{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/n_tumor}}).
+  {{caveat}}
   The split was defined after the overall score was known (`reports/metrics/p3_eval_official.json` →
   `leakage_by_partner_location`; D-018 outcome note).
 

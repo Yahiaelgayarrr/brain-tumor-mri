@@ -58,6 +58,7 @@ with its source file and key, is in [docs/RESULTS.md](docs/RESULTS.md).
   (0.9702 against 0.9712). But official tumor images whose near-copy was among the model's training images
   scored accuracy 1.000 (n 372), against
   0.952 [0.924, 0.977] with no copy (n 294).
+  Caveat: the two groups differ in class mix (glioma 45 / 372 with a copy vs 185 / 294 without; meningioma 182 / 372 vs 28 / 294), so the gap is not an exact measure of memorization.
   The split was defined after the overall score was known (`reports/metrics/p3_eval_official.json` →
   `leakage_by_partner_location`; D-018 outcome note).
 

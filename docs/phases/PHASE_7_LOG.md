@@ -437,3 +437,17 @@ task's `make check-docs`, so it now differs from the run's copy in its counts.
 **Files.** `src/btmri/report/{repro_final,p7_report}.py`, `tests/{test_repro_final,test_p7_report}.py`, three templates,
 `README.md`, `docs/release/RELEASE_NOTES_v1.0.md`, `docs/DEFENSE.md`, `app/streamlit_app.py`, `docs/03_EXPERIMENTS.md`, this log,
 the run's rewritten records. **Decisions used.** D-017, D-018, D-021; L1, L5, L8, L9, E-P7.
+
+## 2026-12-01 03:15 — P7.9-fix1: class-mix caveat on the exploratory copy-location finding
+
+**Correction of P7.9.** `PHASE_7_REPORT.md` §6 (and the P7.9 summary) said that, because of the class mix, the gap is not
+memorization alone. The data does not support that: meningioma, not glioma, has the lowest classifier recall on val, internal
+test, official and both clean sets, and it is concentrated in the group with a copy. The mix only means the two groups are not
+like for like. The requested first wording ("glioma is the hardest class") was stopped on the same evidence; the Sub-Director
+chose option A.
+**Done.** One sentence, built from `reports/metrics/p3_eval_official.json` by `consolidate.class_mix_caveat`, in the README and
+`docs/RESULTS.md` after the result, and in the report §6. The release notes do not show this result, so they are unchanged.
+DEFENSE P3 and the P3 report are unchanged. No new metric. **Test sets.** None read (saved metrics JSON only).
+**Files.** `src/btmri/report/{consolidate,public_docs}.py`, `tests/test_copy_caveat.py`, two templates, `README.md`,
+`docs/RESULTS.md`, `p7_final_results.json`, `p7_check_docs.json`, `docs/phases/PHASE_7_REPORT.md`, this log.
+**Decisions used.** D-018.

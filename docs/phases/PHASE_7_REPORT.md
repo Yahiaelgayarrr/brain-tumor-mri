@@ -160,7 +160,7 @@ D-002 (+A7), D-004 (+A9/A12), D-005, D-006, D-008, D-010 (+A12), D-011 (+A15), D
 | segmenter mask-derived accuracy (chosen min_area) | 0.9936 | yes | `reports/metrics/p7_repro_retrain.json` |
 
 - **LEAKAGE CHECK.** Train and val are separated by split groups (`tests/test_p2_leakage.py`), and the retrain asserts dev rows only. The likely explanation of the derived binary values is a source confound: no-tumor images come from another source than tumor images. This is not proven and is not clinical detection performance.
-- **The README's exploratory bullet** repeats an official-test accuracy of 1.000 on images whose near-copy was trained on. That overlap is the point of the bullet (D-018 outcome note). The two groups also differ in class mix: glioma is 45 of 372 with a copy and 185 of 294 without, so the gap is not memorization alone.
+- **The README's exploratory bullet** repeats an official-test accuracy of 1.000 on images whose near-copy was trained on. That overlap is the point of the bullet (D-018 outcome note). Caveat: the two groups differ in class mix (glioma 45 / 372 with a copy vs 185 / 294 without; meningioma 182 / 372 vs 28 / 294), so the gap is not an exact measure of memorization. Corrected in P7.9-fix1: the first version of this line drew a stronger conclusion from the class mix than the data supports.
 - **Same-machine reproduction only:** same GPU, environment and seed. Another GPU, torch build or seed was not tried.
 - **Not compared in R4:** the noisy-label plane predictions stored inside the P3-PLN-002 metrics JSONs.
 - **FLAIR-like demo slice:** `brisc2025_train_02631_no_ax_t1.jpg` looks FLAIR-like by visual impression (D-019 limitation).
@@ -185,6 +185,7 @@ Brief deadline: 2026-12-01 23:59 (Cairo). A first P7.9 attempt was interrupted w
 | 2026-12-01 01:27 | P7.7: README, constraints, HF mirror, release-notes draft, source archive, no-tumor screenshot (R7, R9 prep) |
 | 2026-12-01 01:41 | P7.8: cue wording, HF card refresh, APP.md, DEFENSE (P0, P7), GLOSSARY; end-to-end run to be launched |
 | 2026-12-01 02:55 | P7.9: end-to-end run results (R8), README times and reproducibility block, phase-final report |
+| 2026-12-01 03:15 | P7.9-fix1: class-mix caveat on the exploratory copy-location finding |
 
 ## 8. Recommendations for P8
 - Reproduce on a second machine or GPU, and once from the source archive.

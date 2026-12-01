@@ -128,6 +128,18 @@ def _exact_count(values: list[Any]) -> str:
 DERIVATIONS = {"flip_count": _flip_count, "exact_count": _exact_count}
 
 
+def class_mix_caveat(groups: dict) -> str:
+    """The caveat that goes with the exploratory copy-location result, counts read from ``leakage_by_partner_location``.
+
+    Why: the groups with and without a training copy hold different shares of the tumor classes, so their accuracies are not
+    like for like. It says nothing about which way the mix moves the gap.
+    """
+    a, e = groups["in_model_training_rows"], groups["no_partner"]
+    share = lambda g, c: f"{g['n_per_class'][c]} / {g['n_tumor']}"
+    return (f"Caveat: the two groups differ in class mix (glioma {share(a, 'gl')} with a copy vs {share(e, 'gl')} without; "
+            f"meningioma {share(a, 'me')} vs {share(e, 'me')}), so the gap is not an exact measure of memorization.")
+
+
 # ------------------------------------------------------------------ table building
 class Builder:
     """Collects sections → blocks → rows; every row is read from a source file when it is added."""
@@ -372,6 +384,7 @@ def _shortcuts(b: Builder) -> None:
         if "rules" in group:
             b.row(f"{group['label']}: accuracy (A15 rule)", f,
                   ptr("metrics", "leakage_by_partner_location", "groups", key, "rules", "threshold", "accuracy"))
+    b.sections[-1]["blocks"][-1]["after"] = class_mix_caveat(b.src.get(f, base))
 
 
 def _data_quality(b: Builder, decisions: str) -> None:
@@ -494,6 +507,8 @@ def render(results: dict) -> str:
                 keys = " ".join(f"`{p}`" for p in r["pointers"])
                 out.append(f"| {_cell(r['label'])} | {_cell(r['value'])} | `{r['json']}` | {keys} |")
             out.append("")
+            if block.get("after"):
+                out += [block["after"], ""]
     return "\n".join(out) + "\n"
 
 

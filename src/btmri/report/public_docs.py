@@ -9,6 +9,7 @@ Placeholders (``{{kind::arg::...}}``):
   ``c::key``                            configs/models_hf.yaml
   ``table::name``                       headline | segmentation | checksums
   ``a20`` / ``disclaimer``              the approved D-015 A20 sentence, cue named / the app's disclaimer
+  ``caveat``                            the class-mix caveat of the exploratory copy-location result
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from pathlib import Path
 
 import yaml
 
-from btmri.report.consolidate import DECISIONS, RESULTS_JSON, TEST_SETS, name_cue, quote_a20
+from btmri.report.consolidate import DECISIONS, RESULTS_JSON, TEST_SETS, class_mix_caveat, name_cue, quote_a20
 from btmri.utils.paths import CONFIGS, DOCS, METRICS, REPO_ROOT
 
 TEMPLATES = DOCS / "templates"
@@ -100,6 +101,8 @@ def resolve(token: str, res: dict) -> str:
         return table(res, args[0])
     if kind == "a20":
         return name_cue(quote_a20(DECISIONS.read_text(encoding="utf-8")))
+    if kind == "caveat":
+        return class_mix_caveat(metric("p3_eval_official.json", "leakage_by_partner_location/groups"))
     if kind == "disclaimer":
         from btmri.inference import DISCLAIMER
         return DISCLAIMER
