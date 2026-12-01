@@ -14,7 +14,6 @@ import subprocess
 from pathlib import Path
 
 import yaml
-
 from download_models import CONFIG, REPO_ROOT, model_files, sha256_of
 
 TAG = "models-v1"

@@ -319,15 +319,18 @@ def annotation_agreement(meta: pd.DataFrame, cfg: dict) -> dict:
             }
         )
     df = pd.DataFrame(recs)
-    stat = lambda x: {
-        "n": len(x),
-        "mean": float(x["dice"].mean()),
-        "median": float(x["dice"].median()),
-        "min": float(x["dice"].min()),
-        "iou_mean": float(x["iou"].mean()),
-        "iou_median": float(x["iou"].median()),
-        "iou_min": float(x["iou"].min()),
-    }
+
+    def stat(x):
+        return {
+            "n": len(x),
+            "mean": float(x["dice"].mean()),
+            "median": float(x["dice"].median()),
+            "min": float(x["dice"].min()),
+            "iou_mean": float(x["iou"].mean()),
+            "iou_median": float(x["iou"].median()),
+            "iou_min": float(x["iou"].min()),
+        }
+
     diff = df[~df["identical"]].sort_values("dice")
     return {
         "label": "annotation agreement on identical images (an upper reference for segmentation Dice), not a model result",
@@ -353,16 +356,19 @@ def summarize(meta: pd.DataFrame, cfg: dict, runtime_s: float) -> dict:
     fb = meta[meta["fallback"]]
     fg = meta["fg_outside_crop_frac"]
     low = meta[meta["brain_frac"] < s["low_brain_frac"]].sort_values("brain_frac")
-    cols = ["crop_x0", "crop_y0", "crop_x1", "crop_y1"]
-    dist = lambda col: {
-        sp: {
-            c: {
-                str(k): int(v) for k, v in meta[(meta.split == sp) & (meta.class_code == c)][col].value_counts().items()
+
+    def dist(col):
+        return {
+            sp: {
+                c: {
+                    str(k): int(v)
+                    for k, v in meta[(meta.split == sp) & (meta.class_code == c)][col].value_counts().items()
+                }
+                for c in CLASSES
             }
-            for c in CLASSES
+            for sp in ("train", "test")
         }
-        for sp in ("train", "test")
-    }
+
     return {
         "parameters": {
             k: s[k]

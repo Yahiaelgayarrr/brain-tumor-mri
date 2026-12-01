@@ -24,7 +24,6 @@ from btmri.audit.probe_features import CLASSES, labels  # noqa: E402
 from btmri.audit.probes import CHANCE, MODEL_NAMES, MODELS  # noqa: E402
 from btmri.audit.probes_p2 import (
     COMPARE_RUN_ID,
-    P1_REF,
     P1_TO_P2,
     SUBSAMPLING,
     TASKS,
@@ -366,12 +365,15 @@ def comparison_rows(cfg: dict) -> tuple[list[dict], bool]:
     p1cv, p1te = _p1(mdir)
     lim = cfg["probes_p2"]["criterion"]
     zc = {**p2cv["zeroed"]["configs"], **p2cv.get("a12", {}).get("configs", {})}
-    stat = lambda c: {
-        "mean": c["mean"]["balanced_accuracy"],
-        "std": c["std"]["balanced_accuracy"],
-        "macro_f1": c["mean"]["macro_f1"],
-        "roc_auc": c["mean"].get("roc_auc"),
-    }  # noqa: E731
+
+    def stat(c):
+        return {
+            "mean": c["mean"]["balanced_accuracy"],
+            "std": c["std"]["balanced_accuracy"],
+            "macro_f1": c["mean"]["macro_f1"],
+            "roc_auc": c["mean"].get("roc_auc"),
+        }
+
     rows = []
     for probe in COMPARE_PROBES:
         for task in TASKS:
@@ -566,19 +568,19 @@ def comparison_figure(rows: list[dict], panel: dict, official: bool, path, dpi: 
             ax.grid(axis="y", alpha=0.25)
             if pi == 0:
                 ax.set_ylabel("balanced accuracy (0-1)")
-    h, l = [], []
+    h, legend_labels = [], []
     for ax in fig.axes[
         2:
     ]:  # grid axes only: the criterion panel keeps its own legend (its colours mean something else)
         for hh, ll in zip(*ax.get_legend_handles_labels()):
-            if ll not in l:
+            if ll not in legend_labels:
                 h.append(hh)
-                l.append(ll)
+                legend_labels.append(ll)
     h.append(plt.Line2D([], [], color="black", ls="--"))
-    l.append("chance")
+    legend_labels.append("chance")
     h.append(plt.Line2D([], [], color=OKABE["vermillion"], ls=":", lw=2))
-    l.append("criterion limit (probes (ii) and (ii*) only)")
-    fig.legend(h, l, loc="lower center", ncol=4, fontsize=8)
+    legend_labels.append("criterion limit (probes (ii) and (ii*) only)")
+    fig.legend(h, legend_labels, loc="lower center", ncol=4, fontsize=8)
     ttl = "Shortcut probes after P2 (zeroed images, d = 10 px): A12 criterion (ii*) passes; scale fingerprint is a documented residual shortcut"
     fig.suptitle(ttl + ("" if official else " (official bars absent: no audit run)"), fontsize=11)
     fig.tight_layout(rect=(0, 0.06, 1, 0.97))

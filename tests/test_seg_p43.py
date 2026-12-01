@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from btmri.eval import seg_gap, seg_p43_report, seg_postprocess as pp
+from btmri.eval import seg_gap, seg_p43_report
+from btmri.eval import seg_postprocess as pp
 from btmri.train import seg_p43
 
 

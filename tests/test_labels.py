@@ -69,6 +69,7 @@ def test_expected_class_plane_sums_to_paper_totals():
 
 def test_expected_class_plane_inconsistency_fails_loudly():
     import copy
+
     from btmri.audit.p1_dataset_summary import assert_expected_consistent
     from btmri.utils.metrics_io import load_config
 

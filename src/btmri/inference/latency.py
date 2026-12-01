@@ -93,7 +93,7 @@ def release_check(paths: list[Path], names: list[str], release_dir: Path, config
     if opened_local:
         raise RuntimeError(f"the release run opened files under models/: {sorted(opened_local)}")
     local = [predict(p, config_path=config_path) for p in paths]
-    rows = [{"image_id": n, **compare_outputs(r, l)} for n, r, l in zip(names, released, local)]
+    rows = [{"image_id": n, **compare_outputs(r, loc)} for n, r, loc in zip(names, released, local)]
     return {
         "release_dir": str(release_dir),
         "n_images": len(rows),
@@ -164,7 +164,8 @@ def cpu_info() -> dict:
     cpuinfo = Path("/proc/cpuinfo")
     if cpuinfo.is_file():
         model = next(
-            (l.split(":", 1)[1].strip() for l in cpuinfo.read_text().splitlines() if l.startswith("model name")), model
+            (ln.split(":", 1)[1].strip() for ln in cpuinfo.read_text().splitlines() if ln.startswith("model name")),
+            model,
         )
     return {
         "model": model,

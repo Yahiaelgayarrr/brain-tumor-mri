@@ -6,7 +6,6 @@ import pandas as pd
 import pytest
 
 from btmri.data.resolution_reference import RESOLUTION_COLS, place_resolution_columns
-from btmri.utils.metrics_io import repo_path, sha256_file
 from btmri.report.repro_data import (
     classify,
     column_order_diagnostic,
@@ -16,6 +15,7 @@ from btmri.report.repro_data import (
     strip_volatile,
     summarize_comparison,
 )
+from btmri.utils.metrics_io import repo_path, sha256_file
 
 
 @pytest.fixture()

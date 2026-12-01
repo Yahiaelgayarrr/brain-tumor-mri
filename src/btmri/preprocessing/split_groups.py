@@ -115,7 +115,7 @@ def canonical_ids(labels: np.ndarray, nodes: np.ndarray, sortkey: np.ndarray, pr
     lab = labels[pos]
     first = pd.Series(sortkey[pos]).groupby(lab).min()  # component -> min key
     rank = first.rank(method="first").astype(int)  # keys are unique inside `nodes` per component
-    out[pos] = [f"{prefix}{rank[l]:05d}" for l in lab]
+    out[pos] = [f"{prefix}{rank[c]:05d}" for c in lab]
     return out
 
 
@@ -199,10 +199,12 @@ def tier1_block(ctx: Ctx, cfg: dict) -> tuple[dict, np.ndarray]:
     pr = ctx.pairs
     in_raw, in_crop = (pr["ncc_raw"] >= t1).to_numpy(), (pr["ncc_crop"] >= t1).to_numpy()
     kinds = {"raw_only": in_raw & ~in_crop, "crop_only": ~in_raw & in_crop, "both": in_raw & in_crop}
-    by_type = lambda m: (
-        {k: int((pr["pair_type"][m] == k).sum()) for k in ("train-train", "test-test", "train-test")}
-        | {"total": int(m.sum())}
-    )  # noqa: E731
+
+    def by_type(m):
+        return {k: int((pr["pair_type"][m] == k).sum()) for k in ("train-train", "test-test", "train-test")} | {
+            "total": int(m.sum())
+        }
+
     n = len(ctx.meta)
     a, b = pr["idx_a"].to_numpy(), pr["idx_b"].to_numpy()
     # reconstruct the P1 clusters (raw >= t1 plus exact) and compare them with the stored dup_cluster_t1

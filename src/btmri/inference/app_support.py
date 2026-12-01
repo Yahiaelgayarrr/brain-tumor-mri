@@ -120,7 +120,10 @@ def about_facts(cfg: dict) -> list[Fact]:
     seg = "metrics/rows/primary/ci95/tumor/overall"
     loc = "metrics/rows/primary/overall/agreement/joint"
     cam = "metrics/rows/layer4_bf16/overall"
-    share = lambda d: f"{d['k_agree']}/{d['n']} = {_ci(d['share'], percent=True)}"
+
+    def share(d):
+        return f"{d['k_agree']}/{d['n']} = {_ci(d['share'], percent=True)}"
+
     chosen = r.docs["guard"]["metrics"]["selection"]["chosen_t"]
     return [
         r.fact("classification", "Classification (internal test)", "Macro-F1, 4 classes", f"{cls}/macro_f1", _ci),

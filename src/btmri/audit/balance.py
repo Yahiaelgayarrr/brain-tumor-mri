@@ -310,7 +310,10 @@ def markdown_tables(cb: dict, px: dict) -> str:
     for sp in SPLITS:
         for c in (*TUMOR_CLASSES, "all_tumor"):
             s = px["per_class_stats"][sp][c]
-            fm = lambda k: " / ".join("%.2f" % (100 * s[k][q]) for q in ("mean", "median", "p5", "p95"))
+
+            def fm(k):
+                return " / ".join("%.2f" % (100 * s[k][q]) for q in ("mean", "median", "p5", "p95"))
+
             L.append(
                 f"| {sp} | {c} | {s['tumor_frac_of_image']['n']} | {fm('tumor_frac_of_image')} | {fm('tumor_frac_of_brain')} |"
             )

@@ -125,7 +125,10 @@ def t_orientation() -> list[str]:
     for plane, groups in metrics("p5_orientation_review")["summary"]["planes"].items():
         for group, r in groups.items():
             grids = r["k_n_per_grid"]
-            cell = lambda g: "{}/{}".format(*grids[g]) if g in grids else "—"
+
+            def cell(g):
+                return "{}/{}".format(*grids[g]) if g in grids else "—"
+
             rows.append(
                 [
                     plane,
@@ -273,7 +276,10 @@ def t_rotation() -> list[str]:
         b = metrics("p5_rotation_counterfactual_val")["transforms"][name]["tumor"]
         index = b["concentration"]["index"]
         shown = "—" if index is None or index.get("point") is None else ci3(index)
-        flip = lambda k, n: f"{b[n]}/{b['n_flip_denominator']} ({b[k]['point']:.3f})"
+
+        def flip(k, n):
+            return f"{b[n]}/{b['n_flip_denominator']} ({b[k]['point']:.3f})"
+
         rows.append(
             [
                 name,
@@ -326,8 +332,13 @@ def t_headline() -> list[str]:
     for key, g in metrics("p5_gradcam_eval")["headline"]["groups"].items():
         for metric, label in METRIC:
             base, diff = g["baselines"], g["paired_difference_cam_minus"]
-            cell = lambda block, b: ci3(block[b][metric]) if metric in block[b] else "—"
-            dcell = lambda b: sci3(diff[b][metric]) if metric in diff[b] else "—"
+
+            def cell(block, b):
+                return ci3(block[b][metric]) if metric in block[b] else "—"
+
+            def dcell(b):
+                return sci3(diff[b][metric]) if metric in diff[b] else "—"
+
             rows.append(
                 [
                     f"{_headline_name(key)} ({g['n']})",
@@ -432,7 +443,9 @@ def t_sigma() -> list[str]:
 
 
 def _regions(name: str, g: dict) -> list[str]:
-    cell = lambda r: f"{g['energy_share'][r]['point']:.3f} ({g['area_share'][r]['point']:.3f})"
+    def cell(r):
+        return f"{g['energy_share'][r]['point']:.3f} ({g['area_share'][r]['point']:.3f})"
+
     tumor = cell("tumor_mask") if "tumor_mask" in g["energy_share"] else "—"
     return [
         f"{name} ({g['n']})",
@@ -473,10 +486,13 @@ def t_rings() -> list[str]:
         for f in ("0.05", "0.10", "0.15"):
             r = metrics("p5_notumor_attention")["rows"][key]["ring"][f]
             d = r["difference_no_tumor_minus_tumor_edge_plus_background"]
-            side = lambda g: (
-                f"{r[g]['energy_share']['edge_plus_background']['point']:.3f} "
-                f"({r[g]['area_share']['edge_plus_background']['point']:.3f})"
-            )
+
+            def side(g):
+                return (
+                    f"{r[g]['energy_share']['edge_plus_background']['point']:.3f} "
+                    f"({r[g]['area_share']['edge_plus_background']['point']:.3f})"
+                )
+
             rows.append(
                 [
                     name,

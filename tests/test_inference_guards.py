@@ -94,7 +94,9 @@ def test_rotation_inputs_apply_the_a15_rule():
 
 
 def test_input_warnings():
-    codes = lambda *a: [w["code"] for w in input_warnings(*a)]
+    def codes(*a):
+        return [w["code"] for w in input_warnings(*a)]
+
     assert codes((128, 500), False, 128) == []
     assert codes((127, 500), False, 128) == ["small_input"]
     assert codes((500, 100), True, 128) == ["no_brain_region", "small_input"]
@@ -102,7 +104,10 @@ def test_input_warnings():
 
 def test_selection_rule_takes_the_smallest_qualifying_t():
     grid = [0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
-    pick = lambda rates: choose_threshold(dict(zip(grid, rates)), 0.05, 0.10)
+
+    def pick(rates):
+        return choose_threshold(dict(zip(grid, rates)), 0.05, 0.10)
+
     assert pick([0.09, 0.05, 0.04, 0.03, 0.03, 0.02, 0.02])["chosen_t"] == 0.25  # <= 5% is inclusive, smallest wins
     assert pick([0.0] * 7)["chosen_t"] == 0.20
     none = pick([0.09, 0.08, 0.08, 0.07, 0.07, 0.06, 0.06])

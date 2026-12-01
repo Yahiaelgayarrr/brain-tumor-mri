@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from btmri.eval import gate, seg_final as F, seg_metrics as sm
+from btmri.eval import gate
+from btmri.eval import seg_final as F
+from btmri.eval import seg_metrics as sm
 from btmri.eval.seg_final_figures import pick_by_rank
 from btmri.eval.seg_preflight import small_mask_share
 from btmri.utils.paths import REPO_ROOT

@@ -112,7 +112,10 @@ def boot_ci(g: pd.DataFrame, rng: np.random.Generator, n_boot: int = N_BOOT) -> 
     s = m[idx].sum(axis=1)
     delta = (s[:, 2] - s[:, 1]) / np.maximum(s[:, 0], 1)
     flip = np.where(s[:, 3] > 0, s[:, 4] / np.maximum(s[:, 3], 1), np.nan)
-    f = lambda a: [float(np.nanpercentile(a, 2.5)), float(np.nanpercentile(a, 97.5))]
+
+    def f(a):
+        return [float(np.nanpercentile(a, 2.5)), float(np.nanpercentile(a, 97.5))]
+
     return {"delta_mean_p_no_ci95": f(delta), "flip_rate_ci95": f(flip)}
 
 

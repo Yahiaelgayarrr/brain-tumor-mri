@@ -27,7 +27,7 @@ from btmri.eval.phase_report import (
     path_of,
     table,
 )
-from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
+from btmri.utils.metrics_io import write_metrics_json
 from btmri.utils.paths import DOCS, METRICS, REPO_ROOT
 
 FACTS_NAME, FACTS_ID = "p4_report_facts.json", "P4-REP-017"

@@ -103,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
         },
     }
     cfg = load_config(repo_path("configs/audit.yaml"))
-    from btmri.utils.run_meta import git_state
     from btmri.utils.code_hash import compute_code_hash
+    from btmri.utils.run_meta import git_state
 
     git_hash, dirty = git_state()
     provenance = {"run_id": RUN_ID, "git_hash": git_hash, "git_dirty": dirty, "code_hash": compute_code_hash()}

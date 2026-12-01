@@ -80,9 +80,10 @@ def sheet(rows: list[dict], small: np.ndarray, meta: pd.DataFrame, raw, out, per
         nrows, per_row, hspace=0.28, wspace=0.07, top=1 - 0.55 / h, bottom=0.01, left=0.01, right=0.99
     )
     short = lambda i: meta["basename"].iat[i].replace("brisc2025_", "").replace("_t1.jpg", "")  # noqa: E731
-    desc = lambda i: (
-        f"{meta['class_code'].iat[i]}/{meta['plane_code'].iat[i]}, {meta['width'].iat[i]}x{meta['height'].iat[i]}, {meta['pil_mode'].iat[i]}"
-    )  # noqa: E731
+
+    def desc(i):
+        return f"{meta['class_code'].iat[i]}/{meta['plane_code'].iat[i]}, {meta['width'].iat[i]}x{meta['height'].iat[i]}, {meta['pil_mode'].iat[i]}"
+
     for k, r in enumerate(rows):
         inner = outer[k // per_row, k % per_row].subgridspec(2, 3, height_ratios=[0.95, 2], wspace=0.05, hspace=0.05)
         a, b = r["idx_test"], r["idx_train"]
@@ -135,9 +136,9 @@ def main() -> None:
     small = np.load(pdir / "dup_gray64_t1.npy")
     leaked = best_matches(meta, nn, pairs, d["locked_threshold"])
     n_leaked = len(leaked)
-    assert n_leaked == int(((meta["split"] == "test") & (meta["test_has_train_match_t1"] == True)).sum()) == 566, (
+    assert n_leaked == int(((meta["split"] == "test") & (meta["test_has_train_match_t1"] == True)).sum()) == 566, (  # noqa: E712  # element-wise pandas comparison
         n_leaked
-    )  # noqa: E712
+    )
     rng = np.random.default_rng(d["seed"])
     pick = leaked.iloc[np.sort(rng.choice(n_leaked, size=24, replace=False))].reset_index(drop=True)
     assert pick["idx_test"].is_unique and set(pick["idx_test"]) <= set(leaked["idx_test"])

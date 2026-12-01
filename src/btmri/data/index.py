@@ -18,7 +18,7 @@ import cv2
 import pandas as pd
 from PIL import Image
 
-from btmri.data.labels import FOLDER_TO_CODE, try_parse_filename
+from btmri.data.labels import try_parse_filename
 from btmri.utils.metrics_io import load_config, repo_path
 
 COLUMNS = [

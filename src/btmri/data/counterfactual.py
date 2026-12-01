@@ -19,7 +19,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from btmri.preprocessing.standardize import crop_pad_resize, load_gray
+from btmri.preprocessing.standardize import load_gray
 from btmri.preprocessing.zero_background import zero_background
 from btmri.utils.metrics_io import load_config, repo_path
 

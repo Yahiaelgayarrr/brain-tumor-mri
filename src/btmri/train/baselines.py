@@ -18,7 +18,6 @@ from typing import Callable
 
 import joblib
 import numpy as np
-import pandas as pd
 import sklearn
 import yaml
 from sklearn.exceptions import ConvergenceWarning

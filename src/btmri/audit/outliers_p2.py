@@ -236,7 +236,7 @@ def justification(block: dict, flags: dict, df: pd.DataFrame, p1: dict) -> dict:
     text = (
         f"overall >= 2-methods share is {g2['pct']:.2f}% (>= 5%). Per feature (Z%, IQR%): "
         + "; ".join(f"{f} ({z:.1f}, {q:.1f})" for f, z, q in rows)
-        + f". Per class >= 2-methods %: "
+        + ". Per class >= 2-methods %: "
         + ", ".join(f"{c} {v:.1f}" for c, v in cls.items())
         + f". {int(ge2.sum())} images in total. "
     )

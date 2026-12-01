@@ -40,9 +40,10 @@ def record_pytest(clones: list[tuple[str, Path, Path]]) -> None:
     """``clones`` = (name, clone folder, junit file); the commit and tree state are read from each clone."""
     metrics = {}
     for name, folder, xml in clones:
-        git = lambda *a: (
-            subprocess.run(["git", "-C", str(folder), *a], capture_output=True, text=True, check=True).stdout
-        )
+
+        def git(*a):
+            return subprocess.run(["git", "-C", str(folder), *a], capture_output=True, text=True, check=True).stdout
+
         metrics[name] = {
             **junit_counts(xml),
             "commit": git("rev-parse", "--short", "HEAD").strip(),

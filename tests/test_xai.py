@@ -73,7 +73,10 @@ def test_min_max_before_a_resize_changes_nothing_after_a_final_min_max():
         return (m - m.min()) / (m.max() - m.min())
 
     m = np.random.default_rng(0).random((8, 8)).astype(np.float32) * 0.03 + 0.5
-    resize = lambda a: cv2.resize(a.astype(np.float32), (256, 256))
+
+    def resize(a):
+        return cv2.resize(a.astype(np.float32), (256, 256))
+
     np.testing.assert_allclose(minmax(resize(minmax(m))), minmax(resize(m)), atol=1e-5)
     np.testing.assert_allclose(resize(3 * m - 2), 3 * resize(m) - 2, atol=1e-5)  # affine-equivariance itself
 

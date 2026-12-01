@@ -200,9 +200,11 @@ def test_resolution_perturbation_processed_properties():
     )  # pixel checkerboard 100/200 (no zeros) = maximal high frequency
     cb[:40] = 0
     cf = resolution_perturbation_processed(cb, 100)
-    hf = lambda a: float(
-        np.abs(np.diff(a.astype(float), axis=1))[60:].mean()
-    )  # mean horizontal gradient below the zero band
+
+    def hf(a):
+        # mean horizontal gradient below the zero band
+        return float(np.abs(np.diff(a.astype(float), axis=1))[60:].mean())
+
     assert hf(cf) < 0.25 * hf(cb) and (cf[:40] == 0).all()  # energy drops, zero band preserved
     assert resolution_perturbation_processed(np.repeat(g[:, :, None], 3, 2), 128).shape == (256, 256, 3)
 

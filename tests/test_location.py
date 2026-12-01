@@ -299,7 +299,10 @@ def test_supplementary_verdict_and_orientation_summary():
             "inconsistent_tiles": [4, 5],
         }
     }
-    grid = lambda n: {"n_tiles": n, "tiles": [{"tile": i, "basename": f"s{i}.jpg"} for i in range(1, n + 1)]}
+
+    def grid(n):
+        return {"n_tiles": n, "tiles": [{"tile": i, "basename": f"s{i}.jpg"} for i in range(1, n + 1)]}
+
     metrics = {"planes": primary, "supplementary": {"coronal": {"tumor": grid(7), "notumor": grid(4)}}}
     verdict = {
         "reviewer": "r",

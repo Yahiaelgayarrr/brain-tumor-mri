@@ -92,7 +92,6 @@ def main() -> None:
     class_mm = disagreements("class_code", "class_code")
     plane_mm = disagreements("plane_code", "plane_code")
 
-    matched_cls_stems = {c.name for _, c, _ in rows}
     tumor_cls = cls[cls["class_code"] != "no"]
     tumor_no_seg = tumor_cls[~tumor_cls["stem"].isin(set(seg["stem"]))]
     nt_cls = cls[cls["class_code"] == "no"]

@@ -302,7 +302,10 @@ def t_release_check() -> list[str]:
 
 def t_latency() -> list[str]:
     lat = metrics("p6_latency")
-    cells = lambda r: " / ".join(f"{r[k]:.0f}" for k in ("median", "p90", "min", "max"))
+
+    def cells(r):
+        return " / ".join(f"{r[k]:.0f}" for k in ("median", "p90", "min", "max"))
+
     rows = [
         [
             "wall time of `predict()`",

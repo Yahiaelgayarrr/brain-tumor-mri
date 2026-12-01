@@ -152,8 +152,9 @@ def test_rotated_demo_warns_until_turned_upright() -> None:
 @pytest.mark.models
 @needs_all
 def test_input_error_is_shown_without_a_traceback(monkeypatch) -> None:
-    import btmri.inference
     import streamlit as st
+
+    import btmri.inference
 
     def refuse(*args, **kwargs):
         raise btmri.inference.InputError("the file is not a readable image")

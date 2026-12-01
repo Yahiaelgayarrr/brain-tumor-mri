@@ -229,7 +229,7 @@ def dedup_flags(meta: pd.DataFrame, pix: list[str], excluded: pd.Series, cfg: di
     raw = repo_path(cfg["paths"]["raw_dir"])
     for gi, g in enumerate(g_all):
         rows = p.iloc[g].sort_values("index")
-        keep, drops = rows.iloc[0], rows.iloc[1:]
+        keep = rows.iloc[0]
         if rows["class_code"].nunique() > 1:
             raise Stop(f"exact group {gi} is multi-class (new label conflict): {rows['basename'].tolist()}")
         if rows["dup_cluster_t1"].nunique() > 1:

@@ -26,8 +26,6 @@ import pandas as pd
 from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold
 
-from btmri.utils.metrics_io import repo_path
-
 CLASSES = ("gl", "me", "pi", "no")  # fixed order = label ids 0..3
 FILE_NUM = [
     "width",

@@ -159,7 +159,10 @@ def test_counterfactual_is_refused_before_anything_is_claimed(cfg, dirs):
 
 def test_default_test_rows_come_from_the_guarded_loaders(monkeypatch):
     calls = []
-    fake = lambda final=False: calls.append(final) or pd.DataFrame({"basename": []})
+
+    def fake(final=False):
+        return calls.append(final) or pd.DataFrame({"basename": []})
+
     monkeypatch.setattr(splits, "load_internal_test", fake)
     monkeypatch.setattr(splits, "load_official_test", fake)
     runner.load_rows("internal_test", 0, True)

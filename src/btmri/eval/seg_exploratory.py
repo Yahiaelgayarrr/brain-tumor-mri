@@ -293,12 +293,14 @@ def _dice_comparison(df: pd.DataFrame, linked: set[str], n_boot: int, seed: int)
     def fn(d: pd.DataFrame) -> dict[str, float]:
         return {"mean_dice": float(d[PREFIX + "dice"].mean()), "median_dice": float(d[PREFIX + "dice"].median())}
 
-    side = lambda d: {
-        "n": int(len(d)),
-        "n_clusters": int(d["split_group"].nunique()),
-        "n_per_class": {c: int((d["class_code"] == c).sum()) for c in TUMOR_CLASSES},
-        **cluster_bootstrap(fn, d, "split_group", n_boot, seed),
-    }
+    def side(d):
+        return {
+            "n": int(len(d)),
+            "n_clusters": int(d["split_group"].nunique()),
+            "n_per_class": {c: int((d["class_code"] == c).sum()) for c in TUMOR_CLASSES},
+            **cluster_bootstrap(fn, d, "split_group", n_boot, seed),
+        }
+
     std = {
         name: standardize(
             class_means(d, PREFIX + "dice")[0],

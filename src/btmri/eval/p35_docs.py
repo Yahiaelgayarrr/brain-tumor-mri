@@ -133,7 +133,7 @@ def calibration_section() -> list[str]:
 def threshold_section() -> list[str]:
     d = _read("p3_threshold.json")["metrics"]
     out = [
-        f"### Tumor threshold candidates on T-scaled fold-0 val — `reports/metrics/p3_threshold.json`",
+        "### Tumor threshold candidates on T-scaled fold-0 val — `reports/metrics/p3_threshold.json`",
         f"n = {d['n']} ({d['n_tumor']} tumor, {d['n_no_tumor']} no tumor); {d['tie_rule']}.",
     ]
     out += _table(

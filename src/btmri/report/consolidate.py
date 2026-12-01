@@ -144,7 +144,10 @@ def class_mix_caveat(groups: dict) -> str:
     like for like. It says nothing about which way the mix moves the gap.
     """
     a, e = groups["in_model_training_rows"], groups["no_partner"]
-    share = lambda g, c: f"{g['n_per_class'][c]} / {g['n_tumor']}"
+
+    def share(g, c):
+        return f"{g['n_per_class'][c]} / {g['n_tumor']}"
+
     return (
         f"Caveat: the two groups differ in class mix (glioma {share(a, 'gl')} with a copy vs {share(e, 'gl')} without; "
         f"meningioma {share(a, 'me')} vs {share(e, 'me')}), so the gap is not an exact measure of memorization."

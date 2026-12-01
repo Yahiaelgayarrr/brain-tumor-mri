@@ -17,9 +17,8 @@ import pandas as pd
 
 from btmri.data.datasets import fold_split
 from btmri.eval import final_checks as C
-from btmri.eval import final_figures
+from btmri.eval import final_figures, gate, plane_report, runner
 from btmri.eval import final_report as F
-from btmri.eval import gate, plane_report, runner
 from btmri.utils import run_meta
 from btmri.utils.metrics_io import repo_path, write_metrics_json
 from btmri.utils.paths import METRICS, REPORTS

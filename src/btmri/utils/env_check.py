@@ -170,7 +170,7 @@ def check_git_gh() -> dict:
 def system_info() -> dict:
     mem = {
         k: int(v.split()[0])
-        for k, v in (l.split(":", 1) for l in open("/proc/meminfo"))
+        for k, v in (ln.split(":", 1) for ln in open("/proc/meminfo"))
         if k in ("MemTotal", "MemAvailable")
     }
     prop = torch.cuda.get_device_properties(0)
@@ -189,7 +189,7 @@ def system_info() -> dict:
         "ram_total_gib": round(mem["MemTotal"] / 2**20, 1),
         "ram_available_gib": round(mem["MemAvailable"] / 2**20, 1),
         "disk_free_gib": round(shutil.disk_usage(REPO_ROOT).free / 2**30, 1),
-        "library_versions": {l: (metadata.version(l) if _has(l) else None) for l in LIBS},
+        "library_versions": {lib: (metadata.version(lib) if _has(lib) else None) for lib in LIBS},
     }
 
 

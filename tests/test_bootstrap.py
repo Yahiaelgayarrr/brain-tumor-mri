@@ -33,7 +33,10 @@ def test_whole_clusters_are_resampled_together():
 
 def test_deterministic_with_seed_and_dict_results():
     df = _df()
-    fn = lambda d: {"mean": float(d["x"].mean()), "max": float(d["x"].max())}
+
+    def fn(d):
+        return {"mean": float(d["x"].mean()), "max": float(d["x"].max())}
+
     a, b = cluster_bootstrap(fn, df, "g", n=200, seed=42), cluster_bootstrap(fn, df, "g", n=200, seed=42)
     assert a == b and cluster_bootstrap(fn, df, "g", n=200, seed=1) != a
     assert a["mean"]["lo"] <= a["mean"]["point"] <= a["mean"]["hi"]
@@ -43,7 +46,10 @@ def test_cluster_interval_is_wider_than_image_interval():
     """Ten copies of each value in one cluster: drawing single images would pretend there is 10x more information."""
     x = np.repeat(np.random.default_rng(0).random(40), 10)
     df = pd.DataFrame({"cluster": np.repeat(np.arange(40), 10), "image": np.arange(400), "x": x})
-    fn = lambda d: float(d["x"].mean())
+
+    def fn(d):
+        return float(d["x"].mean())
+
     wide, narrow = cluster_bootstrap(fn, df, "cluster", n=500), cluster_bootstrap(fn, df, "image", n=500)
     assert wide["hi"] - wide["lo"] > 2 * (narrow["hi"] - narrow["lo"])
 

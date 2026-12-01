@@ -148,7 +148,10 @@ def disagreement_profile(
     dist = np.linalg.norm(at_a - at_b, axis=1)
     far = (dist > tolerance_px) & ~is_all_zero(low_a) & ~is_all_zero(low_b)
     value = up_a[np.flatnonzero(far), at_b[far, 1], at_b[far, 0]]
-    q = lambda v, levels: {f"q{int(p * 100):02d}": float(np.quantile(v, p)) for p in levels} if len(v) else {}
+
+    def q(v, levels):
+        return {f"q{int(p * 100):02d}": float(np.quantile(v, p)) for p in levels} if len(v) else {}
+
     return {
         "distance_px": q(dist, (0.5, 0.75, 0.9, 0.95, 0.99)),
         "share_within_px": {str(r): float((dist <= r).mean()) for r in (0, int(tolerance_px), 32, 64)},

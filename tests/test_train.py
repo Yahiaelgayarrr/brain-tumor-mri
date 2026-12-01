@@ -71,7 +71,9 @@ def test_config_overrides_and_ranges():
 
 
 def test_augmentation_switches():
-    names = lambda t: [type(o).__name__ for o in t.transforms]
+    def names(t):
+        return [type(o).__name__ for o in t.transforms]
+
     assert "Downscale" in names(train_transform(load_run_config("configs/cls_base.yaml")))
     off = names(train_transform(load_run_config("configs/cls_base.yaml", ["aug.downscale=false"])))
     assert "Downscale" not in off and "HorizontalFlip" in off

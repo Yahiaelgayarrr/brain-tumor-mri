@@ -6,9 +6,9 @@ was evaluated. Inference only: nothing is trained, tuned or re-calibrated here.
 
 from __future__ import annotations
 
+import json
 import time
 from contextlib import contextmanager, nullcontext
-import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator

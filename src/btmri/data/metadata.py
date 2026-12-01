@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 

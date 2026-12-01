@@ -18,8 +18,6 @@ import hashlib
 import json
 import time
 from concurrent.futures import ProcessPoolExecutor
-from itertools import combinations
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -71,15 +69,18 @@ def exact_report(meta: pd.DataFrame, groups: list[list[int]], cap: int = 50) -> 
         if meta["class_code"].to_numpy()[g].tolist().__len__() and len(set(meta["class_code"].to_numpy()[g])) > 1
     ]
     cp = [g for g in groups if len(set(meta["plane_code"].to_numpy()[g])) > 1]
-    describe = lambda g: [
-        {
-            "basename": meta["basename"].iat[i],
-            "split": meta["split"].iat[i],
-            "class": meta["class_code"].iat[i],  # noqa: E731
-            "plane": meta["plane_code"].iat[i],
-        }
-        for i in g
-    ]
+
+    def describe(g):
+        return [
+            {
+                "basename": meta["basename"].iat[i],
+                "split": meta["split"].iat[i],
+                "class": meta["class_code"].iat[i],
+                "plane": meta["plane_code"].iat[i],
+            }
+            for i in g
+        ]
+
     sizes = pd.Series([len(g) for g in groups]).value_counts().sort_index()
     return {
         "n_groups": len(groups),
@@ -404,10 +405,12 @@ def main() -> None:
 
     # ---- sweep
     sweep = [sweep_row(meta, pairs, nn, t, exact_edges, d["provisional"]) for t in d["sweep"]]
-    q = lambda s: (
-        {k: float(np.quantile(s, v)) for k, v in (("p50", 0.5), ("p90", 0.9), ("p95", 0.95), ("p99", 0.99))}
-        | {"max": float(np.max(s))}
-    )  # noqa: E731
+
+    def q(s):
+        return {k: float(np.quantile(s, v)) for k, v in (("p50", 0.5), ("p90", 0.9), ("p95", 0.95), ("p99", 0.99))} | {
+            "max": float(np.max(s))
+        }
+
     sp = nn["split"].to_numpy()
     metrics = {
         "provisional_threshold": d["provisional"],

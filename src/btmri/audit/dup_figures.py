@@ -310,10 +310,18 @@ def main() -> None:
     vs = apply_verdicts(brows + rrows, d["verdicts"])
     cc = caption_check(brows + rrows, meta)
     assert cc["n_mismatches"] == 0, cc
-    pack = lambda rows: [
-        {**{c: r[c] for c in keep}, "verdict": r["verdict"], "reviewer": r["reviewer"], "review_date": r["review_date"]}
-        for r in rows
-    ]  # noqa: E731
+
+    def pack(rows):
+        return [
+            {
+                **{c: r[c] for c in keep},
+                "verdict": r["verdict"],
+                "reviewer": r["reviewer"],
+                "review_date": r["review_date"],
+            }
+            for r in rows
+        ]
+
     metrics = {
         "boundary": pack(brows),
         "reference": pack(rrows),

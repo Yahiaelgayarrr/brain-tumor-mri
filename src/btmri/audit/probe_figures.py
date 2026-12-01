@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from btmri.audit.probe_features import FEATURE_SETS
-from btmri.audit.probes import CHANCE, CV_JSON, MODEL_NAMES, MODELS, PUBLISHED_REFERENCE, TEST_JSON, key_str
+from btmri.audit.probes import CHANCE, CV_JSON, MODELS, PUBLISHED_REFERENCE, TEST_JSON, key_str
 from btmri.utils.metrics_io import load_config, repo_path
 
 C_CV, C_TEST = "#0072B2", "#D55E00"  # Okabe-Ito blue / vermillion (fixed: CV vs official test)

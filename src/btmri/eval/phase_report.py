@@ -15,7 +15,6 @@ import hashlib
 import json
 import re
 from functools import lru_cache
-from pathlib import Path
 from typing import Any, Callable
 
 from btmri.eval import comparison_report as cr
@@ -318,7 +317,10 @@ def t_cv() -> list[str]:
         for r in m["folds"]
     ]
     s = m["summary_all_5_folds"]
-    cell = lambda k: f"{s[k]['mean']:.4f} ± {s[k]['std']:.4f}"
+
+    def cell(k):
+        return f"{s[k]['mean']:.4f} ± {s[k]['std']:.4f}"
+
     rows.append(
         [
             "mean ± std",

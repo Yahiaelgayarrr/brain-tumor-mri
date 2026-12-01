@@ -41,14 +41,17 @@ plt.rcParams.update(
 # ------------------------------------------------------------------------------------------------ pair sampling
 def _entry(ctx, a: int, b: int, label: str, **extra) -> dict:
     m = ctx.meta
-    f = lambda i: {
-        "idx": int(i),
-        "basename": m["basename"].iat[i],
-        "class": m["class_code"].iat[i],
-        "plane": m["plane_code"].iat[i],  # noqa: E731
-        "file_index": int(m["index"].iat[i]),
-        "processed_path": m["processed_path"].iat[i],
-    }
+
+    def f(i):
+        return {
+            "idx": int(i),
+            "basename": m["basename"].iat[i],
+            "class": m["class_code"].iat[i],
+            "plane": m["plane_code"].iat[i],
+            "file_index": int(m["index"].iat[i]),
+            "processed_path": m["processed_path"].iat[i],
+        }
+
     return {"label": label, "a": f(a), "b": f(b), **extra}
 
 
@@ -318,9 +321,10 @@ def make_all(
     dpi, limit = g["fig_dpi"], g["limit_expected"]
     fig_split_sweep(sweep, bands, base, limit, g["split_ncc_threshold"], out / "p2_split_threshold_sweep.png", dpi)
     fig_tier2_sweep(sweep_t2, limit, final, out / "p2_tier2_sweep.png", dpi)
-    fmt_b = lambda e: (
-        f"{e['label']}  NCC {e['ncc']:.3f}  src {e['source']}" + ("  CROSS-CLASS" if e["cross_class"] else "")
-    )  # noqa: E731
+
+    def fmt_b(e):
+        return f"{e['label']}  NCC {e['ncc']:.3f}  src {e['source']}" + ("  CROSS-CLASS" if e["cross_class"] else "")
+
     pairs_figure(
         review["split"],
         g["split_ncc_bands"],
@@ -332,10 +336,12 @@ def make_all(
         "P2.3 split-grouping review: 6 RANDOM official-train pairs per NCC band (seed 42), processed 256² images, A | B",
         "Source = which pass reached ≥ 0.93 (raw / crop / both). Red title = the two images have different tumor classes. Label format: B<band lower bound ×100>-<k>.",
     )
-    fmt_t = lambda e: (
-        f"{e['label']}  cos {e['cosine_centered']:.3f} (raw {e['cosine_raw']:.3f})"
-        + ("  CROSS-CLASS" if e["cross_class"] else "")
-    )  # noqa: E731
+
+    def fmt_t(e):
+        return f"{e['label']}  cos {e['cosine_centered']:.3f} (raw {e['cosine_raw']:.3f})" + (
+            "  CROSS-CLASS" if e["cross_class"] else ""
+        )
+
     pairs_figure(
         review["tier2"],
         g["tier2_bands"],

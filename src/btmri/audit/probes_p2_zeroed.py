@@ -14,9 +14,6 @@ import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-import numpy as np
-import pandas as pd
-
 from btmri.audit import features_p2 as F
 from btmri.audit import probes_p2 as P
 from btmri.audit.probe_features import labels

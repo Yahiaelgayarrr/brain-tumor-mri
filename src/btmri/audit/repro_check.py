@@ -15,7 +15,6 @@ import argparse
 import json
 import re
 import subprocess
-from pathlib import Path
 from typing import Any
 
 from btmri.utils.code_hash import compute_code_hash
