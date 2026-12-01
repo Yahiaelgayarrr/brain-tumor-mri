@@ -1,6 +1,8 @@
 <!-- generated from docs/templates/README.md.tmpl by `make public-docs`; edit the template, not this file -->
 # Brain Tumor MRI — Detection, Type Classification and Localization
 
+[![CI](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/workflows/ci.yml)
+
 A graduation project that takes one 2D contrast-enhanced T1 MRI slice (BRISC 2025) and answers three questions, and measures
 how much of the usual benchmark performance survives a leakage-aware evaluation. It has a classifier, a plane classifier, a U-Net
 segmenter, rule-based location text, Grad-CAM and a local Streamlit app.
@@ -80,8 +82,8 @@ found.", Grad-CAM. Visual impression: FLAIR-like appearance (D-019 limitation: s
 ## Quick start
 
 Needs Linux (developed on Ubuntu under WSL2), `git`, `make` and [`uv`](https://docs.astral.sh/uv/). The pinned PyTorch build is for CUDA 13.2.
-The repository is private (see "Access for examiners"); with the source archive, unzip it and `cd` into the folder instead of
-cloning.
+The repository is public (since 2026-12-01), so cloning needs no account. With the source archive, unzip it and `cd` into the
+folder instead of cloning.
 
 ```bash
 git clone https://github.com/Yahiaelgayarrr/brain-tumor-mri.git
@@ -102,8 +104,8 @@ been built (full reproduction).
 
 `make models MODELS_SOURCE=hf` is the public path: it downloads from
 [huggingface.co/{{c::hf_repo}}](https://huggingface.co/{{c::hf_repo}}) at revision `{{c::hf_revision}}`, with no login, and
-checks every file against the sha256 list in `configs/models.yaml`. Collaborators can use the GitHub release `models-v1`
-instead: `gh auth login`, then `make models`.
+checks every file against the sha256 list in `configs/models.yaml`. `make models` fetches the same files from the GitHub
+release `models-v1` of this public repository (since 2026-12-01), also with no login.
 
 ## Full reproduction
 
@@ -173,10 +175,9 @@ seed gives a different model. It was run in a git clone, not from the source arc
 
 ## Access for examiners
 
-- **Collaborator invite:** send the owner your GitHub username. The owner adds it under repository *Settings → Collaborators →
-  Add people*; accept the invitation (e-mail or github.com/notifications), then `gh auth login` and clone.
-- **Source archive (no GitHub account):** the owner runs `make archive REF=v1.0` after the `v1.0` tag exists and sends
-  `dist/brain-tumor-mri-v1.0.zip`. It holds tracked files only: no data and no weights (use `make models MODELS_SOURCE=hf`).
+- **Public repository (since 2026-12-01):** read it in the browser or clone it; no account is needed.
+- **Source archive (without `git`):** `make archive REF=v1.0.1` writes `dist/brain-tumor-mri-v1.0.1.zip`. It holds tracked
+  files only: no data and no weights (use `make models MODELS_SOURCE=hf`).
 
 ## Dataset credit and licences
 
@@ -196,11 +197,8 @@ Br35H (as described in the BRISC paper).
 ## How this project was built (AI assistance)
 
 Yahia El Gayar directed this project and built it with Claude (Anthropic) in three roles:
-
 - **Director** (a Claude chat): owned the plan and the decision records, and wrote each phase's acceptance.
-- **Sub-Director** (a Claude chat per phase): turned the phase brief into task prompts and checked the results.
-- **Builder** (Claude Code): wrote and ran the code, and wrote the logs and reports, under those prompts.
+- **Sub-Director** (a Claude chat per phase): turned each phase brief into task prompts and checked the results.
+- **Builder** (Claude Code): wrote and ran the code, and wrote the logs and reports, following those prompts.
 
-Yahia set the goals, chose among the options, ran every step on Yahia's own machine through these sessions, reviewed the
-results and approved each phase. Decisions and amendments are in [docs/02_DECISIONS.md](docs/02_DECISIONS.md); briefs, logs,
-reports and Sub-Director start prompts are in [docs/phases/](docs/phases/). Individual task prompts are not stored here.
+Yahia set the goals, chose among the options, ran all sessions on his own laptop, reviewed the results and approved each phase. Decisions and amendments are in `docs/02_DECISIONS.md`; briefs, logs, reports and Sub-Director start prompts are in `docs/phases/`. Individual task prompts are not stored in the repo.

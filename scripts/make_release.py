@@ -60,7 +60,7 @@ def notes_text(manifest: dict, commit: str) -> str:
 
 The weights are the frozen P3/P4 checkpoints evaluated up to tag `p5`; this release was made at commit `{commit}`.
 
-Get them with `make models` (needs `gh auth login` while the repository is private). `SHA256SUMS.txt` lists the same checksums.
+Get them with `make models` (public repository since 2026-12-01: no account or token). `SHA256SUMS.txt` lists the same checksums.
 
 | run ID | role | asset | bytes | sha256 |
 |---|---|---|---|---|

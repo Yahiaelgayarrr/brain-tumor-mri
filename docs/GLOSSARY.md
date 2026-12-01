@@ -38,7 +38,6 @@
 | Closure rule | The stopping rule of the CT screen (A11): keep reviewing the next highest-scoring unreviewed candidates in rounds of at least 50 until a round finds 0 new CT (rounds found 45, 18, 0). |
 | Cluster bootstrap | A bootstrap that resamples whole split groups instead of single images, because images in one group are not independent; gives honest, wider confidence intervals. |
 | Cold model load | The time to load the models in a new process, paid once before the first result. |
-| Collaborator invite | Permission the owner gives one GitHub account to read a private repository. |
 | Compute capability | The version number of a GPU's hardware generation; the software must include kernels for it. |
 | Concentration index | Mean gain of P(no tumor) divided by mean loss of P(true class) after a transform; 1/3 would mean the loss spreads evenly over the other three classes, near 1 that it goes to "no tumor". |
 | Confusion matrix | Table of true class vs predicted class; shows which classes get mixed up. |

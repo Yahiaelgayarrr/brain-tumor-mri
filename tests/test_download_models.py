@@ -174,3 +174,24 @@ def test_hf_source_refuses_a_tag(tmp_path: Path) -> None:
 def test_hf_config_pins_a_full_commit() -> None:
     hf = load_config(repo_path("configs/models_hf.yaml"))
     assert hf["hf_repo"] == "yahiaelgayarrr/brain-tumor-mri" and len(hf["hf_revision"]) == 40
+
+
+def test_github_source_is_the_default_and_sends_no_token(tmp_path: Path, monkeypatch) -> None:
+    seen = mocked_urlopen(monkeypatch)
+    monkeypatch.setenv("GH_TOKEN", "must-not-be-sent")  # mocked_urlopen refuses an Authorization header
+    (tmp_path / "models.yaml").write_text(yaml.safe_dump(manifest()))
+    assert dm.main(["--dest", str(tmp_path / "m"), "--config", str(tmp_path / "models.yaml")]) == 0
+    assert seen == [f"https://github.com/o/r/releases/download/t/R-1__{n}" for n in CONTENT]
+    assert {n: (tmp_path / "m" / "R-1" / n).read_bytes() for n in CONTENT} == CONTENT
+
+
+@pytest.mark.parametrize(
+    "content",
+    [{**CONTENT, "config.yaml": b"corrupt"}, {"best.pt": CONTENT["best.pt"]}],
+    ids=["wrong bytes", "missing file"],
+)
+def test_github_source_applies_the_same_checks(tmp_path: Path, monkeypatch, content: dict) -> None:
+    mocked_urlopen(monkeypatch, content)
+    (tmp_path / "models.yaml").write_text(yaml.safe_dump(manifest()))
+    assert dm.main(["--dest", str(tmp_path / "m"), "--config", str(tmp_path / "models.yaml")]) == 1
+    assert not list((tmp_path / "m").iterdir())

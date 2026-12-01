@@ -104,7 +104,7 @@ PyTorch checkpoints are pickle files. Load them only after the checksum matches.
 
 ## Code access
 
-The code repository is private; access on request, or through the v1.0 source archive.
+The code is in a public repository (since 2026-12-01): https://github.com/Yahiaelgayarrr/brain-tumor-mri.
 
 ## Credit and licence
 

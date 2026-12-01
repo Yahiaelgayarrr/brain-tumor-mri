@@ -177,8 +177,8 @@ xai:
 app:
 	.venv/bin/streamlit run app/streamlit_app.py
 
-# P6.4 (D-021): fetch the released weights and verify their sha256. MODELS_SOURCE=hf uses the public Hugging Face mirror (no
-# login); the default, github, reads the private release (`gh auth login` first).
+# P6.4 (D-021): fetch the released weights and verify their sha256. The default, github, reads the public release;
+# MODELS_SOURCE=hf uses the public Hugging Face mirror. Neither needs a login.
 MODELS_DIR ?= models
 MODELS_SOURCE ?= github
 models:
