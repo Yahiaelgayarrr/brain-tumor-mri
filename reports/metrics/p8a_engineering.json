@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-ENV-002",
+  "run_id": "P8a-REP-001",
   "phase": "8a",
-  "task": "ENV",
-  "timestamp": "2026-12-01T19:06:46+02:00",
-  "git_hash": "0c01bd4",
+  "task": "REP",
+  "timestamp": "2026-12-01T19:41:37+02:00",
+  "git_hash": "a82abc3",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -590,6 +590,108 @@
         "git_dirty": false,
         "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
       }
+    },
+    "v1_gate": {
+      "head": "a82abc3",
+      "items": {
+        "a": "PASS",
+        "b": "PASS",
+        "c": "NEEDS-YAHIA",
+        "d": "PASS",
+        "e": "PASS",
+        "f": "PASS"
+      },
+      "verdict": "BLOCKED: c",
+      "secrets_scan": {
+        "check": "policy-secrets",
+        "pass": true,
+        "n_violations": 0,
+        "gitleaks_version": "v8.30.1",
+        "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+        "commits_scanned": 155,
+        "commits_reachable": 155,
+        "findings": 0,
+        "findings_by_rule": {},
+        "custom_config": false,
+        "ignore_file": false,
+        "exit": 0
+      },
+      "history_scan": {
+        "check": "policy-hygiene",
+        "pass": true,
+        "n_violations": 0,
+        "mode": "history",
+        "commits": 155,
+        "objects": 3000,
+        "blobs": 1817,
+        "path_blob_pairs": 1838,
+        "largest_blob_bytes": 6141966,
+        "exit": 0
+      },
+      "largest_blobs": [
+        {
+          "bytes": 6141966,
+          "path": "reports/figures/p2_ct_candidates_r2.png",
+          "first_commit": "90a8555"
+        },
+        {
+          "bytes": 5240524,
+          "path": "reports/figures/p2_ct_candidates_r3b.png",
+          "first_commit": "b372ba3"
+        },
+        {
+          "bytes": 5150434,
+          "path": "reports/figures/p2_ct_candidates_r3.png",
+          "first_commit": "b372ba3"
+        },
+        {
+          "bytes": 4596606,
+          "path": "reports/figures/p1_outlier_gallery.png",
+          "first_commit": "d2fac4a"
+        },
+        {
+          "bytes": 4235110,
+          "path": "reports/figures/p5_gradcam_val_preflight.png",
+          "first_commit": "46eb7c7"
+        },
+        {
+          "bytes": 3975160,
+          "path": "reports/figures/p2_ct_candidates.png",
+          "first_commit": "ae2e51d"
+        },
+        {
+          "bytes": 3970981,
+          "path": "reports/metrics/p2_probe_predictions_cv.parquet",
+          "first_commit": "f806bf2"
+        },
+        {
+          "bytes": 3879168,
+          "path": "reports/figures/p2_split_pairs_review.png",
+          "first_commit": "fef5a73"
+        },
+        {
+          "bytes": 3835873,
+          "path": "reports/figures/p2_split_pairs_review.png",
+          "first_commit": "2b5be21"
+        },
+        {
+          "bytes": 3386275,
+          "path": "reports/figures/p1_dup_pairs_random.png",
+          "first_commit": "3c1ada9"
+        }
+      ],
+      "commit_identities": {
+        "commits": 155,
+        "distinct_addresses": 1,
+        "entries_noreply": 0,
+        "entries_personal": 310
+      },
+      "provenance": {
+        "run_id": "P8a-REP-001",
+        "git_hash": "a82abc3",
+        "git_dirty": false,
+        "code_hash": "0e408c531b3bda6c8bac98854f1289c1442556fb54bedd8f812bd38feeb60c7c"
+      }
     }
   },
   "artifacts": [
@@ -601,5 +703,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+  "code_hash": "0e408c531b3bda6c8bac98854f1289c1442556fb54bedd8f812bd38feeb60c7c"
 }

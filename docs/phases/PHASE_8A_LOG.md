@@ -594,3 +594,77 @@ ID in any other words fails, and so does any other number.
 - C7 is Done for what exists; the model-contract step joins `make ci` with C5.
 - K11 (GPU val parity) at phase end covers the format and lint commits.
 - Seen, not changed: the Makefile `.PHONY` line has `public-docsarchive` (a missing space, from P7).
+
+## 2026-12-01 — P8a.2b: V1 pre-publication gate (A27), licence and credits, AI-assistance statement, SECURITY.md
+
+Code and docs commit `a82abc3`. Gate numbers: `reports/metrics/p8a_engineering.json` → `v1_gate` (run P8a-REP-001, clean
+tree). Decisions: D-021 (+ A27), D-022, D-023, D-017. No test-set access. No package installed or removed. **No visibility or
+GitHub setting was changed and no token was read or printed.** Repository visibility, read only: private (no forks).
+
+### Follow-ups from the P8a.2 review
+- (i) The C7 row is removed from the Engineering section of `docs/06_RUBRIC_MAP.md`; it returns with CI parity (P8a.4). This
+  replaces the P8a.2 note "C7 is Done for what exists".
+- (ii) Makefile `.PHONY`: `public-docsarchive` split into `public-docs archive`.
+- (iii) Tracked files modified, measured on clean `402d418` by content and modification time:
+  `make ci` modified **none**. `make check-docs` (not part of `make ci`) rewrote `reports/metrics/p7_check_docs.json`: the
+  strict P7 record was replaced by a non-strict one with new counts, time and hashes. With that change in the tree,
+  `tests/test_p7_report.py::test_report_equals_a_fresh_rendering` fails (908 passed, 1 failed). The record was restored by
+  Yahia (a deny rule stops the Builder from running `git restore`). Fix: P8a.3.
+
+### V1 gate
+
+| item | evidence | result |
+|---|---|---|
+| (a) secrets, full history | `make secrets-scan`, gitleaks v8.30.1: 155 of 155 commits, 0 findings (`v1_gate.secrets_scan`, at `a82abc3`) | PASS |
+| (b) hygiene, full history | `make history-scan`: 155 commits, 1817 blobs, 1838 path/content pairs, largest 6141966 bytes, 0 violations (`v1_gate.history_scan`; ten largest: `v1_gate.largest_blobs`) | PASS |
+| (c) no personal data beyond public name and handles | Findings below. Commit identities: 310 of 310 author/committer entries carry one personal (not noreply) address (`v1_gate.commit_identities`) | **NEEDS-YAHIA** |
+| (d) licence, credits, disclaimer | `LICENSE` (MIT, "Copyright (c) 2026 Yahia El Gayar", unchanged); README "Dataset credit and licences" (`a82abc3`) | PASS |
+| (e) AI-assistance statement | README "How this project was built (AI assistance)" (`a82abc3`); wording awaits Yahia's approval | PASS |
+| (f) public before grading | Recorded verbatim: "Yahia, 2026-12-01 17:38 (Cairo): 'leave repo public its ok' — recorded as confirmation that a public repository before grading is acceptable." | PASS |
+
+**V1: BLOCKED — (c): personal commit address and personal details in tracked docs need a decision from Yahia / the Director.**
+
+Note on (f): the quoted words do not name AMIT, while the Brief's wording is "Yahia confirms that AMIT allows a public repo".
+
+### (c) Personal data: report only, nothing changed
+Scope: 800 tracked files at `402d418` (616 text, 184 binary; binaries checked for e-mail, home path and token strings, PNG
+metadata read), all historical text blobs (e-mail providers, token and phone patterns), commit messages, tag objects, release
+titles/bodies/asset names, local `models/` JSON and YAML. The three app screenshots were looked at: app UI and BRISC slices only.
+Details are cited by place and not repeated, because this log becomes public.
+
+| kind | owner | places |
+|---|---|---|
+| personal address in commit metadata | Yahia (git history) | every commit on every ref |
+| education timing outside this project | Director | `docs/DIRECTOR_PROMPT.md:68` |
+| remark on personal skills | Director | `docs/DIRECTOR_PROMPT.md:24` |
+| availability and working times | Director | `docs/DIRECTOR_PROMPT.md:78-83`, `docs/DIRECTOR_STATE.md:135`, `docs/DIRECTOR_STATE.md:201` |
+| study programme and student status | Director | `docs/00_PROJECT_CHARTER.md:6`, `docs/DIRECTOR_PROMPT.md:4`, `CLAUDE.md:5`, line 5 of the eight Sub-Director prompts in `docs/phases/` |
+| study programme and grading | Builder | `docs/DEFENSE.md:241` |
+| home or Windows user paths | Director | `docs/DIRECTOR_STATE.md:8`, `docs/DIRECTOR_PROMPT.md:160` |
+| home paths | Builder | `docs/phases/PHASE_0_LOG.md:5`, `reports/env/pip_freeze.txt:8`, `reports/env/pip_freeze_p1.txt:8`, `reports/env/p7_repro_freeze.txt:8`, `requirements/venv-freeze.txt:11`, `reports/metrics/p7_repro_data.json:721`, `reports/metrics/p7_repro_env.json:132,135` |
+| laptop and processor model | Director / Builder | `docs/00_PROJECT_CHARTER.md:131`, `docs/APP.md:127` |
+
+None found: phone numbers, tokens or keys, hostnames, Kaggle username, age, university or ID numbers, health. All IP-like
+strings are package or kernel versions; all e-mail-like strings in files are test fixtures, decorators or bytes inside PNGs.
+No pull requests or issues exist. Limit: pattern search plus reading the Director handover files at the matched places; free text
+elsewhere was not read line by line.
+
+### Files
+`README.md` is generated, so the licence and AI sections were added to `docs/templates/README.md.tmpl` (`make public-docs`; the
+model card and release notes came out unchanged). `LICENSE` already existed. New: `SECURITY.md`, `scripts/ci/collect_p8a_v1.py`.
+
+### Lines that still say the repository is private (not changed; P8a.3, after the flip)
+`README.md:93,115,184-189` (template `README.md.tmpl`); `docs/APP.md:10,18,21,195` (and `APP.md.tmpl`);
+`docs/release/MODEL_CARD.md:107` (and template); `docs/release/RELEASE_NOTES_v1.0.md:69` (and template);
+`docs/DEFENSE.md:229,241`; `docs/GLOSSARY.md:41`; `scripts/download_models.py:8,82,162`; `scripts/make_release.py:63`.
+Outside the tree: the published `v1.0`, `v1.0.1` and `models-v1` release notes.
+
+### Checks
+Full suite on the tree committed as `a82abc3`: 909 passed (`logs/p8a2b_junit_full.xml`). `make ci`: green (unit tier 765).
+Docs check: 0 missing in default and strict mode, called through `check_docs.check`, which writes nothing, instead of
+`make check-docs` (see iii).
+
+### Local choices and limits
+- The AI statement says individual task prompts are not stored: `docs/phases/` holds the Sub-Director start prompts and the P0
+  prompt only, so "prompts are kept in docs/phases/" would have been too broad.
+- No V1 row in `06_RUBRIC_MAP.md`: the verdict is not PASS.
