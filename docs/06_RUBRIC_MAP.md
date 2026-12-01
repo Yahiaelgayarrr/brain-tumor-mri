@@ -91,3 +91,30 @@ P2.6b + P2.6b-fix1 additions (not rubric rows; A12 evidence): `p2_counterfactual
 P2.7 additions (not rubric rows): `p2_reproducibility_check.json` (run P2-REP-001: the P2 chain rebuilt from `data/raw` with `make p2-reproduce`, every P2 JSON `metrics` section compared with the committed version, split / exclusion file hashes compared) and `scripts/p2_report_tables.py` (generates the Results table of `docs/phases/PHASE_2_REPORT.md`) — 8229411. The Step-8 rows above already name the four test sets internal-test / official / clean-t1 / clean-t2 (confirmed in P2.7).
 
 P3.7 audit (phase-final): every P3 row or P3 part of steps 6–8 above is Done with its commit. Parts that belong to P4, P5 and P7 stay Planned (they are still to be done, so not N/A). Added evidence (not a rubric row): `p3_eval_official.json` → leakage_by_partner_location and `p3_report_facts.json` (P3.7, see `docs/phases/PHASE_3_REPORT.md`).
+
+## Engineering (extra)
+Phase 8a (`docs/phases/PHASE_8A_BRIEF.md`; D-022, D-023). Not a rubric requirement: evidence that the project checks itself.
+
+| ID | Item | Evidence | Status |
+|---|---|---|---|
+| C1 | Test tiers (unit / models / data / gpu), strict markers | `tests/conftest.py`, `pyproject.toml`, `reports/metrics/p8a_engineering.json` → test_tiers, clean_room_unit | Done (P8a.1) |
+| C2 | CPU environment from the `.venv` snapshot + drift check | `requirements/venv-freeze.txt`, `requirements/ci-cpu.txt`, `scripts/ci/gen_ci_requirements.py`, `scripts/ci/check_ci_requirements.py`, `scripts/ci/check_cpu_env.py` | Done (P8a.1) |
+| C3 | CI workflow on push / PR | — | Planned |
+| C4 | Policy-as-code (L1 lint, hygiene, secrets, claims, decision IDs) | — | Planned |
+| C5 | Model contract with golden outputs | — | Planned |
+| C6 | Dependabot | — | Planned |
+| C7 | Local parity (`make ci`); skeleton in P8a.1: drift check + unit tier | — | Planned |
+| V1 | Pre-publication gate | — | Planned |
+| V2 | Repository settings after the flip | — | Planned |
+| K1 | Multi-stage Dockerfile with checksum-verified weights | — | Planned |
+| K2 | Runtime hardening | — | Planned |
+| K3 | Offline by design | — | Planned |
+| K4 | Provenance surface (labels, `about`) | — | Planned |
+| K5 | Headless CLI and smoke script | — | Planned |
+| K6 | Image size budget | — | Planned |
+| K7 | Image workflow (SBOM, provenance, scan) | — | Planned |
+| K8 | Release automation | — | Planned |
+| K9 | Compose file | — | Planned |
+| K10 | Public-repo jobs | — | Planned |
+| K11 | Science unchanged (GPU val parity) | — | Planned |
+| K12 | Container CPU vs documented CPU behaviour | — | Planned |

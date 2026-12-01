@@ -26,11 +26,13 @@ def split():
     return fold_split(0)
 
 
+@pytest.mark.data
 @real
 def test_class_order_is_strings():
     assert ORDER == ["gl", "me", "pi", "no"] and CFG["data"]["plane_order"] == ["ax", "co", "sa"]
 
 
+@pytest.mark.data
 @real
 def test_datasets_yield_only_dev_basenames(split):
     tr, va = split
@@ -42,6 +44,7 @@ def test_datasets_yield_only_dev_basenames(split):
         assert set(ds.basenames) <= set(load_folds()["basename"])
 
 
+@pytest.mark.data
 @real
 def test_non_dev_rows_are_refused():
     it = pd.read_csv(repo_path("data/processed/internal_test.csv")).head(3)
@@ -49,6 +52,7 @@ def test_non_dev_rows_are_refused():
         ClassificationDataset(it, CFG, ID)
 
 
+@pytest.mark.data
 @real
 def test_fold_split_is_dev_only_and_disjoint(split):
     tr, va = split
@@ -58,6 +62,7 @@ def test_fold_split_is_dev_only_and_disjoint(split):
         fold_split(9)
 
 
+@pytest.mark.data
 @real
 def test_plane_dataset_excludes_noisy(split):
     tr, _ = split
@@ -68,6 +73,7 @@ def test_plane_dataset_excludes_noisy(split):
     assert 0 <= y < 3
 
 
+@pytest.mark.data
 @real
 def test_include_empty_masks_are_all_zero(split):
     _, va = split
@@ -83,6 +89,7 @@ def test_include_empty_masks_are_all_zero(split):
     assert m.shape == (1, 256, 256) and set(torch.unique(m).tolist()) <= {0.0, 1.0} and m.sum() > 0
 
 
+@pytest.mark.data
 @real
 def test_sample_has_no_metadata(split):
     _, va = split
@@ -144,6 +151,7 @@ def test_zeros_after_geometric_step_stay_zero_over_50_draws():
         assert lifted > 0 or p_down < 1.0    # sanity: without re-zeroing the photometric ops WOULD lift the background
 
 
+@pytest.mark.data
 @real
 def test_zero_preserved_on_real_dev_image(split):
     tr, _ = split
@@ -171,6 +179,7 @@ def test_resolution_perturbation_processed_properties():
     assert resolution_perturbation_processed(np.repeat(g[:, :, None], 3, 2), 128).shape == (256, 256, 3)
 
 
+@pytest.mark.data
 @real
 def test_orig_crop_side_matches_scale_and_bins_complete():
     m = pd.read_parquet(META, columns=["orig_crop_side_px", "orig_side_bin", "scale"])
@@ -178,6 +187,7 @@ def test_orig_crop_side_matches_scale_and_bins_complete():
     assert set(m["orig_side_bin"].astype(str)) == {"Q1", "Q2", "Q3", "Q4"}
 
 
+@pytest.mark.data
 @real
 def test_resolution_reference_is_dev_only():
     import json
@@ -228,6 +238,7 @@ def test_class_weights_documented_normalization():
         class_weights(_rows({"gl": 5, "me": 5}), ORDER)
 
 
+@pytest.mark.data
 @real
 def test_class_weights_use_train_rows_only(split):
     tr, va = split
@@ -237,6 +248,7 @@ def test_class_weights_use_train_rows_only(split):
     assert not torch.allclose(w_tr, class_weights(pd.concat([tr, va]), ORDER), atol=1e-9)  # val rows would change them
 
 
+@pytest.mark.data
 @real
 def test_sampler_length_and_balance(split):
     tr, _ = split
@@ -264,6 +276,7 @@ def _dev_meta_rows(n: int, seed: int = 1) -> list[pd.Series]:
     return [meta.loc[b] for b in names]
 
 
+@pytest.mark.data
 @real
 def test_cf_config_matches_reference_json():
     import json
@@ -272,6 +285,7 @@ def test_cf_config_matches_reference_json():
     assert CF["variants"] == {"A1": {"jpeg_quality": None}, "A2": {"jpeg_quality": 90}}
 
 
+@pytest.mark.data
 @real
 def test_raw_render_with_own_side_equals_standard_image():
     """Target = the image's own padded side: the full raw path (no shortcut) must reproduce the stored zeroed image (max |diff| <= 1) on 20 dev images."""
@@ -281,6 +295,7 @@ def test_raw_render_with_own_side_equals_standard_image():
         assert out.shape == ref.shape and np.abs(out.astype(int) - ref.astype(int)).max() <= 1
 
 
+@pytest.mark.data
 @real
 def test_counterfactual_variants_shape_dtype_and_zero_background():
     target = CF["target_side"]
@@ -297,6 +312,7 @@ def test_counterfactual_variants_shape_dtype_and_zero_background():
     assert not np.array_equal(resolution_counterfactual_from_raw(r, target, None, CFG).image, resolution_counterfactual_from_raw(r, target, 90, CFG).image)
 
 
+@pytest.mark.data
 @real
 def test_identity_flag_when_side_not_above_target():
     meta = pd.read_parquet(META).set_index("basename")
@@ -310,6 +326,7 @@ def test_identity_flag_when_side_not_above_target():
     assert resolution_counterfactual_from_raw(big, int(big["orig_crop_side_px"]), None, CFG).identity is True    # side == target -> identity
 
 
+@pytest.mark.data
 @real
 def test_validity_record_is_dev_only_and_complete():
     import json

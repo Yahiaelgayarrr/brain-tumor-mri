@@ -94,6 +94,7 @@ built = META.exists() and "mask_px_outside_crop" in pd.read_parquet(META).column
 real = pytest.mark.skipif(not built, reason="run `make preprocess` first")
 
 
+@pytest.mark.data
 @real
 def test_real_data_invariants():
     m = pd.read_parquet(META)
@@ -107,6 +108,7 @@ def test_real_data_invariants():
     assert m["fallback_reason"].isin(["small_contour", "mask_outside_crop"]).sum() == m["fallback"].sum()
 
 
+@pytest.mark.data
 @real
 def test_real_pngs_are_single_channel_256():
     m = pd.read_parquet(META).sample(30, random_state=0)
@@ -118,6 +120,7 @@ def test_real_pngs_are_single_channel_256():
             assert mk.shape == (256, 256) and set(np.unique(mk)) <= {0, 255}
 
 
+@pytest.mark.data
 @real
 def test_idempotent_png_bytes_on_sample(tmp_path):
     """Re-run a seeded sample into tmp_path and compare with data/processed (P7.2: a test never writes there)."""

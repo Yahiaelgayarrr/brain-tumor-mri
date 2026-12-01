@@ -105,6 +105,7 @@ def test_cpu_note_text_matches_the_json():
 
 
 # ------------------------------------------------------------------ schema (models)
+@pytest.mark.models
 @needs_models
 def test_cpu_predict_carries_the_note_and_runs_without_padding():
     out = predict(head(), device="cpu")
@@ -113,6 +114,8 @@ def test_cpu_predict_carries_the_note_and_runs_without_padding():
     assert [n["message"] for n in out["notes"] if n["code"] == "cpu_numerics"] == [expected_cpu_note()]
 
 
+@pytest.mark.models
+@pytest.mark.gpu
 @needs_models
 def test_gpu_batches_are_the_evaluation_batches():
     from btmri.inference import load_models
@@ -132,6 +135,7 @@ def test_gpu_batches_are_the_evaluation_batches():
     assert probs.shape == (4, 4) and np.allclose(probs.sum(1), 1)
 
 
+@pytest.mark.models
 @needs_models
 def test_tumor_path(monkeypatch):
     force(monkeypatch, [0.05, 0.85, 0.05, 0.05])
@@ -148,6 +152,7 @@ def test_tumor_path(monkeypatch):
     assert out["warnings"] == []
 
 
+@pytest.mark.models
 @needs_models
 def test_no_tumor_path_and_threshold_rule(monkeypatch):
     force(monkeypatch, [0.2, 0.2, 0.09, 0.51])                         # P(tumor) = 0.49 < 0.5
@@ -160,6 +165,7 @@ def test_no_tumor_path_and_threshold_rule(monkeypatch):
     assert predict(head())["detection"]["tumor"]
 
 
+@pytest.mark.models
 @needs_models
 def test_tumor_with_empty_mask(monkeypatch):
     force(monkeypatch, [0.9, 0.04, 0.04, 0.02], square=False)
@@ -168,6 +174,7 @@ def test_tumor_with_empty_mask(monkeypatch):
     assert out["location"]["sentence"] == "No tumor region found."
 
 
+@pytest.mark.models
 @needs_models
 def test_plane_override_is_used_and_both_are_reported(monkeypatch):
     force(monkeypatch, [0.9, 0.04, 0.04, 0.02])
@@ -180,6 +187,7 @@ def test_plane_override_is_used_and_both_are_reported(monkeypatch):
     assert base["plane"]["override"] is None and base["plane"]["used"] == base["plane"]["predicted"]
 
 
+@pytest.mark.models
 @needs_models
 def test_rotate_90_is_clockwise_and_changes_the_original_shape():
     out = predict(head(), rotate=90)
@@ -190,6 +198,7 @@ def test_rotate_90_is_clockwise_and_changes_the_original_shape():
     assert out["preprocessing"]["crop_box"] == same["preprocessing"]["crop_box"]
 
 
+@pytest.mark.models
 @needs_models
 def test_real_outputs_and_input_kinds_agree(tmp_path):
     path = tmp_path / "head.png"
@@ -201,6 +210,7 @@ def test_real_outputs_and_input_kinds_agree(tmp_path):
     assert [o["input"]["source_type"] for o in outs] == ["path", "path", "bytes", "pil", "array"]
 
 
+@pytest.mark.models
 @needs_models
 def test_blank_image_gives_only_the_fallback_warning():
     out = predict(np.zeros((128, 140), np.uint8))
@@ -208,6 +218,7 @@ def test_blank_image_gives_only_the_fallback_warning():
     assert out["preprocessing"]["fallback"] and [w["code"] for w in out["warnings"]] == ["no_brain_region"]
 
 
+@pytest.mark.models
 @needs_models
 def test_models_are_loaded_once():
     from btmri.inference import load_models

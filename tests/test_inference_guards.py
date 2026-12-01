@@ -115,6 +115,7 @@ def test_corrupt_bytes_raise_input_error():
         predict(b"\x89PNG\r\n\x1a\nnot really a png")
 
 
+@pytest.mark.models
 @needs_models
 def test_small_input_warning():
     image = np.zeros((100, 100), np.uint8)
@@ -124,6 +125,9 @@ def test_small_input_warning():
     assert all(w["code"] != "small_input" for w in predict(np.pad(image, 14))["warnings"])       # 128 px is not small
 
 
+@pytest.mark.data
+@pytest.mark.models
+@pytest.mark.gpu
 @needs_models
 def test_rotated_tumor_that_is_missed_gets_the_warning():
     """A real fold-0 val tumor image that P5 found flipping to "no tumor" when rotated 90 degrees clockwise (the surest flip)."""

@@ -97,6 +97,7 @@ def test_models_yaml_matches_the_inference_config() -> None:
     assert released["tag"] == "models-v1"
 
 
+@pytest.mark.models
 def test_models_yaml_matches_the_files_in_models() -> None:
     released = load_config(repo_path("configs/models.yaml"))
     items = dm.model_files(released)

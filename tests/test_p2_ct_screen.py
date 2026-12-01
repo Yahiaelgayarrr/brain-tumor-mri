@@ -26,6 +26,7 @@ def test_review_file_unique_and_counts():
     assert len(r3) == 160 and (r3["verdict"] == "not_ct").all() and set(rev["round"]) == {1, 2, 3} and r2["tile"].is_unique and r3["tile"].is_unique
 
 
+@pytest.mark.data
 @real
 def test_cumulative_counts_and_scores_match_reviews():
     meta = pd.read_parquet(META)
@@ -39,12 +40,14 @@ def test_cumulative_counts_and_scores_match_reviews():
     assert sc["reviewed_round"].notna().sum() == 54 + 105 + 0 and sc["verdict"].eq("ct").sum() == 63
 
 
+@pytest.mark.data
 @real
 def test_review_basenames_in_metadata():
     rev = pd.DataFrame(yaml.safe_load(repo_path("configs/ct_review.yaml").read_text())["reviews"])
     assert set(rev["basename"]) <= set(pd.read_parquet(META)["basename"])
 
 
+@pytest.mark.data
 @real
 def test_all_images_table_has_6000_rows():
     m = json.loads(JCT.read_text())
@@ -54,6 +57,7 @@ def test_all_images_table_has_6000_rows():
     assert len(pd.read_csv(repo_path("data/processed/exclusions.csv"))) == 73
 
 
+@pytest.mark.data
 @real
 def test_split_group_unchanged_and_tier2_pairs_share_split_group_all():
     ctx = sg.build_ctx(CFG)

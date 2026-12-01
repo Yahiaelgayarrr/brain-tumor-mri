@@ -15,3 +15,11 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Test tiers (D-022). No "-m" filter here: plain `pytest` runs every tier; CI selects with `-m unit`.
+addopts = ["--strict-markers"]
+markers = [
+    "unit: no data, no weights, no GPU, no network (default; added by tests/conftest.py to unmarked tests)",
+    "models: needs the released weights under models/; runs on CPU",
+    "data: needs data/ (raw or processed images, split lists, caches)",
+    "gpu: needs a CUDA device",
+]

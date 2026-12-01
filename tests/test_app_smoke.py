@@ -42,6 +42,7 @@ def image_captions(at: AppTest) -> list[str]:
     return [img.caption for element in at.get("image") for img in element.proto.imgs]
 
 
+@pytest.mark.data
 def test_samples_follow_the_rules_and_are_validation_only() -> None:
     if not available_samples(CFG):
         pytest.skip("data/raw is absent")
@@ -55,6 +56,8 @@ def test_app_loads_with_the_disclaimer() -> None:
     assert DISCLAIMER in text(at)
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_meningioma_sample_shows_all_outputs() -> None:
     at = pick("meningioma")
@@ -66,6 +69,8 @@ def test_meningioma_sample_shows_all_outputs() -> None:
     assert "Predicted mask and bounding box" in image_captions(at)
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_plane_override_changes_the_location_text() -> None:
     at = pick("meningioma")                                    # predicted sagittal
@@ -83,6 +88,8 @@ def assert_auto_label(at: AppTest, plane: str) -> None:
     assert box.proto.set_value and box.proto.raw_value == label
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_plane_selector_follows_the_current_image() -> None:
     at = pick("meningioma")
@@ -95,6 +102,8 @@ def test_plane_selector_follows_the_current_image() -> None:
     assert at.selectbox(key="plane").value is not None
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_manual_plane_stays_selected_across_samples() -> None:
     at = pick("meningioma")
@@ -104,6 +113,8 @@ def test_manual_plane_stays_selected_across_samples() -> None:
     assert at.selectbox(key="plane").value == "axial"
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_no_tumor_sample() -> None:
     at = pick("no_tumor")
@@ -112,6 +123,8 @@ def test_no_tumor_sample() -> None:
     assert not at.warning
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_rotated_demo_warns_until_turned_upright() -> None:
     at = pick("rotated_demo")
@@ -122,6 +135,8 @@ def test_rotated_demo_warns_until_turned_upright() -> None:
     assert "**Tumor: yes**" in text(at)
 
 
+@pytest.mark.data
+@pytest.mark.models
 @needs_all
 def test_input_error_is_shown_without_a_traceback(monkeypatch) -> None:
     import btmri.inference

@@ -8,6 +8,7 @@ CFG = load_config("configs/audit.yaml")
 CSV = repo_path(CFG["paths"]["processed_dir"]) / "label_conflicts.csv"
 PAIRS = repo_path(CFG["paths"]["processed_dir"]) / "dup_pairs_t1.parquet"
 pytestmark = pytest.mark.skipif(not (CSV.exists() and PAIRS.exists()), reason="run `make audit` first")
+pytestmark = [pytestmark, pytest.mark.data]
 
 
 def test_six_rows_with_partners_and_different_classes():

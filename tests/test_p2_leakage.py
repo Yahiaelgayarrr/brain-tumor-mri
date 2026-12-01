@@ -68,6 +68,7 @@ def test_guarded_loaders_need_final_true(tmp_path):
     assert len(S.load_clean_test(1, final=True, processed_dir=tmp_path)) == 1
 
 
+@pytest.mark.data
 @real
 def test_load_internal_test_without_final_raises_on_the_real_files():
     with pytest.raises(PermissionError):
@@ -82,16 +83,19 @@ def test_load_internal_test_without_final_raises_on_the_real_files():
 
 
 # ------------------------------------------------------------------ group-id level
+@pytest.mark.data
 @real
 def test_no_split_group_in_more_than_one_dev_fold(lists):
     assert (lists["folds"].groupby("split_group")["fold"].nunique() == 1).all()
 
 
+@pytest.mark.data
 @real
 def test_no_split_group_spans_dev_and_internal_test(lists):
     assert not set(lists["folds"]["split_group"]) & set(lists["internal_test"]["split_group"])
 
 
+@pytest.mark.data
 @real
 def test_sets_are_disjoint_and_folds_csv_is_dev_only(meta, lists):
     dev, it = set(lists["folds"]["basename"]), set(lists["internal_test"]["basename"])
@@ -103,6 +107,7 @@ def test_sets_are_disjoint_and_folds_csv_is_dev_only(meta, lists):
     assert dev | it <= set(meta.loc[meta["split"] == "train", "basename"])                          # only official-train images are modelling images
 
 
+@pytest.mark.data
 @real
 def test_no_excluded_or_dropped_image_in_modelling_sets_or_clean_lists(meta, lists):
     bad = set(meta.loc[meta["is_excluded"] | meta["dedup_drop"], "basename"])
@@ -116,6 +121,7 @@ def test_no_excluded_or_dropped_image_in_modelling_sets_or_clean_lists(meta, lis
     assert meta.loc[(meta["split"] == "test") & meta["is_excluded"], "role"].eq("official_test").all()
 
 
+@pytest.mark.data
 @real
 def test_internal_test_class_counts_and_balance(meta, lists):
     it, dev = lists["internal_test"], lists["folds"]
@@ -125,6 +131,7 @@ def test_internal_test_class_counts_and_balance(meta, lists):
         assert (100 * (_shares(f) - _shares(dev)).abs()).max() <= TOL, f"fold {k}"
 
 
+@pytest.mark.data
 @real
 def test_counts_add_up(meta):
     tr, te = meta[meta["split"] == "train"], meta[meta["split"] == "test"]
@@ -136,6 +143,7 @@ def test_counts_add_up(meta):
     assert n["dev"] + n["internal_test"] == CFG["splits"]["pool_expected"] == 4899
 
 
+@pytest.mark.data
 @real
 def test_clean_lists_match_their_definition_and_t2_is_inside_t1(meta, lists):
     te, tr = meta[meta["split"] == "test"], meta[meta["split"] == "train"]
@@ -149,6 +157,7 @@ def test_clean_lists_match_their_definition_and_t2_is_inside_t1(meta, lists):
 
 
 # ------------------------------------------------------------------ edge level (pair files + features, not group ids)
+@pytest.mark.data
 @real
 def test_edge_level_no_link_between_dev_folds_or_dev_and_internal_test(meta):
     a = S.edge_audit_modelling(meta, CFG)
@@ -157,6 +166,7 @@ def test_edge_level_no_link_between_dev_folds_or_dev_and_internal_test(meta):
     assert a["ncc_raw"]["edges_inside_modelling_set"] > 0 and a["tier2"]["edges_inside_modelling_set"] > 0   # the audit is not vacuous
 
 
+@pytest.mark.data
 @real
 def test_edge_audit_detects_a_planted_violation(meta):
     """Move one member of a linked dev pair to the internal-test: the audit must now report an edge."""
@@ -176,6 +186,7 @@ def test_edge_audit_detects_a_planted_violation(meta):
     assert S.edge_audit_modelling(m2, CFG)["ncc_raw"]["edges_between_dev_folds"] >= 1
 
 
+@pytest.mark.data
 @real
 def test_clean_lists_have_no_edge_to_official_train(meta):
     a = S.edge_audit_clean(meta, CFG)
@@ -184,6 +195,7 @@ def test_clean_lists_have_no_edge_to_official_train(meta):
 
 
 # ------------------------------------------------------------------ determinism
+@pytest.mark.data
 @real
 def test_rebuild_in_a_temp_dir_gives_identical_csv_hashes(meta, tmp_path):
     base = meta.drop(columns=["role", "fold", "clean_t1", "clean_t2"])
@@ -195,6 +207,7 @@ def test_rebuild_in_a_temp_dir_gives_identical_csv_hashes(meta, tmp_path):
     assert s.meta["fold"].astype("float").fillna(-1).tolist() == meta["fold"].astype("float").fillna(-1).tolist()
 
 
+@pytest.mark.data
 def test_build_splits_stops_when_the_pool_is_wrong():
     """A pool that is not 4,899 must raise SplitCheckError (-> QUESTION), never silently continue."""
     if not built:

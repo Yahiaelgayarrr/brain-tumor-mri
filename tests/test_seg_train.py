@@ -126,6 +126,7 @@ def test_run_id_is_not_silently_reused(tmp_path):
 
 
 # ------------------------------------------------------------------ real dev rows: what the trainer loads
+@pytest.mark.data
 @needs_data
 @pytest.mark.parametrize("include_empty", [False, True])
 def test_loaders_hold_only_dev_rows_and_val_is_the_same_for_both_arms(include_empty):
@@ -144,6 +145,7 @@ def test_loaders_hold_only_dev_rows_and_val_is_the_same_for_both_arms(include_em
     assert not set(d.train_ds.basenames) & set(d.val_ds.basenames)
 
 
+@pytest.mark.data
 @needs_data
 def test_dataset_returns_a_binary_mask_of_the_image_size():
     cfg = load_seg_config("configs/seg_base.yaml", ["train.num_workers=0"])
@@ -162,6 +164,7 @@ def test_counterfactual_identity_returns_the_stored_image(tmp_path):
     assert cf.identity and np.array_equal(cf.image, img)
 
 
+@pytest.mark.data
 @needs_data
 def test_counterfactual_keeps_the_mask_geometry_on_a_dev_image():
     """Dev row only: the degraded copy has the processed image's shape, so the unchanged ground-truth mask still fits."""

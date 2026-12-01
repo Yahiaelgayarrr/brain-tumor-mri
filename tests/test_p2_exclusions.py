@@ -12,6 +12,7 @@ CFG = load_config("configs/preprocess.yaml")
 PROC = repo_path(CFG["paths"]["processed_dir"])
 pytestmark = pytest.mark.skipif(not (PROC / "exclusions.csv").exists() or "dedup_drop" not in pd.read_parquet(PROC / "metadata.parquet").columns,
                                 reason="run `make exclusions` first")
+pytestmark = [pytestmark, pytest.mark.data]
 
 
 @pytest.fixture(scope="module")

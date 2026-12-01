@@ -14,3 +14,4 @@ kaggle.json
 .DS_Store
 *.egg-info/
 *:Zone.Identifier
+/reports/ci/

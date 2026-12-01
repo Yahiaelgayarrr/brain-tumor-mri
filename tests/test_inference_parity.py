@@ -20,6 +20,7 @@ from btmri.utils.metrics_io import load_config, repo_path
 CFG = load_config(repo_path("configs/p6_inference.yaml"))
 WEIGHTS = [repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"] for k in ("classifier", "plane", "segmenter")]
 pytestmark = pytest.mark.skipif(not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)")
+pytestmark = [pytestmark, pytest.mark.data, pytest.mark.models, pytest.mark.gpu]
 PARITY = CFG["parity"]
 
 

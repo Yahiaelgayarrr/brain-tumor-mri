@@ -60,6 +60,7 @@ def test_centering_mean_uses_official_train_non_excluded_rows_only():
     assert not np.allclose(t2.fit_mean(feats, idx), feats.mean(0))     # a mean that includes test rows would differ
 
 
+@pytest.mark.data
 @real
 def test_centering_index_on_real_metadata():
     m = pd.read_parquet(META)
@@ -81,6 +82,7 @@ def _same(meta: pd.DataFrame, col: str, a: np.ndarray, b: np.ndarray) -> bool:
     return bool((v[a] == v[b]).all())
 
 
+@pytest.mark.data
 @real
 def test_tier1_and_split_pairs_share_a_split_group(ctx):
     m, pr = ctx.meta, ctx.pairs
@@ -97,6 +99,7 @@ def test_tier1_and_split_pairs_share_a_split_group(ctx):
         assert _same(m, "split_group", ea, eb)
 
 
+@pytest.mark.data
 @real
 def test_dedup_drops_share_group_with_keeper(ctx):
     m = ctx.meta
@@ -107,6 +110,7 @@ def test_dedup_drops_share_group_with_keeper(ctx):
         assert m["split_group"].iat[i] == m["split_group"].iat[pos[r["dedup_kept_basename"]]]
 
 
+@pytest.mark.data
 @real
 def test_official_test_has_no_split_group_and_all_have_split_group_all(ctx):
     m = ctx.meta
@@ -115,6 +119,7 @@ def test_official_test_has_no_split_group_and_all_have_split_group_all(ctx):
     assert m["split_group_all"].notna().all() and m["dup_cluster_t1u"].notna().all()
 
 
+@pytest.mark.data
 @real
 def test_group_ids_are_deterministic_and_match_saved_column(ctx):
     feats = np.load(repo_path(G["tier2"]["feats_npy"]))
@@ -125,6 +130,7 @@ def test_group_ids_are_deterministic_and_match_saved_column(ctx):
     assert a["split_group"].tolist() == saved.tolist()
 
 
+@pytest.mark.data
 @real
 def test_test_images_never_reshape_train_groups(ctx):
     """split_group is built on train nodes only: recomputing it with every test pair deleted gives the same partition."""
@@ -132,6 +138,7 @@ def test_test_images_never_reshape_train_groups(ctx):
     assert ctx.is_train[ia].all() and ctx.is_train[ib].all()
 
 
+@pytest.mark.data
 @real
 def test_final_largest_group_within_limit_and_config_is_final(ctx):
     sizes = ctx.meta.loc[ctx.pool, "split_group"].value_counts()
@@ -140,6 +147,7 @@ def test_final_largest_group_within_limit_and_config_is_final(ctx):
     assert (G["split_ncc_threshold"], G["tier2"]["use"], G["tier2"]["cosine"]) == (0.93, True, 0.87)
 
 
+@pytest.mark.data
 @real
 def test_every_pool_pool_link_shares_a_split_group(ctx):
     """NCC >= 0.93 (raw or crop) or centered cosine >= 0.87 between two pool images => same split_group (cosine recomputed on CPU in numpy)."""
@@ -155,6 +163,7 @@ def test_every_pool_pool_link_shares_a_split_group(ctx):
     assert len(ii) > 300 and _same(m, "split_group", rows[ii], rows[jj])
 
 
+@pytest.mark.data
 @real
 def test_split_group_is_train_only_and_centering_mean_from_4994_rows(ctx):
     m = ctx.meta
@@ -163,6 +172,7 @@ def test_split_group_is_train_only_and_centering_mean_from_4994_rows(ctx):
     assert len(t2.centering_index(m)) == 4994
 
 
+@pytest.mark.data
 @real
 def test_final_json_records_the_limit_rule_branch():
     import json

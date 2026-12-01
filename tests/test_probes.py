@@ -17,6 +17,7 @@ needs_data = pytest.mark.skipif(not (META.exists() and CONF.exists()), reason="r
 
 
 # ---------- grouped folds ----------
+@pytest.mark.data
 @needs_data
 def test_real_folds_have_no_group_leak_and_no_conflicts():
     meta = pd.read_parquet(META).reset_index(drop=True)
@@ -123,6 +124,7 @@ def test_thumbnail_is_block_average_for_a_constant_image(tmp_path):
     assert np.allclose(thumbnail(tmp_path / "c.png"), 128 / 255, atol=1e-6)
 
 
+@pytest.mark.data
 @needs_data
 def test_cached_thumbnails_cover_all_rows():
     p = repo_path("data/processed/thumb8.npy")

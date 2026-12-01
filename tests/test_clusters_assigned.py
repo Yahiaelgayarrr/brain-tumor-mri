@@ -9,6 +9,7 @@ CFG = load_config("configs/audit.yaml")
 META = repo_path(CFG["metadata"]["parquet"])
 PAIRS = repo_path(CFG["paths"]["processed_dir"]) / "dup_pairs_t1.parquet"
 pytestmark = pytest.mark.skipif(not (META.exists() and PAIRS.exists()), reason="run `make audit` first")
+pytestmark = [pytestmark, pytest.mark.data]
 
 
 @pytest.fixture(scope="module")

@@ -336,6 +336,11 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 | P7-REP-004 | 2026-12-01 | P3-CLS-006, P3-PLN-002, P4-SEG-005 (released weights) | R4 (E-P7): `make repro-weights` re-computes the saved prediction and Grad-CAM files; equality only, no metric against labels | EXACT (5/5 val comparisons) | EXACT (reproduction) | EXACT (reproduction, t1 and t2) | `reports/metrics/p7_repro_weights.json` | 18/18 comparisons EXACT, internal_test included; nothing chosen |
 | P7-REP-005 | 2026-12-01 | — | R8: one end-to-end `make reproduce FORCE=1` (7 stages), rewritten records compared with the starting commit `eeb264f`; nothing chosen | all stages exit 0; 3548.9 s | reproduction (E-P7) | reproduction (E-P7) | `reports/metrics/p7_repro_final.json` | 14/14 JSON equal (11 without any named exception); RESULTS.md byte-identical; 13 more reproduction rows in the test-set log |
 
+## P8a — Engineering (no model is trained, tuned or scored)
+| ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
+|---|---|---|---|---|---|---|---|---|
+| P8a-ENV-001 | 2026-12-01 | — | test tiers (D-022): full suite before/after on GPU; unit tier in a clean clone (no data, no models, CPU, no network) | — | — | — | `reports/metrics/p8a_engineering.json` | counts and outcomes in the JSON (test_tiers, full_suite, clean_room_unit) |
+
 ## P8 — Extras (external test, ablations)
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |
 |---|---|---|---|---|---|---|---|---|

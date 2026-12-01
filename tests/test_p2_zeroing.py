@@ -99,6 +99,7 @@ def test_d_is_fixed_at_10_in_config_and_no_code_path_chooses_d_from_masks():
     assert "dilation_px" in inspect.getsource(st.standardize_one)                              # the entry point reads d from the config only
 
 
+@pytest.mark.data
 @real
 def test_safety_after_fixing_reports_zero_tumor_pixels_zeroed_per_role():
     rec = json.loads((MDIR / "p2_zeroing.json").read_text())["metrics"]
@@ -115,6 +116,7 @@ def test_safety_after_fixing_reports_zero_tumor_pixels_zeroed_per_role():
     assert {"what_happened", "decision", "impact"} <= set(pdv) and "train_00687_gl_co" in pdv["what_happened"] and "d = 10" in pdv["decision"]
 
 
+@pytest.mark.data
 @real
 def test_historical_selection_record_matches_fixed_d():
     rec = json.loads((MDIR / "p2_zeroing.json").read_text())["metrics"]
@@ -124,6 +126,7 @@ def test_historical_selection_record_matches_fixed_d():
     assert rec["applied"]["tumor_px_zeroed_check_on_written_images"]["tumor_px_zeroed_total"] == 0
 
 
+@pytest.mark.data
 @real
 def test_zero_tumor_pixels_zeroed_over_all_masks_on_the_written_images():
     meta = pd.read_parquet(META_P)
@@ -132,6 +135,7 @@ def test_zero_tumor_pixels_zeroed_over_all_masks_on_the_written_images():
     assert chk["tumor_px_zeroed_total"] == 0 and chk["n_masks_checked"] == 4793
 
 
+@pytest.mark.data
 @real
 def test_written_zeroed_images_equal_the_rule_applied_to_the_unzeroed_images_and_are_idempotent():
     meta = pd.read_parquet(META_P)
@@ -144,6 +148,7 @@ def test_written_zeroed_images_equal_the_rule_applied_to_the_unzeroed_images_and
         assert meta["zeroed_px_frac"].iat[i] == pytest.approx(Z.zeroed_frac(a, ZB["dilation_px"]))
 
 
+@pytest.mark.data
 @real
 def test_splits_groups_and_lists_are_unchanged():
     from btmri.preprocessing.split_groups_all import col_hash
@@ -155,6 +160,7 @@ def test_splits_groups_and_lists_are_unchanged():
         assert hashlib.sha256((repo_path("data/processed") / f).read_bytes()).hexdigest() == h, f
 
 
+@pytest.mark.data
 @real
 def test_no_internal_test_basename_in_zeroed_feature_or_prediction_tables():
     internal = set(pd.read_csv(repo_path("data/processed/internal_test.csv"))["basename"])
@@ -169,6 +175,7 @@ def test_no_internal_test_basename_in_zeroed_feature_or_prediction_tables():
         assert rec["zeroed"]["design"]["internal_test_used"] is False and rec["zeroed"]["design"]["internal_test_rows_in_feature_table"] == 0
 
 
+@pytest.mark.data
 @real
 def test_zeroed_block_has_criterion_and_chance_sanity_rows():
     rec = json.loads((MDIR / "p2_probe_cv.json").read_text())["metrics"]
@@ -183,6 +190,7 @@ def test_zeroed_block_has_criterion_and_chance_sanity_rows():
         assert abs(v["mean"] - v["chance"]) < 0.03, k
 
 
+@pytest.mark.data
 @real
 def test_traces_json_reports_identical_blockiness_after_zeroing():
     t = json.loads((MDIR / "p2_jpeg_traces.json").read_text())["metrics"]

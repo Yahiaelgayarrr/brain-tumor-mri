@@ -79,6 +79,7 @@ def _test_env(dirs: TrainDirs, seen: list) -> EvalEnv:
                    load_rows=load_rows, load_exclusions=lambda: set(), baseline_features=features, sample_info=fake_info)
 
 
+@pytest.mark.data
 @pytest.mark.parametrize("name", ["majority", "scale_lr", "scale_hgb", "logreg32"])
 def test_fit_scores_val_and_the_saved_model_reproduces_it(name, cfg, dirs):
     fitted_on = []
@@ -98,12 +99,14 @@ def test_fit_scores_val_and_the_saved_model_reproduces_it(name, cfg, dirs):
     assert (dirs.models / run_id / B.MODEL_FILE).is_file() and dirs.experiments_md.read_text() == LOG
 
 
+@pytest.mark.data
 def test_majority_is_the_most_frequent_training_class(cfg, dirs):
     run_id = _fit("majority", cfg, dirs)
     df = pd.read_parquet(dirs.predictions / f"{run_id}_val.parquet")
     assert (df["pred_argmax"] == "pi").all() and np.allclose(df["prob_pi"], 1.0)
 
 
+@pytest.mark.data
 @pytest.mark.parametrize("split", gate.TEST_SPLITS)
 def test_baseline_gate_needs_final_logs_one_row_and_refuses_a_second(split, cfg, dirs):
     run_id, seen = _fit("scale_lr", cfg, dirs), []
@@ -125,6 +128,7 @@ def test_baseline_gate_needs_final_logs_one_row_and_refuses_a_second(split, cfg,
     assert dirs.experiments_md.read_text() == after and len(seen) == 1
 
 
+@pytest.mark.data
 def test_counterfactual_is_refused_before_anything_is_claimed(cfg, dirs):
     run_id = _fit("majority", cfg, dirs)
     with pytest.raises(ValueError, match="counterfactual"):
@@ -142,6 +146,7 @@ def test_default_test_rows_come_from_the_guarded_loaders(monkeypatch):
     assert calls == [True, True] and EvalEnv().load_rows is runner.load_rows
 
 
+@pytest.mark.data
 @pytest.mark.parametrize("kind", B.KINDS)
 def test_real_features_refuse_non_dev_rows_without_final(kind, cfg):
     cfg = {**cfg, "model": {"kind": kind, "size": 32}}
@@ -149,6 +154,7 @@ def test_real_features_refuse_non_dev_rows_without_final(kind, cfg):
         B.baseline_features(cfg, pd.DataFrame({"basename": ["not_a_dev_image"]}))
 
 
+@pytest.mark.data
 def test_real_features_of_dev_rows(cfg):
     rows = splits.load_folds().head(3)
     shapes = {kind: B.baseline_features({**cfg, "model": {"kind": kind, "size": 32}}, rows).shape for kind in B.KINDS}

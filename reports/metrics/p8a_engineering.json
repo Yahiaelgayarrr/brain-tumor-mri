@@ -1,0 +1,312 @@
+{
+  "run_id": "P8a-ENV-001",
+  "phase": "8a",
+  "task": "ENV",
+  "timestamp": "2026-12-01T18:10:01+02:00",
+  "git_hash": "139167c",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": null,
+  "metrics": {
+    "test_tiers": {
+      "total": 827,
+      "per_tier": {
+        "unit": 683,
+        "models": 25,
+        "data": 132,
+        "gpu": 7
+      },
+      "by_combination": {
+        "data": 119,
+        "models": 11,
+        "models+data": 7,
+        "models+data+gpu": 6,
+        "models+gpu": 1,
+        "unit": 683
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-001",
+        "git_hash": "139167c",
+        "git_dirty": true,
+        "code_hash": "0c5abbee4ae7dc8cfbe3bc575c7d0d1b534922904a687a625f3e331134e80d45"
+      }
+    },
+    "full_suite": {
+      "before": {
+        "tests": 807,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 807,
+        "wall_s": 247.088,
+        "timestamp": "2026-12-01T17:40:01.492695+02:00",
+        "skip_reasons": {}
+      },
+      "after": {
+        "tests": 827,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 827,
+        "wall_s": 234.046,
+        "timestamp": "2026-12-01T18:04:10.030179+02:00",
+        "skip_reasons": {}
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-001",
+        "git_hash": "139167c",
+        "git_dirty": true,
+        "code_hash": "0c5abbee4ae7dc8cfbe3bc575c7d0d1b534922904a687a625f3e331134e80d45"
+      }
+    },
+    "clean_room_unit": {
+      "tests": 683,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 683,
+      "wall_s": 98.408,
+      "timestamp": "2026-12-01T18:08:08.988309+02:00",
+      "skip_reasons": {},
+      "isolation": "git clone in /tmp/btmri-clean plus uncommitted files; no data/, models/, logs/ or .venv; env -i with empty HOME; CUDA_VISIBLE_DEVICES empty; HF_HUB_OFFLINE=1; network namespace via unshare -n --map-current-user; interpreter is the project .venv (CUDA torch build, GPU hidden)",
+      "btmri_file": "/tmp/btmri-clean/src/btmri/__init__.py",
+      "device": "cpu (CUDA hidden)",
+      "provenance": {
+        "run_id": "P8a-ENV-001",
+        "git_hash": "139167c",
+        "git_dirty": true,
+        "code_hash": "0c5abbee4ae7dc8cfbe3bc575c7d0d1b534922904a687a625f3e331134e80d45"
+      }
+    }
+  },
+  "artifacts": [
+    "reports/metrics/p8a_engineering.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "0c5abbee4ae7dc8cfbe3bc575c7d0d1b534922904a687a625f3e331134e80d45"
+}

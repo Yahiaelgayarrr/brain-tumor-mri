@@ -242,6 +242,7 @@ def test_criterion_verdict_uses_both_models_and_both_tasks():
 
 
 # ------------------------------------------------------------------ real data: isolation of the internal-test, coverage of dev
+@pytest.mark.data
 @real
 def test_no_internal_test_basename_in_any_feature_table_or_prediction_table():
     internal = set(pd.read_csv(INTERNAL)["basename"])
@@ -257,6 +258,7 @@ def test_no_internal_test_basename_in_any_feature_table_or_prediction_table():
         assert d["internal_test_used"] is False and d["internal_test_rows_in_feature_table"] == 0
 
 
+@pytest.mark.data
 @real
 def test_feature_columns_exist_and_have_no_unexpected_nans():
     ft = pd.read_parquet(FEATS)
@@ -266,6 +268,7 @@ def test_feature_columns_exist_and_have_no_unexpected_nans():
     assert (ft["png_width"] == 256).all() and (ft["png_height"] == 256).all() and (ft["png_bit_depth"] == 8).all()
 
 
+@pytest.mark.data
 @real_cv
 def test_oof_predictions_cover_every_dev_row_exactly_once_with_folds_csv_folds():
     folds = pd.read_csv(FOLDS)
@@ -279,6 +282,7 @@ def test_oof_predictions_cover_every_dev_row_exactly_once_with_folds_csv_folds()
     assert pr["p_tumor"].dropna().between(0, 1).all()
 
 
+@pytest.mark.data
 @real_cv
 def test_cv_json_has_required_fields_criterion_and_sanity_rows():
     rec = json.loads(CV_JSON.read_text())
@@ -295,6 +299,7 @@ def test_cv_json_has_required_fields_criterion_and_sanity_rows():
         assert abs(v["mean"] - v["chance"]) < 0.03, k
 
 
+@pytest.mark.data
 @real_cv
 def test_comparison_copies_p1_numbers_exactly():
     path = MDIR / "p2_probe_comparison.json"
@@ -313,6 +318,7 @@ def test_comparison_copies_p1_numbers_exactly():
 
 
 # ------------------------------------------------------------------ L5: the official test is scored once per configuration
+@pytest.mark.data
 @real_cv
 def test_criterion_a12_block_is_consistent_and_old_verdicts_are_marked_superseded():
     m = json.loads(CV_JSON.read_text())["metrics"]
@@ -328,6 +334,7 @@ def test_criterion_a12_block_is_consistent_and_old_verdicts_are_marked_supersede
     assert "documented residual shortcut (A12)" in m["residual_shortcut"]["label"]
 
 
+@pytest.mark.data
 @real_cv
 def test_official_audit_is_gated_by_the_a12_criterion_and_logged_once_per_config():
     crit = json.loads(CV_JSON.read_text())["metrics"].get("criterion_a12")
@@ -354,6 +361,7 @@ def test_official_audit_is_gated_by_the_a12_criterion_and_logged_once_per_config
     assert set(pr["basename"]) == set(meta.loc[meta["role"] == "official_test", "basename"])
 
 
+@pytest.mark.data
 @real_cv
 def test_official_audit_subsets_come_from_the_same_predictions():
     if not TEST_JSON.exists():

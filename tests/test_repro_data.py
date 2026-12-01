@@ -117,6 +117,7 @@ def test_new_resolution_columns_are_inserted_before_the_anchor():
     assert list(got.columns) == canonical
 
 
+@pytest.mark.data
 @pytest.mark.skipif(not META.exists(), reason="data/processed not built")
 def test_writer_on_the_real_table_reproduces_the_reference_bytes(tmp_path):
     meta = pd.read_parquet(META)

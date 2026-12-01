@@ -1,0 +1,421 @@
+# Phase 8a log — engineering: CI, policy-as-code, container, release
+
+Brief: `docs/phases/PHASE_8A_BRIEF.md`. Decisions: D-022, D-023, D-017, D-021; CLAUDE.md §3 exception A26, §9.
+
+## 2026-12-01 — P8a.1: test tiers (C1), CPU environment and drift check (C2), `make ci` skeleton (C7, part)
+
+All numbers of this entry: `reports/metrics/p8a_engineering.json` (run P8a-ENV-001). No package was installed or removed.
+`.venv` torch before and after: `torch 2.15.0+cu132, torchvision 0.29.2+cu132, CUDA available True` (Python 3.11.18).
+
+**Baseline.** Full suite before any change, on a clean tree (`139167c`): no failure and no skip (JSON → full_suite.before).
+
+### CPU environment (C2)
+- `requirements/venv-freeze.txt`: `make freeze` (`uv pip freeze` of `.venv`, with a header). It keeps the editable line with the
+  absolute checkout path, as `uv` prints it; the generator excludes it.
+- `scripts/ci/gen_ci_requirements.py` → `requirements/ci-cpu.txt`, hashed, resolved by `uv pip compile --torch-backend cpu`.
+  That option takes only the PyTorch-ecosystem packages from the PyTorch CPU index and everything else from PyPI, so neither
+  `pyproject.toml` nor the `.venv` index settings were touched (A26). The generator refuses a resolution that adds, drops or
+  changes a pin, lacks a hash, or takes a package from the wrong index.
+- Dropped as CUDA-only: `torch`, `torchvision`, `triton`, `nvidia-*` and `cuda-*` (listed by name in the file header).
+  `torchaudio`: not in the snapshot and not imported anywhere; not added.
+- **Wheel proof.** `uv pip install --dry-run --require-hashes --torch-backend cpu -r requirements/ci-cpu.txt` against an empty
+  scratch Python 3.11 venv resolved every pin and installed nothing. The torch wheel is
+  `torch-2.15.0+cpu-cp311-cp311-manylinux_2_28_x86_64`. **torchvision 0.29.2+cpu has no `cp311` tag:** its x86_64 Linux wheel is
+  `py3-none-manylinux_2_28_x86_64`, which installs on 3.11 (the installed `+cu132` wheel is also tagged `py3-none`).
+- `scripts/ci/check_ci_requirements.py` (`make ci-env`): file vs snapshot, then snapshot vs live `.venv`; without `.venv` it prints
+  `live-venv comparison: not applicable (CI)`. Pins are compared, not hash lists.
+- `scripts/ci/check_cpu_env.py`: written for CI / Docker; **not run on the host** (only its pure comparison is unit-tested).
+
+### Test tiers (C1)
+- `pyproject.toml`: markers `unit`, `models`, `data`, `gpu`; `--strict-markers`; no `-m` filter.
+- `tests/conftest.py`: adds `unit` to a test with no other tier; `unit` plus another tier is a collection error.
+- Markers only: additions, no changed or removed line in any existing test. Five files where every test needs the same tier and a
+  module `pytestmark = skipif(...)` already existed got one added line, `pytestmark = [pytestmark, ...]`, so the skip condition
+  is untouched. No parametrised function and no single test needed mixed tiers.
+
+### Clean room: setup
+New `git clone` of the repo + the not-yet-committed files copied over it; no `data/`, `models/`, `logs/` or `.venv`. Interpreter:
+the project `.venv/bin/python`, with
+
+    unshare -n --map-current-user env -i PATH="$PATH" LANG=C.UTF-8 HOME=<empty dir> PYTHONPATH=<clone>/src \
+      HF_HUB_OFFLINE=1 CUDA_VISIBLE_DEVICES= <repo>/.venv/bin/python -m pytest -q -rfEs -p no:cacheprovider -m unit
+
+Network: a new network namespace; a connection attempt inside
+it failed with "Network is unreachable". `--map-current-user` instead of `-r`, so tests do not run as root. `HOME` is empty so that
+cached Hugging Face / torch weights cannot hide a download. `btmri.__file__` was printed inside the clean room (JSON →
+clean_room_unit.btmri_file). Official run: `/tmp/btmri-clean`; log `logs/p8a/cleanroom.log` (git-ignored).
+Limits of this clean room: it uses the CUDA build of torch with the GPU hidden, not the CPU wheels, and a full clone, not a shallow one.
+
+### How the tiers were found
+Run A (nothing linked, no markers yet) showed which tests fail or skip. Those tests only were then rerun with `models/` linked (B),
+`data/` linked (C), both linked and CUDA hidden (D), then, for the ones still skipping, `models/` + GPU (E) and
+`data/` + `models/` + GPU (F). The tier of a test is the smallest set of resources with which it passed.
+
+### Results (`reports/metrics/p8a_engineering.json`)
+
+| run | tests | passed | failed | errors | skipped | wall s | key |
+|---|---|---|---|---|---|---|---|
+| full suite, before | 807 | 807 | 0 | 0 | 0 | 247.1 | full_suite.before |
+| full suite, after | 827 | 827 | 0 | 0 | 0 | 234.0 | full_suite.after |
+| clean room, unit tier | 683 | 683 | 0 | 0 | 0 | 98.4 | clean_room_unit |
+
+| tier | tests (counted in each of its tiers) | key |
+|---|---|---|
+| unit | 683 | test_tiers.per_tier |
+| models | 25 | test_tiers.per_tier |
+| data | 132 | test_tiers.per_tier |
+| gpu | 7 | test_tiers.per_tier |
+
+| combination (each test once) | tests | key |
+|---|---|---|
+| data | 119 | test_tiers.by_combination |
+| models | 11 | test_tiers.by_combination |
+| models+data | 7 | test_tiers.by_combination |
+| models+data+gpu | 6 | test_tiers.by_combination |
+| models+gpu | 1 | test_tiers.by_combination |
+| unit | 683 | test_tiers.by_combination |
+| total | 827 | test_tiers.total |
+
+**Test sets.** No model was fitted, selected or scored on a test set and no row was added to the test-set log. The
+full suite and probe runs B-F run the existing `data` tests, which read split lists and repeat the existing isolation and
+safety checks, as every `make test` does. The audit probes used a synthetic image only.
+
+
+### Audit for later tasks (read-only; nothing changed)
+
+**7a. Model download.** HF repo and pinned revision are only in `configs/models_hf.yaml` (`yahiaelgayarrr/brain-tumor-mri`,
+`14ba37fa390eba72133a891f85770eb8a0fb296c`); file names, sizes and sha256 in `configs/models.yaml`. `scripts/download_models.py`
+chooses by `--source` (`github` default, needs `gh auth`; `hf`; Make: `MODELS_SOURCE=hf`). The `hf` path is plain HTTPS from the
+standard library with a generic User-Agent and no Authorization header, so it runs token-free (verified in P7, not re-run here).
+It needs only `pyyaml`. Files are placed with a hard link from a temporary folder inside `--dest`.
+
+**7b. Test-set references (input for the L1 allowlist).** Table at the end of this entry: tracked files in `src/`, `scripts/`,
+`app/`, `tests/`, `configs/`, `Makefile`. A lint on literals alone is not enough: the loaders `load_internal_test`,
+`load_clean_test`, `load_official_test` (`btmri.data.splits`) and the raw `split == "test"` column reach test rows without any file
+name. 89 tracked files have at least one match; occurrences: internal_test.csv 24, clean_test_t 18, --final 70, loader names 22, split
+literals 356, split==test 44. The `split literal` and `split==test` columns are broad (they include labels in report code). Also: committed
+`reports/predictions/` holds test-set prediction files, and `tests/test_pipeline.py::test_saved_internal_test_files_join_979_to_979`
+(unit tier, so it will run in CI) reads two internal-test ones.
+
+**7c. Tracked files.** No tracked path under `data/`, `models/`, `logs/`; no `.pt/.pth/.safetensors/.ckpt`; no `kaggle.json` or
+`.env`; no file above 10 MB. 36 files are above 1 MB; the 20 largest:
+
+| MB (10^6 B) | file |
+|---|---|
+| 6.14 | `reports/figures/p2_ct_candidates_r2.png` |
+| 5.24 | `reports/figures/p2_ct_candidates_r3b.png` |
+| 5.15 | `reports/figures/p2_ct_candidates_r3.png` |
+| 4.60 | `reports/figures/p1_outlier_gallery.png` |
+| 4.24 | `reports/figures/p5_gradcam_val_preflight.png` |
+| 3.98 | `reports/figures/p2_ct_candidates.png` |
+| 3.97 | `reports/metrics/p2_probe_predictions_cv.parquet` |
+| 3.84 | `reports/figures/p2_split_pairs_review.png` |
+| 3.39 | `reports/figures/p1_dup_pairs_random.png` |
+| 3.29 | `reports/metrics/p2_probe_predictions_cv_zeroed.parquet` |
+| 3.21 | `reports/figures/p5_orientation_review_sagittal_supp_notumor.png` |
+| 3.18 | `reports/figures/p5_orientation_review_sagittal.png` |
+| 3.14 | `reports/figures/p5_orientation_review_sagittal_supp_tumor.png` |
+| 3.09 | `reports/figures/p5_gradcam_overlays.png` |
+| 2.99 | `reports/figures/p5_orientation_review_coronal_supp_tumor.png` |
+| 2.91 | `reports/figures/p2_tier2_pairs_review.png` |
+| 2.88 | `reports/figures/p5_orientation_review_axial.png` |
+| 2.85 | `reports/figures/p5_orientation_review_coronal.png` |
+| 2.55 | `reports/metrics/p7_processed_reference.json` |
+| 2.52 | `reports/figures/p1_sample_masks_overlay.png` |
+
+This is HEAD only; the history-wide scan belongs to V1.
+
+**7d. What the app and inference code touch.** Measured on a synthetic image, CPU, empty `HOME`, no network (Python audit hook
+around `predict()`, the overlay and one `AppTest` run of the app; then a real `streamlit run` + health check):
+- Writes: `$HOME/.cache/matplotlib/` (font list; also creates `$HOME/.config/matplotlib/`) and temporary entries in `$TMPDIR`
+  (including `torchinductor_<user>`). No Hugging Face or torch cache, nothing inside the repo. The server start and health check
+  wrote no file. Not covered: a real browser session with an upload (Streamlit keeps uploads in memory).
+- For `--read-only`: `--tmpfs /tmp`, `MPLCONFIGDIR=/tmp/matplotlib`.
+- `albumentations` tries to fetch its latest version number from the network **on import** (a warning when offline). Set
+  `NO_ALBUMENTATIONS_UPDATE=1` in CI and in the image.
+- The server uses a poll-based file watcher by default here; K2 wants it off (`server.fileWatcherType = "none"`).
+- `.streamlit/config.toml` binds to `localhost`; a container needs the address and port set at start.
+- **Runtime reads beyond the Brief's K1 list:** `configs/{p6_inference,p6_app,location}.yaml`, `.streamlit/config.toml`, the model
+  files and **ten JSON files in `reports/metrics/`**: `P3-PLN-002_val`, `P4-SEG-005_val_seg`, `p5_rotation_counterfactual_val`
+  (checkpoint sha256 checks), `p6_parity` (CPU note), `p1_dup_threshold_decision`, `p3_eval_internal_test`,
+  `p4_seg_eval_internal_test`, `p5_gradcam_eval`, `p5_location_agreement`, `p6_guard_threshold` ("About the model"). The image
+  must contain them.
+
+**7e. Entry points.** No `[project.scripts]`. Command lines are `python -m btmri.<...>` modules; in `btmri.inference` only
+`guard_sweep`, `latency`, `p6_report` and `parity` (evaluation and report tools). There is no headless `predict` or `about` command yet.
+`btmri.eval` is `python -m btmri.eval`. Scripts: `scripts/download_models.py`.
+
+**7f. Heavy or non-runtime packages** (installed size in `.venv`). Required and large: torch (CUDA build 1144 MB; the CPU size was
+not measured), opencv-python-headless 180 MB, pyarrow 171 MB, scipy 114 MB. Direct requirements that `predict()` + the app never
+import: kaggle (with kagglesdk, bleach, jupytext, nbformat and others), pytest (iniconfig, pluggy, pygments), imbalanced-learn,
+seaborn. Together they are only a few MB, so a runtime subset would buy little. `pydeck` (47 MB), altair and the web-server
+packages were not imported either, but Streamlit declares or loads them lazily: do not remove them on this evidence.
+
+**7g. `check_docs` and the RESULTS test.** `src/btmri/report/check_docs.py` (`make check-docs`, `STRICT=1`; strict only adds
+"pending DEFENSE sections fail"). It checks cited paths in `06_RUBRIC_MAP.md` and `RESULTS.md`, rubric statuses, run IDs,
+DEFENSE and GLOSSARY. It has **no local-only category and skips no path**: measured before this task's doc edits, strict mode
+passes in the working repo and fails in a data-free clone with 4 missing paths (`data/raw`, `data/processed/metadata.parquet`,
+`data/processed/clean_test_t1.csv`, `clean_test_t2.csv`). It also rewrites `p7_check_docs.json` on every run.
+`tests/test_results_md.py` reads committed files only, has no strict mode and no skip, and runs in the unit tier.
+The run-ID pattern (`P<digit>-...`) does not match `P8a-...` IDs.
+
+### Local choices
+- Clean room: empty `HOME`, `env -i`, `unshare -n --map-current-user` (stricter than the task's wording).
+- `cuda-*` packages count as CUDA-only; the generator also refuses another torch release or a `torchaudio` pin.
+- The drift check also checks hashes and each pin's source index; editable entries are compared by count, not by path.
+- `.gitignore`: `/reports/ci/`. Makefile: `UV ?= uv`; `CI_STEPS` lists what `make ci` runs.
+- Tests beyond the three asked for: metrics-file merge, the CPU-environment comparison, unknown marker.
+- Metrics file: each key carries its own `provenance`, so later tasks can add keys without rewriting these.
+- Rubric hash: filled in by a small second commit (a commit cannot contain its own hash).
+
+### Problems and fixes
+- One compound shell command (heredoc editing the Makefile) was refused by Claude Code's safety check, which could not parse it.
+  It removed nothing and did not run; the edits were made with the file editor instead.
+- First "after" run of the full suite: 1 failure, `test_cited_reports_exist[docs/06_RUBRIC_MAP.md]`, because the new rubric row cited
+  `p8a_engineering.json` before the file had been written. The file was written and the full suite run again; the JSON records the
+  final run (first run: `logs/p8a/after_full_run1_failed.log`).
+- The clean-room script copied unstaged and untracked files only; fixed to include staged ones before the official run.
+
+### Open points for the next tasks
+- **`make check-docs` now fails** (and so `make reproduce`, whose last stage is the strict check) until every "Engineering (extra)"
+  row is Done: the checker accepts only Done or N/A (measured after this task: 19 rubric statuses missing, 0 paths). Needs a decision before C4(d).
+- C4(d) also needs the local-only path category: `check_docs` fails today on a clean runner (7g).
+- CI must not create `./.venv` in the checkout, or `make ci-env` compares the CPU environment with the GPU snapshot; use
+  `make ci PY=python`.
+- Adding `ruff` / `pytest-cov` (P8a.2) changes `.venv`: run `make freeze`, then the generator.
+
+### Re-marked tests (test by test)
+
+| test (tests/…) | nodes | tier | clean room (nothing linked, run A) | passes with |
+|---|---|---|---|---|
+| `test_app_smoke.py::test_samples_follow_the_rules_and_are_validation_only` | 1 | data | skip: data/raw is absent | data/ only (C) |
+| `test_app_smoke.py::test_meningioma_sample_shows_all_outputs` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_app_smoke.py::test_plane_override_changes_the_location_text` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_app_smoke.py::test_plane_selector_follows_the_current_image` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_app_smoke.py::test_manual_plane_stays_selected_across_samples` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_app_smoke.py::test_no_tumor_sample` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_app_smoke.py::test_rotated_demo_warns_until_turned_upright` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_app_smoke.py::test_input_error_is_shown_without_a_traceback` | 1 | data+models | skip: models/ or data/raw is absent (git-ignored) | data/ + models/ (D); not either alone |
+| `test_baselines.py::test_fit_scores_val_and_the_saved_model_reproduces_it` | 4 | data | fail: FileNotFoundError data/processed/exclusions.csv | data/ only (C) |
+| `test_baselines.py::test_majority_is_the_most_frequent_training_class` | 1 | data | fail: FileNotFoundError data/processed/exclusions.csv | data/ only (C) |
+| `test_baselines.py::test_baseline_gate_needs_final_logs_one_row_and_refuses_a_second` | 4 | data | fail: FileNotFoundError data/processed/exclusions.csv | data/ only (C) |
+| `test_baselines.py::test_counterfactual_is_refused_before_anything_is_claimed` | 1 | data | fail: FileNotFoundError data/processed/exclusions.csv | data/ only (C) |
+| `test_baselines.py::test_real_features_refuse_non_dev_rows_without_final` | 4 | data | fail: FileNotFoundError data/processed/folds.csv | data/ only (C) |
+| `test_baselines.py::test_real_features_of_dev_rows` | 1 | data | fail: FileNotFoundError data/processed/folds.csv | data/ only (C) |
+| `test_clusters_assigned.py::test_every_row_has_cluster_and_rows_unchanged` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_clusters_assigned.py::test_exact_pairs_share_cluster` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_clusters_assigned.py::test_pairs_at_or_above_threshold_share_cluster` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_clusters_assigned.py::test_cluster_sizes_and_flags_recompute` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_clusters_assigned.py::test_assign_is_idempotent_on_existing_columns` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_download_models.py::test_models_yaml_matches_the_files_in_models` | 1 | models | skip: models/ is absent (git-ignored) | models/ only (B) |
+| `test_inference_guards.py::test_small_input_warning` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_guards.py::test_rotated_tumor_that_is_missed_gets_the_warning` | 1 | data+models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); fails with models/ + GPU only (E); passes with data/ + models/ + GPU (F) |
+| `test_inference_parity.py::test_preprocessing_is_pixel_exact` | 1 | data+models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); fails with models/ + GPU only (E); passes with data/ + models/ + GPU (F) |
+| `test_inference_parity.py::test_classifier_probabilities_and_decisions` | 1 | data+models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); fails with models/ + GPU only (E); passes with data/ + models/ + GPU (F) |
+| `test_inference_parity.py::test_plane_probabilities` | 1 | data+models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); fails with models/ + GPU only (E); passes with data/ + models/ + GPU (F) |
+| `test_inference_parity.py::test_last_partial_batches_match_at_their_own_size` | 1 | data+models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); fails with models/ + GPU only (E); passes with data/ + models/ + GPU (F) |
+| `test_inference_parity.py::test_segmenter_dice` | 1 | data+models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); fails with models/ + GPU only (E); passes with data/ + models/ + GPU (F) |
+| `test_inference_schema.py::test_cpu_predict_carries_the_note_and_runs_without_padding` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_gpu_batches_are_the_evaluation_batches` | 1 | models+gpu | skip: models/ checkpoints are absent (git-ignored) | skips without CUDA (D); passes with models/ + GPU (E) |
+| `test_inference_schema.py::test_tumor_path` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_no_tumor_path_and_threshold_rule` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_tumor_with_empty_mask` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_plane_override_is_used_and_both_are_reported` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_rotate_90_is_clockwise_and_changes_the_original_shape` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_real_outputs_and_input_kinds_agree` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_blank_image_gives_only_the_fallback_warning` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_inference_schema.py::test_models_are_loaded_once` | 1 | models | skip: models/ checkpoints are absent (git-ignored) | models/ only (B) |
+| `test_label_conflicts.py::test_six_rows_with_partners_and_different_classes` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_label_conflicts.py::test_every_row_is_a_pair_at_or_above_threshold` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_no_test_in_train.py::test_loaders_never_contain_forbidden_ids` | 10 | data | skip: processed data not built | data/ only (C) |
+| `test_no_test_in_train.py::test_class_weights_and_sampler_use_training_rows_only` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_no_test_in_train.py::test_train_fraction_keeps_whole_groups_and_every_class_on_fold0` | 3 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_ct_screen.py::test_cumulative_counts_and_scores_match_reviews` | 1 | data | skip: run `make ct-screen` first | data/ only (C) |
+| `test_p2_ct_screen.py::test_review_basenames_in_metadata` | 1 | data | skip: run `make ct-screen` first | data/ only (C) |
+| `test_p2_ct_screen.py::test_all_images_table_has_6000_rows` | 1 | data | skip: run `make ct-screen` first | data/ only (C) |
+| `test_p2_ct_screen.py::test_split_group_unchanged_and_tier2_pairs_share_split_group_all` | 1 | data | skip: run `make ct-screen` first | data/ only (C) |
+| `test_p2_data.py::test_class_order_is_strings` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_datasets_yield_only_dev_basenames` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_non_dev_rows_are_refused` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_fold_split_is_dev_only_and_disjoint` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_plane_dataset_excludes_noisy` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_include_empty_masks_are_all_zero` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_sample_has_no_metadata` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_zero_preserved_on_real_dev_image` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_orig_crop_side_matches_scale_and_bins_complete` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_resolution_reference_is_dev_only` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_class_weights_use_train_rows_only` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_sampler_length_and_balance` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_cf_config_matches_reference_json` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_raw_render_with_own_side_equals_standard_image` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_counterfactual_variants_shape_dtype_and_zero_background` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_identity_flag_when_side_not_above_target` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_data.py::test_validity_record_is_dev_only_and_complete` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_p2_exclusions.py::test_exclusions_73_unique_valid_rows` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_every_ct_verdict_is_excluded_and_nothing_else` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_no_dedup_keeper_is_excluded` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_exclusion_rule_does_not_use_filename_indices` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_split_group_hashes_unchanged_by_exclusions` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_metadata_columns_and_flags` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_dedup_groups_have_one_keeper` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_dropped_only_official_train_never_excluded` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_groups_single_class_single_cluster` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_train_arithmetic` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_union_groups_tiny` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_exclusions.py::test_builder_is_idempotent` | 1 | data | skip: run `make exclusions` first | data/ only (C) |
+| `test_p2_groups.py::test_centering_index_on_real_metadata` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_tier1_and_split_pairs_share_a_split_group` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_dedup_drops_share_group_with_keeper` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_official_test_has_no_split_group_and_all_have_split_group_all` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_group_ids_are_deterministic_and_match_saved_column` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_test_images_never_reshape_train_groups` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_final_largest_group_within_limit_and_config_is_final` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_every_pool_pool_link_shares_a_split_group` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_split_group_is_train_only_and_centering_mean_from_4994_rows` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_groups.py::test_final_json_records_the_limit_rule_branch` | 1 | data | skip: run `make groups` first | data/ only (C) |
+| `test_p2_leakage.py::test_load_internal_test_without_final_raises_on_the_real_files` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_no_split_group_in_more_than_one_dev_fold` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_no_split_group_spans_dev_and_internal_test` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_sets_are_disjoint_and_folds_csv_is_dev_only` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_no_excluded_or_dropped_image_in_modelling_sets_or_clean_lists` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_internal_test_class_counts_and_balance` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_counts_add_up` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_clean_lists_match_their_definition_and_t2_is_inside_t1` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_edge_level_no_link_between_dev_folds_or_dev_and_internal_test` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_edge_audit_detects_a_planted_violation` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_clean_lists_have_no_edge_to_official_train` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_rebuild_in_a_temp_dir_gives_identical_csv_hashes` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_leakage.py::test_build_splits_stops_when_the_pool_is_wrong` | 1 | data | skip: run `make splits` first | data/ only (C) |
+| `test_p2_probes.py::test_no_internal_test_basename_in_any_feature_table_or_prediction_table` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage features` first | data/ only (C) |
+| `test_p2_probes.py::test_feature_columns_exist_and_have_no_unexpected_nans` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage features` first | data/ only (C) |
+| `test_p2_probes.py::test_oof_predictions_cover_every_dev_row_exactly_once_with_folds_csv_folds` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage cv` first | data/ only (C) |
+| `test_p2_probes.py::test_cv_json_has_required_fields_criterion_and_sanity_rows` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage cv` first | data/ only (C) |
+| `test_p2_probes.py::test_comparison_copies_p1_numbers_exactly` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage cv` first | data/ only (C) |
+| `test_p2_probes.py::test_criterion_a12_block_is_consistent_and_old_verdicts_are_marked_superseded` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage cv` first | data/ only (C) |
+| `test_p2_probes.py::test_official_audit_is_gated_by_the_a12_criterion_and_logged_once_per_config` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage cv` first | data/ only (C) |
+| `test_p2_probes.py::test_official_audit_subsets_come_from_the_same_predictions` | 1 | data | skip: run `python -m btmri.audit.probes_p2 --stage cv` first | data/ only (C) |
+| `test_p2_standardize.py::test_real_data_invariants` | 1 | data | skip: run `make preprocess` first | data/ only (C) |
+| `test_p2_standardize.py::test_real_pngs_are_single_channel_256` | 1 | data | skip: run `make preprocess` first | data/ only (C) |
+| `test_p2_standardize.py::test_idempotent_png_bytes_on_sample` | 1 | data | skip: run `make preprocess` first | data/ only (C) |
+| `test_p2_zeroing.py::test_safety_after_fixing_reports_zero_tumor_pixels_zeroed_per_role` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_historical_selection_record_matches_fixed_d` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_zero_tumor_pixels_zeroed_over_all_masks_on_the_written_images` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_written_zeroed_images_equal_the_rule_applied_to_the_unzeroed_images_and_are_idempotent` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_splits_groups_and_lists_are_unchanged` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_no_internal_test_basename_in_zeroed_feature_or_prediction_tables` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_zeroed_block_has_criterion_and_chance_sanity_rows` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_p2_zeroing.py::test_traces_json_reports_identical_blockiness_after_zeroing` | 1 | data | skip: run `python -m btmri.preprocessing.zero_background --stage choose\|apply` first | data/ only (C) |
+| `test_probes.py::test_real_folds_have_no_group_leak_and_no_conflicts` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_probes.py::test_cached_thumbnails_cover_all_rows` | 1 | data | skip: run `make audit` first | data/ only (C) |
+| `test_repro_data.py::test_writer_on_the_real_table_reproduces_the_reference_bytes` | 1 | data | skip: data/processed not built | data/ only (C) |
+| `test_seg_train.py::test_loaders_hold_only_dev_rows_and_val_is_the_same_for_both_arms` | 2 | data | skip: processed data not built | data/ only (C) |
+| `test_seg_train.py::test_dataset_returns_a_binary_mask_of_the_image_size` | 1 | data | skip: processed data not built | data/ only (C) |
+| `test_seg_train.py::test_counterfactual_keeps_the_mask_geometry_on_a_dev_image` | 1 | data | skip: processed data not built | data/ only (C) |
+
+### Table for audit 7b (occurrences per file)
+
+| file | internal_test.csv | clean_test_t | --final | accessor | split literal | split==test | total |
+|---|---|---|---|---|---|---|---|
+| tests/test_p2_leakage.py | 2 | 9 | 0 | 10 | 18 | 5 | 44 |
+| src/btmri/eval/p36_docs.py | 0 | 0 | 8 | 0 | 30 | 0 | 38 |
+| src/btmri/data/splits.py | 2 | 3 | 1 | 6 | 23 | 2 | 37 |
+| tests/test_eval_gate.py | 0 | 0 | 3 | 1 | 28 | 0 | 32 |
+| src/btmri/eval/final_report.py | 0 | 0 | 2 | 0 | 23 | 0 | 25 |
+| src/btmri/eval/seg_final.py | 0 | 0 | 2 | 0 | 19 | 0 | 21 |
+| src/btmri/eval/seg_preflight.py | 1 | 2 | 3 | 0 | 12 | 1 | 19 |
+| tests/test_p2_probes.py | 1 | 0 | 0 | 0 | 15 | 0 | 16 |
+| src/btmri/audit/probes_p2.py | 0 | 0 | 0 | 0 | 11 | 2 | 13 |
+| src/btmri/eval/runner.py | 0 | 0 | 2 | 3 | 8 | 0 | 13 |
+| tests/test_xai.py | 0 | 0 | 2 | 0 | 11 | 0 | 13 |
+| src/btmri/eval/gate.py | 0 | 0 | 4 | 0 | 8 | 0 | 12 |
+| src/btmri/eval/final_figures.py | 0 | 0 | 0 | 0 | 11 | 0 | 11 |
+| src/btmri/eval/seg_exploratory.py | 0 | 0 | 0 | 0 | 11 | 0 | 11 |
+| src/btmri/data/splits_report.py | 0 | 2 | 0 | 0 | 8 | 0 | 10 |
+| tests/test_p3_6.py | 0 | 0 | 1 | 0 | 9 | 0 | 10 |
+| src/btmri/report/consolidate.py | 0 | 0 | 0 | 0 | 9 | 0 | 9 |
+| tests/test_baselines.py | 0 | 0 | 2 | 2 | 5 | 0 | 9 |
+| scripts/p2_report_tables.py | 0 | 0 | 0 | 0 | 7 | 0 | 7 |
+| src/btmri/eval/seg_runner.py | 0 | 0 | 4 | 0 | 3 | 0 | 7 |
+| src/btmri/report/repro_weights.py | 0 | 0 | 0 | 0 | 7 | 0 | 7 |
+| src/btmri/audit/probes_p2_docs.py | 0 | 0 | 0 | 0 | 6 | 0 | 6 |
+| src/btmri/eval/final_checks.py | 0 | 0 | 2 | 0 | 4 | 0 | 6 |
+| src/btmri/eval/p4_report.py | 0 | 0 | 0 | 0 | 6 | 0 | 6 |
+| src/btmri/eval/seg_final_figures.py | 0 | 0 | 1 | 0 | 5 | 0 | 6 |
+| src/btmri/xai/run.py | 0 | 0 | 4 | 0 | 2 | 0 | 6 |
+| src/btmri/eval/__main__.py | 0 | 0 | 5 | 0 | 0 | 0 | 5 |
+| src/btmri/eval/rehearsal.py | 0 | 0 | 2 | 0 | 3 | 0 | 5 |
+| tests/test_p2_data.py | 4 | 0 | 0 | 0 | 0 | 1 | 5 |
+| tests/test_p4_report.py | 0 | 0 | 0 | 0 | 5 | 0 | 5 |
+| src/btmri/audit/features_p2.py | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
+| src/btmri/audit/outliers.py | 0 | 0 | 0 | 0 | 0 | 4 | 4 |
+| src/btmri/eval/ablation_report.py | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
+| src/btmri/eval/seg_p42_report.py | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
+| src/btmri/location/agreement.py | 0 | 0 | 1 | 0 | 3 | 0 | 4 |
+| src/btmri/preprocessing/exclusions.py | 0 | 0 | 0 | 0 | 2 | 2 | 4 |
+| src/btmri/preprocessing/zero_background.py | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
+| src/btmri/report/check_docs.py | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
+| src/btmri/xai/evaluate.py | 0 | 0 | 2 | 0 | 2 | 0 | 4 |
+| tests/test_check_docs.py | 0 | 0 | 0 | 0 | 4 | 0 | 4 |
+| tests/test_p2_zeroing.py | 1 | 0 | 0 | 0 | 3 | 0 | 4 |
+| Makefile | 0 | 0 | 3 | 0 | 0 | 0 | 3 |
+| src/btmri/audit/duplicates.py | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
+| src/btmri/audit/p2_repro_check.py | 1 | 2 | 0 | 0 | 0 | 0 | 3 |
+| src/btmri/audit/probes.py | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
+| src/btmri/audit/probes_p2_reports.py | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
+| src/btmri/eval/phase_report.py | 0 | 0 | 0 | 0 | 3 | 0 | 3 |
+| tests/test_no_test_in_train.py | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
+| tests/test_p2_groups.py | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
+| configs/p6_app.yaml | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| src/btmri/audit/dup_figures.py | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| src/btmri/audit/dup_random_grid.py | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| src/btmri/audit/threshold_decision.py | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| src/btmri/eval/leakage_partner.py | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
+| src/btmri/eval/pipeline.py | 0 | 0 | 1 | 0 | 1 | 0 | 2 |
+| src/btmri/report/repro_retrain.py | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| src/btmri/xai/notumor.py | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
+| tests/test_p2_exclusions.py | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| tests/test_repro_weights.py | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
+| tests/test_results_md.py | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
+| tests/test_seg_train.py | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| configs/location.yaml | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| configs/p6_inference.yaml | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| configs/xai.yaml | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/audit/assign_clusters.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| src/btmri/audit/balance.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| src/btmri/audit/probe_error_analysis.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| src/btmri/audit/probe_features.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| src/btmri/audit/probes_p2_zeroed.py | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+| src/btmri/data/counterfactual.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/data/datasets.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/eval/apply_a15.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/eval/plane_report.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/eval/preflight.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/eval/seg_gap.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/location/review.py | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| src/btmri/preprocessing/ct_candidates.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| src/btmri/preprocessing/ct_screen.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| src/btmri/preprocessing/split_groups_docs.py | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+| src/btmri/report/repro_data.py | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| src/btmri/train/seg_p42.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/train/seg_p43.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| src/btmri/xai/figures.py | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+| tests/test_clusters_assigned.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| tests/test_outliers_imputation.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| tests/test_probes.py | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| tests/test_seg_final.py | 0 | 0 | 0 | 0 | 1 | 0 | 1 |
+| tests/test_seg_p42.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| tests/test_seg_p43.py | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+
+files 89 | totals {'internal_test.csv': 24, 'clean_test_t': 18, '--final': 70, 'accessor': 22, 'split literal': 356, 'split==test': 44}
+  Makefile: 1 files, 3 refs
+  configs: 4 files, 5 refs
+  scripts: 1 files, 7 refs
+  src/btmri/audit: 16 files, 50 refs
+  src/btmri/data: 4 files, 49 refs
+  src/btmri/eval: 23 files, 204 refs
+  src/btmri/location: 2 files, 5 refs
+  src/btmri/preprocessing: 5 files, 11 refs
+  src/btmri/report: 5 files, 23 refs
+  src/btmri/train: 2 files, 2 refs
+  src/btmri/xai: 4 files, 13 refs
+  tests: 22 files, 162 refs

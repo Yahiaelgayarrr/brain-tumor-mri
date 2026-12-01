@@ -11,6 +11,7 @@ from btmri.utils.metrics_io import repo_path
 
 built = all(repo_path(f"data/processed/{f}").exists() for f in ("folds.csv", "metadata.parquet", "internal_test.csv", "exclusions.csv"))
 pytestmark = pytest.mark.skipif(not built, reason="processed data not built")
+pytestmark = [pytestmark, pytest.mark.data]
 
 
 @pytest.fixture(scope="module")
