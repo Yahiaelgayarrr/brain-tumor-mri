@@ -1,0 +1,12 @@
+# Paths that documents cite but that exist only on the machine that built the project (D-022 item 3d).
+# Read by scripts/ci/policy/policy_claims.py. Exact paths only, so that a mistyped citation cannot hide behind a wildcard.
+# Every entry must be git-ignored. Where the file exists it is checked like any other cited path.
+paths:
+  - glob: data/raw
+    reason: the downloaded BRISC 2025 release; never committed (CLAUDE.md §5, size and licence).
+  - glob: data/processed/metadata.parquet
+    reason: derived per-image table, rebuilt from data/raw by `make metadata`; data is never committed.
+  - glob: data/processed/clean_test_t1.csv
+    reason: official clean-t1 name list (D-007), rebuilt by `make splits`; data is never committed.
+  - glob: data/processed/clean_test_t2.csv
+    reason: official clean-t2 name list (D-007), rebuilt by `make splits`; data is never committed.

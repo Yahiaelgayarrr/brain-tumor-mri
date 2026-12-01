@@ -94,27 +94,9 @@ P3.7 audit (phase-final): every P3 row or P3 part of steps 6–8 above is Done w
 
 ## Engineering (extra)
 Phase 8a (`docs/phases/PHASE_8A_BRIEF.md`; D-022, D-023). Not a rubric requirement: evidence that the project checks itself.
+A row is added only when its item is Done; the full item list (C1–C7, V1–V2, K1–K12) is in the Brief.
 
 | ID | Item | Evidence | Status |
 |---|---|---|---|
 | C1 | Test tiers (unit / models / data / gpu), strict markers | `tests/conftest.py`, `pyproject.toml`, `reports/metrics/p8a_engineering.json` → test_tiers, clean_room_unit | Done (P8a.1 9920fb1) |
 | C2 | CPU environment from the `.venv` snapshot + drift check | `requirements/venv-freeze.txt`, `requirements/ci-cpu.txt`, `scripts/ci/gen_ci_requirements.py`, `scripts/ci/check_ci_requirements.py`, `scripts/ci/check_cpu_env.py` | Done (P8a.1 9920fb1) |
-| C3 | CI workflow on push / PR | — | Planned |
-| C4 | Policy-as-code (L1 lint, hygiene, secrets, claims, decision IDs) | — | Planned |
-| C5 | Model contract with golden outputs | — | Planned |
-| C6 | Dependabot | — | Planned |
-| C7 | Local parity (`make ci`); skeleton in P8a.1: drift check + unit tier | — | Planned |
-| V1 | Pre-publication gate | — | Planned |
-| V2 | Repository settings after the flip | — | Planned |
-| K1 | Multi-stage Dockerfile with checksum-verified weights | — | Planned |
-| K2 | Runtime hardening | — | Planned |
-| K3 | Offline by design | — | Planned |
-| K4 | Provenance surface (labels, `about`) | — | Planned |
-| K5 | Headless CLI and smoke script | — | Planned |
-| K6 | Image size budget | — | Planned |
-| K7 | Image workflow (SBOM, provenance, scan) | — | Planned |
-| K8 | Release automation | — | Planned |
-| K9 | Compose file | — | Planned |
-| K10 | Public-repo jobs | — | Planned |
-| K11 | Science unchanged (GPU val parity) | — | Planned |
-| K12 | Container CPU vs documented CPU behaviour | — | Planned |

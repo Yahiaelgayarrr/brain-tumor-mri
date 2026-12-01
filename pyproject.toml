@@ -239,8 +239,11 @@ testpaths = ["tests"]
 # Test tiers (D-022). No "-m" filter here: plain `pytest` runs every tier; CI selects with `-m unit`.
 addopts = ["--strict-markers"]
 markers = [
-    "unit: no data, no weights, no GPU, no network (default; added by tests/conftest.py to unmarked tests)",
+    "unit: no data, no weights, no GPU, no network (default; added by tests/conftest.py to unmarked tests); tests/policy/test_policy_secrets.py also needs Docker and the pinned gitleaks image",
     "models: needs the released weights under models/; runs on CPU",
     "data: needs data/ (raw or processed images, split lists, caches)",
     "gpu: needs a CUDA device",
 ]
+
+[tool.coverage.run]
+data_file = "reports/ci/.coverage"  # git-ignored; the directory is made by `make test-unit`

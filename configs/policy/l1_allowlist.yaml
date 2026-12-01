@@ -1,0 +1,244 @@
+# L1 test-isolation allowlist (D-022 item 3a; CLAUDE.md L1). Read by scripts/ci/policy/policy_l1.py.
+#
+# Growing this list needs Director approval (D-022). Shrinking it is always allowed.
+#
+# One entry per (file, pattern) with the exact number of occurrences. Categories:
+#   split creation          builds the splits, the lists or the exclusions
+#   audit                   reads test images or names to describe or measure; nothing fitted depends on it (L1)
+#   eval gate (btmri.eval)  the gate, the gated runners and what rehearses or pre-checks them
+#   report                  builds tables, figures and documents from results the gate already produced
+#   isolation test          a test of the isolation rules, or a run-time guard that reads a test name only to refuse it
+#   claims check            verifies that committed numbers, files and hashes are what they claim to be
+entries:
+  - {file: "Makefile", pattern: "final_flag", count: 3, category: "eval gate (btmri.eval)", reason: "help comments of the eval and xai targets: a test split needs the gate flag, typed by hand"}
+  - {file: "Makefile", pattern: "split_name", count: 3, category: "eval gate (btmri.eval)", reason: "comments naming the gated Grad-CAM test run and the roles of the zeroing safety check"}
+  - {file: "Makefile", pattern: "test_stage", count: 4, category: "audit", reason: "the two one-shot official-test probe audits (probes-test, probes-p2-test): flagged, never repeated (L5)"}
+  - {file: "configs/audit.yaml", pattern: "official_raw", count: 1, category: "audit", reason: "basenames of the CT-look-alike cluster found by the P1 audit (D-019)"}
+  - {file: "configs/ct_review.yaml", pattern: "official_raw", count: 66, category: "audit", reason: "committed visual CT verdicts, including official-test images flagged as CT (D-019 class-blind screen)"}
+  - {file: "configs/location.yaml", pattern: "internal_test_csv", count: 1, category: "isolation test", reason: "path of the held-out name list, used to refuse review images on it and by the post-gate agreement report"}
+  - {file: "configs/location.yaml", pattern: "split_name", count: 2, category: "isolation test", reason: "path of the held-out name list, used to refuse review images on it and by the post-gate agreement report"}
+  - {file: "configs/p6_app.yaml", pattern: "internal_test_csv", count: 2, category: "isolation test", reason: "name list read only to refuse an app sample that is on it"}
+  - {file: "configs/p6_app.yaml", pattern: "split_name", count: 5, category: "report", reason: "the held-out name list path and the metric files the app's 'About the model' panel displays"}
+  - {file: "configs/p6_inference.yaml", pattern: "internal_test_csv", count: 1, category: "isolation test", reason: "name list read only to assert that the parity images are not on it"}
+  - {file: "configs/p6_inference.yaml", pattern: "split_name", count: 2, category: "isolation test", reason: "name list read only to assert that the parity images are not on it"}
+  - {file: "configs/policy/local_only_paths.yaml", pattern: "clean_test_list", count: 2, category: "claims check", reason: "cited clean-list files that exist only locally (policy d)"}
+  - {file: "configs/splits.yaml", pattern: "split_name", count: 3, category: "split creation", reason: "parameters and comments of the P2.4 split construction (D-018)"}
+  - {file: "configs/xai.yaml", pattern: "final_flag", count: 1, category: "eval gate (btmri.eval)", reason: "run IDs and expected row counts of the one gated Grad-CAM test run and its scoring"}
+  - {file: "configs/xai.yaml", pattern: "split_name", count: 5, category: "eval gate (btmri.eval)", reason: "run IDs and expected row counts of the one gated Grad-CAM test run and its scoring"}
+  - {file: "scripts/ci/policy/policy_l1.py", pattern: "final_flag", count: 2, category: "isolation test", reason: "the lint's own pattern definitions and descriptions"}
+  - {file: "scripts/ci/policy/policy_l1.py", pattern: "official_raw", count: 1, category: "isolation test", reason: "the lint's own pattern definitions and descriptions"}
+  - {file: "scripts/ci/policy/policy_l1.py", pattern: "split_name", count: 6, category: "isolation test", reason: "the lint's own pattern definitions and descriptions"}
+  - {file: "scripts/ci/policy/policy_l1.py", pattern: "test_split_constant", count: 1, category: "isolation test", reason: "the lint's own pattern definitions and descriptions"}
+  - {file: "scripts/ci/policy/policy_l1.py", pattern: "test_stage", count: 1, category: "isolation test", reason: "the lint's own pattern definitions and descriptions"}
+  - {file: "scripts/p1_report_tables.py", pattern: "split_name", count: 1, category: "report", reason: "report table of P1 audit numbers read from JSON"}
+  - {file: "scripts/p1_report_tables.py", pattern: "test_literal", count: 2, category: "report", reason: "report table of P1 audit numbers read from JSON"}
+  - {file: "scripts/p2_report_tables.py", pattern: "split_name", count: 11, category: "report", reason: "report table of P2 numbers read from JSON"}
+  - {file: "src/btmri/audit/assign_clusters.py", pattern: "test_literal", count: 4, category: "audit", reason: "duplicate clusters over all images and train/test overlap counts; nothing fitted"}
+  - {file: "src/btmri/audit/balance.py", pattern: "test_literal", count: 9, category: "audit", reason: "descriptive class, plane and pixel balance per release split"}
+  - {file: "src/btmri/audit/dup_figures.py", pattern: "test_literal", count: 2, category: "audit", reason: "figures of the duplicate audit (L1: overlap measurement)"}
+  - {file: "src/btmri/audit/dup_random_grid.py", pattern: "test_literal", count: 2, category: "audit", reason: "unselected sample of leaked test images as evidence (D-018 item 8)"}
+  - {file: "src/btmri/audit/duplicates.py", pattern: "test_literal", count: 12, category: "audit", reason: "duplicate audit measuring train/test overlap (L1 allows it); nothing fitted"}
+  - {file: "src/btmri/audit/features_p2.py", pattern: "split_name", count: 5, category: "audit", reason: "shortcut-probe features: refuses internal-test rows; official rows only for the one-shot audit"}
+  - {file: "src/btmri/audit/missing.py", pattern: "test_literal", count: 1, category: "audit", reason: "missing-value audit over both release folders"}
+  - {file: "src/btmri/audit/outliers.py", pattern: "test_literal", count: 18, category: "audit", reason: "outlier audit; the IsolationForest is fitted on train rows only (asserted)"}
+  - {file: "src/btmri/audit/outliers_p2_docs.py", pattern: "final_unlock", count: 1, category: "report", reason: "document text describing the dataset guard"}
+  - {file: "src/btmri/audit/p1_counts_figure.py", pattern: "test_literal", count: 1, category: "audit", reason: "figure of the release's class x plane counts"}
+  - {file: "src/btmri/audit/p2_repro_check.py", pattern: "clean_test_list", count: 2, category: "claims check", reason: "compares the hashes of the split and list files with the committed ones"}
+  - {file: "src/btmri/audit/p2_repro_check.py", pattern: "internal_test_csv", count: 1, category: "claims check", reason: "compares the hashes of the split and list files with the committed ones"}
+  - {file: "src/btmri/audit/p2_repro_check.py", pattern: "split_name", count: 1, category: "claims check", reason: "compares the hashes of the split and list files with the committed ones"}
+  - {file: "src/btmri/audit/probe_docs.py", pattern: "split_name", count: 3, category: "report", reason: "writes the P1 probe tables into the documents from JSON"}
+  - {file: "src/btmri/audit/probe_error_analysis.py", pattern: "test_literal", count: 1, category: "audit", reason: "read-only analysis of the saved official-test probe audit"}
+  - {file: "src/btmri/audit/probe_features.py", pattern: "test_literal", count: 1, category: "audit", reason: "row indices of the one-shot official-test probe audit"}
+  - {file: "src/btmri/audit/probes.py", pattern: "split_name", count: 7, category: "audit", reason: "P1 shortcut probes; the official-test stage is a flagged one-shot audit"}
+  - {file: "src/btmri/audit/probes.py", pattern: "test_literal", count: 4, category: "audit", reason: "P1 shortcut probes; the official-test stage is a flagged one-shot audit"}
+  - {file: "src/btmri/audit/probes.py", pattern: "test_stage", count: 6, category: "audit", reason: "P1 shortcut probes; the official-test stage is a flagged one-shot audit"}
+  - {file: "src/btmri/audit/probes_p2.py", pattern: "split_name", count: 15, category: "audit", reason: "P2 shortcut probes; the official-test stage is a flagged one-shot audit (L5)"}
+  - {file: "src/btmri/audit/probes_p2.py", pattern: "test_literal", count: 3, category: "audit", reason: "P2 shortcut probes; the official-test stage is a flagged one-shot audit (L5)"}
+  - {file: "src/btmri/audit/probes_p2.py", pattern: "test_stage", count: 6, category: "audit", reason: "P2 shortcut probes; the official-test stage is a flagged one-shot audit (L5)"}
+  - {file: "src/btmri/audit/probes_p2_a12.py", pattern: "split_name", count: 2, category: "audit", reason: "dev-only criterion; the references record that no test rows were used"}
+  - {file: "src/btmri/audit/probes_p2_docs.py", pattern: "split_name", count: 8, category: "report", reason: "writes the P2 probe tables into the documents from JSON"}
+  - {file: "src/btmri/audit/probes_p2_reports.py", pattern: "split_name", count: 4, category: "report", reason: "P1-versus-P2 probe comparison and figures from saved results"}
+  - {file: "src/btmri/audit/probes_p2_zeroed.py", pattern: "split_name", count: 2, category: "audit", reason: "dev-only probe re-run; asserts there are no internal-test rows"}
+  - {file: "src/btmri/audit/threshold_decision.py", pattern: "split_name", count: 7, category: "audit", reason: "records train/test overlap counts around the audit's duplicate threshold; counts only, fits and removes nothing"}
+  - {file: "src/btmri/audit/threshold_decision.py", pattern: "test_literal", count: 2, category: "audit", reason: "records train/test overlap counts around the audit's duplicate threshold; counts only, fits and removes nothing"}
+  - {file: "src/btmri/audit/type_checks.py", pattern: "test_literal", count: 7, category: "audit", reason: "type checks and file-property shortcut check per release split"}
+  - {file: "src/btmri/audit/visualize.py", pattern: "test_literal", count: 4, category: "audit", reason: "descriptive visualisations per release split"}
+  - {file: "src/btmri/data/counterfactual.py", pattern: "final_flag", count: 1, category: "eval gate (btmri.eval)", reason: "docstring: the caller must pass the L1/L5 gate before using test rows"}
+  - {file: "src/btmri/data/datasets.py", pattern: "final_flag", count: 1, category: "isolation test", reason: "dataset guard that refuses non-dev rows unless btmri.eval unlocks it"}
+  - {file: "src/btmri/data/datasets.py", pattern: "final_unlock", count: 2, category: "isolation test", reason: "dataset guard that refuses non-dev rows unless btmri.eval unlocks it"}
+  - {file: "src/btmri/data/labels.py", pattern: "split_yaml", count: 1, category: "split creation", reason: "the release's two folder splits, used to parse file paths"}
+  - {file: "src/btmri/data/labels.py", pattern: "test_literal", count: 1, category: "split creation", reason: "the release's two folder splits, used to parse file paths"}
+  - {file: "src/btmri/data/splits.py", pattern: "clean_test_list", count: 3, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits.py", pattern: "final_flag", count: 1, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits.py", pattern: "final_unlock", count: 7, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits.py", pattern: "internal_test_csv", count: 2, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits.py", pattern: "split_name", count: 68, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits.py", pattern: "test_literal", count: 2, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits.py", pattern: "test_loader", count: 6, category: "split creation", reason: "builds the held-out and clean lists (D-018, D-007) and holds the loaders that refuse without the gate"}
+  - {file: "src/btmri/data/splits_report.py", pattern: "clean_test_list", count: 2, category: "report", reason: "split balance figure and audit document section from JSON"}
+  - {file: "src/btmri/data/splits_report.py", pattern: "split_name", count: 21, category: "report", reason: "split balance figure and audit document section from JSON"}
+  - {file: "src/btmri/eval/__main__.py", pattern: "final_flag", count: 5, category: "eval gate (btmri.eval)", reason: "command line of the test gate"}
+  - {file: "src/btmri/eval/__main__.py", pattern: "final_unlock", count: 2, category: "eval gate (btmri.eval)", reason: "command line of the test gate"}
+  - {file: "src/btmri/eval/__main__.py", pattern: "split_name", count: 3, category: "eval gate (btmri.eval)", reason: "command line of the test gate"}
+  - {file: "src/btmri/eval/ablation_report.py", pattern: "final_flag", count: 4, category: "report", reason: "here the flag names the ablation's final-model run, not the test gate"}
+  - {file: "src/btmri/eval/apply_a15.py", pattern: "final_flag", count: 1, category: "report", reason: "decision text; reads no test file"}
+  - {file: "src/btmri/eval/final_checks.py", pattern: "final_flag", count: 2, category: "claims check", reason: "recomputes every number of the finished gated runs from their prediction tables"}
+  - {file: "src/btmri/eval/final_checks.py", pattern: "split_name", count: 4, category: "claims check", reason: "recomputes every number of the finished gated runs from their prediction tables"}
+  - {file: "src/btmri/eval/final_figures.py", pattern: "split_name", count: 11, category: "report", reason: "figures from the saved results of the gated runs"}
+  - {file: "src/btmri/eval/final_report.py", pattern: "final_flag", count: 2, category: "report", reason: "summaries and headline table of the finished gated runs"}
+  - {file: "src/btmri/eval/final_report.py", pattern: "split_name", count: 34, category: "report", reason: "summaries and headline table of the finished gated runs"}
+  - {file: "src/btmri/eval/final_report.py", pattern: "test_literal", count: 3, category: "report", reason: "summaries and headline table of the finished gated runs"}
+  - {file: "src/btmri/eval/final_report.py", pattern: "test_split_constant", count: 1, category: "report", reason: "summaries and headline table of the finished gated runs"}
+  - {file: "src/btmri/eval/gate.py", pattern: "final_flag", count: 4, category: "eval gate (btmri.eval)", reason: "the test gate itself"}
+  - {file: "src/btmri/eval/gate.py", pattern: "split_name", count: 11, category: "eval gate (btmri.eval)", reason: "the test gate itself"}
+  - {file: "src/btmri/eval/gate.py", pattern: "test_split_constant", count: 2, category: "eval gate (btmri.eval)", reason: "the test gate itself"}
+  - {file: "src/btmri/eval/leakage_partner.py", pattern: "split_name", count: 2, category: "report", reason: "post-processing of saved official-test predictions; nothing fitted"}
+  - {file: "src/btmri/eval/p36_docs.py", pattern: "final_flag", count: 8, category: "report", reason: "writes the P3.6 tables and run rows from JSON"}
+  - {file: "src/btmri/eval/p36_docs.py", pattern: "split_name", count: 38, category: "report", reason: "writes the P3.6 tables and run rows from JSON"}
+  - {file: "src/btmri/eval/p4_report.py", pattern: "split_name", count: 10, category: "report", reason: "builds the Phase 4 documents from JSON"}
+  - {file: "src/btmri/eval/phase_report.py", pattern: "split_name", count: 6, category: "report", reason: "builds the Phase 3 documents from JSON"}
+  - {file: "src/btmri/eval/pipeline.py", pattern: "final_flag", count: 1, category: "report", reason: "pipeline metrics from saved internal-test predictions; nothing chosen or tuned"}
+  - {file: "src/btmri/eval/pipeline.py", pattern: "split_name", count: 8, category: "report", reason: "pipeline metrics from saved internal-test predictions; nothing chosen or tuned"}
+  - {file: "src/btmri/eval/plane_report.py", pattern: "final_flag", count: 1, category: "report", reason: "plane-classifier report from saved runs"}
+  - {file: "src/btmri/eval/preflight.py", pattern: "final_flag", count: 1, category: "eval gate (btmri.eval)", reason: "pre-flight before the first gated run; reads no test row"}
+  - {file: "src/btmri/eval/rehearsal.py", pattern: "final_flag", count: 2, category: "eval gate (btmri.eval)", reason: "rehearses the gated evaluations on fold-0 val rows that stand in for the test sets"}
+  - {file: "src/btmri/eval/rehearsal.py", pattern: "final_unlock", count: 1, category: "eval gate (btmri.eval)", reason: "rehearses the gated evaluations on fold-0 val rows that stand in for the test sets"}
+  - {file: "src/btmri/eval/rehearsal.py", pattern: "split_name", count: 3, category: "eval gate (btmri.eval)", reason: "rehearses the gated evaluations on fold-0 val rows that stand in for the test sets"}
+  - {file: "src/btmri/eval/runner.py", pattern: "final_flag", count: 2, category: "eval gate (btmri.eval)", reason: "the only code path that may open a test set (checks the gate, writes the log)"}
+  - {file: "src/btmri/eval/runner.py", pattern: "final_unlock", count: 7, category: "eval gate (btmri.eval)", reason: "the only code path that may open a test set (checks the gate, writes the log)"}
+  - {file: "src/btmri/eval/runner.py", pattern: "positional_unlock", count: 4, category: "eval gate (btmri.eval)", reason: "the only code path that may open a test set (checks the gate, writes the log)"}
+  - {file: "src/btmri/eval/runner.py", pattern: "split_name", count: 10, category: "eval gate (btmri.eval)", reason: "the only code path that may open a test set (checks the gate, writes the log)"}
+  - {file: "src/btmri/eval/runner.py", pattern: "split_yaml", count: 1, category: "eval gate (btmri.eval)", reason: "the only code path that may open a test set (checks the gate, writes the log)"}
+  - {file: "src/btmri/eval/runner.py", pattern: "test_loader", count: 3, category: "eval gate (btmri.eval)", reason: "the only code path that may open a test set (checks the gate, writes the log)"}
+  - {file: "src/btmri/eval/seg_exploratory.py", pattern: "split_name", count: 24, category: "report", reason: "post-hoc exploratory analysis of saved outputs, labelled as such; changes no choice"}
+  - {file: "src/btmri/eval/seg_final.py", pattern: "final_flag", count: 2, category: "report", reason: "summaries of the gated segmentation runs"}
+  - {file: "src/btmri/eval/seg_final.py", pattern: "split_name", count: 25, category: "report", reason: "summaries of the gated segmentation runs"}
+  - {file: "src/btmri/eval/seg_final_figures.py", pattern: "final_flag", count: 1, category: "report", reason: "figures from the saved outputs of the gated runs"}
+  - {file: "src/btmri/eval/seg_final_figures.py", pattern: "split_name", count: 5, category: "report", reason: "figures from the saved outputs of the gated runs"}
+  - {file: "src/btmri/eval/seg_gap.py", pattern: "final_flag", count: 1, category: "report", reason: "dev-only train/val gap; the docstring states that no test set is read"}
+  - {file: "src/btmri/eval/seg_p42_report.py", pattern: "split_name", count: 4, category: "report", reason: "selection-rule report; test split names appear in document text"}
+  - {file: "src/btmri/eval/seg_preflight.py", pattern: "clean_test_list", count: 2, category: "eval gate (btmri.eval)", reason: "pre-flight of the gated segmentation runs: list sizes and files only, no test pixel"}
+  - {file: "src/btmri/eval/seg_preflight.py", pattern: "final_flag", count: 3, category: "eval gate (btmri.eval)", reason: "pre-flight of the gated segmentation runs: list sizes and files only, no test pixel"}
+  - {file: "src/btmri/eval/seg_preflight.py", pattern: "internal_test_csv", count: 1, category: "eval gate (btmri.eval)", reason: "pre-flight of the gated segmentation runs: list sizes and files only, no test pixel"}
+  - {file: "src/btmri/eval/seg_preflight.py", pattern: "split_name", count: 13, category: "eval gate (btmri.eval)", reason: "pre-flight of the gated segmentation runs: list sizes and files only, no test pixel"}
+  - {file: "src/btmri/eval/seg_preflight.py", pattern: "test_literal", count: 1, category: "eval gate (btmri.eval)", reason: "pre-flight of the gated segmentation runs: list sizes and files only, no test pixel"}
+  - {file: "src/btmri/eval/seg_runner.py", pattern: "final_flag", count: 4, category: "eval gate (btmri.eval)", reason: "gated segmentation evaluation"}
+  - {file: "src/btmri/eval/seg_runner.py", pattern: "final_unlock", count: 2, category: "eval gate (btmri.eval)", reason: "gated segmentation evaluation"}
+  - {file: "src/btmri/eval/seg_runner.py", pattern: "positional_unlock", count: 2, category: "eval gate (btmri.eval)", reason: "gated segmentation evaluation"}
+  - {file: "src/btmri/eval/seg_runner.py", pattern: "split_name", count: 8, category: "eval gate (btmri.eval)", reason: "gated segmentation evaluation"}
+  - {file: "src/btmri/inference/app_support.py", pattern: "split_name", count: 2, category: "isolation test", reason: "refuses an app sample that is on the held-out list"}
+  - {file: "src/btmri/inference/parity.py", pattern: "split_name", count: 1, category: "isolation test", reason: "asserts that the parity images are not on the held-out list"}
+  - {file: "src/btmri/location/agreement.py", pattern: "final_flag", count: 1, category: "report", reason: "location agreement from saved gated predictions; no model run, nothing chosen"}
+  - {file: "src/btmri/location/agreement.py", pattern: "split_name", count: 14, category: "report", reason: "location agreement from saved gated predictions; no model run, nothing chosen"}
+  - {file: "src/btmri/location/review.py", pattern: "internal_test_csv", count: 1, category: "isolation test", reason: "dev-only review grids: asserts no held-out or official-test image"}
+  - {file: "src/btmri/location/review.py", pattern: "split_name", count: 10, category: "isolation test", reason: "dev-only review grids: asserts no held-out or official-test image"}
+  - {file: "src/btmri/location/review.py", pattern: "test_literal", count: 1, category: "isolation test", reason: "dev-only review grids: asserts no held-out or official-test image"}
+  - {file: "src/btmri/models/baselines.py", pattern: "final_unlock", count: 1, category: "isolation test", reason: "docstring of the guard: non-dev rows need the gate"}
+  - {file: "src/btmri/preprocessing/ct_candidates.py", pattern: "split_name", count: 1, category: "audit", reason: "class-blind CT screen over all images (D-019)"}
+  - {file: "src/btmri/preprocessing/ct_candidates.py", pattern: "test_literal", count: 1, category: "audit", reason: "class-blind CT screen over all images (D-019)"}
+  - {file: "src/btmri/preprocessing/ct_closure.py", pattern: "split_name", count: 1, category: "audit", reason: "closure table of the class-blind CT screen (D-019)"}
+  - {file: "src/btmri/preprocessing/ct_closure.py", pattern: "test_literal", count: 1, category: "audit", reason: "closure table of the class-blind CT screen (D-019)"}
+  - {file: "src/btmri/preprocessing/ct_screen.py", pattern: "split_name", count: 1, category: "audit", reason: "class-blind CT screen over all images (D-019)"}
+  - {file: "src/btmri/preprocessing/ct_screen.py", pattern: "test_literal", count: 1, category: "audit", reason: "class-blind CT screen over all images (D-019)"}
+  - {file: "src/btmri/preprocessing/ct_screen_r3.py", pattern: "split_name", count: 1, category: "audit", reason: "class-blind CT screen, round 3 (D-019)"}
+  - {file: "src/btmri/preprocessing/exclusion_effect.py", pattern: "split_name", count: 2, category: "split creation", reason: "class counts projected for the held-out set before it was built"}
+  - {file: "src/btmri/preprocessing/exclusions.py", pattern: "split_name", count: 6, category: "split creation", reason: "builds the exclusion list and duplicate flags over both release folders (D-019)"}
+  - {file: "src/btmri/preprocessing/exclusions.py", pattern: "test_literal", count: 10, category: "split creation", reason: "builds the exclusion list and duplicate flags over both release folders (D-019)"}
+  - {file: "src/btmri/preprocessing/split_groups.py", pattern: "split_name", count: 2, category: "split creation", reason: "split-group graph; test images are marked so that they never shape train groups"}
+  - {file: "src/btmri/preprocessing/split_groups.py", pattern: "test_literal", count: 1, category: "split creation", reason: "split-group graph; test images are marked so that they never shape train groups"}
+  - {file: "src/btmri/preprocessing/split_groups_all.py", pattern: "split_name", count: 9, category: "split creation", reason: "all-image groups and clean-t2 membership (D-007)"}
+  - {file: "src/btmri/preprocessing/split_groups_docs.py", pattern: "split_name", count: 10, category: "report", reason: "writes the split-group audit sections from JSON"}
+  - {file: "src/btmri/preprocessing/standardize.py", pattern: "test_literal", count: 2, category: "audit", reason: "per-release-split summary of crop geometry under fixed parameters"}
+  - {file: "src/btmri/preprocessing/zero_background.py", pattern: "split_name", count: 8, category: "audit", reason: "safety check per role after the dilation was fixed; verifies, chooses nothing (A12)"}
+  - {file: "src/btmri/report/check_docs.py", pattern: "split_name", count: 4, category: "claims check", reason: "expands the test-set placeholder in cited file names"}
+  - {file: "src/btmri/report/consolidate.py", pattern: "split_name", count: 19, category: "report", reason: "consolidated results table from JSON"}
+  - {file: "src/btmri/report/consolidate.py", pattern: "test_literal", count: 12, category: "report", reason: "consolidated results table from JSON"}
+  - {file: "src/btmri/report/repro_data.py", pattern: "internal_test_csv", count: 1, category: "claims check", reason: "compares data/processed file hashes with the committed reference"}
+  - {file: "src/btmri/report/repro_data.py", pattern: "split_name", count: 1, category: "claims check", reason: "compares data/processed file hashes with the committed reference"}
+  - {file: "src/btmri/report/repro_retrain.py", pattern: "internal_test_csv", count: 2, category: "isolation test", reason: "asserts that retraining loaders hold no held-out row, and re-hashes the list"}
+  - {file: "src/btmri/report/repro_retrain.py", pattern: "split_name", count: 3, category: "isolation test", reason: "asserts that retraining loaders hold no held-out row, and re-hashes the list"}
+  - {file: "src/btmri/report/repro_weights.py", pattern: "positional_unlock", count: 3, category: "claims check", reason: "released weights recompute the saved predictions, equality only (P7 exception E-P7); logged"}
+  - {file: "src/btmri/report/repro_weights.py", pattern: "split_name", count: 7, category: "claims check", reason: "released weights recompute the saved predictions, equality only (P7 exception E-P7); logged"}
+  - {file: "src/btmri/report/repro_weights.py", pattern: "test_split_constant", count: 1, category: "claims check", reason: "released weights recompute the saved predictions, equality only (P7 exception E-P7); logged"}
+  - {file: "src/btmri/train/seg_p42.py", pattern: "final_flag", count: 1, category: "isolation test", reason: "docstring only: states that this training driver cannot pass the test-gate flag"}
+  - {file: "src/btmri/train/seg_p43.py", pattern: "final_flag", count: 1, category: "isolation test", reason: "docstring only: states that this training driver cannot pass the test-gate flag"}
+  - {file: "src/btmri/xai/evaluate.py", pattern: "final_flag", count: 2, category: "report", reason: "scores the maps that the one gated run saved; nothing fitted or chosen"}
+  - {file: "src/btmri/xai/evaluate.py", pattern: "split_name", count: 5, category: "report", reason: "scores the maps that the one gated run saved; nothing fitted or chosen"}
+  - {file: "src/btmri/xai/figures.py", pattern: "split_name", count: 1, category: "report", reason: "figures from saved maps and scores"}
+  - {file: "src/btmri/xai/model_io.py", pattern: "split_name", count: 1, category: "isolation test", reason: "guard that refuses to open a file named like a test set during validation"}
+  - {file: "src/btmri/xai/notumor.py", pattern: "split_name", count: 3, category: "report", reason: "descriptive analysis of the saved maps of the gated run"}
+  - {file: "src/btmri/xai/run.py", pattern: "final_flag", count: 4, category: "eval gate (btmri.eval)", reason: "Grad-CAM test run: checks the gate and claims a log row before any test row is read"}
+  - {file: "src/btmri/xai/run.py", pattern: "final_unlock", count: 1, category: "eval gate (btmri.eval)", reason: "Grad-CAM test run: checks the gate and claims a log row before any test row is read"}
+  - {file: "src/btmri/xai/run.py", pattern: "positional_unlock", count: 2, category: "eval gate (btmri.eval)", reason: "Grad-CAM test run: checks the gate and claims a log row before any test row is read"}
+  - {file: "src/btmri/xai/run.py", pattern: "split_name", count: 9, category: "eval gate (btmri.eval)", reason: "Grad-CAM test run: checks the gate and claims a log row before any test row is read"}
+  - {file: "tests/policy/test_policy_claims.py", pattern: "clean_test_list", count: 4, category: "claims check", reason: "made-up local-only path in the claims-check tests"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "clean_test_list", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "final_flag", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "final_unlock", count: 3, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "internal_test_csv", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "not_train", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "official_raw", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "positional_unlock", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "split_name", count: 11, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "split_yaml", count: 1, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "test_literal", count: 3, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "test_loader", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "test_split_constant", count: 1, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/policy/test_policy_l1.py", pattern: "test_stage", count: 2, category: "isolation test", reason: "examples that the lint's tests feed to the lint"}
+  - {file: "tests/test_balance.py", pattern: "test_literal", count: 6, category: "audit", reason: "synthetic split column in the balance-audit tests"}
+  - {file: "tests/test_baselines.py", pattern: "final_flag", count: 2, category: "eval gate (btmri.eval)", reason: "tests the gate of the scikit-learn baselines on fakes"}
+  - {file: "tests/test_baselines.py", pattern: "final_unlock", count: 3, category: "eval gate (btmri.eval)", reason: "tests the gate of the scikit-learn baselines on fakes"}
+  - {file: "tests/test_baselines.py", pattern: "positional_unlock", count: 2, category: "eval gate (btmri.eval)", reason: "tests the gate of the scikit-learn baselines on fakes"}
+  - {file: "tests/test_baselines.py", pattern: "split_name", count: 7, category: "eval gate (btmri.eval)", reason: "tests the gate of the scikit-learn baselines on fakes"}
+  - {file: "tests/test_baselines.py", pattern: "test_loader", count: 2, category: "eval gate (btmri.eval)", reason: "tests the gate of the scikit-learn baselines on fakes"}
+  - {file: "tests/test_baselines.py", pattern: "test_split_constant", count: 1, category: "eval gate (btmri.eval)", reason: "tests the gate of the scikit-learn baselines on fakes"}
+  - {file: "tests/test_check_docs.py", pattern: "split_name", count: 4, category: "claims check", reason: "synthetic documents of the docs-checker tests"}
+  - {file: "tests/test_clusters_assigned.py", pattern: "test_literal", count: 1, category: "audit", reason: "checks the audit's overlap column"}
+  - {file: "tests/test_eval_gate.py", pattern: "final_flag", count: 3, category: "eval gate (btmri.eval)", reason: "tests the test gate on temporary fixtures (random images, tiny model)"}
+  - {file: "tests/test_eval_gate.py", pattern: "final_unlock", count: 22, category: "eval gate (btmri.eval)", reason: "tests the test gate on temporary fixtures (random images, tiny model)"}
+  - {file: "tests/test_eval_gate.py", pattern: "split_name", count: 39, category: "eval gate (btmri.eval)", reason: "tests the test gate on temporary fixtures (random images, tiny model)"}
+  - {file: "tests/test_eval_gate.py", pattern: "test_loader", count: 1, category: "eval gate (btmri.eval)", reason: "tests the test gate on temporary fixtures (random images, tiny model)"}
+  - {file: "tests/test_eval_gate.py", pattern: "test_split_constant", count: 6, category: "eval gate (btmri.eval)", reason: "tests the test gate on temporary fixtures (random images, tiny model)"}
+  - {file: "tests/test_labels.py", pattern: "test_literal", count: 2, category: "split creation", reason: "label parsing of both folder splits"}
+  - {file: "tests/test_location.py", pattern: "split_name", count: 1, category: "isolation test", reason: "dev-only assertion of the review grids on synthetic rows"}
+  - {file: "tests/test_no_test_in_train.py", pattern: "internal_test_csv", count: 2, category: "isolation test", reason: "asserts that no loader holds a test or excluded image"}
+  - {file: "tests/test_no_test_in_train.py", pattern: "split_name", count: 2, category: "isolation test", reason: "asserts that no loader holds a test or excluded image"}
+  - {file: "tests/test_no_test_in_train.py", pattern: "test_literal", count: 1, category: "isolation test", reason: "asserts that no loader holds a test or excluded image"}
+  - {file: "tests/test_outliers_imputation.py", pattern: "test_literal", count: 2, category: "audit", reason: "synthetic check that the outlier model is fitted on train rows only"}
+  - {file: "tests/test_p2_data.py", pattern: "internal_test_csv", count: 4, category: "isolation test", reason: "asserts that datasets yield dev rows only"}
+  - {file: "tests/test_p2_data.py", pattern: "split_name", count: 4, category: "isolation test", reason: "asserts that datasets yield dev rows only"}
+  - {file: "tests/test_p2_data.py", pattern: "test_literal", count: 1, category: "isolation test", reason: "asserts that datasets yield dev rows only"}
+  - {file: "tests/test_p2_exclusions.py", pattern: "test_literal", count: 4, category: "split creation", reason: "checks the exclusion list per release split"}
+  - {file: "tests/test_p2_groups.py", pattern: "split_name", count: 1, category: "split creation", reason: "checks that test images never reshape train groups"}
+  - {file: "tests/test_p2_groups.py", pattern: "test_literal", count: 4, category: "split creation", reason: "checks that test images never reshape train groups"}
+  - {file: "tests/test_p2_leakage.py", pattern: "clean_test_list", count: 9, category: "isolation test", reason: "the leakage test suite"}
+  - {file: "tests/test_p2_leakage.py", pattern: "final_unlock", count: 2, category: "isolation test", reason: "the leakage test suite"}
+  - {file: "tests/test_p2_leakage.py", pattern: "internal_test_csv", count: 2, category: "isolation test", reason: "the leakage test suite"}
+  - {file: "tests/test_p2_leakage.py", pattern: "split_name", count: 36, category: "isolation test", reason: "the leakage test suite"}
+  - {file: "tests/test_p2_leakage.py", pattern: "test_literal", count: 5, category: "isolation test", reason: "the leakage test suite"}
+  - {file: "tests/test_p2_leakage.py", pattern: "test_loader", count: 9, category: "isolation test", reason: "the leakage test suite"}
+  - {file: "tests/test_p2_probes.py", pattern: "internal_test_csv", count: 1, category: "isolation test", reason: "asserts the probe audits never touch internal-test and the official gate"}
+  - {file: "tests/test_p2_probes.py", pattern: "split_name", count: 21, category: "isolation test", reason: "asserts the probe audits never touch internal-test and the official gate"}
+  - {file: "tests/test_p2_probes.py", pattern: "test_literal", count: 1, category: "isolation test", reason: "asserts the probe audits never touch internal-test and the official gate"}
+  - {file: "tests/test_p2_zeroing.py", pattern: "internal_test_csv", count: 1, category: "isolation test", reason: "asserts the zeroing probes hold no internal-test row and the per-role safety record"}
+  - {file: "tests/test_p2_zeroing.py", pattern: "split_name", count: 7, category: "isolation test", reason: "asserts the zeroing probes hold no internal-test row and the per-role safety record"}
+  - {file: "tests/test_p3_6.py", pattern: "final_flag", count: 1, category: "claims check", reason: "headline table agrees with the JSON of the gated runs"}
+  - {file: "tests/test_p3_6.py", pattern: "split_name", count: 12, category: "claims check", reason: "headline table agrees with the JSON of the gated runs"}
+  - {file: "tests/test_p4_report.py", pattern: "split_name", count: 7, category: "claims check", reason: "generated Phase 4 documents agree with the JSON"}
+  - {file: "tests/test_pipeline.py", pattern: "split_name", count: 4, category: "claims check", reason: "joins the saved internal-test prediction files and checks generated names"}
+  - {file: "tests/test_probes.py", pattern: "split_name", count: 1, category: "isolation test", reason: "asserts the official-test stage refuses without its flag"}
+  - {file: "tests/test_probes.py", pattern: "test_literal", count: 5, category: "isolation test", reason: "asserts the official-test stage refuses without its flag"}
+  - {file: "tests/test_probes.py", pattern: "test_stage", count: 1, category: "isolation test", reason: "asserts the official-test stage refuses without its flag"}
+  - {file: "tests/test_public_docs.py", pattern: "split_name", count: 1, category: "claims check", reason: "public documents render from committed JSON"}
+  - {file: "tests/test_public_docs.py", pattern: "test_literal", count: 1, category: "claims check", reason: "public documents render from committed JSON"}
+  - {file: "tests/test_repro_weights.py", pattern: "split_name", count: 2, category: "claims check", reason: "comparison functions of the weight reproduction on hand-made examples"}
+  - {file: "tests/test_results_md.py", pattern: "split_name", count: 2, category: "claims check", reason: "every value in RESULTS.md equals its source"}
+  - {file: "tests/test_seg_final.py", pattern: "split_name", count: 1, category: "claims check", reason: "headline segmentation table equals the JSON"}
+  - {file: "tests/test_seg_p42.py", pattern: "final_flag", count: 1, category: "isolation test", reason: "asserts the training driver's commands never carry the gate flag"}
+  - {file: "tests/test_seg_p43.py", pattern: "final_flag", count: 1, category: "isolation test", reason: "asserts the seed-variance commands never carry the gate flag"}
+  - {file: "tests/test_seg_train.py", pattern: "internal_test_csv", count: 2, category: "isolation test", reason: "asserts training and validation loaders hold no held-out image"}
+  - {file: "tests/test_seg_train.py", pattern: "split_name", count: 3, category: "isolation test", reason: "asserts training and validation loaders hold no held-out image"}
+  - {file: "tests/test_xai.py", pattern: "final_flag", count: 2, category: "eval gate (btmri.eval)", reason: "tests the Grad-CAM test gate on tiny random models"}
+  - {file: "tests/test_xai.py", pattern: "final_unlock", count: 6, category: "eval gate (btmri.eval)", reason: "tests the Grad-CAM test gate on tiny random models"}
+  - {file: "tests/test_xai.py", pattern: "split_name", count: 14, category: "eval gate (btmri.eval)", reason: "tests the Grad-CAM test gate on tiny random models"}
+  - {file: "tests/test_xai_model_io.py", pattern: "split_name", count: 1, category: "isolation test", reason: "validation-only guard on temporary files"}

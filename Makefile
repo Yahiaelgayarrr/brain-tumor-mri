@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: freeze test-unit ci-env ci public-docsarchive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docsarchive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -38,19 +38,48 @@ freeze:
 	} > $(FREEZE).tmp; mv $(FREEZE).tmp $(FREEZE)
 	@echo "wrote $(FREEZE)"
 
-# Unit tier only (no data, weights, GPU or network); the other tiers run with `make test`.
+# Unit tier only (no data, weights, GPU or network; the secret-scan test also needs Docker); the other tiers run with
+# `make test`. Coverage is reported, not gated. Outputs: reports/ci/ (git-ignored).
 test-unit:
 	@mkdir -p reports/ci
-	$(PY) -m pytest -q -rs -m unit --junitxml=reports/ci/junit-unit.xml
+	$(PY) -m pytest -q -rs -m unit --junitxml=reports/ci/junit-unit.xml \
+		--cov=btmri --cov-report=xml:reports/ci/coverage.xml --cov-report=term
 
 # ci-cpu.txt = venv-freeze.txt (+cpu torch), and venv-freeze.txt = the live .venv where there is one.
 ci-env:
 	$(PY) scripts/ci/check_ci_requirements.py
 
-# What CI runs, so far (C7). Lint, policy and the model contract are added by later P8a tasks.
-CI_STEPS := ci-env test-unit
+# Ruff, rules E/F/I (D-022 item 6; configuration in pyproject.toml).
+lint:
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+# Policy-as-code (D-022 item 3): L1 isolation, repository hygiene, claims integrity, decision references. All four run even
+# if one fails. The fifth check, the secret scan, is `make secrets-scan` (needs Docker; also part of `make ci`).
+POLICY := scripts/ci/policy
+policy:
+	@status=0; \
+	$(PY) $(POLICY)/policy_l1.py || status=1; \
+	$(PY) $(POLICY)/policy_hygiene.py --head || status=1; \
+	$(PY) $(POLICY)/policy_claims.py || status=1; \
+	$(PY) $(POLICY)/policy_decisions.py || status=1; \
+	exit $$status
+
+# gitleaks (pinned image) over the full history.
+secrets-scan:
+	$(PY) $(POLICY)/policy_secrets.py
+
+# Data, weights, credentials and large files anywhere in the history (Brief gate V1b).
+history-scan:
+	$(PY) $(POLICY)/policy_hygiene.py --history
+
+# What CI runs, so far (C7). The model contract is added by a later P8a task.
+CI_STEPS := ci-env lint policy secrets-scan test-unit
 ci: $(CI_STEPS)
 	@echo "make ci: steps run, all passed: $(CI_STEPS)"
+
+# albumentations looks for a newer release on import; CI and its local mirror must not reach out.
+ci ci-env lint policy secrets-scan history-scan test-unit: export NO_ALBUMENTATIONS_UPDATE := 1
 
 # P1.1: download (skipped if zip is consistent), manifest, summary, cls<->seg mapping, then read-only raw data.
 # Summary exits 2 if the paper-count gate trips; make stops there.
