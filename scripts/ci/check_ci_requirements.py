@@ -4,6 +4,9 @@ Why two comparisons: (a) catches a hand edit or a forgotten regeneration, and ru
 ``.venv`` without ``make freeze``, and can only run where ``.venv`` exists. Only ``name==version`` pins are compared, not hash
 lists, so a wheel uploaded upstream later cannot make CI fail on its own.
 
+Also (P8a.5): ``runtime-cpu.txt`` is a subset of ``ci-cpu.txt`` with identical pins and hashes, holds every root of
+``configs/ci/runtime_roots.yaml`` and nothing forbidden.
+
 Run: ``make ci-env``. Exit status 0 = no drift, 1 = drift or an unreadable file.
 """
 
@@ -43,6 +46,12 @@ def check_live(freeze_text: str, live_text: str) -> list[str]:
     return problems
 
 
+def check_runtime(ci_text: str, runtime_text: str, spec_text: str, overrides_file: str) -> list[str]:
+    """(c) The committed runtime files against ``ci-cpu.txt`` and the root list (P8a.5): a subset with identical pins and hashes,
+    all roots present, nothing forbidden, the override file as generated."""
+    return gen.runtime_problems(ci_text, runtime_text, gen.parse_runtime_spec(spec_text), overrides_file)
+
+
 def live_freeze(python: Path) -> str:
     """``uv pip freeze`` of one interpreter."""
     try:
@@ -64,12 +73,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--freeze", type=Path, default=gen.FREEZE)
     parser.add_argument("--ci", type=Path, default=gen.OUTPUT)
+    parser.add_argument("--runtime", type=Path, default=gen.RUNTIME_OUTPUT)
+    parser.add_argument("--overrides", type=Path, default=gen.OVERRIDES_OUTPUT)
+    parser.add_argument("--spec", type=Path, default=gen.RUNTIME_SPEC)
     parser.add_argument("--venv-python", type=Path, default=VENV_PYTHON, help="interpreter of the live environment")
     args = parser.parse_args(argv)
     try:
         freeze_text = args.freeze.read_text(encoding="utf-8")
-        generated = check_generated(freeze_text, args.ci.read_text(encoding="utf-8"))
+        ci_text = args.ci.read_text(encoding="utf-8")
+        generated = check_generated(freeze_text, ci_text)
         _report("ci-cpu.txt vs venv-freeze.txt", generated)
+        runtime = check_runtime(
+            ci_text,
+            args.runtime.read_text(encoding="utf-8"),
+            args.spec.read_text(encoding="utf-8"),
+            args.overrides.read_text(encoding="utf-8"),
+        )
+        _report("runtime-cpu.txt vs ci-cpu.txt and the root list", runtime)
         if args.venv_python.exists():
             live = check_live(freeze_text, live_freeze(args.venv_python))
             _report("venv-freeze.txt vs live .venv", live)
@@ -79,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, gen.RequirementsError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    if generated or live:
+    if generated or runtime or live:
         print(
             "DRIFT: run `make freeze` (if .venv changed on purpose), then `python scripts/ci/gen_ci_requirements.py`.",
             file=sys.stderr,

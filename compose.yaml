@@ -1,0 +1,25 @@
+# One service with the hardening flags of the smoke test (P8a.5, Brief K9). Start: `docker compose up -d`, stop: `docker compose down`.
+# Then open http://localhost:8501 (published on the loopback interface only).
+#
+# `docker compose build` builds from the working directory (the .dockerignore allowlist applies); the labelled, from-HEAD build
+# is `make docker-build`. The healthcheck is the image's. A published port needs a normal bridge network, so this file cannot
+# say `network_mode: none`; for the strict no-network proof use `make docker-smoke` (docs/DOCKER.md). The app makes no outbound
+# call either way (HF_HUB_OFFLINE=1, no telemetry).
+services:
+  app:
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    image: ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge
+    ports:
+      - "127.0.0.1:${PORT:-8501}:8501"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 4g
+    restart: "no"

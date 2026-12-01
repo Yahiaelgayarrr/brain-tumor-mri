@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-ENV-004",
+  "run_id": "P8a-ENV-005",
   "phase": "8a",
   "task": "ENV",
-  "timestamp": "2026-12-01T21:58:43+02:00",
-  "git_hash": "b77bf2a",
+  "timestamp": "2026-12-02T00:09:14+02:00",
+  "git_hash": "cad8fe1",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -1213,6 +1213,472 @@
         "git_dirty": false,
         "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
       }
+    },
+    "p8a5_base_images": {
+      "images": [
+        {
+          "stage": "uv",
+          "image": "ghcr.io/astral-sh/uv",
+          "tag": "0.13.7",
+          "digest": "sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490"
+        },
+        {
+          "stage": "base",
+          "image": "python",
+          "tag": "3.11-slim",
+          "digest": "sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"
+        }
+      ],
+      "uv_version": "0.13.7",
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_apt": {
+      "install_lines": [],
+      "count": 0,
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_setuptools": {
+      "before": "78.1.0",
+      "after": "84.2.1",
+      "alert_numbers_open_when_measured": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "advisories": [
+        {
+          "ghsa": "GHSA-5rjg-fvgr-3xxf",
+          "cve": "CVE-2025-47273",
+          "vulnerable": "< 78.1.1",
+          "first_patched": "78.1.1",
+          "severity": "high",
+          "fixed_by_after": true
+        },
+        {
+          "ghsa": "GHSA-h35f-9h28-mq5c",
+          "cve": "CVE-2026-59890",
+          "vulnerable": "< 83.0.0",
+          "first_patched": "83.0.0",
+          "severity": "medium",
+          "fixed_by_after": true
+        },
+        {
+          "ghsa": "GHSA-xmj3-9gf7-h52w",
+          "cve": null,
+          "vulnerable": ">= 38.2.2, < 84.1.0",
+          "first_patched": "84.1.0",
+          "severity": "low",
+          "fixed_by_after": true
+        }
+      ],
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_requirements": {
+      "ci_cpu_packages": 101,
+      "runtime_packages": 73,
+      "roots": [
+        "torch",
+        "torchvision",
+        "timm",
+        "segmentation-models-pytorch",
+        "grad-cam",
+        "albumentations",
+        "opencv-python-headless",
+        "numpy",
+        "scipy",
+        "pandas",
+        "pillow",
+        "matplotlib",
+        "pyyaml",
+        "streamlit"
+      ],
+      "overrides": [
+        "setuptools"
+      ],
+      "not_shipped": [
+        "bleach",
+        "coverage",
+        "fastjsonschema",
+        "imbalanced-learn",
+        "iniconfig",
+        "jupyter-core",
+        "jupytext",
+        "kaggle",
+        "kagglesdk",
+        "markdown-it-py",
+        "mdit-py-plugins",
+        "mdurl",
+        "nbformat",
+        "platformdirs",
+        "pluggy",
+        "pygments",
+        "pytest",
+        "pytest-cov",
+        "python-dotenv",
+        "python-slugify",
+        "ruff",
+        "seaborn",
+        "setuptools",
+        "six",
+        "sklearn-compat",
+        "text-unidecode",
+        "traitlets",
+        "webencodings"
+      ],
+      "identical_pins_and_hashes": true,
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_image": {
+      "layer_sum_bytes": 2385731584,
+      "inspect_size_bytes": 3206895976,
+      "n_layers_with_content": 12,
+      "biggest_layers": [
+        {
+          "bytes": 2028441600,
+          "created_by": "COPY /opt/venv /opt/venv # buildkit"
+        },
+        {
+          "bytes": 208650240,
+          "created_by": "COPY /models models/ # buildkit"
+        },
+        {
+          "bytes": 87658496,
+          "created_by": "# debian.sh --arch 'amd64' out/ 'trixie' '@1795392000'"
+        },
+        {
+          "bytes": 48857088,
+          "created_by": "RUN /bin/sh -c set -eux;   savedAptMark=\"$(apt-mark showmanual)\";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g++   gcc   gnupg   "
+        },
+        {
+          "bytes": 5816320,
+          "created_by": "RUN |3 GIT_SHA=2581372816899db787fbb5acb25dc535190e1b82 VERSION= SOURCE_DATE_EPOCH=1796161756 /bin/sh -c python -m pip uninstall --yes pip setuptools wheel     "
+        },
+        {
+          "bytes": 4931584,
+          "created_by": "RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca-certificates   netbase   tzdata  ;  apt-get dist-clean # buildkit"
+        },
+        {
+          "bytes": 1155072,
+          "created_by": "COPY reports/metrics/P3-PLN-002_val.json reports/metrics/P4-SEG-005_val_seg.json reports/metrics/p1_dup_threshold_decision.json reports/metrics/p3_eval_internal"
+        },
+        {
+          "bytes": 155648,
+          "created_by": "COPY configs/*.yaml configs/ # buildkit"
+        }
+      ],
+      "budget": {
+        "metric": "sum of uncompressed layer sizes: docker history --human=false (driver independent)",
+        "measured_bytes": 2385731584,
+        "measured_inspect_size_bytes": 3206895123,
+        "measured_inspect_size_note": "docker image inspect .Size on the containerd image store also counts the compressed blobs; shown for information, not enforced",
+        "measured_date": "2026-12-01",
+        "margin_percent": 10,
+        "round_up_mb": 50,
+        "derivation": "measured 2,385,731,584 bytes + 10 % = 2,624,304,742, rounded up to the next 50 MB (1 MB = 1,000,000 bytes)",
+        "budget_bytes": 2650000000
+      },
+      "within_budget": true,
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_container": {
+      "image": "btmri:local",
+      "git_sha": "2581372816899db787fbb5acb25dc535190e1b82",
+      "flags": "--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges",
+      "cold_start": {
+        "first_health_answer_s": 1.6,
+        "docker_healthy_s": 6.0
+      },
+      "hardening": {
+        "uid": 1000,
+        "gid": 1000,
+        "cap_eff": "0000000000000000",
+        "no_new_privs": 1,
+        "app_read_only": true,
+        "tmp_writable": true,
+        "outbound_blocked": true
+      },
+      "apptest": {
+        "exceptions": [],
+        "expanders": [
+          "About the model",
+          "About this build"
+        ],
+        "about_build_present": true,
+        "about_build_equals_cli": true,
+        "samples_hidden_info": true
+      },
+      "contents": {
+        "clean": true,
+        "summary": "image contents: 47056 paths, clean"
+      },
+      "golden": {
+        "n_cases": 9,
+        "all_ok": true,
+        "max_prob_dev": 0.0,
+        "min_dice": 1.0,
+        "tolerances": {
+          "prob_atol": 0.001,
+          "min_dice": 0.99
+        },
+        "cases": {
+          "blank": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 7240.5,
+            "pipeline_ms": 2669.797331999689
+          },
+          "noise": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 6500.9,
+            "pipeline_ms": 1556.3763039999685
+          },
+          "disc_dim": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 8686.4,
+            "pipeline_ms": 5040.583001999494
+          },
+          "head_blob": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 7050.3,
+            "pipeline_ms": 1680.937208001069
+          },
+          "head_blob_left": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 6747.5,
+            "pipeline_ms": 1968.943334000869
+          },
+          "head_blob_rot90": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 6909.8,
+            "pipeline_ms": 2882.5212299998384
+          },
+          "tiny": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 6738.8,
+            "pipeline_ms": 2626.23857600056
+          },
+          "head_blob_rgb": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": 1.0,
+            "wall_ms": 6823.0,
+            "pipeline_ms": 2804.4738520002284
+          },
+          "corrupt": {
+            "ok": true,
+            "max_prob_dev": 0.0,
+            "dice": null,
+            "wall_ms": 4535.6,
+            "pipeline_ms": null
+          }
+        }
+      },
+      "latency_cpu": {
+        "case": "head_blob",
+        "runs": 7,
+        "first_call_wall_ms": 7137.8,
+        "first_call_pipeline_ms": 1759.334778000266,
+        "wall_ms": {
+          "median": 6448.7,
+          "p95": 7943.0
+        },
+        "pipeline_ms": {
+          "median": 2123.9,
+          "p95": 3644.6
+        }
+      },
+      "labels": {
+        "io.btmri.golden.sha256": "750f4c857c51bcc83d22de4bde0388dfec6416b450701841c16930c43288fe64",
+        "io.btmri.hf.repo": "yahiaelgayarrr/brain-tumor-mri",
+        "io.btmri.hf.revision": "14ba37fa390eba72133a891f85770eb8a0fb296c",
+        "io.btmri.model.classifier.run_id": "P3-CLS-006",
+        "io.btmri.model.classifier.sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "io.btmri.model.plane.run_id": "P3-PLN-002",
+        "io.btmri.model.plane.sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "io.btmri.model.segmenter.run_id": "P4-SEG-005",
+        "io.btmri.model.segmenter.sha256": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+        "io.btmri.release": "models-v1",
+        "org.opencontainers.image.created": "2026-12-01T21:49:16Z",
+        "org.opencontainers.image.description": "Brain Tumor MRI - detection, type classification and localization (BRISC 2025)",
+        "org.opencontainers.image.documentation": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/blob/main/docs/DOCKER.md",
+        "org.opencontainers.image.licenses": "MIT AND CC-BY-4.0",
+        "org.opencontainers.image.revision": "2581372816899db787fbb5acb25dc535190e1b82",
+        "org.opencontainers.image.source": "https://github.com/Yahiaelgayarrr/brain-tumor-mri",
+        "org.opencontainers.image.title": "brain-tumor-mri",
+        "org.opencontainers.image.url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri",
+        "org.opencontainers.image.version": "0.1.0"
+      },
+      "about_build": {
+        "package_version": "0.1.0",
+        "git_sha": "2581372816899db787fbb5acb25dc535190e1b82",
+        "release_tag": "models-v1",
+        "hf_repo": "yahiaelgayarrr/brain-tumor-mri",
+        "hf_revision": "14ba37fa390eba72133a891f85770eb8a0fb296c",
+        "torch": "2.15.0+cpu"
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_build_times": {
+      "runs": [
+        {
+          "label": "cold",
+          "seconds": 225,
+          "commit": "6ba3d6afe22db9223ca9b6a84ffbd91dcca1fa7b",
+          "flags": ""
+        },
+        {
+          "label": "warm",
+          "seconds": 2,
+          "commit": "6ba3d6afe22db9223ca9b6a84ffbd91dcca1fa7b",
+          "flags": ""
+        },
+        {
+          "label": "cold-final",
+          "seconds": 222,
+          "commit": "2581372816899db787fbb5acb25dc535190e1b82",
+          "flags": ""
+        }
+      ],
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_negative_weights_check": {
+      "error_line": "#21 35.63 ERROR: downloaded asset P3-CLS-006__best.pt does not match its sha256 in configs/models.yaml",
+      "result_line": "negative weights check: OK",
+      "passed": true,
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_compose": {
+      "healthy_after_s": 6,
+      "published_on": "127.0.0.1:8501",
+      "loopback_only": true,
+      "health_http_status": 200,
+      "container_host_config": "readonly=true cap_drop=[ALL] security_opt=[no-new-privileges:true] memory=4294967296",
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_docker": {
+      "docker": "29.9.3",
+      "buildx": "v0.38.1",
+      "compose": "5.7.0",
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_buildkit_check": {
+      "result": "Check complete, no warnings found.",
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_test_tiers": {
+      "total": 1081,
+      "per_tier": {
+        "unit": 920,
+        "models": 42,
+        "data": 132,
+        "gpu": 7
+      },
+      "by_combination": {
+        "data": 119,
+        "models": 28,
+        "models+data": 7,
+        "models+data+gpu": 6,
+        "models+gpu": 1,
+        "unit": 920
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_local_full_suite": {
+      "passed": 1081,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 308.416,
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
+    },
+    "p8a5_measured": {
+      "at": "2026-12-02T00:09:13+02:00",
+      "provenance": {
+        "run_id": "P8a-ENV-005",
+        "git_hash": "cad8fe1",
+        "git_dirty": false,
+        "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+      }
     }
   },
   "artifacts": [
@@ -1224,5 +1690,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+  "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
 }

@@ -1,0 +1,23 @@
+Brain Tumor MRI: detection, type classification and localization (BRISC 2025)
+https://github.com/Yahiaelgayarrr/brain-tumor-mri
+
+Code
+  MIT License, Copyright (c) 2026 Yahia El Gayar. The full text is in the file LICENSE next to this one.
+
+Released model weights (files under models/)
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Public mirror:
+  https://huggingface.co/yahiaelgayarrr/brain-tumor-mri. `btmri about` prints the exact revision and the sha256 of every file.
+
+Data the models were trained on (not included in this image)
+  BRISC 2025, CC BY 4.0. Fateh et al., "BRISC: Annotated Dataset for Brain Tumor Segmentation and Classification",
+  arXiv:2506.14318 (preprint); Kaggle briscdataset/brisc2025, DOI 10.34740/kaggle/ds/7632487.
+  Source datasets as described in the BRISC paper: J. Cheng, figshare brain tumor dataset (2017), DOI 10.6084/m9.figshare.1512427;
+  M. Nickparvar, "Brain Tumor MRI Dataset", Kaggle (2021).
+
+Third-party software
+  The Python packages in /opt/venv keep their own licences (each is listed, with its version and hashes, in the image's SBOM and
+  in requirements/runtime-cpu.txt of the source repository).
+
+Medical disclaimer
+  Research prototype for education. Not a medical device. Not for diagnosis or treatment decisions. See the README of the source
+  repository (section "Dataset credit and licences") and docs/DOCKER.md.

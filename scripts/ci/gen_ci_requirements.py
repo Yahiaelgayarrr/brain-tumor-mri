@@ -5,22 +5,32 @@ the reported numbers. So the CPU file is never written by hand: it is the commit
 removed and the CPU builds of the same torch / torchvision releases put in their place. The set of pins is a pure function of
 the snapshot; only the hashes come from the package indexes.
 
+P8a.5 adds the runtime file: ``requirements/runtime-cpu.txt`` is the part of ``ci-cpu.txt`` that the container needs at run time,
+chosen by a root list (``configs/ci/runtime_roots.yaml``, a written reason per root) and its dependency closure. Same pins, same
+hashes, same indexes as ``ci-cpu.txt``: it can only be smaller, never different.
+
 Run: ``python scripts/ci/gen_ci_requirements.py`` (needs ``uv`` and network; resolves only, installs nothing).
+``--runtime-only`` rewrites just the runtime files from the committed ``ci-cpu.txt``.
 """
 
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import re
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FREEZE = REPO_ROOT / "requirements" / "venv-freeze.txt"
 OUTPUT = REPO_ROOT / "requirements" / "ci-cpu.txt"
+RUNTIME_SPEC = REPO_ROOT / "configs" / "ci" / "runtime_roots.yaml"
+RUNTIME_OUTPUT = REPO_ROOT / "requirements" / "runtime-cpu.txt"
+OVERRIDES_OUTPUT = REPO_ROOT / "requirements" / "runtime-overrides.txt"
 
 PYTHON_VERSION = "3.11"
 PYTHON_PLATFORM = "x86_64-unknown-linux-gnu"
@@ -230,19 +240,229 @@ def generate(freeze_text: str, resolver=resolve) -> str:
     return header(dropped, local) + body
 
 
+# ------------------------------------------------------------------ runtime file (P8a.5)
+@dataclass(frozen=True)
+class RuntimeSpec:
+    """``configs/ci/runtime_roots.yaml``: the roots, the cut dependency edges and the names that must never ship."""
+
+    roots: tuple[str, ...]
+    overrides: tuple[str, ...]
+    forbidden: tuple[str, ...]  # fnmatch patterns on normalised names
+
+
+@dataclass(frozen=True)
+class Block:
+    """One package of a hashed file with the hash values (``Pin`` only counts them): needed to prove 'same hashes'."""
+
+    version: str
+    hashes: frozenset[str]
+    index: str | None
+
+
+def parse_runtime_spec(text: str) -> RuntimeSpec:
+    """Read the YAML spec. Every root, override and forbidden pattern must carry a non-empty reason (the point of the file)."""
+    import yaml  # local: the Docker builder stage runs the slicer with the bare system python
+
+    data = yaml.safe_load(text) or {}
+    out: dict[str, tuple[str, ...]] = {}
+    for section, key in (("roots", "name"), ("overrides", "name"), ("forbidden", "pattern")):
+        items = data.get(section) or []
+        if section == "roots" and not items:
+            raise RequirementsError("runtime spec: 'roots' is empty")
+        names = []
+        for item in items:
+            if not isinstance(item, dict) or not item.get(key) or not str(item.get("reason", "")).strip():
+                raise RequirementsError(
+                    f"runtime spec: every entry of '{section}' needs '{key}' and a reason: {item!r}"
+                )
+            names.append(normalize(str(item[key])) if key == "name" else str(item[key]).lower())
+        out[section] = tuple(names)
+    return RuntimeSpec(out["roots"], out["overrides"], out["forbidden"])
+
+
+def parse_blocks(text: str) -> dict[str, Block]:
+    """``name -> Block`` of a hashed requirements file (pin, every hash value, the ``# from`` index)."""
+    entries: dict[str, list] = {}
+    current: str | None = None
+    for line in (raw.strip() for raw in text.splitlines()):
+        if not line:
+            continue
+        if line.startswith("#"):
+            note = INDEX_NOTE.match(line)
+            if note and current:
+                entries[current][2] = note[1]
+        elif HASH_LINE.match(line) and current:
+            entries[current][1].add(line.removeprefix("--hash=sha256:").removesuffix(" \\"))
+        else:
+            match = PIN_LINE.match(line.removesuffix("\\").strip())
+            if not match:
+                raise RequirementsError(f"line is not an exact 'name==version' pin or a hash: {line!r}")
+            current = normalize(match[1])
+            if current in entries:
+                raise RequirementsError(f"{current} is pinned twice")
+            entries[current] = [match[2], set(), None]
+    return {name: Block(v, frozenset(h), i) for name, (v, h, i) in entries.items()}
+
+
+def render_blocks(blocks: dict[str, Block], names: list[str] | None = None) -> str:
+    """The canonical text of some blocks: pin, one hash per line (sorted), the index note. No ``# via`` lines (they name
+    packages of the bigger file)."""
+    lines: list[str] = []
+    for name in sorted(names if names is not None else blocks):
+        block = blocks[name]
+        lines.append(f"{name}=={block.version} \\")
+        lines += [f"    --hash=sha256:{h} \\" for h in sorted(block.hashes)[:-1]]
+        lines.append(f"    --hash=sha256:{sorted(block.hashes)[-1]}")
+        if block.index:
+            lines.append(f"    # from {block.index}")
+    return "\n".join(lines) + "\n"
+
+
+def is_forbidden(name: str, spec: RuntimeSpec) -> str | None:
+    """The first forbidden pattern that matches ``name``, else None."""
+    return next((p for p in spec.forbidden if fnmatch.fnmatchcase(name, p)), None)
+
+
+def overrides_text(spec: RuntimeSpec) -> str:
+    """``requirements/runtime-overrides.txt``: a requirement that is never true on any platform removes the dependency edge."""
+    lines = [
+        "# GENERATED by scripts/ci/gen_ci_requirements.py from configs/ci/runtime_roots.yaml. Do not edit by hand.",
+        "# `uv pip install --override`: each line replaces every dependency on that package by one that can never apply,",
+        "# which cuts the edge (reason per entry in the YAML). Without it --require-hashes would pull the build tool in.",
+    ]
+    lines += [f'{name} ; python_version < "0"' for name in spec.overrides]
+    return "\n".join(lines) + "\n"
+
+
+def resolve_closure(spec: RuntimeSpec, ci_text: str) -> set[str]:
+    """Names of the dependency closure of the roots, resolved by ``uv pip compile`` with ``ci-cpu.txt`` as constraints (so the
+    resolver cannot pick another version) and the override file (cut edges). Resolution only: nothing is installed."""
+    with tempfile.TemporaryDirectory(prefix="btmri-runtime-req-") as tmp:
+        tmp_path = Path(tmp)
+        (tmp_path / "roots.in").write_text("".join(f"{n}\n" for n in spec.roots), encoding="utf-8")
+        blocks = parse_blocks(ci_text)
+        (tmp_path / "constraints.txt").write_text(
+            "".join(f"{n}=={b.version}\n" for n, b in sorted(blocks.items())), encoding="utf-8"
+        )
+        (tmp_path / "overrides.txt").write_text(overrides_text(spec), encoding="utf-8")
+        command = [
+            "uv", "pip", "compile", "roots.in", "-c", "constraints.txt", "--override", "overrides.txt",
+            "--python-version", PYTHON_VERSION, "--python-platform", PYTHON_PLATFORM, "--torch-backend", "cpu",
+            "--default-index", PYPI, "--no-header", "--no-annotate", "--no-config", "--quiet",
+            "--output-file", "closure.txt",
+        ]  # fmt: skip
+        try:
+            subprocess.run(command, cwd=tmp, check=True)
+        except FileNotFoundError as exc:
+            raise RequirementsError("uv is not installed") from exc
+        except subprocess.CalledProcessError as exc:
+            raise RequirementsError(f"uv pip compile of the runtime roots failed (exit {exc.returncode})") from exc
+        resolved = (tmp_path / "closure.txt").read_text(encoding="utf-8")
+    return {
+        normalize(PIN_LINE.match(line.strip())[1]) for line in resolved.splitlines() if PIN_LINE.match(line.strip())
+    }
+
+
+def runtime_header(spec: RuntimeSpec, shipped: int, dropped: list[str]) -> str:
+    return "\n".join(
+        [
+            "# GENERATED by scripts/ci/gen_ci_requirements.py from requirements/ci-cpu.txt and configs/ci/runtime_roots.yaml. Do not edit by hand.",
+            "# What the container needs at run time (D-023, Brief K1): the dependency closure of the roots below. Same pins, hashes and",
+            "# indexes as ci-cpu.txt; development, test, audit and build tools are not in it (forbidden list in the YAML).",
+            "#",
+            "# Install (builder stage; no --no-deps, so a package missing from this closure fails the build):",
+            "#   uv pip install --require-hashes --no-build --torch-backend cpu --override requirements/runtime-overrides.txt -r requirements/runtime-cpu.txt",
+            "#",
+            f"# Roots ({len(spec.roots)}): {', '.join(spec.roots)}",
+            f"# Packages: {shipped}. In ci-cpu.txt but not shipped ({len(dropped)}): {', '.join(dropped)}",
+            "",
+        ]
+    )
+
+
+def generate_runtime(
+    ci_text: str, spec: RuntimeSpec, closure: Callable[[RuntimeSpec, str], set[str]] = resolve_closure
+) -> str:
+    """The full text of ``runtime-cpu.txt``. Refuses a closure with a name that is not in ``ci-cpu.txt`` (it would be a version
+    nobody tested), a missing root, or a forbidden package."""
+    blocks = parse_blocks(ci_text)
+    names = closure(spec, ci_text)
+    problems = [f"{n}: in the runtime closure but not in ci-cpu.txt" for n in sorted(names - blocks.keys())]
+    problems += [f"root {n}: not in ci-cpu.txt" for n in spec.roots if n not in blocks]
+    problems += [f"root {n}: missing from the closure" for n in spec.roots if n not in names]
+    for n in sorted(names):
+        pattern = is_forbidden(n, spec)
+        if pattern:
+            problems.append(
+                f"{n}: matches the forbidden pattern {pattern!r} (cut the edge with 'overrides' if it is safe)"
+            )
+    if problems:
+        raise RequirementsError("runtime closure rejected:\n  " + "\n  ".join(problems))
+    dropped = sorted(blocks.keys() - names)
+    return runtime_header(spec, len(names), dropped) + render_blocks(blocks, sorted(names))
+
+
+def runtime_problems(ci_text: str, runtime_text: str, spec: RuntimeSpec, overrides_file: str) -> list[str]:
+    """Drift check of the committed runtime files, from text alone (no network, no environment): the runtime file is a
+    subset of ``ci-cpu.txt`` with identical pins, hashes and index; holds every root; holds nothing forbidden; and the override
+    file is what the spec says."""
+    ci, runtime = parse_blocks(ci_text), parse_blocks(runtime_text)
+    problems = []
+    for name, block in sorted(runtime.items()):
+        if name not in ci:
+            problems.append(f"{name}: in runtime-cpu.txt but not in ci-cpu.txt")
+        elif block != ci[name]:
+            problems.append(
+                f"{name}: pin, hashes or index differ from ci-cpu.txt ({block.version} vs {ci[name].version})"
+            )
+        pattern = is_forbidden(name, spec)
+        if pattern:
+            problems.append(f"{name}: forbidden in the runtime file (pattern {pattern!r})")
+    problems += [f"root {n} is missing from runtime-cpu.txt" for n in spec.roots if n not in runtime]
+    problems += [f"{n}: no sha256 hash" for n, b in sorted(runtime.items()) if not b.hashes]
+    if overrides_file != overrides_text(spec):
+        problems.append("runtime-overrides.txt is not what configs/ci/runtime_roots.yaml says (run the generator)")
+    return problems
+
+
+def slice_requirements(ci_text: str, names: list[str]) -> str:
+    """The blocks of some packages of a hashed file, for ``uv pip install --require-hashes`` (the build backend is installed
+    from the same hashes as everything else, in the builder only)."""
+    blocks = parse_blocks(ci_text)
+    wanted = [normalize(n) for n in names]
+    missing = [n for n in wanted if n not in blocks]
+    if missing:
+        raise RequirementsError(f"not in the requirements file: {', '.join(missing)}")
+    return render_blocks(blocks, wanted)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--freeze", type=Path, default=FREEZE)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--spec", type=Path, default=RUNTIME_SPEC)
+    parser.add_argument("--runtime-output", type=Path, default=RUNTIME_OUTPUT)
+    parser.add_argument("--overrides-output", type=Path, default=OVERRIDES_OUTPUT)
+    parser.add_argument(
+        "--runtime-only", action="store_true", help="keep the committed ci-cpu.txt; rewrite only the runtime files"
+    )
     args = parser.parse_args(argv)
     try:
-        text = generate(args.freeze.read_text(encoding="utf-8"))
+        if args.runtime_only:
+            text = args.output.read_text(encoding="utf-8")
+        else:
+            text = generate(args.freeze.read_text(encoding="utf-8"))
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(text, encoding="utf-8")
+            print(f"wrote {args.output} ({len(parse_requirements(text))} pins)")
+        spec = parse_runtime_spec(args.spec.read_text(encoding="utf-8"))
+        runtime = generate_runtime(text, spec)
     except RequirementsError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(text, encoding="utf-8")
-    print(f"wrote {args.output} ({len(parse_requirements(text))} pins)")
+    args.runtime_output.write_text(runtime, encoding="utf-8")
+    args.overrides_output.write_text(overrides_text(spec), encoding="utf-8")
+    print(f"wrote {args.runtime_output} ({len(parse_blocks(runtime))} pins) and {args.overrides_output}")
     return 0
 
 

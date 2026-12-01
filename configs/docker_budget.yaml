@@ -1,0 +1,11 @@
+# Image size budget (D-023, Brief K6). Written by scripts/docker/size_budget.py record.
+metric: 'sum of uncompressed layer sizes: docker history --human=false (driver independent)'
+measured_bytes: 2385731584
+measured_inspect_size_bytes: 3206895123
+measured_inspect_size_note: docker image inspect .Size on the containerd image store also counts the compressed blobs; shown
+  for information, not enforced
+measured_date: '2026-12-01'
+margin_percent: 10
+round_up_mb: 50
+derivation: measured 2,385,731,584 bytes + 10 % = 2,624,304,742, rounded up to the next 50 MB (1 MB = 1,000,000 bytes)
+budget_bytes: 2650000000

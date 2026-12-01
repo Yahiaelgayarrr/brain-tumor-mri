@@ -204,6 +204,13 @@ does not mean the result is right.
 **Warning, note, notice.** `missed_tumor` (A21 text above) is a warning; `orientation_sensitivity` and `cpu_numerics` are notes;
 `uncertain` is a notice.
 
+## Container (P8a.5)
+
+The same app and command line run from a CPU-only image with the weights inside, as an unprivileged user, with no network
+(`make docker-build`, `make docker-run`, `docker compose up`). Build, hardening flags, labels, privacy statement and what the
+smoke test proves are in [docs/DOCKER.md](DOCKER.md). In the image `btmri predict` and `btmri about` work as above; the sample
+picker is hidden because no dataset is inside.
+
 ## Limitations
 
 - Not a diagnosis and not a medical device; not externally validated.

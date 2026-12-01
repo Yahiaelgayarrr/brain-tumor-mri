@@ -1,0 +1,35 @@
+# Allowlist (P8a.5, Brief K1): ignore everything, then un-ignore only what a build stage reads. A new file is never in the build
+# context by accident; data/, models/, logs/, .git, .venv, tests/ and reports/ (except the ten JSON files below) stay out.
+*
+
+# package source and its build file (builder stage)
+!pyproject.toml
+!src/
+# pinned requirements (builder stage) and the two scripts the builder runs
+!requirements/ci-cpu.txt
+!requirements/runtime-cpu.txt
+!requirements/runtime-overrides.txt
+!scripts/download_models.py
+!scripts/docker/slice_requirements.py
+!scripts/ci/gen_ci_requirements.py
+# what the runtime image carries
+!app/streamlit_app.py
+!configs/*.yaml
+!LICENSE
+!NOTICE
+# the metrics JSON files the app and `btmri about` read (found by tracing the opened files; list in docs/DOCKER.md)
+!reports/metrics/P3-PLN-002_val.json
+!reports/metrics/P4-SEG-005_val_seg.json
+!reports/metrics/p1_dup_threshold_decision.json
+!reports/metrics/p3_eval_internal_test.json
+!reports/metrics/p4_seg_eval_internal_test.json
+!reports/metrics/p5_gradcam_eval.json
+!reports/metrics/p5_location_agreement.json
+!reports/metrics/p5_rotation_counterfactual_val.json
+!reports/metrics/p6_guard_threshold.json
+!reports/metrics/p6_parity.json
+
+# build leftovers inside the allowed folders
+**/__pycache__
+**/*.pyc
+**/*.egg-info

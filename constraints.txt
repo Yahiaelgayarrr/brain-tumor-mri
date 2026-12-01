@@ -92,7 +92,7 @@ scikit-learn==1.9.1
 scipy==1.17.1
 seaborn==0.13.2
 segmentation-models-pytorch==0.6.0
-setuptools==78.1.0
+setuptools==84.2.1
 simsimd==6.5.16
 six==1.17.0
 sklearn-compat==0.1.6

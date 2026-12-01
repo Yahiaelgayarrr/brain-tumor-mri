@@ -901,3 +901,178 @@ location sentence exactly, the mask only by Dice.
 - A scratch script of mine recursed through `exec`; discarded (nothing committed).
 - `ruff` holds new files to 120 columns (no new per-file ignores); docstrings were re-wrapped.
 - Two commands (a chained `git checkout -b` and a command with a `tests/*/` glob) were refused by the permission checks and re-sent in simpler form; nothing was lost.
+
+## 2026-12-02 — P8a.5: hardened offline CPU container, setuptools fix, Docker Dependabot (K1–K4, K9, C6; K5/K6 measured locally)
+
+Branch `p8a/5-container`. Image commit `2581372` (the image is built from `git archive HEAD`; later commits touch only documents, tests and host-only
+scripts, which the collector checks). Numbers of this entry: `reports/metrics/p8a_engineering.json` → `p8a5_*` (run P8a-ENV-005). Decisions: D-022 (§2 requirements shared with the
+Dockerfile, §5 Dependabot), D-023 (build, runtime, traceability, verification), D-020/D-021 (+A22) unchanged, CLAUDE.md §3 (A26 CPU torch only in Docker build
+stages), §9. No test-set access, no dataset image in the image or in git. No model, threshold, guard or reported number changed. `.venv` torch before and
+after: `2.15.0+cu132`, CUDA available True. No `docker push`, `docker login` or registry credential was touched; images are pushed by CI only (P8a.6).
+
+### setuptools (closes Dependabot alerts 1–6)
+`.venv` setuptools 78.1.0 → 84.2.1 (`reports/metrics/p8a_engineering.json` → p8a5_setuptools). The dry run changed only setuptools (torch needs `>=77.0.3`); `uv pip check` clean.
+Only the setuptools pin and its hashes changed in `requirements/venv-freeze.txt` and `requirements/ci-cpu.txt`; `constraints.txt` (the P7 install record) was
+moved to the same version so that the README install path does not bring the vulnerable one back (local choice).
+
+| advisory | CVE | severity | vulnerable | first patched | fixed by 84.2.1 |
+|---|---|---|---|---|---|
+| GHSA-5rjg-fvgr-3xxf | CVE-2025-47273 | high | < 78.1.1 | 78.1.1 | True |
+| GHSA-h35f-9h28-mq5c | CVE-2026-59890 | medium | < 83.0.0 | 83.0.0 | True |
+| GHSA-xmj3-9gf7-h52w | - | low | >= 38.2.2, < 84.1.0 | 84.1.0 | True |
+
+### Runtime requirements (K1)
+Method: a **root list**, not an exclusion list (`configs/ci/runtime_roots.yaml`, a written reason per root). `scripts/ci/gen_ci_requirements.py` resolves the closure with
+`uv pip compile` against `ci-cpu.txt` as constraints and writes `requirements/runtime-cpu.txt` with the identical pins, hashes and index notes, plus
+`requirements/runtime-overrides.txt`. A new development tool in `.venv` therefore cannot reach the image. The drift check (`make ci-env`) compares the committed files
+(subset, identical blocks, all roots, nothing forbidden, override file as generated). Counts: ci-cpu 101 packages, runtime 73
+(`reports/metrics/p8a_engineering.json` → p8a5_requirements). Roots (14): torch, torchvision, timm, segmentation-models-pytorch, grad-cam, albumentations, opencv-python-headless, numpy, scipy, pandas, pillow, matplotlib, pyyaml, streamlit; found by listing the third-party modules in `sys.modules` after one CLI run and one app test, then
+reading the importing module.
+
+Not shipped (28): bleach, coverage, fastjsonschema, imbalanced-learn, iniconfig, jupyter-core, jupytext, kaggle, kagglesdk, markdown-it-py, mdit-py-plugins, mdurl, nbformat, platformdirs, pluggy, pygments, pytest, pytest-cov, python-dotenv, python-slugify, ruff, seaborn, setuptools, six, sklearn-compat, text-unidecode, traitlets, webencodings. Reasons: test and lint tools (pytest, pytest-cov, coverage, iniconfig, pluggy, ruff), notebook tooling (jupytext, jupyter-core, nbformat,
+fastjsonschema, traitlets, platformdirs, markdown-it-py, mdit-py-plugins, mdurl, pygments, bleach, webencodings), data download (kaggle, kagglesdk, python-dotenv,
+python-slugify, text-unidecode), training-time resampling (imbalanced-learn, sklearn-compat), report figures (seaborn), the build backend (setuptools), and six (needed only by bleach). A forbidden list in the YAML
+(pytest, coverage, ruff, pre-commit, jupyter, pip, setuptools, wheel, build, uv, kaggle, imbalanced-learn, seaborn) makes the generator and the drift check fail if one of them is ever pulled in.
+
+**One edge is cut:** torch declares `setuptools` (for `torch.utils.cpp_extension`/inductor, i.e. compiling C++ at run time). Without a cut, `--require-hashes` would force it into
+the runtime layer. `runtime-overrides.txt` replaces that dependency by one that never applies; the image installs with `--override` and **without** `--no-deps`, so any other hole fails the
+build. The smoke test runs the whole pipeline without setuptools. grad-cam and ttach are published as source archives only; the builder installs the hashed setuptools pin, builds them with
+`--no-build-isolation` (no unpinned fetch), and removes setuptools again. No compiler is in the builder, so a package that needs one fails.
+
+### Image (K1–K3)
+Base images, looked up with `docker buildx imagetools inspect` and copied from its output: `python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34` (builder and runtime
+both start from it); `ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490` (uv 0.13.7; the newest tag was 0.13.11, one minor behind was chosen to match the local uv that wrote the pins).
+Stages `uv`, `base`, `builder`, `weights`, `runtime`. The weights stage runs `scripts/download_models.py --source hf` (pinned revision, public HTTPS, no token). Runtime: user 1000, no compiler,
+no `uv`, no `git`; pip, setuptools, wheel and `ensurepip` removed from the system Python (the contents check proves it). **apt packages added by this task: 0.** (The base image's own
+layer installs ca-certificates, netbase and tzdata; that is the upstream image.) `docker buildx build --check`: "Check complete, no warnings found."
+
+Shipped metrics files (found by recording which files `btmri about`, `btmri predict` and the app test open, `reports/metrics/`): P3-PLN-002_val, P4-SEG-005_val_seg, p1_dup_threshold_decision,
+p3_eval_internal_test, p4_seg_eval_internal_test, p5_gradcam_eval, p5_location_agreement, p5_rotation_counterfactual_val, p6_guard_threshold, p6_parity (10 files, 1.2 MB). The first two and
+p5_rotation_counterfactual_val are the checksum references the model loader reads; the others feed the app's "About the model" table and the CPU numerics note.
+
+**Uploads.** Streamlit's default upload manager (`MemoryUploadedFileManager`) keeps an uploaded file in the server process's memory; the app reads it with `getvalue()` and writes nothing. The
+root file system is read-only apart from `/tmp`. The privacy statement in `docs/DOCKER.md` rests on this and on the smoke test's blocked outbound connection.
+
+### Smoke test (K2, K3, K5; `make docker-smoke`, `reports/metrics/p8a_engineering.json` → p8a5_container)
+Flags: `--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges` and the golden file mounted read-only.
+
+| check | result |
+|---|---|
+| healthy | first health answer 1.6 s, Docker status healthy 6.0 s after `docker run` (cold start) |
+| uid / gid | 1000 / 1000 |
+| CapEff (PID 1) | `0000000000000000` |
+| NoNewPrivs | 1 |
+| write to /app, write to /tmp, outbound connection | refused, works, refused (True, True, True) |
+| labels = about = configs | 19 labels agree |
+| AppTest | no exception; "About this build" text equals `btmri about`: True |
+| golden through the container CLI | 9 cases, max probability deviation 0.0 (atol 0.001), min Dice 1.0 (limit 0.99), all agree True |
+| contents | image contents: 47056 paths, clean |
+| size | 2,385,731,584 bytes, budget 2,650,000,000: within True |
+
+The comparison is `btmri.contract.golden.compare_case`, the same function as the CI contract (`python -m btmri.contract.check` feeds it from `btmri predict --json --mask-rle`); no second implementation.
+CPU latency of `btmri predict` on `head_blob` (first call, then 7 timed calls): wall clock first call 7137.8 ms, median 6448.7 ms, p95 7943.0 ms (process start,
+imports, loading three models, prediction); pipeline time as the CLI reports it (models already loaded) first call 1759.3 ms, median 2123.9 ms, p95 3644.6 ms.
+(D-020's outcome records a CPU median of 1.08 s for `predict()` in P6; the two are not directly comparable: other CPU state, a different harness, and the CLI record is built from the pipeline that also runs the rotation check.)
+
+| golden case | agrees | max prob. deviation | Dice | wall ms |
+|---|---|---|---|---|
+| blank | True | 0.0 | 1.0 | 7240.5 |
+| noise | True | 0.0 | 1.0 | 6500.9 |
+| disc_dim | True | 0.0 | 1.0 | 8686.4 |
+| head_blob | True | 0.0 | 1.0 | 7050.3 |
+| head_blob_left | True | 0.0 | 1.0 | 6747.5 |
+| head_blob_rot90 | True | 0.0 | 1.0 | 6909.8 |
+| tiny | True | 0.0 | 1.0 | 6738.8 |
+| head_blob_rgb | True | 0.0 | 1.0 | 6823.0 |
+| corrupt | True | 0.0 | None | 4535.6 |
+
+Labels of this build (`docker image inspect`; the same keys as `btmri about`):
+
+| label | value |
+|---|---|
+| `io.btmri.golden.sha256` | `750f4c857c51bcc83d22de4bde0388dfec6416b450701841c16930c43288fe64` |
+| `io.btmri.hf.repo` | `yahiaelgayarrr/brain-tumor-mri` |
+| `io.btmri.hf.revision` | `14ba37fa390eba72133a891f85770eb8a0fb296c` |
+| `io.btmri.model.classifier.run_id` | `P3-CLS-006` |
+| `io.btmri.model.classifier.sha256` | `b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f` |
+| `io.btmri.model.plane.run_id` | `P3-PLN-002` |
+| `io.btmri.model.plane.sha256` | `a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b` |
+| `io.btmri.model.segmenter.run_id` | `P4-SEG-005` |
+| `io.btmri.model.segmenter.sha256` | `f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9` |
+| `io.btmri.release` | `models-v1` |
+| `org.opencontainers.image.created` | `2026-12-01T21:49:16Z` |
+| `org.opencontainers.image.description` | `Brain Tumor MRI - detection, type classification and localization (BRISC 2025)` |
+| `org.opencontainers.image.documentation` | `https://github.com/Yahiaelgayarrr/brain-tumor-mri/blob/main/docs/DOCKER.md` |
+| `org.opencontainers.image.licenses` | `MIT AND CC-BY-4.0` |
+| `org.opencontainers.image.revision` | `2581372816899db787fbb5acb25dc535190e1b82` |
+| `org.opencontainers.image.source` | `https://github.com/Yahiaelgayarrr/brain-tumor-mri` |
+| `org.opencontainers.image.title` | `brain-tumor-mri` |
+| `org.opencontainers.image.url` | `https://github.com/Yahiaelgayarrr/brain-tumor-mri` |
+| `org.opencontainers.image.version` | `0.1.0` |
+
+Negative proof of the weights gate (`make docker-negative`: `git archive HEAD` with one hex digit of one sha256 changed in `configs/models.yaml`, streamed through `scripts/docker/negative_weights_check.py` into `docker build --target weights -`; no temporary directory): the build failed with
+`#21 35.63 ERROR: downloaded asset P3-CLS-006__best.pt does not match its sha256 in configs/models.yaml` (passed: True).
+
+### Size and budget (K6)
+`configs/docker_budget.yaml`: measured 2,385,731,584 bytes + 10 % rounded up to the next 50 MB = 2,650,000,000 bytes. **The measure is the sum of the uncompressed layer sizes**
+(`docker history --human=false`). The measure named in the task, `docker image inspect --format '{{.Size}}'`, gives 3,206,895,976 bytes on this laptop, which is more than 3 GB; it is not the unpacked size: with the containerd image store it also adds the
+compressed blobs (`docker image ls` shows disk usage 3.21 GB against a content size of about 0.8 GB), while the classic overlay2 store (most CI runners) reports the layers only. Because the two disagree by driver, a budget on `.Size` would mean different things
+on the laptop and in CI. The unpacked size is 2.39 GB, under the 3 GB stop rule; this is reported to the Sub-Director as an open question (nothing was stripped from any package). Compressed size in the content store: not measured (no pull).
+
+| bytes | layer |
+|---|---|
+| 2,028,441,600 | `COPY /opt/venv /opt/venv # buildkit` |
+| 208,650,240 | `COPY /models models/ # buildkit` |
+| 87,658,496 | `# debian.sh --arch 'amd64' out/ 'trixie' '@1795392000'` |
+| 48,857,088 | `RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-ge` |
+| 5,816,320 | `RUN |3 GIT_SHA=2581372816899db787fbb5acb25dc535190e1b82 VERSION= SOURCE_DATE_EPOCH=1796161` |
+| 4,931,584 | `RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca` |
+| 1,155,072 | `COPY reports/metrics/P3-PLN-002_val.json reports/metrics/P4-SEG-005_val_seg.json reports/m` |
+| 155,648 | `COPY configs/*.yaml configs/ # buildkit` |
+
+Biggest single item: the venv layer (torch about 0.8 GB, then pyarrow, scipy, opencv libraries, pandas, sympy). No secret or token strings appear in the layer commands (`docker history --no-trunc` read; the only build args are `GIT_SHA`, `VERSION` and `SOURCE_DATE_EPOCH`).
+
+Build times (wall, `scripts/docker/build.sh`, `reports/metrics/p8a_engineering.json` → p8a5_build_times):
+
+| run | commit | seconds |
+|---|---|---|
+| cold | 6ba3d6a | 225 |
+| warm | 6ba3d6a | 2 |
+| cold-final | 2581372 | 222 |
+
+"cold" = empty BuildKit cache (`docker builder prune -af` first), base images pulled again; "warm" = unchanged inputs. Build cache and extra tags were removed after each full rebuild.
+
+### Compose (K9)
+`docker compose up -d --build`, healthy 6 s after start, port published on `127.0.0.1:8501` (loopback only: True), `/_stcore/health` from the host answered 200, host config `readonly=true cap_drop=[ALL] security_opt=[no-new-privileges:true] memory=4294967296`, `docker compose down`
+(`make docker-compose-check`). A published port needs a bridge network, so compose cannot be `--network none`; the strict proof is the smoke test. The app makes no outbound call either way.
+
+### Dependabot (C6)
+`docker` ecosystem added (`/`, weekly, grouped, 7-day cooldown); `python` major and minor updates are ignored (stay on 3.11). `requirements/runtime-cpu.txt` is excluded from the pip entry (generated from ci-cpu.txt; a bot edit would only break the drift check).
+Validated with the P8a.3 check (`make workflow-lint`: zizmor 1.33.1 over `.github`, actionlint 0 errors). `ci.yml` is unchanged; the docker jobs follow in P8a.6.
+
+### Tests
+Full local suite (all tiers, GPU present): 1081 passed, 0 failed, 0 skipped (`reports/metrics/p8a_engineering.json` → p8a5_local_full_suite); `make ci` green (ci-env, lint, policy, secrets-scan, workflow-lint, unit tier, contract).
+Tier counts (`p8a5_test_tiers`): unit 920, models 42, data 132, gpu 7; they add up to 1101, 20 more than the 1081 tests of the full suite, because a test that
+carries two or three resource markers (`models+data` 7, `models+data+gpu` 6, `models+gpu` 1) is counted once in each of its tiers. `by_combination` counts every test exactly once.
+New unit tests (Docker-free): runtime requirements (generator, drift, failing cases), `btmri.contract.check` on a fake command, `BTMRI_ROOT`, label generator and `check_labels` (fake inspect JSON, failing case), size-budget logic, image-contents rules (fake file list, failing cases), the negative-weights tar filter, the smoke report, `policy_dockerfile` (a failing Dockerfile per rule).
+No test was weakened. `tests/ci/test_ci_requirements.py::run_drift` writes the runtime files next to the CI file because the drift check now compares them as well; its assertions are unchanged.
+
+### Local choices (Sub-Director to confirm)
+- `BTMRI_ROOT` (environment variable, read in `btmri/utils/paths.py`): the package is installed non-editable, so `REPO_ROOT` (three levels up from `paths.py`) would point into `site-packages`. Unset it changes nothing. One source line plus 3 tests.
+- Budget measure = sum of layer sizes, not `.Size` (reason above).
+- `policy_dockerfile.py` (FROM digests, final USER not root, HEALTHCHECK, no secret-like ARG/ENV names, no `ADD` of a URL, `.dockerignore` starts with an ignore-all rule) is a **local extension of C4**; wired into `make policy`.
+- Image tag `python:3.11-slim` (trixie) by digest; uv 0.13.7 rather than the newest.
+- Healthcheck interval 10 s, start period 40 s; compose memory limit 4 GB; latency runs N = 7.
+- Image contents rule for data files is by format (csv, parquet, npz, npy, dcm, nii) outside third-party packages, not by split-file name, so that no test-split name appears in new code (the L1 policy needed no new allowlist entry).
+
+### Problems and fixes
+- **`.dockerignore` is ignored for a tar context on stdin** (the `git archive | docker build -` route): all 243 tracked metrics files (23 MB) went into the image in the first build. The Dockerfile now names the ten files; a test keeps Dockerfile, `.dockerignore` and the contents check on the same list.
+- First Dockerfile used `--no-build`: grad-cam and ttach have only source archives. Fixed with the hashed setuptools pin and `--no-build-isolation` (see above).
+- Contents check flagged a `metadata.parquet` inside the altair package: data-file rules now skip third-party packages.
+- `check_labels.py` indexed the model role at the wrong dotted position; the unit test with a fake inspect document caught it before the first smoke run. The smoke report parser rejected pretty-printed JSON; fixed and tested.
+- The negative-check filter first wrote tar members with PAX headers, so `docker build -` treated the stream as a Dockerfile ("exceeds maximum allowed size"); it now writes plain GNU headers.
+- The L1 policy flagged test-split names in my first versions of the contents check and its tests (a reason-string `"test"` too); rewritten without them, no allowlist entry added.
+- **Docker Desktop's disk was on C:, which filled up**, and the daemon went away mid-task. Yahia moved Docker's disk image to D: and pruned build cache. From then on: `docker builder prune -af` before each full rebuild, one image tag, containers removed, `docker ps -a` empty at the end.
+  `df -h /` at the start of the second session: Used 71G of 1007G (8 %); at the end: Used 74G (8 %); `docker system df` start: images 13.14GB, build cache 0B; end: images 13.14GB, build cache 0B, containers 0 (the other images on this machine are not this project's; `btmri:local` is the only tag of this project).
+- A heredoc-heavy command and one containing `git stash list` were refused by the permission checks and re-sent in simpler form; nothing was lost.
+- Not done here (P8a.6): CI job that builds, smoke-tests, enforces the budget, scans and pushes; K5/K6/K7 rows follow once CI runs them.

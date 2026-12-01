@@ -2,9 +2,25 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
-REPO_ROOT: Path = Path(__file__).resolve().parents[3]
+ROOT_ENV = "BTMRI_ROOT"
+
+
+def find_repo_root() -> Path:
+    """``$BTMRI_ROOT`` if set, else the checkout this file sits in (``src/btmri/utils/paths.py``, three levels up).
+
+    Why the override exists: the container installs ``btmri`` as a normal (non-editable) package into a virtual
+    environment, so this file lives in ``site-packages`` and three levels up is no longer the folder that holds
+    ``configs/`` and ``reports/``. The image sets ``BTMRI_ROOT=/app``. Unset, the result is exactly what it was before
+    (every checkout and ``.venv`` run).
+    """
+    override = os.environ.get(ROOT_ENV, "").strip()
+    return Path(override).resolve() if override else Path(__file__).resolve().parents[3]
+
+
+REPO_ROOT: Path = find_repo_root()
 
 CONFIGS = REPO_ROOT / "configs"
 DATA = REPO_ROOT / "data"

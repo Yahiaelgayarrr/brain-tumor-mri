@@ -88,14 +88,30 @@ def test_requirement_files_with_options_or_ranges_are_refused():
 
 # ------------------------------------------------------------------ drift check
 def run_drift(tmp_path, ci_pins: dict[str, str]) -> int:
+    """P8a.5: the drift check also compares the runtime files, so the helper writes a consistent set next to the CI file
+    (root: numpy only). The assertions of the tests that use it are unchanged."""
     (tmp_path / "freeze.txt").write_text(FREEZE)
-    (tmp_path / "ci.txt").write_text(resolved(ci_pins))
+    ci_text = resolved(ci_pins)
+    (tmp_path / "ci.txt").write_text(ci_text)
+    spec_text = 'roots:\n  - {name: numpy, reason: "numeric arrays"}\n'
+    spec = gen.parse_runtime_spec(spec_text)
+    (tmp_path / "spec.yaml").write_text(spec_text)
+    (tmp_path / "runtime.txt").write_text(
+        gen.render_blocks(gen.parse_blocks(ci_text), [n for n in ("numpy",) if n in ci_pins])
+    )
+    (tmp_path / "overrides.txt").write_text(gen.overrides_text(spec))
     return drift.main(
         [
             "--freeze",
             str(tmp_path / "freeze.txt"),
             "--ci",
             str(tmp_path / "ci.txt"),
+            "--runtime",
+            str(tmp_path / "runtime.txt"),
+            "--overrides",
+            str(tmp_path / "overrides.txt"),
+            "--spec",
+            str(tmp_path / "spec.yaml"),
             "--venv-python",
             str(tmp_path / "no-venv" / "python"),
         ]
