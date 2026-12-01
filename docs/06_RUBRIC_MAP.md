@@ -97,8 +97,8 @@ Phase 8a (`docs/phases/PHASE_8A_BRIEF.md`; D-022, D-023). Not a rubric requireme
 
 | ID | Item | Evidence | Status |
 |---|---|---|---|
-| C1 | Test tiers (unit / models / data / gpu), strict markers | `tests/conftest.py`, `pyproject.toml`, `reports/metrics/p8a_engineering.json` → test_tiers, clean_room_unit | Done (P8a.1) |
-| C2 | CPU environment from the `.venv` snapshot + drift check | `requirements/venv-freeze.txt`, `requirements/ci-cpu.txt`, `scripts/ci/gen_ci_requirements.py`, `scripts/ci/check_ci_requirements.py`, `scripts/ci/check_cpu_env.py` | Done (P8a.1) |
+| C1 | Test tiers (unit / models / data / gpu), strict markers | `tests/conftest.py`, `pyproject.toml`, `reports/metrics/p8a_engineering.json` → test_tiers, clean_room_unit | Done (P8a.1 9920fb1) |
+| C2 | CPU environment from the `.venv` snapshot + drift check | `requirements/venv-freeze.txt`, `requirements/ci-cpu.txt`, `scripts/ci/gen_ci_requirements.py`, `scripts/ci/check_ci_requirements.py`, `scripts/ci/check_cpu_env.py` | Done (P8a.1 9920fb1) |
 | C3 | CI workflow on push / PR | — | Planned |
 | C4 | Policy-as-code (L1 lint, hygiene, secrets, claims, decision IDs) | — | Planned |
 | C5 | Model contract with golden outputs | — | Planned |
