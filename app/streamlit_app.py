@@ -14,6 +14,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
+from btmri.about import build_info, render_text
 from btmri.inference import DISCLAIMER, InputError, load_models, predict
 from btmri.inference.app_support import (
     about_facts,
@@ -231,6 +232,19 @@ def about(cfg: dict) -> None:
 - Not externally validated.""")
 
 
+@st.cache_data(show_spinner=False)
+def cached_build_info() -> dict:
+    """``build_info()`` once: it hashes the weight files, which should not repeat on every click. The device is the one
+    ``load_models()`` picks (the config's "auto"), and no model is loaded for this."""
+    return build_info(device=None, verify=True)
+
+
+def about_build() -> None:
+    """P8a.4: the same function as ``btmri about``."""
+    with st.expander("About this build"):
+        st.code(render_text(cached_build_info()), language=None)
+
+
 def main() -> None:
     st.set_page_config(page_title="Brain tumor MRI demo", page_icon="🧠", layout="centered")
     header()
@@ -249,6 +263,7 @@ def main() -> None:
         except InputError as exc:
             st.error(str(exc))
     about(cfg)
+    about_build()
 
 
 main()

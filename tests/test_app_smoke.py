@@ -47,6 +47,15 @@ def image_captions(at: AppTest) -> list[str]:
     return [img.caption for element in at.get("image") for img in element.proto.imgs]
 
 
+def test_about_this_build_shows_the_same_text_as_the_command() -> None:
+    from btmri.about import build_info, render_text
+
+    at = start()
+    assert not at.exception
+    expander = next(e for e in at.expander if e.label == "About this build")
+    assert render_text(build_info(device=None, verify=True)) in [c.value for c in expander.code]
+
+
 @pytest.mark.data
 def test_samples_follow_the_rules_and_are_validation_only() -> None:
     if not available_samples(CFG):

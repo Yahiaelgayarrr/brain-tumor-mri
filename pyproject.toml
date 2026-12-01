@@ -10,6 +10,9 @@ requires-python = ">=3.11"
 # Dependencies are managed via requirements-torch.txt and requirements.txt (amendment A7).
 dependencies = []
 
+[project.scripts]
+btmri = "btmri.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
