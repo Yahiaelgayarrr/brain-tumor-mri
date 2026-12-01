@@ -17,6 +17,10 @@ updates:
 
   - package-ecosystem: pip
     directory: "/requirements"
+    # venv-freeze.txt records the editable install of the project by its local path, which Dependabot cannot fetch, so the
+    # whole job failed. The file is written by `make freeze` from .venv and is never updated by a bot anyway.
+    exclude-paths:
+      - "venv-freeze.txt"
     schedule:
       interval: weekly
     cooldown:
