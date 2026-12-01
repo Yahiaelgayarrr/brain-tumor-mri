@@ -20,7 +20,7 @@ updates:
     # venv-freeze.txt records the editable install of the project by its local path, which Dependabot cannot fetch, so the
     # whole job failed. The file is written by `make freeze` from .venv and is never updated by a bot anyway.
     exclude-paths:
-      - "venv-freeze.txt"
+      - "**/venv-freeze.txt" # matched against the path from the repository root
     schedule:
       interval: weekly
     cooldown:
