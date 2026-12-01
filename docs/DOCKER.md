@@ -1,0 +1,144 @@
+# Container image (P8a.5, D-023)
+
+A CPU-only image of the released app and command line. It is built from committed files, carries the checksummed weights,
+runs as an unprivileged user, and needs no network at run time. **Research prototype for education. Not a medical device. Not
+for diagnosis or treatment decisions.**
+
+Platform: **linux/amd64 only.** The base image is pinned to one platform digest family and the pinned wheels (PyTorch CPU
+build) were resolved for x86-64 Linux. arm64 (Apple silicon, Raspberry Pi) is not supported and is not tested.
+
+The numbers quoted below (size, start time, latency, agreement with the golden file) are not typed here: they are in
+`reports/metrics/p8a_engineering.json` under the keys `p8a5_*` (named in each section). The log with the commands is
+`docs/phases/PHASE_8A_LOG.md`.
+
+## Build
+
+```bash
+make docker-build                      # = scripts/docker/build.sh btmri:local
+make docker-check                      # BuildKit build checks (`docker buildx build --check`), no build
+```
+
+`build.sh` sends `git archive HEAD` to `docker build` on standard input, so only **committed** files can end up in the image
+(a clean-clone build, with no temporary directory). Uncommitted edits are not in it; the script says so. The OCI and
+`io.btmri.*` labels are produced by `scripts/docker/labels.py` from `pyproject.toml`, `configs/models.yaml`,
+`configs/models_hf.yaml` and the golden file, and the commit SHA and its time (`SOURCE_DATE_EPOCH`) are passed in. Nothing is
+typed into the Dockerfile.
+
+Stages (`Dockerfile`):
+
+| stage | what it does |
+|---|---|
+| `uv` | the installer, copied into the builder only (pinned by tag and digest) |
+| `base` | `python:3.11-slim` pinned by tag and digest; the runtime starts from the same image |
+| `builder` | `/opt/venv` from `requirements/runtime-cpu.txt` with `--require-hashes` (no `--no-deps`: a package missing from the closure fails the build), then the `btmri` package, non-editable. The build backend (setuptools) is installed from the same hashed pins, used and removed |
+| `weights` | `scripts/download_models.py --source hf` at the pinned Hugging Face revision; **any sha256 mismatch fails the build** |
+| `runtime` | `base` + the venv, `app/streamlit_app.py`, `configs/*.yaml`, the weights, ten metrics JSON files, `LICENSE`, `NOTICE`; user 1000; no compiler, no `uv`, no `git`; pip, setuptools and wheel removed from the system Python |
+
+Package lists: `requirements/runtime-cpu.txt` is generated from `requirements/ci-cpu.txt` by
+`scripts/ci/gen_ci_requirements.py` and the root list `configs/ci/runtime_roots.yaml` (a written reason per root); it has the
+same pins and hashes as `ci-cpu.txt` and is drift-checked (`make ci-env`). Counts: `p8a5_requirements`.
+
+The build context. `.dockerignore` is an allowlist (it starts with `*`) and protects `docker build .` and `docker compose`.
+A context sent as a tar archive on standard input (the `build.sh` route) **ignores `.dockerignore`**, so the Dockerfile also
+names the ten metrics files one by one instead of copying a folder; a test keeps the two lists equal. The image-contents check
+(below) reads what the image actually holds.
+
+## Run, with the hardening flags
+
+```bash
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+           -p 127.0.0.1:8501:8501 btmri:local          # make docker-run
+```
+
+Open http://localhost:8501. The same flags with **no network at all** (the smoke test runs this way):
+
+```bash
+docker run -d --name btmri --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges btmri:local
+docker exec btmri btmri about
+docker exec -i btmri sh -c 'cat > /tmp/slice.png' < my_slice.png && docker exec btmri btmri predict /tmp/slice.png --json
+```
+
+`--network none` and a published port exclude each other (a port needs a bridge network), so the browser route and the strict
+no-network route are two different runs. The app makes no outbound call in either: `HF_HUB_OFFLINE=1`, no usage statistics,
+no file watcher, the weights are inside the image.
+
+Environment (all set in the image): `PORT` (default 8501; an HF Space would use 7860), `BTMRI_ROOT=/app`,
+`BTMRI_MODELS_DIR=/app/models`, `BTMRI_GIT_SHA` (from the build argument `GIT_SHA`), `HOME=/tmp`, caches under `/tmp`.
+Only `/tmp` is writable; `/app` is read-only for the user.
+
+## Compose
+
+```bash
+docker compose up -d --build      # service `app`, port published on 127.0.0.1 only
+docker compose down
+make docker-compose-check         # up, wait healthy, check loopback-only and HTTP 200, down (p8a5_compose)
+```
+
+`compose.yaml` sets `read_only`, `tmpfs: /tmp`, `cap_drop: ALL`, `no-new-privileges`, a memory limit, and inherits the image's
+healthcheck.
+
+## What the image says about itself
+
+`btmri about --json` inside the container, the image labels (`docker image inspect --format '{{json .Config.Labels}}' IMAGE`)
+and `configs/models.yaml` + `configs/models_hf.yaml` must agree; the smoke test compares them (`scripts/docker/check_labels.py`).
+
+| label | value comes from |
+|---|---|
+| `org.opencontainers.image.title`, `.description`, `.source`, `.url`, `.documentation` | `pyproject.toml`, `configs/models.yaml` (`repo`) |
+| `org.opencontainers.image.revision` | the full commit SHA of the build |
+| `org.opencontainers.image.version` | `pyproject.toml` (CI will pass the release tag) |
+| `org.opencontainers.image.created` | `SOURCE_DATE_EPOCH` (commit time), UTC |
+| `org.opencontainers.image.licenses` | `MIT AND CC-BY-4.0` (code; weights and data) |
+| `io.btmri.release`, `io.btmri.hf.repo`, `io.btmri.hf.revision` | `configs/models.yaml`, `configs/models_hf.yaml` |
+| `io.btmri.model.<role>.run_id`, `io.btmri.model.<role>.sha256` | `configs/models.yaml` (sha256 of `best.pt`) |
+| `io.btmri.golden.sha256` | sha256 of `tests/golden/contract_v1.json` |
+
+The values of this build are in `p8a5_container.labels`.
+
+## Privacy
+
+**The image you upload never leaves the container.** Basis: (1) no outbound traffic is needed, and none is possible when it
+runs with `--network none` (the smoke test shows a connection attempt failing); (2) the app code has no network call and
+`HF_HUB_OFFLINE=1`; (3) Streamlit keeps an uploaded file in the server process's memory (its default upload manager is in
+memory) and the app reads it with `getvalue()`; nothing is written to disk by the app, and the root file system is read-only
+apart from `/tmp`; (4) no telemetry (`STREAMLIT_BROWSER_GATHER_USAGE_STATS=false`). It is still a research demo: do not upload
+real patient data to any copy you do not control.
+
+## What the smoke test proves
+
+`make docker-smoke` (`scripts/docker/smoke.sh`) runs the image with exactly the flags above plus `--network none` and the
+golden file mounted read-only. It fails on any of these:
+
+1. not `healthy` within the timeout (the cold start is recorded: `p8a5_container.cold_start`);
+2. user id 0, any effective capability, `NoNewPrivs` not 1, a write to `/app` that works, `/tmp` not writable, or an outbound
+   connection that succeeds (`p8a5_container.hardening`);
+3. the labels, `btmri about --json` and the configuration files disagreeing;
+4. the app script raising under Streamlit's `AppTest`, or its "About this build" text differing from `btmri about`;
+5. `btmri predict --json --mask-rle` on the synthetic golden inputs differing from `tests/golden/contract_v1.json` by the same
+   rule as the CI model contract (`python -m btmri.contract.check` calls `btmri.contract.golden.compare_case`: probabilities
+   within atol, mask Dice at least the limit, decisions, warnings and guard flags identical) (`p8a5_container.golden`);
+6. the image holding anything outside the allowlisted `/app` layout, split or data files, credentials, pip/setuptools/wheel,
+   compilers, `git` or `uv` (`scripts/docker/check_image_contents.py`);
+7. the size exceeding the budget in `configs/docker_budget.yaml` (`p8a5_image`).
+
+It also records CPU latency (`p8a5_container.latency_cpu`). It does **not** show that the numbers are right for MRI: the
+inputs are generated shapes, not scans, and the accuracy figures come from the evaluation phases.
+
+Negative proof of the weights gate: `make docker-negative` builds only the `weights` stage from a copy of `HEAD` in which one hex
+digit of one sha256 in `configs/models.yaml` is changed; the build must fail with the "does not match its sha256" message
+(`p8a5_negative_weights_check`).
+
+## Size budget
+
+`configs/docker_budget.yaml` holds the measured size, the date and the derivation (measured + 10 %, rounded up to the next
+50 MB). The measure is the **sum of the uncompressed layer sizes** (`docker history --human=false`), not
+`docker image inspect --format '{{.Size}}'`: with the containerd image store that number also counts the compressed blobs, with the
+classic overlay2 store it does not, so a budget on it would mean different things on a laptop and on a CI runner. Both numbers
+are recorded in `p8a5_image`. Nothing was stripped from the installed packages to make the image smaller. The CI job that
+enforces the budget is P8a.6.
+
+## Limits
+
+- linux/amd64 only; CPU fp32 only (D-021/A22: borderline images can get another answer than the bf16 GPU numbers).
+- Images are **not pushed from this machine**. CI pushes them (P8a.6); until then the image exists only locally.
+- The sample picker of the app is hidden in the image (no dataset inside); upload still works.
