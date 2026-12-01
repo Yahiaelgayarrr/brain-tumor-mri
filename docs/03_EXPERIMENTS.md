@@ -341,6 +341,7 @@ Run ID format: `P<phase>-<TASK>-<NNN>` (see CLAUDE.md §7). "val" = fold-0 valid
 |---|---|---|---|---|---|---|---|---|
 | P8a-ENV-001 | 2026-12-01 | — | test tiers (D-022): full suite before/after on GPU; unit tier in a clean clone (no data, no models, CPU, no network) | — | — | — | `reports/metrics/p8a_engineering.json` | counts and outcomes in the JSON (test_tiers, full_suite, clean_room_unit) |
 | P8a-ENV-002 | 2026-12-01 | — | ruff E/F/I + policy checks C4 a–e (D-022): full suite, `make ci`, history and secret scans; no model run | — | — | — | `reports/metrics/p8a_engineering.json` | all checks pass; counts in the JSON (p8a2_test_tiers, p8a2_runs, p8a2_policy, p8a2_coverage) |
+| P8a-ENV-003 | 2026-12-01 | — | CI workflow on a GitHub-hosted runner, CPU only (D-022): job times, unit tier, workflow security; full local suite; no model run | — | — | — | `reports/metrics/p8a_engineering.json` | CI green on `main`; times and counts in the JSON (p8a3_ci) |
 
 ## P8 — Extras (external test, ablations)
 | ID | date | model | key config | val | test-official | test-clean | JSON | conclusion |

@@ -668,3 +668,113 @@ Docs check: 0 missing in default and strict mode, called through `check_docs.che
 - The AI statement says individual task prompts are not stored: `docs/phases/` holds the Sub-Director start prompts and the P0
   prompt only, so "prompts are kept in docs/phases/" would have been too broad.
 - No V1 row in `06_RUBRIC_MAP.md`: the verdict is not PASS.
+
+## 2026-12-01 — P8a.3: `ci.yml`, workflow security, Dependabot (C3, C6); check-docs fix; post-flip docs; V2 evidence
+
+Commits: `c704b36` (check-docs), `91869c0` (public wording), `367eef5` (CI), `8b08349` and `739e2da` (Dependabot fixes), then
+the evidence collector and this entry. Numbers of this entry: `reports/metrics/p8a_engineering.json` → `p8a3_ci` (run
+P8a-ENV-003). Decisions: D-021, D-022, D-023; CLAUDE.md §3 (A26), §9. No test-set access, no model run, no package installed
+or removed in `.venv` (`torch 2.15.0+cu132`, CUDA available True before and after). No repository setting was changed and no
+token was read or printed.
+
+### Gate log addendum (V1, closes the P8a.2b entry)
+- The repository was made public by Yahia on 2026-12-01, at or before 19:53:22 (Cairo).
+- V1(c): "accepted by Yahia 19:48 — commit email and Director-doc details kept, history not rewritten".
+- V1(f), verbatim (19:48): "go public, accept it no harm for my email i guess". Recorded as Yahia's decision to publish before
+  grading. A separate AMIT confirmation is not stated.
+- The P8a.2b verdict "BLOCKED: (c)" and `v1_gate` in the JSON are the record as measured; they were not rewritten.
+- AI-assistance wording: README section replaced by the Sub-Director-approved text (template `README.md.tmpl`).
+
+### check-docs no longer rewrites a tracked file
+`check_docs` has `--out`; the default is the git-ignored `reports/ci/check_docs.json`. `make reproduce` exports
+`CHECK_DOCS_OUT=reports/metrics/p7_check_docs.json` to its sub-make, so the stage list, the strictness and the content of the
+P7 record are as before. Tests: the report goes only where asked; the Makefile gives the record path to `reproduce` only.
+On `c704b36`: `make check-docs; make ci; git status --porcelain` printed nothing.
+
+### Post-flip docs
+- Changed: README (template; CI badge; AI-assistance text; "Access for examiners"; `make archive REF=v1.0.1`), `APP.md` and
+  template, `MODEL_CARD.md` and template, `DEFENSE.md` (lines on the private repository, Q9 rewritten; also the P0 and P6
+  answers, with `DEFENSE_P6.md.tmpl`), `GLOSSARY.md` ("Collaborator invite" removed), `download_models.py`,
+  `make_release.py`, a Makefile comment.
+- **Not edited, historical and true when written:** the published notes of `v1.0`, `v1.0.1` and `models-v1`,
+  `docs/release/RELEASE_NOTES_v1.0.md` (and its template), phase logs and reports (and their templates), Director documents.
+- `download_models.py --source github` did **not** work token-free: `gh release download` without a login exits 4 ("run gh
+  auth login"). It now downloads the public asset URLs over HTTPS; the sha256 verification is unchanged. Mocked-HTTP tests
+  added. `gh` is no longer needed for either source.
+- Real check with `GH_TOKEN` and `GITHUB_TOKEN` unset, into `/tmp/btmri-dl.097jHM`: the 10 model files verified against
+  `configs/models.yaml` and against the release's `SHA256SUMS.txt`; the 11th asset, `SHA256SUMS.txt` itself, matched the digest
+  GitHub reports for it. (`models.yaml` lists 10 files, the release has 11 assets.)
+- **That `/tmp` folder is still there:** the command that removed it was denied, and no other way of deleting was tried.
+- Not done (outward-facing): the model card on Hugging Face still has the old sentence; the repository copy differs from it now.
+
+### Action pins
+Looked up on 2026-12-01 without a token: `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>*'` gave one line
+per tag (lightweight tags, so no `^{}` line: the SHA is the commit); the anonymous `releases/latest` API named the same tag.
+
+| action | tag | commit SHA | released | why |
+|---|---|---|---|---|
+| actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` | 2026-07-20 | checkout |
+| astral-sh/setup-uv | v10.4.0 | `1db35dd8eee11c5894872e0b383ae6c406cf738d` | 2026-11-20 | uv, uvx and the cache |
+| actions/upload-artifact | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | 2026-10-07 | JUnit and coverage files |
+
+Other pinned tools: zizmor 1.33.1 (`uvx`), actionlint 1.7.12 (image index digest in the Makefile), gitleaks 8.30.1 (as
+before), uv 0.13.7 and Python 3.11.18 (workflow `env`).
+
+### Workflow (C3)
+- Jobs `lint`, `policy`, `tests`, `workflow-security`, `all-green` (the check the ruleset will require).
+- **No composite action:** the shared setup is two steps (setup-uv, `scripts/ci/setup_ci_env.sh`) repeated in three jobs, so
+  every `uses:` line stays in the `owner/repo@SHA` form. The script refuses to run outside GitHub Actions (A26).
+- `make workflow-lint` = zizmor (offline by default) + actionlint; CI sets `ZIZMOR_FLAGS=` and `github.token` for that one step.
+- `make ci` now also runs `workflow-lint`, so the local run covers the four CI jobs. `make tree-clean` ends each CI job.
+- zizmor: no findings offline (also with the pedantic persona, run by hand) and online in CI; no `.github/zizmor.yml`.
+  actionlint: 0 errors. Both rejected a deliberately bad workflow in a scratch folder (unpinned action, `pull_request_target`,
+  template injection; unknown `needs`), so a pass means something.
+- Unit tier in CI: same number of tests as locally on the CPU wheels, none failed or skipped; nothing numerics-related to
+  report. Rehearsed before the first push in a depth-1 clone without data or network (secret-scan tests left out there).
+
+### Runs that failed
+No CI run on `main` failed. No history was edited and nothing was force-pushed.
+
+| run | what | cause | fix |
+|---|---|---|---|
+| [46714106264](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46714106264), [46714112074](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46714112074) | Dependabot, pip | cannot fetch the `-e file:///...` line of `venv-freeze.txt` | `exclude-paths` (`8b08349`) |
+| [46717258868](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46717258868) | Dependabot, pip | pattern `venv-freeze.txt` did not match (compared with the path from the repository root) | `**/venv-freeze.txt` (`739e2da`) |
+| [46718924022](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46718924022) | CI on Dependabot PR #1 | install: `albucore` bumped although `albumentations` pins it ("No solution found") | none; see below |
+
+### Dependabot (C6)
+- `github-actions` at `/` and `pip` at `/requirements`; weekly, one group each, 7-day cooldown; torch, torchvision,
+  torchaudio, triton, `nvidia-*` ignored, plus `cuda-*` (CUDA-only pins of the snapshot). No entry for `/`: `pyproject.toml`
+  has no dependencies, `requirements.txt` is unpinned and `constraints.txt` is the P7 reproduction record.
+- Docker is added in P8a.5. The pinned images in the Makefile and in `policy_secrets.py` are not watched by Dependabot.
+- **How a Python Dependabot PR is handled:** it changes `ci-cpu.txt` only, so it fails by design (the drift check; or earlier,
+  at install). To take an update, Yahia updates `.venv` (after the dry-run check), runs `make freeze`, then the generator; that
+  commit supersedes the PR. The Builder never merges Dependabot PRs.
+- **First PR:** [#1](https://github.com/Yahiaelgayarrr/brain-tumor-mri/pull/1), 9 updates, open, not merged, not touched. It failed
+  at install, before the drift check ran, because the grouped set is not resolvable.
+
+### V2 evidence (read-only `gh api` GET; values in `p8a3_ci.v2_settings`)
+| V2 item | state |
+|---|---|
+| secret scanning | enabled |
+| push protection | enabled |
+| Dependabot alerts | enabled |
+| private vulnerability reporting | enabled |
+| `SECURITY.md` | tracked |
+| ruleset on `main` requiring the CI checks | **pending (Yahia)**: no ruleset, `main` not protected; require the check `all-green` |
+
+Also read: default workflow permission `read`, workflows cannot approve pull requests. Dependabot **security updates** are
+disabled (not a V2 item). Screenshots are Yahia's step.
+
+### CI timings
+Values: `p8a3_ci.first_green_run` and `p8a3_ci.code_green_run` (job wall times, total, sum, minutes rounded up per job).
+
+### Local choices
+Repeated steps instead of a composite action; `make ci` includes `workflow-lint`; `--strict-collection` for zizmor;
+`ubuntu-24.04`; time limits 5 to 30 minutes; `cuda-*` also ignored; a small tested script writes the job summary;
+`collect_p8a_ci.py` follows the pattern of the other collectors.
+
+### Problems and fixes
+- Two commands were refused by Claude Code's permission checks: the removal of the `/tmp` copy (left to Yahia) and a command
+  its safety check could not parse (nothing deleted; resent in plain steps).
+- A first draft of `make actionlint` piped the output through `grep ... || true`, which would have hidden every error; fixed
+  before the commit and tested with the bad workflow above.
