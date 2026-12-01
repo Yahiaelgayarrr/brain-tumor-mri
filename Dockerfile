@@ -9,7 +9,7 @@
 # No BuildKit syntax directive: it would pull an unpinned frontend image.
 
 # ---- uv: the installer, copied into the builder only (never into the runtime layer) ----------------------------------------
-FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
 
 # ---- base: the one python image both the builder and the runtime start from (same python, same libc) ------------------------
 FROM python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS base
