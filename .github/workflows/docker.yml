@@ -1,0 +1,333 @@
+# Container CI/CD (P8a.6; D-023, Brief K5-K8, K10). Docs: docs/DOCKER.md ("CI, tags and how to verify an image").
+#
+#   pull request      build the image on a clean runner, run scripts/docker/smoke.sh (K2 flags, --network none, golden file,
+#                     labels, contents, size budget), scan it with the pinned Grype binary, upload the reports. Nothing is pushed.
+#   push to main      the same, then push :edge and :sha-<short> to GHCR with an SBOM and max provenance, and attest the digest.
+#   tag vX.Y.Z        the same, then push :X.Y.Z, :X.Y and :latest, attest, and create the GitHub Release (release.yml).
+#
+# Security (A26): every action is pinned to a full commit SHA; no repository secrets (only the built-in GITHUB_TOKEN); read-only
+# default token, write permissions only in the `push` job (and `contents: write` only in the release job); no pull_request_target,
+# no workflow_run; images are pushed by this workflow only, never from a laptop.
+name: Docker
+
+on:
+  pull_request:
+    branches: [main]
+    # Docs-only changes do not build. Keep this list equal to what the Dockerfile reads (a unit test checks the metrics files).
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - LICENSE
+      - NOTICE
+      - pyproject.toml
+      - requirements/**
+      - src/**
+      - app/**
+      - configs/**
+      - scripts/docker/**
+      - scripts/download_models.py
+      - scripts/ci/gen_ci_requirements.py
+      - scripts/ci/check_release_tag.py
+      - scripts/ci/docker_tags.py
+      - scripts/ci/release_assets.py
+      - scripts/ci/policy/policy_common.py
+      - scripts/ci/policy/policy_grype_ignore.py
+      - tests/golden/**
+      - reports/metrics/P3-PLN-002_val.json
+      - reports/metrics/P4-SEG-005_val_seg.json
+      - reports/metrics/p1_dup_threshold_decision.json
+      - reports/metrics/p3_eval_internal_test.json
+      - reports/metrics/p4_seg_eval_internal_test.json
+      - reports/metrics/p5_gradcam_eval.json
+      - reports/metrics/p5_location_agreement.json
+      - reports/metrics/p5_rotation_counterfactual_val.json
+      - reports/metrics/p6_guard_threshold.json
+      - reports/metrics/p6_parity.json
+      - .github/workflows/docker.yml
+      - .github/workflows/release.yml
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - compose.yaml
+      - LICENSE
+      - NOTICE
+      - pyproject.toml
+      - requirements/**
+      - src/**
+      - app/**
+      - configs/**
+      - scripts/docker/**
+      - scripts/download_models.py
+      - scripts/ci/gen_ci_requirements.py
+      - scripts/ci/check_release_tag.py
+      - scripts/ci/docker_tags.py
+      - scripts/ci/release_assets.py
+      - scripts/ci/policy/policy_common.py
+      - scripts/ci/policy/policy_grype_ignore.py
+      - tests/golden/**
+      - reports/metrics/P3-PLN-002_val.json
+      - reports/metrics/P4-SEG-005_val_seg.json
+      - reports/metrics/p1_dup_threshold_decision.json
+      - reports/metrics/p3_eval_internal_test.json
+      - reports/metrics/p4_seg_eval_internal_test.json
+      - reports/metrics/p5_gradcam_eval.json
+      - reports/metrics/p5_location_agreement.json
+      - reports/metrics/p5_rotation_counterfactual_val.json
+      - reports/metrics/p6_guard_threshold.json
+      - reports/metrics/p6_parity.json
+      - .github/workflows/docker.yml
+      - .github/workflows/release.yml
+    # GitHub does not apply the paths filter to a tag push: every v* tag builds.
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the older run; a run on main or on a tag always finishes (a half-finished push
+# must not be cancelled).
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  LOCAL_IMAGE: btmri:ci
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Build once on a clean runner, then run the SAME smoke script as `make docker-smoke` and the scan as `make docker-scan`, in one
+  # job: the image that was smoke-tested is the one that is scanned, and nothing has to be copied between jobs (2.4 GB).
+  build-smoke:
+    name: build, smoke, scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag guard (the tag must be v + the package version, and its release notes must exist)
+        if: ${{ github.ref_type == 'tag' }}
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: python3 scripts/ci/check_release_tag.py --ref-type "$REF_TYPE" --ref-name "$REF_NAME"
+
+      # The host-side helpers (labels, size budget, summary, scan gate) need PyYAML and nothing else: a hash-pinned file, no torch.
+      - name: Host-side tools (PyYAML only, hashes required)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps \
+            -r requirements/tools-docker.txt
+          "$RUNNER_TEMP/tools/bin/python" -c "import sys, yaml; print('PyYAML', yaml.__version__, 'on python', sys.version.split()[0])"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Exactly the inputs of `make docker-build` (scripts/docker/build.sh): the commit, its time, and the labels from labels.py.
+      - name: Build inputs (commit, commit time, labels)
+        id: inputs
+        run: |
+          sha="$(git rev-parse HEAD)"
+          epoch="$(git log -1 --format=%ct)"
+          {
+            echo "sha=$sha"
+            echo "epoch=$epoch"
+            echo "labels<<EOF_LABELS"
+            "$RUNNER_TEMP/tools/bin/python" scripts/docker/labels.py --git-sha "$sha" --epoch "$epoch" --format lines
+            echo "EOF_LABELS"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build the image (loaded into the local Docker; nothing is pushed)
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          push: false
+          tags: ${{ env.LOCAL_IMAGE }}
+          labels: ${{ steps.inputs.outputs.labels }}
+          build-args: |
+            GIT_SHA=${{ steps.inputs.outputs.sha }}
+            SOURCE_DATE_EPOCH=${{ steps.inputs.outputs.epoch }}
+          cache-from: type=gha,scope=btmri-image
+          cache-to: type=gha,scope=btmri-image,mode=max
+          provenance: false
+          sbom: false
+
+      - name: Smoke test (K2 flags, --network none, labels, golden file, contents, size budget)
+        env:
+          PYTHON: ${{ runner.temp }}/tools/bin/python
+        run: scripts/docker/smoke.sh "$LOCAL_IMAGE"
+
+      - name: Vulnerability scan (pinned Grype binary; fails on a Critical finding with a fix)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          PYTHON: ${{ runner.temp }}/tools/bin/python
+        run: scripts/docker/grype.sh "$LOCAL_IMAGE"
+
+      - name: Job summary
+        if: ${{ !cancelled() }}
+        env:
+          PYTHON: ${{ runner.temp }}/tools/bin/python
+        run: |
+          {
+            "$PYTHON" scripts/docker/ci_summary.py
+            echo
+            if [ -f reports/ci/grype_summary.md ]; then cat reports/ci/grype_summary.md; else echo "No scan report was written."; fi
+            echo
+            echo "### Runner disk"
+            echo '```'
+            df -h /
+            docker system df
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Reports (smoke numbers, scan report)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-reports
+          path: |
+            reports/ci/docker_smoke.json
+            reports/ci/grype.json
+            reports/ci/grype_summary.json
+            reports/ci/grype_summary.md
+            reports/ci/grype_db_status.json
+          retention-days: 30
+          if-no-files-found: warn
+
+  # Only on main and on v* tags, only after the build job passed (smoke test and scan included). The one job with write access.
+  push:
+    name: push to GHCR
+    needs: [build-smoke]
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io/<owner>/<repo> with the built-in token
+      id-token: write # the attestation is signed with this run's OIDC identity
+      attestations: write # the attestation is stored with the repository
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      image: ${{ steps.tags.outputs.image }}
+      tags: ${{ steps.tags.outputs.tags }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag guard (again, right before the push)
+        if: ${{ github.ref_type == 'tag' }}
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: python3 scripts/ci/check_release_tag.py --ref-type "$REF_TYPE" --ref-name "$REF_NAME"
+
+      - name: Host-side tools (PyYAML only, hashes required)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/python" -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps \
+            -r requirements/tools-docker.txt
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build inputs (commit, commit time, labels)
+        id: inputs
+        run: |
+          sha="$(git rev-parse HEAD)"
+          epoch="$(git log -1 --format=%ct)"
+          {
+            echo "sha=$sha"
+            echo "epoch=$epoch"
+            echo "labels<<EOF_LABELS"
+            "$RUNNER_TEMP/tools/bin/python" scripts/docker/labels.py --git-sha "$sha" --epoch "$epoch" --format lines
+            echo "EOF_LABELS"
+          } >> "$GITHUB_OUTPUT"
+
+      # main -> edge + sha-<short>; vX.Y.Z -> X.Y.Z, X.Y, latest (scripts/ci/docker_tags.py, unit-tested). The image name is the
+      # repository name in lower case.
+      - name: Image tags
+        id: tags
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          python3 scripts/ci/docker_tags.py --repository "$REPOSITORY" --ref-type "$REF_TYPE" --ref-name "$REF_NAME" \
+            --sha "$SHA" --github-output "$GITHUB_OUTPUT"
+
+      - name: Log in to ghcr.io (built-in token, no secret)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Same inputs and the same cache scope as the build job, so the layers come from the cache; BuildKit adds the SBOM (SPDX)
+      # and the max-mode provenance as attestation manifests next to the image.
+      - name: Build and push (SBOM + max provenance)
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          labels: ${{ steps.inputs.outputs.labels }}
+          build-args: |
+            GIT_SHA=${{ steps.inputs.outputs.sha }}
+            SOURCE_DATE_EPOCH=${{ steps.inputs.outputs.epoch }}
+          cache-from: type=gha,scope=btmri-image
+          sbom: true
+          provenance: mode=max
+
+      # GitHub artifact attestation (public repositories only). Storage records need an organisation-owned repository, so they are
+      # off, and with them the `artifact-metadata: write` permission.
+      - name: Attest the image digest
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.tags.outputs.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+
+      - name: Job summary (digest, tags, how to pull, run and verify)
+        env:
+          IMAGE: ${{ steps.tags.outputs.image }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.tags.outputs.tags }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          mapfile -t tag_names < <(printf '%s\n' "$TAGS" | sed 's|.*:||')
+          python3 scripts/ci/release_assets.py lines --image "$IMAGE" --digest "$DIGEST" --repository "$REPOSITORY" \
+            --tags "${tag_names[@]}" >> "$GITHUB_STEP_SUMMARY"
+
+  # A GitHub Release exists only for a pushed v* tag (that is: after the Director's ACCEPT and the release preparation).
+  release:
+    name: GitHub Release
+    needs: [push]
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    permissions:
+      contents: write # the release job of release.yml creates the release; the assemble job there only reads
+      packages: read
+    # zizmor prefers the new `$/.github/workflows/release.yml` form here, but the pinned actionlint (1.7.12) rejects it as not a valid
+    # reusable-workflow reference. `./` is the documented form and both tools must stay clean, so this one finding is ignored. Revisit
+    # when actionlint is bumped (the Dependabot docker group proposes the image digest).
+    uses: ./.github/workflows/release.yml # zizmor: ignore[self-repository]
+    with:
+      tag: ${{ github.ref_name }}
+      digest: ${{ needs.push.outputs.digest }}
+      dry_run: false
