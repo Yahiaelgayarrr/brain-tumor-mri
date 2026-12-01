@@ -50,8 +50,9 @@ def shipped_metrics(dockerignore: Path = REPO_ROOT / ".dockerignore") -> set[str
     return {m[1] for m in map(METRICS_RULE.match, lines) if m}
 
 
-#: Base names that must not exist anywhere in the image.
-FORBIDDEN_NAMES = frozenset(
+#: Names of the project's data files. Banned everywhere except inside a third-party package (a Python package may
+#: ship an unrelated ``metadata.parquet``; the project's own files can only arrive through /app, an allowlist).
+DATA_NAMES = frozenset(
     {
         "internal_test.csv",
         "clean_test_t1.csv",
@@ -61,16 +62,14 @@ FORBIDDEN_NAMES = frozenset(
         "label_conflicts.csv",
         "manifest.csv",
         "metadata.parquet",
-        "kaggle.json",
-        ".env",
-        ".netrc",
-        ".git-credentials",
-        "id_rsa",
-        "id_ed25519",
-        "credentials.json",
-        ".pypirc",
     }
 )
+#: Credentials: banned everywhere, packages included.
+SECRET_NAMES = frozenset(
+    {"kaggle.json", ".env", ".netrc", ".git-credentials", "id_rsa", "id_ed25519", "credentials.json", ".pypirc"}
+)
+FORBIDDEN_NAMES = DATA_NAMES | SECRET_NAMES
+THIRD_PARTY = re.compile(r"(^|/)(site-packages|dist-packages)/")
 #: Path fragments (regex on the whole relative path) that must not exist anywhere.
 SITE = r"(usr/local/lib/python3\.11/site-packages|opt/venv/lib/python3\.11/site-packages)"
 STDLIB = r"(usr/local/lib/python3\.11|opt/venv/lib/python3\.11)"
@@ -117,7 +116,7 @@ def check_paths(names: list[str], expected_weights: int = 3, metrics: set[str] |
                 problems.append(f"/{path}: not part of the allowed /app layout")
             elif path.endswith("/best.pt"):
                 seen_weights += 1
-        if base in FORBIDDEN_NAMES:
+        if base in SECRET_NAMES or (base in DATA_NAMES and not THIRD_PARTY.search(path)):
             problems.append(f"/{path}: forbidden file name ({base})")
         problems += [f"/{path}: {why}" for rx, why in FORBIDDEN_RE if rx.search(path)]
     if seen_weights != expected_weights:

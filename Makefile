@@ -63,6 +63,7 @@ policy:
 	$(PY) $(POLICY)/policy_hygiene.py --head || status=1; \
 	$(PY) $(POLICY)/policy_claims.py || status=1; \
 	$(PY) $(POLICY)/policy_decisions.py || status=1; \
+	$(PY) $(POLICY)/policy_dockerfile.py || status=1; \
 	exit $$status
 
 # gitleaks (pinned image) over the full history.
