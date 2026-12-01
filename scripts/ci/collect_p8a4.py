@@ -30,6 +30,8 @@ from btmri.utils.paths import REPO_ROOT
 from btmri.utils.run_meta import git_state
 
 RUN_ID = "P8a-ENV-004"
+REPO = "Yahiaelgayarrr/brain-tumor-mri"
+RULESET_ID = 28506312
 LOCAL_REPORT = REPO_ROOT / "reports" / "ci" / "contract_report.json"
 
 
@@ -55,6 +57,37 @@ def golden_facts() -> dict:
         "min_margin": golden["min_margin"],
         "tolerances": golden["tolerances"],
         "cases": cases,
+    }
+
+
+def case_table() -> str:
+    """Markdown table of the golden cases (decision, P(tumor), the four margins, type gap, mask), read from the file."""
+    head = "| case | decision | P(tumor) | decision margin | rotation margin | uncertainty margin | rotation dP margin"
+    rows = [head + " | type gap | mask (px) |", "|---|---|---|---|---|---|---|---|---|"]
+    for case in load_golden()["cases"]:
+        expected, m = case["expected"], case["margins"]
+        if "error" in expected:
+            rows.append(f"| {case['name']} | error `{expected['error']['code']}` | - | - | - | - | - | - | - |")
+            continue
+        rows.append(
+            f"| {case['name']} | {expected['decision']['label']} | {expected['decision']['p_tumor']:.3f} "
+            f"| {m['decision']:.3f} | {m['rotation_decisions']:.3f} | {m['uncertainty']:.3f} "
+            f"| {m['rotation_delta_p']:.3f} | {m['type_gap']:.3f} | {expected['segmentation']['area_px']} |"
+        )
+    return "\n".join(rows)
+
+
+def ruleset() -> dict:
+    """The V2 ruleset as the API reports it (read-only GET)."""
+    data = json.loads(gh("api", f"repos/{REPO}/rulesets/{RULESET_ID}"))
+    return {
+        "id": data["id"],
+        "name": data["name"],
+        "enforcement": data["enforcement"],
+        "target_refs": data["conditions"]["ref_name"]["include"],
+        "bypass_actors": data["bypass_actors"],
+        "created_at": data["created_at"],
+        "rules": {r["type"]: r["parameters"] for r in data["rules"]},
     }
 
 
@@ -86,9 +119,15 @@ def ci_contract(run_id: str) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--ci-run", required=True, help="run id of the green CI run of the final code")
-    parser.add_argument("--junit-full", type=Path, required=True, help="JUnit file of the local full suite")
+    parser.add_argument("--table", action="store_true", help="print the case table of the golden file and stop")
+    parser.add_argument("--ci-run", help="run id of the green CI run of the final code")
+    parser.add_argument("--junit-full", type=Path, help="JUnit file of the local full suite")
     args = parser.parse_args(argv)
+    if args.table:
+        print(case_table())
+        return 0
+    if not (args.ci_run and args.junit_full):
+        parser.error("--ci-run and --junit-full are required (unless --table)")
 
     git_hash, dirty = git_state()  # before anything is written
     if dirty:
@@ -98,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         "p8a4_contract_golden": golden_facts(),
         "p8a4_contract_local": local,
         "p8a4_contract_ci": ci_contract(args.ci_run),
+        "p8a4_v2_ruleset": ruleset(),
         "p8a4_test_tiers": collect_tiers(),
         "p8a4_local_full_suite": test_summary.junit_counts(args.junit_full),
         "p8a4_measured_at": datetime.now().astimezone().isoformat(timespec="seconds"),
