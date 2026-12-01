@@ -227,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     check_image_commit(local_smoke["git_sha"])  # the local numbers describe the image that HEAD would build
     local_scan = json.loads((CI_DIR / "grype_summary.json").read_text())
     record = {
-        "p8a6_actions": action_pins(),
+        "p8a6_actions": {"pins": action_pins()},
         "p8a6_grype": grype_pin(),
         "p8a6_ignore_file": ignore_entries(),
         "p8a6_scan_ci": scan_numbers(ci_scan),
@@ -238,12 +238,14 @@ def main(argv: list[str] | None = None) -> int:
         "p8a6_smoke_local": smoke_numbers(local_smoke),
         "p8a6_runs": {name: job_table(rid) for name, rid in sorted(runs.items())},
         "p8a6_code_scanning": code_scanning(args.pr),
-        "p8a6_not_collected_before_merge": [
-            "digest and tags of the pushed image",
-            "attestation (gh attestation verify)",
-            "release.yml dry run",
-            "first OpenSSF Scorecard run (not run on pull requests)",
-        ],
+        "p8a6_not_collected_before_merge": {
+            "items": [
+                "digest and tags of the pushed image",
+                "attestation (gh attestation verify)",
+                "release.yml dry run",
+                "first OpenSSF Scorecard run (not run on pull requests)",
+            ]
+        },
         "p8a6_test_tiers": collect_tiers(),
         "p8a6_local_full_suite": test_summary.junit_counts(args.junit_full),
         "p8a6_measured": {"at": datetime.now().astimezone().isoformat(timespec="seconds")},
