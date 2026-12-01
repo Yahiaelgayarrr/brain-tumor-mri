@@ -111,6 +111,18 @@ def requirement_counts() -> dict:
     }
 
 
+DOC_ONLY = ("docs/", "reports/metrics/p8a_engineering.json", "scripts/ci/collect_p8a5.py")
+
+
+def check_image_commit(image_sha: str) -> None:
+    """The image was built and smoke-tested from ``image_sha``; the documents and this file are committed after it (they
+    cannot be in the image). Anything else changed since then means the numbers describe another image."""
+    changed = run("git", "diff", "--name-only", image_sha, "HEAD").splitlines()
+    other = [f for f in changed if not f.startswith(DOC_ONLY)]
+    if other:
+        raise RuntimeError(f"files outside the documents changed since the image commit {image_sha[:7]}: {other}")
+
+
 def read_json(name: str) -> dict:
     path = CI_DIR / name
     if not path.is_file():
@@ -194,10 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     if dirty:
         raise RuntimeError("measured on a clean tree only")
     smoke = read_json("docker_smoke.json")
-    if smoke["git_sha"] != run("git", "rev-parse", "HEAD"):
-        raise RuntimeError(
-            "docker_smoke.json was made for another commit than HEAD; run make docker-build docker-smoke"
-        )
+    check_image_commit(smoke["git_sha"])
     record = {
         "p8a5_base_images": base_images(),
         "p8a5_apt": apt_packages(),
