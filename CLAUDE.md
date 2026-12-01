@@ -48,6 +48,14 @@ Partial work before the stop is fine: commit it with `wip:` and report STATUS: B
   downgrade or uninstall them.** Before installing any other package run `uv pip install --python .venv/bin/python --dry-run <pkg>`;
   if torch/torchvision/torchaudio appear in the plan → stop and ask.
   After any install, re-run `.venv/bin/python -c "import torch; print(torch.__version__, torch.cuda.is_available())"`.
+- **Exception A26 (P8a, D-022/D-023): CPU torch outside `.venv` only.** torch 2.15.0 / torchvision 0.29.2 **CPU** wheels from
+  the official PyTorch CPU index may be installed **only** inside GitHub Actions runners and Docker build stages, via the
+  generated `requirements/ci-cpu.txt`. Never on the host, never in `.venv`. The files and index that `.venv` uses for torch must
+  not change. Print the `.venv` torch version and CUDA availability before and after any P8a install.
+- **P8a tools:** `ruff` and `pytest-cov` may be added to `.venv` as dev tools (after the dry-run check above). `zizmor`,
+  `actionlint`, `gitleaks` and the image scanner (Trivy or Grype) run only in CI (SHA-pinned actions or checksum-verified
+  binaries), or via `uvx`/Docker locally — never installed into `.venv`. Docker Engine/Compose is installed by Yahia (`sudo` is
+  never run by the Builder).
 - Allowed libraries: torch, torchvision, timm, segmentation-models-pytorch, albumentations, grad-cam
   (`pytorch-grad-cam`), opencv-python(-headless), scikit-learn, imbalanced-learn, numpy, pandas, pyarrow,
   matplotlib, seaborn, scipy, pyyaml, tqdm, pytest, streamlit, pillow, kaggle. Anything else → ask.
@@ -81,7 +89,7 @@ docs/, docs/phases/ documentation
 - Type hints and docstrings on every public function. Docstrings explain **why**, not only what.
 - Small functions, no hidden global state, no hard-coded absolute paths (use config + `pathlib`).
 - `Makefile` targets (create/extend as phases need them): `env-check, data, audit, preprocess, splits, train-cls,
-  train-plane, train-seg, eval, xai, app, test, reproduce`.
+  train-plane, train-seg, eval, xai, app, test, reproduce`; P8a adds `ci, lint, policy, docker-build, docker-smoke, docker-run`.
 - Tests (pytest) are mandatory for: split/leakage assertions, preprocessing invariants (mask pixels kept),
   metric functions (against hand-computed tiny examples), location logic (synthetic masks), inference output schema.
 
@@ -153,9 +161,16 @@ Write plainly. Explain each concept in one intuitive sentence the first time it 
 - One commit per task, message supplied by the Sub-Director (Conventional Commits: `feat:`, `fix:`, `docs:`, `exp:`, `test:`, `chore:`, `wip:`).
 - Commit code, configs, docs, figures and metrics JSON. Never commit `data/`, `models/`, `logs/`, secrets, or files > 10 MB.
 - If a remote `origin` exists (private GitHub repo), `git push` after each task commit.
-- Phase tags (`p0` … `v1.0`) and any "phase accepted" log entry only after the user pastes the **Director's written ACCEPT**
+- Phase tags (`p0` … `v1.0`, `v1.1.0`) and any "phase accepted" log entry only after the user pastes the **Director's written ACCEPT**
   (a Sub-Director cannot accept a phase); quote the Director's acceptance time in the log; push tags with `git push --tags`.
 - Never force-push, rebase shared history or amend pushed commits.
+- **CI/CD (A26):**
+  - Every GitHub Action is pinned to a full commit SHA with a `# vX.Y.Z` comment.
+  - Workflows use least-privilege `permissions`, `persist-credentials: false`, no `pull_request_target` and no repository
+    secrets (only the built-in `GITHUB_TOKEN`).
+  - Container images are pushed **only by CI**, never from the laptop.
+  - Dependabot pull requests are merged by Yahia after CI is green; the Builder never merges them.
+  - Never weaken, skip or delete a test, policy check or golden file to get a green run → stop and ask.
 - `git status` must be clean at the end of each task (except git-ignored paths).
 
 ---------------------------------------------------------------------------------------------------

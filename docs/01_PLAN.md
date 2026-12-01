@@ -1,6 +1,6 @@
 # Project Plan
 
-Last updated: 2026-11-24 16:50 (Cairo) · Plan version 1.1
+Last updated: 2026-12-01 05:30 (Cairo) · Plan version 1.2 (P8a added, A26)
 Main-work deadline: **2026-12-01** · Final deadline: **2026-12-15**
 Schedule note: the original plan started 2026-11-22; Director setup ran 2026-11-23 evening; P0 starts 2026-11-24 afternoon.
 All dates below are re-based. The lost time is absorbed by the cut list, never by rigor.
@@ -17,7 +17,8 @@ All dates below are re-based. The lost time is absorbed by the cut list, never b
 | P5 | Location logic + Grad-CAM evaluation (+ no-tumor attention) | Nov 28 PM – Nov 29 18:00 (aim: Nov 28 night) | Opus 5.5 / high (raised: XAI metrics define a headline claim) | medium; high for Grad-CAM metrics | Done ✅ (accepted 2026-11-30 ~02:45; +8.5 h vs plan) | `p5` |
 | P6 | Inference pipeline, Streamlit app with safety guards (D-020), tests, model release (D-021) | Nov 30 – Nov 30 20:00 | Sonnet 5.5 / high | medium; high for inference parity + inverse mapping | Done ✅ (accepted 2026-11-30 ~21:00; +45 min) | `p6` |
 | P7 | Reproduction (data hashes, final-model retrain, released-weights verification) + RESULTS.md + README + v1.0 | Nov 30 night – Dec 1 23:59 | Opus 5.5 / high | high for R2/R4 | Done ✅ (accepted 2026-12-01 ~03:30, main deadline met) | `v1.0` |
-| P8 | Extras, report, slides, video, defense | Dec 2 – Dec 15 | see §3 | low–medium | Not started | `v1.1`, `final` |
+| P8a | Engineering: tiered CPU CI + policy-as-code + model contract (D-022); hardened offline CPU container on GHCR with SBOM/provenance (D-023); release v1.1.0 | Dec 1 – Dec 3 (accept by Dec 4 12:00) | Sonnet 5.5 / high | medium; high for CPU env, golden contract, Dockerfile/smoke | In progress (A26) | `v1.1.0` |
+| P8 | Report, slides, video, defense (+ remaining extras) | Dec 4 – Dec 15 | see §2 P8 table | low–medium | Waiting for P8a (Yahia's order, Dec 1) | `final` |
 
 **Why these model choices:** high effort where a silent error would corrupt every later number
 (P1 leakage audit, P3/P4 training and metrics, P7 final evaluation). Medium where the methods are already
@@ -108,7 +109,13 @@ A phase is **done** only when the Director gives ACCEPT.
 - [ ] README: overview, setup, reproduce, results, limitations, disclaimer
 - [ ] All docs consistent; tag `v1.0`
 
-### P8 — Extras + communication (Dec 2 – Dec 15)
+### P8a — Engineering (Dec 1 – Dec 3) — full contract in `docs/phases/PHASE_8A_BRIEF.md`
+- [ ] V1 visibility gate → repo public (A27); V2 security settings
+- [ ] CI (D-022): test tiers, CPU env (A26), lint, policy-as-code (L1 lint, hygiene, secrets, claims, decision refs), model contract, workflow security, Dependabot, `make ci`
+- [ ] Container (D-023): multi-stage, digest-pinned, sha256-verified weights, non-root, offline, read-only; smoke test; size budget; GHCR with SBOM + provenance; vulnerability scan; release automation; public-only jobs skipped while private
+- [ ] GPU val parity unchanged (K11); docs (ENGINEERING.md, README, release notes, rubric map, DEFENSE/GLOSSARY); `v1.1.0` after ACCEPT
+
+### P8 — Extras + communication (Dec 4 – Dec 15; dates below shift right by ~2 days, re-planned when the five P8 answers arrive)
 | Dates | Work | Sub-Director |
 |---|---|---|
 | Dec 2–4 | Extras by priority: error analysis (glioma vs meningioma, label-noise candidates) → BDNeuro external test → figshare patient-ID recovery → ablations. BDNeuro-MRI: 72% of its images duplicate the Kaggle composite (arXiv 2611.11793) — screening against all BRISC images is mandatory before use; expect only ~30% to remain. Check whether the patient mapping released with arXiv 2610.00421 can be reused for BRISC patient-ID recovery. | Opus 5.5 / medium (high for the external test) |
@@ -159,6 +166,8 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-25 | P2 escalations: A10/A11 CT exclusion (67 images), A12 resolution fingerprint → criterion redefined, residual documented, counterfactual test + Downscale aug in P3 |
 | 2026-11-25 | P2 accepted (~21:10); A13: A12 wording fix, outlier share 6.96% accepted as justified, CT-screen rebuild → P7, FLAIR check stays P8; PHASE_3_BRIEF issued |
 | 2026-11-26 | A14: scale-only probe once on internal-test (fitted on fold-0 train); bootstrap clusters = split_group_all for official/clean |
+| 2026-12-01 | A27 (~05:45): repo goes public in P8a after the V1 gate (full-history secret/data scan, licences, AI-assistance statement, AMIT OK); Yahia flips; public-repo jobs (CodeQL, attestations, Scorecard) active. Director handover prompt written (new Director session) |
+| 2026-12-01 | A26 (~05:30): Yahia puts report/slides/video on hold and starts P8a engineering (CI + container); D-022, D-023, CLAUDE.md §3 A26 exception, PHASE_8A_BRIEF + Sub-Director prompt issued; tag v1.1.0 replaces v1.1 |
 | 2026-12-01 | v1.0 tagged + released (2f69662); A25: docs-only patch v1.0.1 (final release notes/report status), archive from v1.0.1 |
 | 2026-12-01 | P7 accepted (~03:30): data byte-identical, retrain bit-identical, released weights reproduce 18/18 prediction sets, make reproduce 59 min; v1.0; MAIN DEADLINE MET; A24 |
 | 2026-11-30 | P6 accepted (~21:00): exact val parity at evaluated batch sizes, guard t = 0.30 (FW 4.5%), latency GPU 160 ms; models-v1 released; A23 |

@@ -25,8 +25,10 @@ need a new or superseding record. All records dated 2026-11-23 unless noted.
 | D-017 | Results, reproducibility and versioning rules | accepted |
 | D-018 | Headline evaluation set: internal grouped hold-out | accepted (2026-11-24); amends D-006, D-007, D-012; amended 2026-11-25 |
 | D-020 | App safety guards (orientation, input, uncertainty, disclaimer) | accepted (2026-11-30) |
-| D-021 | Model weight hosting | accepted (2026-11-30) |
+| D-021 | Model weight hosting | accepted (2026-11-30); A27: repo goes public in P8a after a gate |
 | D-019 | Data exclusions, within-split duplicates and label policy | accepted (2026-11-25); amended A10–A11 (CT screening) |
+| D-022 | Continuous integration and policy-as-code | accepted (2026-12-01, A26) |
+| D-023 | Application container and image publishing | accepted (2026-12-01, A26) |
 
 ---
 
@@ -732,3 +734,118 @@ Face** at `yahiaelgayarrr/brain-tumor-mri` (pinned revision 14ba37fa…, same sh
 credit, disclaimer). `make models MODELS_SOURCE=hf` was verified without login in a fresh clone. Examiner access: a
 collaborator invite, or the `v1.0` source archive (`make archive REF=v1.0`), whose README points to the public HF weights.
 Licences: code MIT, weights CC BY 4.0.
+**Amendment (2026-12-01, A27) — repo goes public in P8a.** Yahia chose to make the repository public now rather than after
+grading. Reasons:
+- standard GitHub Actions runners are free on public repos;
+- attestations, CodeQL, OpenSSF Scorecard and rulesets become available on the Free plan;
+- examiners get anonymous access;
+- the weights are already public.
+**Condition:** the P8a **V1 gate** must pass first:
+- a full-history secret scan;
+- a full-history scan for data, weights and large files;
+- licences and credits;
+- an AI-assistance statement in the README;
+- Yahia's confirmation that AMIT allows it.
+Yahia performs the flip. If AMIT does not allow it, the repo stays private and D-022/D-023 still work (the public-only jobs
+stay skipped).
+
+### D-022 Continuous integration and policy-as-code   (2026-12-01, accepted, A26)
+**Context.** P7 proved reproducibility once, on one machine. Nothing yet stops a later change from breaking tests, leaking
+test data or making a document disagree with its JSON. The repo is private until grading, on a GitHub plan with limited Actions
+minutes (Free: 2,000/month for private repos). The 2026 compromise of `aquasecurity/trivy-action` (mutable tags force-pushed
+to credential-stealing code) shows that CI itself is attack surface.
+**Options.**
+- (a) No CI; rely on `make reproduce`. Pro: zero cost. Con: nothing is checked between runs; no visible evidence.
+- (b) Generic CI (lint + all tests). Con: most tests need data or a GPU, which CI does not have; secrets would be needed for Kaggle.
+- (c) **Tiered CPU CI + policy-as-code + model contract**: CI runs what can run on a clean CPU machine without data or
+  secrets, and turns the project's written rules into failing checks.
+**Decision.** Option (c).
+1. **Test tiers** via pytest markers: `unit` (default), `models`, `data`, `gpu`; `--strict-markers`. CI runs `unit` and the
+   model contract. `data`/`gpu` tiers stay local (`make test`). No test is weakened to make CI pass.
+2. **CPU environment:** a generated `requirements/ci-cpu.txt` = the pinned `.venv` versions minus CUDA packages, plus torch
+   2.15.0 / torchvision 0.29.2 CPU wheels (A26). It is shared with the Dockerfile and checked for drift.
+3. **Policy-as-code:**
+   - L1 test-isolation lint with an allowlist;
+   - repo hygiene (no data, weights or files > 10 MB tracked);
+   - gitleaks secret scan;
+   - claims integrity (RESULTS.md↔JSON + `check_docs` strict);
+   - decision-ID references.
+   Each check has a test proving it fails on a bad case.
+4. **Model contract:** released weights downloaded from the public HF revision with sha256 verification; synthetic golden
+   inputs; schema, determinism, golden tolerance (probabilities atol 1e-3 [1e-4–1e-2], mask Dice ≥ 0.99 [0.98–1.0]), guard
+   behaviour.
+5. **Workflow security:**
+   - actions pinned to full commit SHAs;
+   - `permissions: contents: read` by default;
+   - `persist-credentials: false`;
+   - no `pull_request_target`;
+   - no repository secrets;
+   - zizmor + actionlint in CI;
+   - Dependabot for actions/docker/Python with the torch family ignored.
+6. **Ruff** for lint: rules E, F, I [range: any subset of E, F, I, B, UP; per-file ignores need a written reason]. Adopting
+   the formatter, if done, is one `style:` commit followed by the full local suite and the GPU val parity check (Brief K11).
+7. **Local parity:** `make ci` runs the same steps.
+**Consequences.**
+- Every push gets a visible pass/fail with a summary table; examiners can see the rules enforced, not just written.
+- The `data` and `gpu` tiers are never run by CI; they remain covered by `make reproduce` (P7).
+- Golden files must be regenerated deliberately (a reviewed commit) if inference code changes on purpose.
+**Defense explanation.** The project's rules — never let test data influence anything, never hand-type a number, only ship
+checksummed weights — are checked by a robot on every change, so they can't be broken by accident.
+**Revisit if.**
+- The repo goes public: free CodeQL, attestations and Scorecard switch on (D-023 K10).
+- Actions minutes exceed ~75% of the plan.
+- A tier boundary forces a test to be weakened.
+
+### D-023 Application container and image publishing   (2026-12-01, accepted, A26)
+**Context.** Examiners and reviewers should run the app without recreating a CUDA environment. The app already supports CPU
+fp32 (D-021/A22, with a disclosed numerics note). The weights are public on HF (CC BY 4.0); the code is MIT; the repo is
+private. Medical-image demos raise a privacy question: where does an uploaded image go?
+**Options.**
+- (a) No container; README setup only. Con: environment drift; GPU stack required for parity.
+- (b) GPU (CUDA) image. Con: Blackwell needs a CUDA ≥ 12.8 base and the NVIDIA container toolkit on the host; large; most
+  examiner machines have no NVIDIA GPU.
+- (c) **CPU-only, hardened, offline image** with baked, checksum-verified weights, published to GHCR with SBOM and provenance.
+**Decision.** Option (c); a GPU image is deferred (revisit below).
+- **Build:**
+  - multi-stage;
+  - base images pinned by digest;
+  - the D-022 CPU requirements;
+  - weights fetched at build from the pinned HF revision, and the **build fails on any sha256 mismatch**;
+  - no build tools in the runtime layer.
+- **Runtime:**
+  - non-root (uid 1000);
+  - `HF_HUB_OFFLINE=1`, so it works with `--network none`;
+  - compatible with `--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`;
+  - uploads are never persisted;
+  - healthcheck on `/_stcore/health`;
+  - `PORT` env (8501 by default; 7860-ready for an HF Space).
+- **Traceability:**
+  - OCI labels (source, revision, version, licences `MIT AND CC-BY-4.0`) + `io.btmri.*` labels (model run IDs, HF revision,
+    sha256);
+  - CLI `about` and an app "About this build" panel with the same facts;
+  - a headless CLI `predict --json`.
+- **Verification:** `scripts/docker/smoke.sh` (locally and in CI):
+  - healthy start under the hardening flags with no network;
+  - golden predictions equal to the D-022 contract;
+  - uid ≠ 0;
+  - size budget = first measurement + 10% [5–20%].
+- **Publishing:** `ghcr.io/yahiaelgayarrr/brain-tumor-mri`.
+  - PRs build only.
+  - `main` → `:edge`, `:sha-*`.
+  - Tags → semver.
+  - BuildKit `sbom: true`, `provenance: mode=max`; no secrets in build args.
+  - A vulnerability scan (Trivy or Grype, SHA-pinned, a safe version) fails on CRITICAL findings with an available fix; ignores
+    carry written reasons.
+  - Release assets: SBOM + scan report + digest.
+- **Public-repo jobs** (CodeQL, GitHub artifact attestations, OpenSSF Scorecard) are guarded by the repo's visibility. They are
+  active once the repo is public (A27) and skip while it is private (a Free-plan restriction).
+- **Science guard:** after the P8a code changes, the GPU val parity check of P7 R4 must still be exact.
+**Consequences.**
+- The image is large (PyTorch CPU) but self-contained, and runs on any x86-64 machine with Docker.
+- Container predictions follow the documented CPU-fp32 behaviour, not the bf16 GPU numbers; the app and docs say so.
+- Tag `v1.1.0` (semver, so the image tags parse) replaces the plan's `v1.1`.
+**Defense explanation.** One command runs the exact released app anywhere, without internet. The image lists its own
+ingredients (SBOM), proves how it was built (provenance), refuses to build with the wrong weights, and runs as an unprivileged
+user so an uploaded scan never leaves the machine.
+**Revisit if.** A reviewer needs GPU parity in a container (→ CUDA ≥ 12.8 image), or the repo goes public (→ enable keyless
+signing/attestations and the HF Space, P8b).

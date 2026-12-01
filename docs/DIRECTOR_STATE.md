@@ -1,6 +1,6 @@
 # Director State — snapshot for handover
 
-Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
+Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover to Director session 2 (prompt: docs/DIRECTOR_PROMPT.md).
 
 ## 1. Where we are
 - Director setup: Step A ✅ (charter, plan), Step B ✅ (decisions D-001–D-017, rubric map), Step C ✅ (CLAUDE.md, skeletons, literature verification), Step D ✅ (P0 prompt, Phase 1 brief, Sub-Director prompt).
@@ -20,7 +20,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P5 | Nov 30 00:07–02:26 | Accepted ✅ (5679ffe) |
 | P6 | Nov 30 – 20:45 | Accepted ✅ (de604f4; release models-v1) |
 | P7 | Nov 30 night – Dec 1 03:08 | Accepted ✅ → tag v1.0 (main deadline met) |
-| P8 | Dec 2 – 15 | Not started |
+| P8a | Dec 1 – 3 (accept by Dec 4 12:00) | Brief issued (A26, A27): CI + policy-as-code + container + public repo + v1.1.0 |
+| P8 | Dec 4 – 15 | Report/slides/video/defense on hold until P8a accepted |
 
 ## 3. Key decisions (one line each; full records in 02_DECISIONS.md)
 - D-001 BRISC only for training; BDNeuro optional external; figshare only for optional patient-ID recovery.
@@ -41,6 +42,9 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - D-016 Grad-CAM vs masks: pointing game + energy, vs centre and uniform baselines.
 - D-017 Scripts + YAML + JSON + git (private GitHub repo); run IDs P<phase>-<TASK>-<NNN>.
 - D-019 exclusions.csv = 6 label conflicts + 4 CT-like (excluded everywhere but official row); filename planes = truth, 43 plane_label_noisy excluded from plane classifier; exact within-dev duplicates dropped keep-first; suspected non-T1-CE = limitation.
+- D-020 App guards (rotation-consistency/missed-tumor warning t = 0.30, uncertainty < 0.6, input checks, disclaimer); D-021 weights = GitHub Release models-v1 + public HF mirror, repo private until grading.
+- D-022 Tiered CPU CI (unit + model contract), policy-as-code (L1 lint, hygiene, gitleaks, claims, decision refs), SHA-pinned actions, no secrets, Dependabot (torch ignored).
+- D-023 CPU-only hardened offline container (non-root, read-only, --network none, sha256-verified baked weights), GHCR + SBOM + max provenance + vuln scan; public-only jobs skipped while private; GPU image deferred.
 - D-018 Headline test = internal grouped hold-out (≈1,000 from official train, split groups = tier-1 ∪ NCC≥0.95 [0.93–0.97] ∪ tier-2); dev ≈4,000 → 5 folds; official = paper-comparable (leakage-affected); clean-t1/t2 = sensitivity; 6 label-conflict images excluded.
 
 ## 4. Verified facts (do not re-research)
@@ -78,6 +82,11 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - **P5 results (accepted 2026-11-30):** location tests 26/26; agreement (774) side 0.949, central 0.954, vertical 0.956, all three
   0.908 (glioma 0.827); Grad-CAM layer4 bf16 strict 0.304 vs centre 0.151, 15 px 0.610 vs 0.448, energy 0.118 vs 0.045/0.029;
   pituitary below centre; no-tumor energy 93% in brain interior; specificity by plane 199/200; orientation shortcut (A20).
+- **Platform facts (verified 2026-12-01, for P8a):** GitHub Free = 2,000 Actions min/month for private repos (Pro 3,000); GHCR
+  container storage/bandwidth currently free; artifact attestations and CodeQL need a public repo on Free/Pro; docker/build-push-action
+  defaults to provenance mode=min on private repos (set mode=max; no secrets in build args); trivy-action tags were force-pushed to
+  malware on 2026-03-19 (→ SHA pinning, zizmor); Dependabot supports uv (lower-bound rewrite caveat); Streamlit health = /_stcore/health;
+  HF Docker Spaces expect port 7860, uid 1000.
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -180,6 +189,24 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   "awaiting review" → docs-only patch **v1.0.1** (final release notes, report status line, log note); v1.0 tag NOT moved; archive
   rebuilt from v1.0.1. Working clone = ~/projects/brain-tumor-mri only (btmri-repro retired after copying dist/ archive).
 
+- **v1.0.1 done** (2026-12-01 03:41): commit/tag feb2e35, releases v1.0 (notes fixed) + v1.0.1 (Latest); archive
+  ~/projects/brain-tumor-mri/dist/brain-tumor-mri-v1.0.1.zip (sha256 dd8abfd1…, 772 files, no weights/data/secrets). Open for P8:
+  README still says `make archive REF=v1.0` → v1.0.1; decide AI-assistance statement (keep workflow files, disclose per AMIT policy).
+
+- **A26** (2026-12-01 ~05:30): Yahia puts P8 items 1–3 (report, slides, video) on hold and asks for CI + Docker done
+  "very professionally, in a way that stands out". Issued: D-022 (tiered CPU CI + policy-as-code + model contract), D-023 (hardened
+  offline CPU container, GHCR, SBOM/provenance, scan, public-only jobs), CLAUDE.md §3 exception (CPU torch only in CI/Docker; ruff,
+  pytest-cov dev tools) + §9 CI/CD rules, plan v1.2 (P8a row; tag v1.1.0), PHASE_8A_BRIEF + Sub-Director prompt (Sonnet 5.5 high).
+  Still pending from Yahia for the P8 plan: report template/limits, presentation length, defense date/format, submission method,
+  availability Dec 4–15. README REF=v1.0 → v1.0.1 fix folded into P8a docs.
+
+- **A27** (2026-12-01 ~05:45): Yahia: "if making the repo public is better for the free tier, let's do it". Decision: public in
+  P8a, after the **V1 gate** (full-history gitleaks + history-wide data/weights/size scan, LICENSE + credits, AI-assistance
+  statement in the README, Yahia confirms AMIT allows it); Yahia flips himself; V2 settings (ruleset requiring CI, secret
+  scanning + push protection, Dependabot alerts, private vulnerability reporting, SECURITY.md). Public-repo jobs (CodeQL,
+  attestations verified with `gh attestation verify`, Scorecard) become active. D-021 amendment, D-023 wording, Brief V1/V2/K10,
+  Sub-Director prompt step P8a.2b updated. Director session 1 ended (context length); handover prompt `docs/DIRECTOR_PROMPT.md`.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -198,7 +225,8 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User: tag p6 + v1.0, GitHub release, archive (P7 close).
-2. P8 (Dec 2–15): report, slides, demo video, defense rehearsal; extras by priority. Director needs from Yahia: AMIT report
+0. Director session 2 starts from `docs/DIRECTOR_PROMPT.md`; next amendment number = **A28**; next decision = **D-024**; last zip = docs_A27.zip.
+1. Yahia: open a new chat in the Project with `PHASE_8A_SUBDIRECTOR_PROMPT.md`; run P8a; paste the short report here for ACCEPT (by Dec 4 12:00).
+2. P8 (Dec 4–15): report, slides, demo video, defense rehearsal; extras by priority. Director needs from Yahia: AMIT report
    template/length, slide count/time limit, defense date and format, submission channel.
 3. Director writes PHASE_8 plan + Sub-Director prompt once those answers arrive.
