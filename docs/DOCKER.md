@@ -137,6 +137,28 @@ classic overlay2 store it does not, so a budget on it would mean different thing
 are recorded in `p8a5_image`. Nothing was stripped from the installed packages to make the image smaller. The CI job that
 enforces the budget is P8a.6.
 
+## Known findings
+
+The image scan (`make docker-scan`, the `docker.yml` build job; Grype, pinned in `scripts/docker/grype.lock`) fails on a
+**Critical** finding that has a fix. Two such findings are accepted for now, by two narrow entries in
+`configs/docker/grype-ignore.yaml`. The decision was taken in P8a.6 (Sub-Director, option A; the Director was informed).
+
+| | |
+|---|---|
+| ids | CVE-2026-135736 (FFmpeg `vf_deband`), CVE-2026-135743 (FFmpeg `dynaudnorm`); both "FFmpeg before 9.1" |
+| what Grype matched | package `ffmpeg` 9.0.2, a CPE match on the version string of the libraries inside the wheel `opencv-python-headless` 5.1.0.95 (`/opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/`) |
+| scope of an entry | one id, package `ffmpeg`, version `9.0.2`, and a location glob that must match **every** location Grype lists; nothing else is covered |
+| why it does not apply | both flaws are in **libavfilter** filters driven by filter commands. The wheel ships libavcodec, libavformat, libavutil, libswresample, libswscale and the codec libraries (libaom, libdav1d, libvpx, libavif) and **no libavfilter**; `cv2/*.so` has no reference to it. The app never decodes video: `cv2.imread` and PIL only, no `VideoCapture` or `VideoWriter` in `src/` or `app/` |
+| machine check of that premise | `scripts/docker/check_image_contents.py` fails if any `libavfilter*.so` exists anywhere in the image, so the smoke test (local and CI) fails the day a wheel brings it |
+| why no fix | 5.1.0.95 (uploaded 2026-11-17) is the newest opencv-python-headless wheel on PyPI (2026-12-02); FFmpeg 9.1 (tag `n9.1`, 2026-11-20) is bundled in no wheel yet. Changing a D-022 pin is not part of P8a |
+| expiry | **2027-01-01**, enforced by the scan gate: an expired entry is treated as not ignored and the build job goes red. The required `policy` job checks the format only (reason, narrow scope, expiry a valid date at most 90 days away) and never fails because a date has passed |
+| not ignored | the 11 **High** findings with a fix, all in the same `ffmpeg` 9.0.2 (fixed in 9.1), stay visible in the scan summary with a note and do not gate |
+
+**After the phase (not in P8a):** once an opencv-python-headless wheel that bundles FFmpeg 9.1 or later exists, bump it through
+`.venv`, then `make freeze`, regenerate the requirement files (`scripts/ci/gen_ci_requirements.py`), rebuild the image once, run the
+K11 parity check, and delete the two entries. If that has not happened by the expiry date, decide again and renew in steps of at
+most 90 days.
+
 ## Limits
 
 - linux/amd64 only; CPU fp32 only (D-021/A22: borderline images can get another answer than the bf16 GPU numbers).
