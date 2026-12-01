@@ -1,0 +1,34 @@
+# Dependabot (D-022, Brief C6). One grouped pull request per ecosystem and week. Yahia merges, only when CI is green.
+# `cooldown`: a new release is proposed only after it has been public for 7 days, so that a bad or hijacked release has
+# time to be noticed and withdrawn.
+# Only /requirements for Python: pyproject.toml declares no dependencies, requirements.txt is unpinned, and constraints.txt
+# is the record of the P7 reproduction. A Docker entry follows with the Dockerfile (P8a.5).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: "/requirements"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    # The torch family is pinned to the GPU environment (A7, A26) and is never updated this way.
+    ignore:
+      - dependency-name: "torch"
+      - dependency-name: "torchvision"
+      - dependency-name: "torchaudio"
+      - dependency-name: "triton"
+      - dependency-name: "nvidia-*"
+      - dependency-name: "cuda-*"

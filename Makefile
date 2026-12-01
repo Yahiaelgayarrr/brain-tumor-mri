@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -73,8 +73,32 @@ secrets-scan:
 history-scan:
 	$(PY) $(POLICY)/policy_hygiene.py --history
 
+# Workflow security (Brief C3): zizmor reads the workflows and dependabot.yml, actionlint checks the workflow syntax and the
+# shell in it. Neither goes into .venv: zizmor runs through uvx at a pinned version, actionlint from its image pinned by
+# digest. Offline by default; CI sets ZIZMOR_FLAGS= (empty) and a token to switch the online audits on.
+UVX ?= uvx
+ZIZMOR_VERSION := 1.33.1
+ZIZMOR_FLAGS ?= --offline
+# rhysd/actionlint:1.7.12, multi-platform index digest
+ACTIONLINT_IMAGE := rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+zizmor:
+	$(UVX) zizmor==$(ZIZMOR_VERSION) $(ZIZMOR_FLAGS) --strict-collection .github
+
+actionlint:
+	docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+		--user "$$(id -u):$$(id -g)" --volume "$(CURDIR):/repo:ro" --workdir /repo $(ACTIONLINT_IMAGE) -no-color
+	@echo "actionlint: 0 errors"
+
+workflow-lint: zizmor actionlint
+
+# CI fails a job that changed the checkout.
+tree-clean:
+	@changed="$$(git status --porcelain)"; \
+	if [ -n "$$changed" ]; then echo "the tree was changed:"; echo "$$changed"; exit 1; fi; echo "tree unchanged"
+
 # What CI runs, so far (C7). The model contract is added by a later P8a task.
-CI_STEPS := ci-env lint policy secrets-scan test-unit
+CI_STEPS := ci-env lint policy secrets-scan workflow-lint test-unit
 ci: $(CI_STEPS)
 	@echo "make ci: steps run, all passed: $(CI_STEPS)"
 
