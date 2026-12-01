@@ -23,6 +23,7 @@ from pathlib import Path
 
 import test_summary
 import yaml
+from collect_p8a5 import check_image_commit
 from collect_test_tiers import OUT, collect_tiers, merge
 
 from btmri.utils.code_hash import compute_code_hash
@@ -223,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     ci_smoke = json.loads((args.ci_artifacts / "docker_smoke.json").read_text())
     ci_scan = json.loads((args.ci_artifacts / "grype_summary.json").read_text())
     local_smoke = json.loads((CI_DIR / "docker_smoke.json").read_text())
+    check_image_commit(local_smoke["git_sha"])  # the local numbers describe the image that HEAD would build
     local_scan = json.loads((CI_DIR / "grype_summary.json").read_text())
     record = {
         "p8a6_actions": action_pins(),
