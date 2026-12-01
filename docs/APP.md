@@ -39,10 +39,48 @@ sample picker also needs `data/raw` and the split lists in `data/processed` (wit
 The server listens on localhost only and sends no usage statistics (`.streamlit/config.toml`). The first result takes longer
 because the models are loaded once.
 
+## Command line (`btmri`, P8a.4)
+
+The same pipeline without a browser. It runs offline on the CPU in fp32 by default; Grad-CAM is not part of it (use the app).
+
+```bash
+.venv/bin/btmri about [--json]                       # versions, models, weights check, numerics (also: python -m btmri.cli about)
+.venv/bin/btmri predict IMAGE.png --json             # one JSON record on stdout
+.venv/bin/btmri predict IMAGE.png --plane co --mask-rle --models-dir /some/dir --device cpu
+```
+
+The models folder is `--models-dir`, else the environment variable `BTMRI_MODELS_DIR`, else `models/`. `--plane` is `auto` (the
+predicted plane) or `ax`, `co`, `sa`. An unusable file prints `{"schema_version": 1, "error": {"code", "message"}}` and exits
+with status 2 (3: model files missing; 1: any other failure); without `--json` the message goes to stderr.
+
+**`predict --json` record (`schema_version` 1).** It is built from the output of `predict()` by `btmri.cli.build_record`; masks and
+bounding boxes are in the original image frame.
+
+| key | content |
+|---|---|
+| `build` | package version, git SHA, run id and sha256 of the weights actually loaded, Hugging Face revision, torch, device, precision |
+| `input` | sha256 and size of the file, format, mode, shape |
+| `decision` | `tumor`, `label`, the A15 `rule`, `p_tumor`, `threshold` |
+| `probabilities`, `type` | the four calibrated class probabilities; the tumor type (or `null`) |
+| `plane` | predicted, used, `source` (`auto` or `override`), probabilities |
+| `segmentation` | `ran`, `area_px`, `bbox` (inclusive), the location sentence, and with `--mask-rle` the run-length mask |
+| `guards` | `input_checks`; `rotation_consistency` (the four angles 0/90/180/270, P(tumor) and its change per angle, the maximum change, `t`, the decisions, the `missed_tumor_warning` and `orientation_sensitivity` flags); `uncertainty` (maximum probability, limit, `flag`) |
+| `warnings`, `notes`, `timings_ms`, `disclaimer` | as in the output schema below |
+
+`--mask-rle` writes `{"shape": [h, w], "counts": [...]}`: alternating run lengths over the rows in C order, starting with zeros.
+
+**Model contract (Brief C5).** `tests/golden/contract_v1.json` pins the answers of the released models on synthetic inputs
+(`btmri.contract.synthetic`: blank, noise, discs, a head-like ellipse with a bright blob, a rotated blob, a tiny image, an RGB image,
+corrupt bytes; generated in code, none is MRI data). CI downloads the weights from the Hugging Face mirror at its pinned revision,
+verifies every sha256, runs the CLI path on these inputs on the CPU and compares: probabilities and mask Dice within the tolerances
+stored in the golden file (`tolerances`, from D-022), identical decisions, warnings and guard flags. `make contract` does the same locally.
+
 ## What the screen shows
 
 **Always:** the disclaimer and upload guidance at the top; an "About the model" expander at the bottom with internal-test numbers
-and guard rates, each read from a JSON file at run time and shown with its path, followed by the limitations.
+and guard rates, each read from a JSON file at run time and shown with its path, followed by the limitations; and an "About this
+build" expander below it with what `btmri about` prints (package version, git SHA, model run IDs and sha256, whether the weight files
+match, torch, device, numerics note).
 
 **Sidebar:** upload (PNG/JPG), sample picker (five dev fold-0 validation images, rules in `configs/p6_app.yaml`), "rotate the
 image clockwise by" (0/90/180/270), and the slice plane ("Auto (predicted: ...)" or a manual choice, used for the location words).

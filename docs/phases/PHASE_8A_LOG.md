@@ -778,3 +778,126 @@ Repeated steps instead of a composite action; `make ci` includes `workflow-lint`
   its safety check could not parse (nothing deleted; resent in plain steps).
 - A first draft of `make actionlint` piped the output through `grep ... || true`, which would have hidden every error; fixed
   before the commit and tested with the bad workflow above.
+
+## 2026-12-01 — P8a.4: `btmri` CLI, "About this build", synthetic golden model contract, `model-contract` CI job (C5, C7; K4 part)
+
+Branch `p8a/4-cli-contract`, pull request [#2](https://github.com/Yahiaelgayarrr/brain-tumor-mri/pull/2) (merge by Yahiaelgayarrr
+only). Commits: `ddb08a8` (CLI), `059df22` (contract and CI job), then the metrics and this entry. Numbers of this entry:
+`reports/metrics/p8a_engineering.json` → `p8a4_*` (run P8a-ENV-004). Decisions: D-017, D-020 (guards, unchanged), D-021 (+A22),
+D-022 (§4 tolerances), D-023 (CLI `predict --json`, `about`); CLAUDE.md §3 (A26), §9. No test-set access and no dataset image:
+every contract input is generated in code. No model, threshold or guard parameter changed. `.venv` torch before and after:
+`2.15.0+cu132`, CUDA available True; no package was installed or removed.
+
+### Build info (one source)
+`btmri.about.build_info()` is the only place that knows the build: package version (`pyproject.toml`), git SHA (`BTMRI_GIT_SHA`
+first, else `git rev-parse`, else `unknown`), the run IDs, roles, sizes and sha256 of every released file
+(`configs/models.yaml`), the Hugging Face repository and pinned revision (`configs/models_hf.yaml`), whether the files on disk
+match those sha256, torch and torchvision, device, precision, and the CPU numerics note with the number of differing validation
+decisions read from `reports/metrics/p6_parity.json` (path shown, no typed number). `btmri about`, the `build` block of
+`predict --json` and the app's "About this build" expander all call it; the app test compares the expander text with it.
+
+### CLI (D-023)
+- `btmri about [--json]`; `btmri predict IMAGE [--plane auto|ax|co|sa] [--device cpu|cuda] [--models-dir DIR] [--json]
+  [--mask-rle]`; also `python -m btmri.cli`. Entry point `btmri = btmri.cli:main` in `pyproject.toml`. Default CPU, fp32.
+  Models folder: `--models-dir`, else `BTMRI_MODELS_DIR`, else `models/` (the existing default).
+- One code path: `predict()` is now a thin wrapper of `_run()`; `predict_with_details()` returns the same result plus the
+  four-rotation probabilities that the guard already computed, so the CLI does not run the classifier twice. `predict()`'s
+  output is unchanged. Two more behaviour-preserving edits: `cpu_numerics_note()` reads its counts through the new
+  `cpu_parity_counts()`; `load_models()` takes the models folder from `BTMRI_MODELS_DIR` when it is set (part of the cache
+  key; unset gives the old behaviour). `tests/test_inference_*.py` are unchanged and pass.
+- Record: `schema_version` 1 (`docs/APP.md`, section Command line). Failures: `{"schema_version": 1, "error": {"code", "message"}}`
+  on stdout with `--json`, message on stderr without it; status 2 unusable input, 3 model files missing (the message says how to
+  download them), 1 anything else. Library messages are cleaned of memory addresses so that an error is the same every run.
+- Grad-CAM is computed by the shared pipeline but is not in the CLI output (stated in `--help`). Mask: run-length encoding in the
+  original frame (`btmri.inference.rle`), because pycocotools is not an allowed library.
+- Rotation block: the four angles, P(tumor) and the change from the upright image per angle, the largest change, `t`, the decision
+  and type per angle, and the `missed_tumor_warning` / `orientation_sensitivity` flags; the uncertainty block has the maximum
+  probability, its limit and the flag.
+
+### Synthetic inputs and the golden file (C5)
+`btmri.contract.synthetic` (`GENERATOR_VERSION` 1.0, pure numpy, fixed seeds): blank, noise, a flat dim disc, a head-like ellipse
+with a bright blob (centre; left of centre; rotated 90 degrees; RGB; reduced to a tiny image) and corrupt bytes. They are not MRI
+data and are never written to `data/`; the golden file stores the sha256 of the **pixels** (a PNG's bytes can change with the
+encoder), and a unit test checks that the generators still produce them. `scripts/ci/make_golden.py` wrote
+`tests/golden/contract_v1.json` once, with `.venv` on CPU, fp32 (the exact output is in the commit): a second run printed
+`REFUSED: ... exists ... needs --force --reason` and exited 2 (also a unit test, with and without `--reason`).
+
+**Boundary safety.** Cases were chosen by running candidates (dozens: blob positions, sizes and amplitudes, stripes, noise seeds and
+discs; this is allowed for synthetic inputs). A kept case has every decision margin at least 0.05: P(tumor) against 0.5, the
+smallest of that over the four rotations, the maximum probability against the uncertainty limit, the rotation change against
+`t` = 0.30. `make_golden.py` refuses to write a case below that, and a unit test re-checks the stored margins. Rejected on
+margin: the plain ellipse (a rotation at 0.03 from the threshold), the first blob (uncertainty 0.008 away) and the first RGB
+variant (0.042). Table generated by `python scripts/ci/collect_p8a4.py --table` from the golden file:
+
+| case | decision | P(tumor) | decision margin | rotation margin | uncertainty margin | rotation dP margin | type gap | mask (px) |
+|---|---|---|---|---|---|---|---|---|
+| blank | tumor | 0.603 | 0.103 | 0.103 | 0.203 | 0.300 | 0.045 | 0 |
+| noise | tumor | 0.670 | 0.170 | 0.166 | 0.270 | 0.296 | 0.043 | 0 |
+| disc_dim | no tumor | 0.253 | 0.247 | 0.247 | 0.147 | 0.300 | 0.096 | 0 |
+| head_blob | tumor | 0.817 | 0.317 | 0.284 | 0.114 | 0.285 | 0.618 | 763 |
+| head_blob_left | tumor | 0.798 | 0.298 | 0.242 | 0.091 | 0.208 | 0.591 | 1463 |
+| head_blob_rot90 | tumor | 0.782 | 0.282 | 0.275 | 0.053 | 0.256 | 0.318 | 760 |
+| tiny | tumor | 0.894 | 0.394 | 0.332 | 0.180 | 0.293 | 0.674 | 51 |
+| head_blob_rgb | tumor | 0.803 | 0.303 | 0.303 | 0.092 | 0.279 | 0.590 | 685 |
+| corrupt | error `input_error` | - | - | - | - | - | - | - |
+
+- "type gap" is the gap between the two best tumor classes. It is information only: it is small for blank and noise, where the
+  type is a coin flip, but the probabilities themselves are compared at atol 1e-3, so a flip would fail the test anyway.
+- Segmentation margin (mask-edge probability) was **not** computed: it needs the raw logits, which `predict()` does not return;
+  the mask is guarded by the Dice rule instead (Dice 1.0 locally, see below).
+- No synthetic case triggers the `missed_tumor` warning with a safe margin (the stripe patterns that did were 0.01 to 0.03 from a
+  threshold); the guard logic is covered by the existing unit tests of `evaluate_guards`. The case set does exercise
+  `no_brain_region`, `small_input`, `uncertain`, the no-tumor path (segmenter not run), an empty mask on a tumor decision, a
+  non-empty mask, an RGB input and an unreadable input.
+
+### Contract tests (`tests/contract/`)
+Static (unit tier, no weights): golden header and tolerances, release sha256 equal to `configs/models.yaml`, generators still
+give the pinned pixels, margins at least 0.05, a mask case and an empty case exist, comparison logic (a flipped decision, a
+probability drift of 2 x atol and a mask moved by 8 px are caught; half an atol is not), `make_golden` refusal, run-length
+encoding by hand, Dice rule for empty masks (D-012). Models tier (CPU only): schema of every record, two runs in one process give
+identical records (timings excluded), golden comparison (probabilities atol 1e-3, Dice at least 0.99, identical decisions,
+warnings and guard flags, location sentence), loaded weights equal the released sha256, unreadable file gives an error object and
+status 2, blank gives `no_brain_region` and the rotation block has four angles, `about` equals `configs/models.yaml` and
+`configs/models_hf.yaml`. The session writes `reports/ci/contract_report.json` (git-ignored) and prints the largest deviation and the
+smallest Dice. CLI tests without weights are in `tests/test_cli.py`.
+
+### CI `model-contract` and `make ci` (C5, C7)
+- Job: same CPU environment as the other jobs; `actions/cache` pinned to `55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (`v6.1.0`,
+  published 2026-06-26, looked up with `gh api`; the tag is a lightweight tag, so the object is the commit, which exists) caches
+  `models/` under `models-<hash of configs/models.yaml and models_hf.yaml>`; `make contract-download` (HF, pinned revision, no
+  token) verifies every file's sha256 on every run, cache hit or not; `make contract-run` runs
+  `HF_HUB_OFFLINE=1 pytest -m "models and not data and not gpu"` with the GPU hidden: the 11 earlier weights-only tests and the
+  contract. Job summary table (`scripts/ci/contract_summary.py`, tested), artifact `contract-report`, `make tree-clean`.
+  `all-green` needs the job. zizmor (offline) and actionlint: no findings.
+- All 11 earlier models-tier tests passed on the CPU wheels; nothing numerics-related to report (no QUESTION).
+- First run on the pull request: every job green, cache miss and 10 files downloaded and verified. CI numbers (deviation
+  against the golden file, job time) are copied by the collector into `p8a4_contract_ci`.
+- `make ci` = `ci-env lint policy secrets-scan workflow-lint test-unit contract`: the CI jobs. Shown green locally (log kept in
+  `logs/`, git-ignored). `make contract` downloads missing files first (`MODELS_DIR`, default `models/`).
+
+### P8a.3 leftover: Docker in the unit tier
+`tests/policy/test_policy_secrets.py` (the failing-case test of the secret scan) needs Docker and the pinned gitleaks image, so
+the unit tier is only complete where Docker is available: GitHub runners have it, and so does this laptop. A machine without
+Docker must skip `secrets-scan` and that test; nothing was weakened.
+
+### V2 complete
+Ruleset `main-protection` (id 28506312), created by Yahia on 2026-12-01 about 21:15 (Cairo): active; target the default branch;
+deletion and force-push blocked; pull request required (0 approvals, merge commits only); required status check `all-green`,
+strict; no bypass actors. Read back with `gh api` (GET) into `p8a4_v2_ruleset`. This branch follows the flow it enforces: pushed
+to `p8a/4-cli-contract`, pull request, the Builder does not merge.
+
+### Local choices
+Golden generated on the laptop CPU in fp32 (Sub-Director choice), tolerances at the D-022 defaults (atol 1e-3, Dice 0.99);
+`MIN_MARGIN` 0.05 (the task's value); exit statuses 2/3/1; run-length mask encoding; models folder via `BTMRI_MODELS_DIR`;
+`weights_verified` hashes all ten released files (`about` takes about a second; the app caches it); the contract compares the
+location sentence exactly, the mask only by Dice.
+
+### Problems and fixes
+- First full-suite run: one failure, `tests/test_p6_report.py::test_templates_hold_no_hand_typed_measurements[APP.md.tmpl]`
+  (my new text named the Dice limit as a decimal). Fixed in the template (it now points to the stored tolerances); the test was
+  not touched.
+- The corrupt-image error message carried a memory address (`<_io.BytesIO object at 0x...>`), so two runs differed; the CLI
+  removes it, and the golden file keeps only the error code.
+- A scratch script of mine recursed through `exec`; discarded (nothing committed).
+- `ruff` holds new files to 120 columns (no new per-file ignores); docstrings were re-wrapped.
+- Two commands (a chained `git checkout -b` and a command with a `tests/*/` glob) were refused by the permission checks and re-sent in simpler form; nothing was lost.

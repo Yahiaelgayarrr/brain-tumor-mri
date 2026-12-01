@@ -128,14 +128,22 @@ def gradcam_processed(x: np.ndarray, target: int, models: LoadedModels | None = 
     return out.low[0]
 
 
-def cpu_numerics_note(config_path: str | Path = DEFAULT_CONFIG) -> dict:
-    """A22: on CPU, say that the answer can differ, with the counts read from the parity run (never typed by hand)."""
+def cpu_parity_counts(config_path: str | Path = DEFAULT_CONFIG) -> dict:
+    """A22: {n_diff, n, source} = validation decisions that differ on CPU fp32, read from the parity JSON (never typed by hand)."""
     path = repo_path(load_config(repo_path(config_path))["inference"]["parity_json"])
     row = json.loads(path.read_text())["metrics"]["diagnostics"]["classifier"]["cpu_fp32_batch1"]
+    root = repo_path("")
+    source = str(path.relative_to(root)) if path.is_relative_to(root) else str(path)
+    return {"n_diff": row["n"] - row["n_decision_agree"], "n": row["n"], "source": source}
+
+
+def cpu_numerics_note(config_path: str | Path = DEFAULT_CONFIG) -> dict:
+    """A22: on CPU, say that the answer can differ, with the counts read from the parity run (never typed by hand)."""
+    counts = cpu_parity_counts(config_path)
     return {
         "code": "cpu_numerics",
         "severity": "note",
-        "message": CPU_NOTE_TEMPLATE.format(n_diff=row["n"] - row["n_decision_agree"], n=row["n"]),
+        "message": CPU_NOTE_TEMPLATE.format(n_diff=counts["n_diff"], n=counts["n"]),
     }
 
 
@@ -244,6 +252,27 @@ def predict(
     device: str | None = None,
     config_path: str | Path = DEFAULT_CONFIG,
 ) -> dict:
+    """Run the whole pipeline on one image (see :func:`_run`; the result is the documented output of docs/APP.md)."""
+    return _run(image, rotate, plane_override, device, config_path)[0]
+
+
+def predict_with_details(
+    image: ImageInput,
+    rotate: int = 0,
+    plane_override: str | None = None,
+    *,
+    device: str | None = None,
+    config_path: str | Path = DEFAULT_CONFIG,
+) -> tuple[dict, dict]:
+    """:func:`predict` plus the intermediate values the command line reports (P8a.4): ``details`` holds ``rotation_probs``
+    (4 rotations x 4 classes, calibrated), ``guard_inputs`` (the arguments of the rotation guard) and the ``guard`` settings.
+    Same code path as ``predict``: this is the one function that does the work."""
+    return _run(image, rotate, plane_override, device, config_path)
+
+
+def _run(
+    image: ImageInput, rotate: int, plane_override: str | None, device: str | None, config_path: str | Path
+) -> tuple[dict, dict]:
     """Run the whole pipeline on one image.
 
     ``rotate`` (0/90/180/270, clockwise) is applied before preprocessing, and every coordinate in the result refers to the rotated
@@ -269,8 +298,9 @@ def predict(
         predicted = m.plane_order[int(plane_probs.argmax())]
     used = override or predicted
     warnings = input_warnings(processed.original_shape, processed.fallback, m.guard["min_short_side"])
+    guard_inputs = rotation_inputs(rotation_probs, m.class_order, m.threshold)
     guard_warnings, notes = evaluate_guards(
-        **rotation_inputs(rotation_probs, m.class_order, m.threshold),
+        **guard_inputs,
         t=m.guard["threshold"],
         uncertainty=m.guard["uncertainty"],
     )
@@ -284,7 +314,8 @@ def predict(
     with _timed(latency, "gradcam"):
         cam = _gradcam(gradcam_processed(processed.processed, decision, m), processed, decision, m)
     latency["total"] = sum(latency.values())
-    return {
+    details = {"rotation_probs": rotation_probs, "guard_inputs": guard_inputs, "guard": dict(m.guard)}
+    result = {
         "schema_version": SCHEMA_VERSION,
         "input": {
             "source_type": upload.source_type,
@@ -323,3 +354,4 @@ def predict(
         "device": {"type": m.device.type, "precision": m.precision, "batch": dict(m.batch)},
         "disclaimer": DISCLAIMER,
     }
+    return result, details

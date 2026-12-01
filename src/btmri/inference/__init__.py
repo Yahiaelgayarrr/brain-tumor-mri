@@ -10,6 +10,7 @@ from btmri.inference.predict import (
     classify_processed,
     classify_rotations,
     predict,
+    predict_with_details,
     segment_processed,
 )
 from btmri.inference.preprocess import InputError, preprocess_upload
@@ -22,6 +23,7 @@ __all__ = [
     "classify_rotations",
     "load_models",
     "predict",
+    "predict_with_details",
     "preprocess_upload",
     "segment_processed",
 ]

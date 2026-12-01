@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: contract contract-download contract-run zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -97,13 +97,27 @@ tree-clean:
 	@changed="$$(git status --porcelain)"; \
 	if [ -n "$$changed" ]; then echo "the tree was changed:"; echo "$$changed"; exit 1; fi; echo "tree unchanged"
 
-# What CI runs, so far (C7). The model contract is added by a later P8a task.
-CI_STEPS := ci-env lint policy secrets-scan workflow-lint test-unit
+# P8a.4 (Brief C5): the model contract. The released weights come from the public Hugging Face mirror at its pinned revision
+# (sha256 verified on every call, no token); then the pure models tier runs on the CPU: the 11 earlier tests that need only the
+# weights, and the synthetic golden contract in tests/contract. HF_HUB_OFFLINE=1: nothing may reach the network once the
+# files are there. MODELS_DIR is also what the tests read (BTMRI_MODELS_DIR).
+contract-download:
+	$(PY) scripts/download_models.py --dest $(MODELS_DIR) --source hf
+
+contract-run:
+	@mkdir -p reports/ci
+	HF_HUB_OFFLINE=1 BTMRI_MODELS_DIR=$(MODELS_DIR) CUDA_VISIBLE_DEVICES= $(PY) -m pytest -q -rs -m "models and not data and not gpu" \
+		--junitxml=reports/ci/junit-contract.xml
+
+contract: contract-download contract-run
+
+# What CI runs (C7): the same make targets as the CI jobs. Needs Docker for the secret scan.
+CI_STEPS := ci-env lint policy secrets-scan workflow-lint test-unit contract
 ci: $(CI_STEPS)
 	@echo "make ci: steps run, all passed: $(CI_STEPS)"
 
 # albumentations looks for a newer release on import; CI and its local mirror must not reach out.
-ci ci-env lint policy secrets-scan history-scan test-unit: export NO_ALBUMENTATIONS_UPDATE := 1
+ci ci-env lint policy secrets-scan history-scan test-unit contract-run: export NO_ALBUMENTATIONS_UPDATE := 1
 
 # P1.1: download (skipped if zip is consistent), manifest, summary, cls<->seg mapping, then read-only raw data.
 # Summary exits 2 if the paper-count gate trips; make stops there.

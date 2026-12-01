@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -29,6 +30,7 @@ from btmri.xai import model_io
 
 PREPROCESS_KEYS = ("threshold", "morph_kernel", "crop_margin", "fallback_contour_frac", "out_size", "zero_background")
 N_ROTATIONS = 4
+MODELS_DIR_ENV = "BTMRI_MODELS_DIR"  # where the released weights are; unset = paths.models_dir of the inference config
 CPU_BATCH = {"classifier": N_ROTATIONS, "plane": 1, "segmenter": 1, "gradcam": 1}  # fp32: no padding needed
 
 
@@ -121,9 +123,9 @@ def _shared_settings(cfg: dict) -> tuple:
 
 
 @lru_cache(maxsize=None)
-def _load(device_name: str, config_path: str) -> LoadedModels:
+def _load(device_name: str, config_path: str, models_dir_override: str) -> LoadedModels:
     cfg = load_config(repo_path(config_path))
-    models_dir = repo_path(cfg["paths"]["models_dir"])
+    models_dir = repo_path(models_dir_override or cfg["paths"]["models_dir"])  # override: CLI / CI (P8a.4)
     device = torch.device(device_name)
     cls, pln, seg = cfg["classifier"], cfg["plane"], cfg["segmenter"]
 
@@ -186,4 +188,4 @@ def _load(device_name: str, config_path: str) -> LoadedModels:
 
 def load_models(device: str | None = None, config_path: str | Path = DEFAULT_CONFIG) -> LoadedModels:
     """The frozen models on ``device``; the same object on every later call (``functools.lru_cache``)."""
-    return _load(resolve_device(device, config_path), str(config_path))
+    return _load(resolve_device(device, config_path), str(config_path), os.environ.get(MODELS_DIR_ENV, ""))

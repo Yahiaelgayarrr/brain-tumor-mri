@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-ENV-003",
+  "run_id": "P8a-ENV-004",
   "phase": "8a",
   "task": "ENV",
-  "timestamp": "2026-12-01T20:54:27+02:00",
-  "git_hash": "d768d85",
+  "timestamp": "2026-12-01T21:58:43+02:00",
+  "git_hash": "b77bf2a",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -874,6 +874,345 @@
         "git_dirty": false,
         "code_hash": "ba0fa9a548e19ee00505deec75d487a25a6b4f884e0da3a741928d40b3d76c19"
       }
+    },
+    "p8a4_contract_golden": {
+      "generator_version": "1.0",
+      "generated_with": {
+        "device": "cpu",
+        "precision": "fp32",
+        "torch": "2.15.0+cu132",
+        "torchvision": "0.29.2+cu132",
+        "python": "3.11.18",
+        "machine": "x86_64"
+      },
+      "min_margin": 0.05,
+      "tolerances": {
+        "prob_atol": 0.001,
+        "min_dice": 0.99
+      },
+      "cases": {
+        "blank": {
+          "decision": "tumor",
+          "p_tumor": 0.6028728529132061,
+          "margins": {
+            "decision": 0.10287285291320614,
+            "rotation_decisions": 0.10287285291320614,
+            "uncertainty": 0.20287285291320611,
+            "rotation_delta_p": 0.3,
+            "type_gap": 0.04473275151923478
+          },
+          "mask_area_px": 0
+        },
+        "noise": {
+          "decision": "tumor",
+          "p_tumor": 0.6703998355756449,
+          "margins": {
+            "decision": 0.17039983557564486,
+            "rotation_decisions": 0.16617398778647463,
+            "uncertainty": 0.2703998355756449,
+            "rotation_delta_p": 0.2959104162527077,
+            "type_gap": 0.04300884809610958
+          },
+          "mask_area_px": 0
+        },
+        "disc_dim": {
+          "decision": "no tumor",
+          "p_tumor": 0.25341286326426526,
+          "margins": {
+            "decision": 0.24658713673573474,
+            "rotation_decisions": 0.24658713673573474,
+            "uncertainty": 0.14658713673573476,
+            "rotation_delta_p": 0.3,
+            "type_gap": 0.09569525671114257
+          },
+          "mask_area_px": 0
+        },
+        "head_blob": {
+          "decision": "tumor",
+          "p_tumor": 0.8168381579584925,
+          "margins": {
+            "decision": 0.31683815795849246,
+            "rotation_decisions": 0.2838512299563667,
+            "uncertainty": 0.11439169534693538,
+            "rotation_delta_p": 0.2849031227047431,
+            "type_gap": 0.617643840334612
+          },
+          "mask_area_px": 763
+        },
+        "head_blob_left": {
+          "decision": "tumor",
+          "p_tumor": 0.7984972051331999,
+          "margins": {
+            "decision": 0.2984972051331999,
+            "rotation_decisions": 0.24200914931896822,
+            "uncertainty": 0.09079982642535711,
+            "rotation_delta_p": 0.20753525141722046,
+            "type_gap": 0.5909436333418533
+          },
+          "mask_area_px": 1463
+        },
+        "head_blob_rot90": {
+          "decision": "tumor",
+          "p_tumor": 0.782154106831503,
+          "margins": {
+            "decision": 0.282154106831503,
+            "rotation_decisions": 0.27496642678270766,
+            "uncertainty": 0.052789938453315366,
+            "rotation_delta_p": 0.255880241546566,
+            "type_gap": 0.3178998021741676
+          },
+          "mask_area_px": 760
+        },
+        "tiny": {
+          "decision": "tumor",
+          "p_tumor": 0.8935932008968185,
+          "margins": {
+            "decision": 0.3935932008968185,
+            "rotation_decisions": 0.3319574062515619,
+            "uncertainty": 0.1802825701138434,
+            "rotation_delta_p": 0.29262675640058927,
+            "type_gap": 0.6740312080948176
+          },
+          "mask_area_px": 51
+        },
+        "head_blob_rgb": {
+          "decision": "tumor",
+          "p_tumor": 0.8027092916450698,
+          "margins": {
+            "decision": 0.30270929164506977,
+            "rotation_decisions": 0.30270929164506977,
+            "uncertainty": 0.09224888197931502,
+            "rotation_delta_p": 0.2786961326401654,
+            "type_gap": 0.5896621355995327
+          },
+          "mask_area_px": 685
+        },
+        "corrupt": {
+          "error": "input_error"
+        }
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
+    },
+    "p8a4_contract_local": {
+      "cases": {
+        "blank": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "noise": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "disc_dim": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "head_blob": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "head_blob_left": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "head_blob_rot90": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "tiny": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "head_blob_rgb": {
+          "max_prob_dev": 0.0,
+          "dice": 1.0
+        },
+        "corrupt": {
+          "max_prob_dev": 0.0,
+          "dice": null
+        }
+      },
+      "run_all_cases_s": 10.8,
+      "weights_sha256_ok": true,
+      "n_cases": 9,
+      "max_prob_dev": 0.0,
+      "min_dice": 1.0,
+      "tolerances": {
+        "prob_atol": 0.001,
+        "min_dice": 0.99
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
+    },
+    "p8a4_contract_ci": {
+      "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46731122662",
+      "head": "81fab53",
+      "event": "pull_request",
+      "model_contract_job_s": 69.0,
+      "report": {
+        "cases": {
+          "blank": {
+            "max_prob_dev": 5.330936849179402e-07,
+            "dice": 1.0
+          },
+          "noise": {
+            "max_prob_dev": 5.386401968898724e-08,
+            "dice": 1.0
+          },
+          "disc_dim": {
+            "max_prob_dev": 1.667526333792857e-06,
+            "dice": 1.0
+          },
+          "head_blob": {
+            "max_prob_dev": 3.1167047342961496e-07,
+            "dice": 1.0
+          },
+          "head_blob_left": {
+            "max_prob_dev": 4.3098066138114177e-07,
+            "dice": 1.0
+          },
+          "head_blob_rot90": {
+            "max_prob_dev": 4.696999500453103e-07,
+            "dice": 1.0
+          },
+          "tiny": {
+            "max_prob_dev": 2.2782863506876083e-07,
+            "dice": 1.0
+          },
+          "head_blob_rgb": {
+            "max_prob_dev": 2.5115556134824857e-07,
+            "dice": 1.0
+          },
+          "corrupt": {
+            "max_prob_dev": 0.0,
+            "dice": null
+          }
+        },
+        "run_all_cases_s": 4.74,
+        "weights_sha256_ok": true,
+        "n_cases": 9,
+        "max_prob_dev": 1.667526333792857e-06,
+        "min_dice": 1.0,
+        "tolerances": {
+          "prob_atol": 0.001,
+          "min_dice": 0.99
+        }
+      },
+      "tests": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "duration_s": 30.221
+      },
+      "job_wall_s": {
+        "lint": 50.0,
+        "model-contract": 69.0,
+        "tests": 269.0,
+        "policy": 50.0,
+        "workflow-security": 13.0,
+        "all-green": 3.0
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
+    },
+    "p8a4_v2_ruleset": {
+      "id": 28506312,
+      "name": "main-protection",
+      "enforcement": "active",
+      "target_refs": [
+        "~DEFAULT_BRANCH"
+      ],
+      "bypass_actors": [],
+      "created_at": "2026-12-01T21:15:49.356+02:00",
+      "rules": {
+        "deletion": null,
+        "non_fast_forward": null,
+        "pull_request": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": false,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "merge"
+          ]
+        },
+        "required_status_checks": {
+          "strict_required_status_checks_policy": true,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "all-green",
+              "integration_id": 15368
+            }
+          ]
+        }
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
+    },
+    "p8a4_test_tiers": {
+      "total": 968,
+      "per_tier": {
+        "unit": 807,
+        "models": 42,
+        "data": 132,
+        "gpu": 7
+      },
+      "by_combination": {
+        "data": 119,
+        "models": 28,
+        "models+data": 7,
+        "models+data+gpu": 6,
+        "models+gpu": 1,
+        "unit": 807
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
+    },
+    "p8a4_local_full_suite": {
+      "passed": 968,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 284.266,
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
+    },
+    "p8a4_measured": {
+      "at": "2026-12-01T21:58:43+02:00",
+      "provenance": {
+        "run_id": "P8a-ENV-004",
+        "git_hash": "b77bf2a",
+        "git_dirty": false,
+        "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
+      }
     }
   },
   "artifacts": [
@@ -885,5 +1224,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "ba0fa9a548e19ee00505deec75d487a25a6b4f884e0da3a741928d40b3d76c19"
+  "code_hash": "bbd12ac2ab95044ce32d07e29e0654bcf39e6743230f4264d5c90f9f30b44f09"
 }
