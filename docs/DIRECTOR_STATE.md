@@ -19,7 +19,7 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 | P4 | Nov 28 | Accepted ✅ (f74f73a) |
 | P5 | Nov 30 00:07–02:26 | Accepted ✅ (5679ffe) |
 | P6 | Nov 30 – 20:45 | Accepted ✅ (de604f4; release models-v1) |
-| P7 | Nov 30 night – Dec 1 23:59 | Brief issued |
+| P7 | Nov 30 night – Dec 1 03:08 | Accepted ✅ → tag v1.0 (main deadline met) |
 | P8 | Dec 2 – 15 | Not started |
 
 ## 3. Key decisions (one line each; full records in 02_DECISIONS.md)
@@ -170,6 +170,11 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   Q4 repo visibility = Yahia's decision in P7 (Director recommends public; else HF mirror); Q5 t = 0.30 accepted, CI upper
   8.1% + axial concentration disclosed.
 
+- **A24** (2026-12-01 ~03:30, P7 review): ACCEPT. Q1 tag p6 → c27de8b (acceptance-record commit, consistent with p0–p5);
+  Q2 keep all 26 `reproduction` rows (audit trail; the 13 repeats labelled as the R8 run P7-REP-005); Q3 D-021 outcome recorded
+  (repo private until grading, weights public on HF rev 14ba37fa, access = invite or v1.0 archive; MIT / CC BY 4.0); Q4 v1.0 tag
+  on the P7 acceptance-record commit → GitHub release from RELEASE_NOTES_v1.0.md → make archive REF=v1.0. D-017 outcome recorded.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -188,6 +193,7 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-1. User applies docs_A23.zip, pastes Director ACCEPT for P6 (tag p6, demo-sample swap).
-2. Phase 7 Sub-Director chat (Opus 5.5, high) → v1.0 by Dec 1 23:59. Yahia decides repo visibility.
-3. Director writes the P8 plan (report, slides, video, defense rehearsal, extras) after the P7 review.
+1. User: tag p6 + v1.0, GitHub release, archive (P7 close).
+2. P8 (Dec 2–15): report, slides, demo video, defense rehearsal; extras by priority. Director needs from Yahia: AMIT report
+   template/length, slide count/time limit, defense date and format, submission channel.
+3. Director writes PHASE_8 plan + Sub-Director prompt once those answers arrive.

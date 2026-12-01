@@ -512,6 +512,13 @@ does not sit on edges, although that cannot rule out global cues such as orienta
 **Defense explanation.** Any number in the report can be traced to the exact code version, configuration and
 random seed that produced it, so anyone can re-run it and get the same answer.
 **Revisit if.** Never for the core rule; hosting detail revisited in P6.
+**Outcome (2026-12-01, A24, P7).** Reproduction verified on the same machine and environment:
+- R2 data byte-identical (16,801 split-defining artifacts; CT screen scores and the 67 IDs identical);
+- R3 final-model retrain bit-identical (0/958 tensors differ; every val metric Δ = 0);
+- R4 released weights reproduce all 18 saved prediction sets exactly;
+- R8 `make reproduce` runs end to end in 59 min;
+- RESULTS.md is generated from JSON and tested; check_docs strict passes with 0 missing.
+Limitation: other GPUs or driver stacks may differ in the last bits.
 
 ### D-018 Headline evaluation set: internal grouped hold-out   (2026-11-24, accepted; amends D-006, D-007, D-012)
 **Context.** The P1 duplicate audit (tier 1: NCC on 64×64, max over 8 dihedral transforms, threshold 0.98 chosen by visual
@@ -720,3 +727,8 @@ access gets exactly the weights that produced the reported numbers.
   batch was partial, so small differences remain (max |Δp| 0.0016, 0 decision changes); this is disclosed. CPU runs fp32 with an
   in-app note (fp32 vs bf16: 4/784 val decisions differ; CPU masks differ from GPU on some images).
 - **Report finding:** borderline images are sensitive to numeric precision.
+**Revisit outcome (2026-12-01, A24, P7).** The repo stays **private until AMIT grading**. The weights are **public on Hugging
+Face** at `yahiaelgayarrr/brain-tumor-mri` (pinned revision 14ba37fa…, same sha256 as `models-v1`; model card CC BY 4.0, BRISC
+credit, disclaimer). `make models MODELS_SOURCE=hf` was verified without login in a fresh clone. Examiner access: a
+collaborator invite, or the `v1.0` source archive (`make archive REF=v1.0`), whose README points to the public HF weights.
+Licences: code MIT, weights CC BY 4.0.

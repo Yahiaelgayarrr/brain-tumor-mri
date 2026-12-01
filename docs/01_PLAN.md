@@ -16,7 +16,7 @@ All dates below are re-based. The lost time is absorbed by the cut list, never b
 | P4 | Segmentation (Model B) + end-to-end pipeline metrics | Nov 28 – Nov 29 12:00 (aim: Nov 28 night) | Opus 5.5 / high | high for training loop & metrics | Done ✅ (accepted 2026-11-28 ~07:00, ~29 h early) | `p4` |
 | P5 | Location logic + Grad-CAM evaluation (+ no-tumor attention) | Nov 28 PM – Nov 29 18:00 (aim: Nov 28 night) | Opus 5.5 / high (raised: XAI metrics define a headline claim) | medium; high for Grad-CAM metrics | Done ✅ (accepted 2026-11-30 ~02:45; +8.5 h vs plan) | `p5` |
 | P6 | Inference pipeline, Streamlit app with safety guards (D-020), tests, model release (D-021) | Nov 30 – Nov 30 20:00 | Sonnet 5.5 / high | medium; high for inference parity + inverse mapping | Done ✅ (accepted 2026-11-30 ~21:00; +45 min) | `p6` |
-| P7 | Reproduction (data hashes, final-model retrain, released-weights verification) + RESULTS.md + README + v1.0 | Nov 30 night – Dec 1 23:59 | Opus 5.5 / high | high for R2/R4 | Brief issued | `v1.0` |
+| P7 | Reproduction (data hashes, final-model retrain, released-weights verification) + RESULTS.md + README + v1.0 | Nov 30 night – Dec 1 23:59 | Opus 5.5 / high | high for R2/R4 | Done ✅ (accepted 2026-12-01 ~03:30, main deadline met) | `v1.0` |
 | P8 | Extras, report, slides, video, defense | Dec 2 – Dec 15 | see §3 | low–medium | Not started | `v1.1`, `final` |
 
 **Why these model choices:** high effort where a silent error would corrupt every later number
@@ -159,6 +159,7 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-25 | P2 escalations: A10/A11 CT exclusion (67 images), A12 resolution fingerprint → criterion redefined, residual documented, counterfactual test + Downscale aug in P3 |
 | 2026-11-25 | P2 accepted (~21:10); A13: A12 wording fix, outlier share 6.96% accepted as justified, CT-screen rebuild → P7, FLAIR check stays P8; PHASE_3_BRIEF issued |
 | 2026-11-26 | A14: scale-only probe once on internal-test (fitted on fold-0 train); bootstrap clusters = split_group_all for official/clean |
+| 2026-12-01 | P7 accepted (~03:30): data byte-identical, retrain bit-identical, released weights reproduce 18/18 prediction sets, make reproduce 59 min; v1.0; MAIN DEADLINE MET; A24 |
 | 2026-11-30 | P6 accepted (~21:00): exact val parity at evaluated batch sizes, guard t = 0.30 (FW 4.5%), latency GPU 160 ms; models-v1 released; A23 |
 | 2026-11-30 | A21 rotation guard redesign; A22 P6 local decisions accepted (evaluated batch sizes, CPU fp32 note); P6 ETA Dec 1 ~01:00; PHASE_7_BRIEF pre-issued |
 | 2026-11-30 | P5 accepted (~02:45): location agreement 0.908 (all three), Grad-CAM beats baselines overall (pituitary below centre), orientation shortcut measured on val; A18–A20; D-020 app guards, D-021 model hosting; PHASE_6_BRIEF issued |
