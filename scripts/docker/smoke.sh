@@ -104,11 +104,14 @@ note contract "$contract"
 
 # ---- (6) what is inside the image ------------------------------------------------------------------------------------------------
 step "image contents"
-"$PYTHON" scripts/docker/check_image_contents.py --image "$IMAGE" || fail "forbidden content in the image"
+contents="$("$PYTHON" scripts/docker/check_image_contents.py --image "$IMAGE")" || { echo "$contents" >&2; fail "forbidden content in the image"; }
+echo "$contents"
+note contents "$("$PYTHON" -c 'import json, sys; print(json.dumps({"clean": True, "summary": sys.argv[1]}))' "$(tail -n 1 <<<"$contents")")"
 
 # ---- (7) size ----------------------------------------------------------------------------------------------------------------------
 step "size budget"
-"$PYTHON" scripts/docker/size_budget.py check "$IMAGE" || fail "image larger than its budget"
+size_line="$("$PYTHON" scripts/docker/size_budget.py check "$IMAGE")" || fail "image larger than its budget: $size_line"
+echo "$size_line"
 note size "$("$PYTHON" scripts/docker/size_budget.py measure "$IMAGE")"
 
 mkdir -p "$(dirname "$OUT")"

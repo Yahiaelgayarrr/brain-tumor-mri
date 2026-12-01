@@ -408,8 +408,13 @@ docker-check:
 docker-smoke:
 	PYTHON=$(PY) scripts/docker/smoke.sh $(DOCKER_IMAGE)
 
+docker-negative: SHELL := /bin/bash
 docker-negative:
-	PYTHON=$(PY) scripts/docker/negative_weights_check.sh
+	@mkdir -p reports/ci
+	@PYTHON=$(PY) scripts/docker/negative_weights_check.sh 2>&1 | tee reports/ci/docker_negative_weights.txt; exit $${PIPESTATUS[0]}
+
+docker-compose-check:
+	PYTHON=$(PY) scripts/docker/compose_check.sh
 
 # The app on http://localhost:8501 with the hardening flags (a published port needs a bridge network, so not --network none).
 docker-run:

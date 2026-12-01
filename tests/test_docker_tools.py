@@ -194,7 +194,7 @@ CLEAN = [
     "app/models/P4-SEG-005/seg_meta.json",
     "app/reports/",
     "app/reports/metrics/",
-    "app/reports/metrics/p3_eval_internal_test.json",
+    "app/reports/metrics/p6_parity.json",
     "app/LICENSE",
     "app/NOTICE",
     "opt/venv/lib/python3.11/site-packages/numpy/data/x.csv",
@@ -212,12 +212,14 @@ def test_a_clean_listing_passes_whatever_the_tar_prefix():
     "extra, fragment",
     [
         ("app/data/raw/x.jpg", "not part of the allowed /app layout"),
-        ("app/data/processed/internal_test.csv", "forbidden file name (internal_test.csv)"),
+        ("app/data/processed/split_list.csv", "not part of the allowed /app layout"),
+        ("tmp/split_list.csv", "forbidden data file (split_list.csv)"),
+        ("tmp/volume.nii.gz", "forbidden data file (volume.nii.gz)"),
         ("app/.git/config", "a .git folder"),
         ("app/models/P3-CLS-006/notes.txt", "not part of the allowed /app layout"),
         ("app/reports/metrics/p3.csv", "not one of the 10 metrics files named in .dockerignore"),
         ("app/reports/metrics/p3_eval_dev.json", "not one of the 10 metrics files named in .dockerignore"),
-        ("app/configs/folds.csv", "forbidden file name (folds.csv)"),
+        ("app/configs/table.csv", "forbidden data file (table.csv)"),
         ("root/.kaggle/kaggle.json", "forbidden file name (kaggle.json)"),
         ("tmp/.env", "forbidden file name (.env)"),
         ("usr/local/lib/python3.11/site-packages/pip/__init__.py", "pip, setuptools or wheel"),
@@ -241,7 +243,7 @@ def test_a_data_file_name_inside_a_third_party_package_is_not_a_finding_but_a_cr
     package = "opt/venv/lib/python3.11/site-packages/altair/datasets/_metadata/metadata.parquet"
     assert contents.check_paths([*CLEAN, package]) == []
     assert contents.check_paths([*CLEAN, "tmp/metadata.parquet"]) == [
-        "/tmp/metadata.parquet: forbidden file name (metadata.parquet)"
+        "/tmp/metadata.parquet: forbidden data file (metadata.parquet)"
     ]
     assert contents.check_paths([*CLEAN, "opt/venv/lib/python3.11/site-packages/x/.env"]) != []
 

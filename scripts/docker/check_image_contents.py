@@ -7,7 +7,8 @@ plus a few global bans:
 * nothing under ``/app`` except the layout below: ``app/``, ``configs/*.yaml``, ``models/<run>/<released
   file>``, ``reports/metrics/*.json``, ``LICENSE`` and ``NOTICE``. So no ``data/``, no split lists, no images,
   no ``.git``;
-* the split and manifest files and the Kaggle / Hugging Face / SSH credentials by name, anywhere;
+* data tables and scan files (csv, parquet, npz, npy, dcm, nii) outside third-party packages, and the Kaggle /
+  Hugging Face / SSH credentials by name, anywhere;
 * pip, setuptools, wheel and ensurepip in the system python and in the venv;
 * compilers, ``make``, ``git`` and ``uv`` anywhere on the usual binary paths.
 
@@ -50,25 +51,14 @@ def shipped_metrics(dockerignore: Path = REPO_ROOT / ".dockerignore") -> set[str
     return {m[1] for m in map(METRICS_RULE.match, lines) if m}
 
 
-#: Names of the project's data files. Banned everywhere except inside a third-party package (a Python package may
-#: ship an unrelated ``metadata.parquet``; the project's own files can only arrive through /app, an allowlist).
-DATA_NAMES = frozenset(
-    {
-        "internal_test.csv",
-        "clean_test_t1.csv",
-        "clean_test_t2.csv",
-        "folds.csv",
-        "exclusions.csv",
-        "label_conflicts.csv",
-        "manifest.csv",
-        "metadata.parquet",
-    }
-)
+#: Data-table and scan formats. Banned everywhere except inside a third-party package (a Python package may ship
+#: an unrelated ``metadata.parquet``). By format, not by file name: the project's split lists, manifests and any other
+#: table or volume can only arrive through /app, which is an allowlist, and nothing of that kind may sit elsewhere.
+DATA_SUFFIXES = (".csv", ".parquet", ".npz", ".npy", ".dcm", ".nii", ".nii.gz")
 #: Credentials: banned everywhere, packages included.
 SECRET_NAMES = frozenset(
     {"kaggle.json", ".env", ".netrc", ".git-credentials", "id_rsa", "id_ed25519", "credentials.json", ".pypirc"}
 )
-FORBIDDEN_NAMES = DATA_NAMES | SECRET_NAMES
 THIRD_PARTY = re.compile(r"(^|/)(site-packages|dist-packages)/")
 #: Path fragments (regex on the whole relative path) that must not exist anywhere.
 SITE = r"(usr/local/lib/python3\.11/site-packages|opt/venv/lib/python3\.11/site-packages)"
@@ -116,8 +106,10 @@ def check_paths(names: list[str], expected_weights: int = 3, metrics: set[str] |
                 problems.append(f"/{path}: not part of the allowed /app layout")
             elif path.endswith("/best.pt"):
                 seen_weights += 1
-        if base in SECRET_NAMES or (base in DATA_NAMES and not THIRD_PARTY.search(path)):
+        if base in SECRET_NAMES:
             problems.append(f"/{path}: forbidden file name ({base})")
+        elif base.endswith(DATA_SUFFIXES) and not THIRD_PARTY.search(path):
+            problems.append(f"/{path}: forbidden data file ({base})")
         problems += [f"/{path}: {why}" for rx, why in FORBIDDEN_RE if rx.search(path)]
     if seen_weights != expected_weights:
         problems.append(f"/app/models holds {seen_weights} best.pt files, expected {expected_weights}")

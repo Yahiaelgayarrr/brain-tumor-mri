@@ -93,7 +93,7 @@ def run_drift(tmp_path, ci_pins: dict[str, str]) -> int:
     (tmp_path / "freeze.txt").write_text(FREEZE)
     ci_text = resolved(ci_pins)
     (tmp_path / "ci.txt").write_text(ci_text)
-    spec_text = 'roots:\n  - {name: numpy, reason: "test"}\n'
+    spec_text = 'roots:\n  - {name: numpy, reason: "numeric arrays"}\n'
     spec = gen.parse_runtime_spec(spec_text)
     (tmp_path / "spec.yaml").write_text(spec_text)
     (tmp_path / "runtime.txt").write_text(
