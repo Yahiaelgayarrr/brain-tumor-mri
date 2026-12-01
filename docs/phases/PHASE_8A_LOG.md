@@ -1106,8 +1106,7 @@ Decisions used: D-022, D-023 (K7), A26. Before the work: `.venv` torch 2.15.0+cu
 ### Tests
 New, Docker-free: `tests/test_grype_tools.py` (ignore-file rules with a failing file each: no reason, short/placeholder reason, bad id, duplicate, expired, bad date, unknown key,
 malformed YAML, wrong shape; gate logic; related-id matching; severity-table rendering; exit codes incl. wrong Grype version) and `tests/policy/test_policy_grype_ignore.py`
-(the same rules through the command). 45 new tests pass. `make lint` clean, `make policy` all six checks PASS, unit tier 965 passed (before these 45 were added to the count: ran
-with the files present, 965 includes them). No test was weakened.
+(the same rules through the command). 45 new tests pass. `make lint` clean, `make policy` all six checks PASS, unit tier 965 passed, 0 failed (the 45 new tests are among them). No test was weakened.
 
 ### Finding: the first scan of the P8a.5 image fails the gate (2 Critical with a fix)
 `make docker-scan` on `btmri:local` (Debian 13.8, 403 findings): Critical 2, High 123, Medium 201, Low 19, Negligible 55, Unknown 3; fix available: 64 in total.
