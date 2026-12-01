@@ -451,3 +451,5 @@ DEFENSE P3 and the P3 report are unchanged. No new metric. **Test sets.** None r
 **Files.** `src/btmri/report/{consolidate,public_docs}.py`, `tests/test_copy_caveat.py`, two templates, `README.md`,
 `docs/RESULTS.md`, `p7_final_results.json`, `p7_check_docs.json`, `docs/phases/PHASE_7_REPORT.md`, this log.
 **Decisions used.** D-018.
+
+P7 accepted by Director 2026-12-01 ~03:30 (written ACCEPT received)
