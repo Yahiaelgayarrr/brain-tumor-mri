@@ -33,8 +33,12 @@ def filter_archive(source, sink) -> int:
     Returns the number of members copied.
     """
     count, changed = 0, False
-    with tarfile.open(fileobj=source, mode="r|") as reader, tarfile.open(fileobj=sink, mode="w|") as writer:
+    with (
+        tarfile.open(fileobj=source, mode="r|") as reader,
+        tarfile.open(fileobj=sink, mode="w|", format=tarfile.GNU_FORMAT) as writer,
+    ):
         for member in reader:
+            member.pax_headers = {}  # no pax records: Docker's tar detection wants a plain first header
             handle = reader.extractfile(member) if member.isfile() else None
             if member.name == TARGET and handle is not None:
                 data = flip_one_digit(handle.read().decode("utf-8")).encode("utf-8")

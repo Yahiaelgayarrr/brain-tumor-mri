@@ -111,16 +111,25 @@ def requirement_counts() -> dict:
     }
 
 
-DOC_ONLY = ("docs/", "reports/metrics/p8a_engineering.json", "scripts/ci/collect_p8a5.py")
+#: Files a build reads (the Dockerfile COPY lines); a change to one of them after the image commit means another image.
+IMAGE_INPUTS = re.compile(
+    r"^(Dockerfile|\.dockerignore|pyproject\.toml|LICENSE|NOTICE|src/|app/"
+    r"|requirements/(ci-cpu|runtime-cpu|runtime-overrides)\.txt"
+    r"|scripts/download_models\.py|scripts/docker/slice_requirements\.py|scripts/ci/gen_ci_requirements\.py"
+    r"|configs/[^/]+\.yaml|reports/metrics/(?!p8a_engineering\.json))"
+)
 
 
 def check_image_commit(image_sha: str) -> None:
-    """The image was built and smoke-tested from ``image_sha``; the documents and this file are committed after it (they
-    cannot be in the image). Anything else changed since then means the numbers describe another image."""
+    """The image was built and smoke-tested from ``image_sha``.
+
+    Later commits may change documents, tests and host-only scripts; a change to anything the build reads means the
+    numbers describe another image.
+    """
     changed = run("git", "diff", "--name-only", image_sha, "HEAD").splitlines()
-    other = [f for f in changed if not f.startswith(DOC_ONLY)]
-    if other:
-        raise RuntimeError(f"files outside the documents changed since the image commit {image_sha[:7]}: {other}")
+    inputs = [f for f in changed if IMAGE_INPUTS.match(f)]
+    if inputs:
+        raise RuntimeError(f"files the image is built from changed since the image commit {image_sha[:7]}: {inputs}")
 
 
 def read_json(name: str) -> dict:
