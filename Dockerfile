@@ -68,7 +68,20 @@ WORKDIR /app
 COPY app/streamlit_app.py app/
 COPY configs/*.yaml configs/
 COPY --from=weights /models models/
-COPY reports/metrics/ reports/metrics/
+# Explicit list, not a folder copy: a build from `git archive` on stdin ignores .dockerignore (checked: all 243 metrics files came
+# along), so the Dockerfile itself must name what ships. tests/test_docker_tools.py keeps this list equal to .dockerignore's.
+COPY \
+    reports/metrics/P3-PLN-002_val.json \
+    reports/metrics/P4-SEG-005_val_seg.json \
+    reports/metrics/p1_dup_threshold_decision.json \
+    reports/metrics/p3_eval_internal_test.json \
+    reports/metrics/p4_seg_eval_internal_test.json \
+    reports/metrics/p5_gradcam_eval.json \
+    reports/metrics/p5_location_agreement.json \
+    reports/metrics/p5_rotation_counterfactual_val.json \
+    reports/metrics/p6_guard_threshold.json \
+    reports/metrics/p6_parity.json \
+    reports/metrics/
 COPY LICENSE NOTICE ./
 
 ENV PATH=/opt/venv/bin:$PATH \

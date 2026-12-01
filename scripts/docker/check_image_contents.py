@@ -36,11 +36,19 @@ APP_ALLOWED = (
     r"app/models/[A-Z0-9-]+/(best\.pt|config\.yaml|calibration\.json|threshold\.json|postprocess\.json|seg_meta\.json)",
     r"app/reports",
     r"app/reports/metrics",
-    r"app/reports/metrics/[A-Za-z0-9_.-]+\.json",
     r"app/LICENSE",
     r"app/NOTICE",
 )
 APP_ALLOWED_RE = [re.compile(f"^{p}$") for p in APP_ALLOWED]
+REPO_ROOT = Path(__file__).resolve().parents[2]
+METRICS_RULE = re.compile(r"^!reports/metrics/([A-Za-z0-9_.-]+\.json)$")
+
+
+def shipped_metrics(dockerignore: Path = REPO_ROOT / ".dockerignore") -> set[str]:
+    """The metrics files the image may carry: the ``!reports/metrics/X.json`` rules of ``.dockerignore`` (one list)."""
+    lines = (line.strip() for line in dockerignore.read_text(encoding="utf-8").splitlines())
+    return {m[1] for m in map(METRICS_RULE.match, lines) if m}
+
 
 #: Base names that must not exist anywhere in the image.
 FORBIDDEN_NAMES = frozenset(
@@ -91,16 +99,20 @@ def normalise(name: str) -> str:
     return name.removeprefix("./").lstrip("/").rstrip("/")
 
 
-def check_paths(names: list[str], expected_weights: int = 3) -> list[str]:
+def check_paths(names: list[str], expected_weights: int = 3, metrics: set[str] | None = None) -> list[str]:
     """Problems found in a list of paths (empty = clean). Pure: no Docker, no files."""
     problems: list[str] = []
     seen_weights = 0
+    allowed_metrics = shipped_metrics() if metrics is None else metrics
     for raw in names:
         path = normalise(raw)
         if not path:
             continue
         base = path.rsplit("/", 1)[-1]
-        if path == "app" or path.startswith("app/"):
+        if path.startswith("app/reports/metrics/"):
+            if base not in allowed_metrics:
+                problems.append(f"/{path}: not one of the {len(allowed_metrics)} metrics files named in .dockerignore")
+        elif path == "app" or path.startswith("app/"):
             if not any(rx.match(path) for rx in APP_ALLOWED_RE):
                 problems.append(f"/{path}: not part of the allowed /app layout")
             elif path.endswith("/best.pt"):
