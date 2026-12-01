@@ -4,6 +4,7 @@
 (CLAUDE.md §7): every value below is read from ``reports/metrics/p2_*.json``. The test-set log rows (only if an official
 audit exists) are appended once per run id.
 """
+
 from __future__ import annotations
 
 import json
@@ -20,7 +21,9 @@ B7, E7 = "<!-- p2-probes-s7:begin -->", "<!-- p2-probes-s7:end -->"
 BZ, EZ = "<!-- p2-zero:begin -->", "<!-- p2-zero:end -->"
 ZERO_P = "reports/metrics/p2_zeroing.json"
 P_RESIDUAL = ("ref_scale", "res_logside", "res_projgrid")
-CV_P, TR_P, CMP_P, TEST_P = (f"reports/metrics/{n}.json" for n in ("p2_probe_cv", "p2_jpeg_traces", "p2_probe_comparison", "p2_probe_test_audit"))
+CV_P, TR_P, CMP_P, TEST_P = (
+    f"reports/metrics/{n}.json" for n in ("p2_probe_cv", "p2_jpeg_traces", "p2_probe_comparison", "p2_probe_test_audit")
+)
 TL = {"binary": "binary", "4class": "4-class"}
 
 
@@ -36,12 +39,24 @@ def load(name: str) -> dict | None:
 def cv_table(cv: dict, probes: list[str], names: dict[str, str]) -> str:
     rows = ["| Probe | binary LR | binary HGB | 4-class LR | 4-class HGB |", "|---|---|---|---|---|"]
     for pr in probes:
-        cells = [pm(cv["configs"][f"{pr}-{t}-{m}"]["mean"]["balanced_accuracy"], cv["configs"][f"{pr}-{t}-{m}"]["std"]["balanced_accuracy"]) for t in TASKS for m in MODELS]
+        cells = [
+            pm(
+                cv["configs"][f"{pr}-{t}-{m}"]["mean"]["balanced_accuracy"],
+                cv["configs"][f"{pr}-{t}-{m}"]["std"]["balanced_accuracy"],
+            )
+            for t in TASKS
+            for m in MODELS
+        ]
         rows.append(f"| {names[pr]} | " + " | ".join(cells) + " |")
     return "\n".join(rows)
 
 
-SUBSETS = (("all_1000", "all 1,000"), ("non_excluded_990", "990 non-excluded"), ("clean_t1", "clean-t1"), ("clean_t2", "clean-t2"))
+SUBSETS = (
+    ("all_1000", "all 1,000"),
+    ("non_excluded_990", "990 non-excluded"),
+    ("clean_t1", "clean-t1"),
+    ("clean_t2", "clean-t2"),
+)
 
 
 def _pair(vals: dict, key: str = "balanced_accuracy") -> str:
@@ -52,18 +67,27 @@ def safety_block(zr: dict | None) -> str:
     sa = (zr or {}).get("metrics", {}).get("safety_after_fixing")
     if not sa:
         return ""
-    rows = ["| role | masks checked | tumor px zeroed (written images) | tumor px outside the dilated head |", "|---|---|---|---|"]
+    rows = [
+        "| role | masks checked | tumor px zeroed (written images) | tumor px outside the dilated head |",
+        "|---|---|---|---|",
+    ]
     for role, v in sa["per_role"].items():
-        rows.append(f"| {role} | {v['n_masks_checked']} | {v['tumor_px_zeroed_written_images']} | {v['tumor_px_outside_dilated_head']} |")
+        rows.append(
+            f"| {role} | {v['n_masks_checked']} | {v['tumor_px_zeroed_written_images']} | {v['tumor_px_outside_dilated_head']} |"
+        )
     pdv = zr["metrics"]["protocol_deviation"]
-    return f"""**Fixed d = {sa['fixed_dilation_px']} px and safety check per role (A12 item 5, run {sa['run_id']}; `{ZERO_P}` → `metrics.safety_after_fixing`).** d is a constant of `configs/preprocess.yaml`; no code path chooses it from masks. Check done after the choice, reported separately per role (CLAUDE.md L1):
+    return (
+        f"""**Fixed d = {sa["fixed_dilation_px"]} px and safety check per role (A12 item 5, run {sa["run_id"]}; `{ZERO_P}` → `metrics.safety_after_fixing`).** d is a constant of `configs/preprocess.yaml`; no code path chooses it from masks. Check done after the choice, reported separately per role (CLAUDE.md L1):
 
-""" + "\n".join(rows) + f"""
-
-Total tumor pixels zeroed: {sa['total_tumor_px_zeroed']}; outside the dilated head: {sa['total_tumor_px_outside_dilated_head']} (expected 0).
-
-**L1 protocol deviation (A12 item 6; `{ZERO_P}` → `metrics.protocol_deviation`).** {pdv['what_happened']} {pdv['decision']} Impact: {pdv['impact']}
 """
+        + "\n".join(rows)
+        + f"""
+
+Total tumor pixels zeroed: {sa["total_tumor_px_zeroed"]}; outside the dilated head: {sa["total_tumor_px_outside_dilated_head"]} (expected 0).
+
+**L1 protocol deviation (A12 item 6; `{ZERO_P}` → `metrics.protocol_deviation`).** {pdv["what_happened"]} {pdv["decision"]} Impact: {pdv["impact"]}
+"""
+    )
 
 
 def a12_block(cv: dict, test: dict | None, zr: dict | None) -> str:
@@ -73,32 +97,43 @@ def a12_block(cv: dict, test: dict | None, zr: dict | None) -> str:
     if not ca:
         return "_A12 criterion: not run._"
     cz = m["criterion_zeroed"]
-    out = f"""**A12 criterion (D-004 amendment A12 item 1; run {ca['run_id']}; `{CV_P}` → `metrics.criterion_a12`).** {ca['definition']} Result on the zeroed images, dev CV balanced accuracy: binary LR {ca['binary']['lr']:.3f}, HGB {ca['binary']['hgb']:.3f} (limit {ca['binary']['limit']:.2f}); 4-class LR {ca['four_class']['lr']:.3f}, HGB {ca['four_class']['hgb']:.3f} (limit {ca['four_class']['limit']:.2f}) → **{'PASS' if ca['pass'] else 'FAIL'}**. Label shuffle of (ii*): {', '.join(f"{k} {v['mean']:.3f}" for k, v in a12['label_shuffle']['configs'].items())} (chance 0.50 / 0.25).
+    out = (
+        f"""**A12 criterion (D-004 amendment A12 item 1; run {ca["run_id"]}; `{CV_P}` → `metrics.criterion_a12`).** {ca["definition"]} Result on the zeroed images, dev CV balanced accuracy: binary LR {ca["binary"]["lr"]:.3f}, HGB {ca["binary"]["hgb"]:.3f} (limit {ca["binary"]["limit"]:.2f}); 4-class LR {ca["four_class"]["lr"]:.3f}, HGB {ca["four_class"]["hgb"]:.3f} (limit {ca["four_class"]["limit"]:.2f}) → **{"PASS" if ca["pass"] else "FAIL"}**. Label shuffle of (ii*): {", ".join(f"{k} {v['mean']:.3f}" for k, v in a12["label_shuffle"]["configs"].items())} (chance 0.50 / 0.25).
 
-History, clearly superseded: the A9 definition on (ii) (with projected-grid features) gave {m['criterion']['binary']['max']:.3f} / {m['criterion']['four_class']['max']:.3f} on unzeroed images (`metrics.criterion`) and binary {cz['binary']['max']:.3f} / 4-class {cz['four_class']['max']:.3f} on zeroed images (`metrics.criterion_zeroed`); both carry `superseded_by` in the JSON.
+History, clearly superseded: the A9 definition on (ii) (with projected-grid features) gave {m["criterion"]["binary"]["max"]:.3f} / {m["criterion"]["four_class"]["max"]:.3f} on unzeroed images (`metrics.criterion`) and binary {cz["binary"]["max"]:.3f} / 4-class {cz["four_class"]["max"]:.3f} on zeroed images (`metrics.criterion_zeroed`); both carry `superseded_by` in the JSON.
 
-**Documented residual shortcut (A12 item 2; `{CV_P}` → `metrics.residual_shortcut`).** _{rs['label']}._ {rs['why']} Dev CV balanced accuracy (binary LR / HGB | 4-class LR / HGB):
+**Documented residual shortcut (A12 item 2; `{CV_P}` → `metrics.residual_shortcut`).** _{rs["label"]}._ {rs["why"]} Dev CV balanced accuracy (binary LR / HGB | 4-class LR / HGB):
 
 | probe | feature | binary LR / HGB | 4-class LR / HGB |
 |---|---|---|---|
-""" + "\n".join(
-        f"| {k.replace('_', ' ')} (`{v['probe']}`) | {v['feature']} | {v['balanced_accuracy']['binary-lr']:.3f} / {v['balanced_accuracy']['binary-hgb']:.3f} | {v['balanced_accuracy']['4class-lr']:.3f} / {v['balanced_accuracy']['4class-hgb']:.3f} |"
-        for k, v in rs["probes"].items()) + f"""
-
-Next: {rs['next']}.
 """
+        + "\n".join(
+            f"| {k.replace('_', ' ')} (`{v['probe']}`) | {v['feature']} | {v['balanced_accuracy']['binary-lr']:.3f} / {v['balanced_accuracy']['binary-hgb']:.3f} | {v['balanced_accuracy']['4class-lr']:.3f} / {v['balanced_accuracy']['4class-hgb']:.3f} |"
+            for k, v in rs["probes"].items()
+        )
+        + f"""
+
+Next: {rs["next"]}.
+"""
+    )
     if not test:
         return out + f"\n**Official-test audit: not run yet** (`{TEST_P}` absent).\n"
     runs = {r["config"]: r for r in test["metrics"]["runs"]}
     out += f"""
-**Official-test audit (run {test['run_id']}-01..{len(runs):02d}; `{TEST_P}`; per-image predictions `reports/metrics/p2_probe_predictions_official.parquet`).** "Audit probe, not a model": each of the 24 configurations is fitted on all 3,920 dev images (zeroed) and scores the 1,000 official images once; all 1,000 / 990 non-excluded / clean-t1 ({test['metrics']['design']['subsets']['clean_t1']}) / clean-t2 ({test['metrics']['design']['subsets']['clean_t2']}) come from the same predictions. Official numbers are labelled paper-comparable, leakage-affected. Balanced accuracy, LR / HGB (the dev-CV column is the matching `metrics.zeroed.configs` / `metrics.a12.configs` value):
+**Official-test audit (run {test["run_id"]}-01..{len(runs):02d}; `{TEST_P}`; per-image predictions `reports/metrics/p2_probe_predictions_official.parquet`).** "Audit probe, not a model": each of the 24 configurations is fitted on all 3,920 dev images (zeroed) and scores the 1,000 official images once; all 1,000 / 990 non-excluded / clean-t1 ({test["metrics"]["design"]["subsets"]["clean_t1"]}) / clean-t2 ({test["metrics"]["design"]["subsets"]["clean_t2"]}) come from the same predictions. Official numbers are labelled paper-comparable, leakage-affected. Balanced accuracy, LR / HGB (the dev-CV column is the matching `metrics.zeroed.configs` / `metrics.a12.configs` value):
 """
     cvc = {**m["zeroed"]["configs"], **a12["configs"]}
     for task in TASKS:
-        rows = [f"| probe ({TL[task]}) | dev CV | " + " | ".join(lab for _, lab in SUBSETS) + " |", "|---|---|" + "---|" * len(SUBSETS)]
+        rows = [
+            f"| probe ({TL[task]}) | dev CV | " + " | ".join(lab for _, lab in SUBSETS) + " |",
+            "|---|---|" + "---|" * len(SUBSETS),
+        ]
         for pr in AUDIT_PROBES:
             cvv = {mo: cvc[f"{pr}-{task}-{mo}"]["mean"]["balanced_accuracy"] for mo in MODELS}
-            cells = [_pair({mo: runs[f"{pr}-{task}-{mo}"]["metrics"][sk]["balanced_accuracy"] for mo in MODELS}) for sk, _ in SUBSETS]
+            cells = [
+                _pair({mo: runs[f"{pr}-{task}-{mo}"]["metrics"][sk]["balanced_accuracy"] for mo in MODELS})
+                for sk, _ in SUBSETS
+            ]
             nm = F.PROBE_NAMES.get(pr, "scale only (residual shortcut)")
             rows.append(f"| {nm} | {_pair(cvv)} | " + " | ".join(cells) + " |")
         out += "\n" + "\n".join(rows) + "\n"
@@ -106,29 +141,50 @@ Next: {rs['next']}.
     for k, r in runs.items():
         if r["task"] == "binary":
             pc = r["per_source_class"]
-            rows.append(f"| {k} | {r['run_id']} | " + " | ".join(f"{pc[c]['recall']:.3f}" for c in ("gl", "me", "pi", "no")) + " |")
-    out += "\nBinary per-source-class recall (tumor classes: share called tumor; no: share called no-tumor; all 1,000):\n\n" + "\n".join(rows) + "\n"
+            rows.append(
+                f"| {k} | {r['run_id']} | "
+                + " | ".join(f"{pc[c]['recall']:.3f}" for c in ("gl", "me", "pi", "no"))
+                + " |"
+            )
+    out += (
+        "\nBinary per-source-class recall (tumor classes: share called tumor; no: share called no-tumor; all 1,000):\n\n"
+        + "\n".join(rows)
+        + "\n"
+    )
     a = test["metrics"]["meningioma_444"]
     p1 = a.get("p1_reference") or {}
-    rows = ["| binary config | run | 4:4:4 meningioma called no-tumor | other meningioma called no-tumor |", "|---|---|---|---|"]
+    rows = [
+        "| binary config | run | 4:4:4 meningioma called no-tumor | other meningioma called no-tumor |",
+        "|---|---|---|---|",
+    ]
     for k, v in a["per_binary_config"].items():
-        rows.append(f"| {k} | {v['run_id']} | {v['n_444_called_no_tumor']}/{v['n_444']} ({v['rate_444_called_no_tumor']:.3f}) | {v['n_other_called_no_tumor']}/{v['n_other']} ({v['rate_other_called_no_tumor']:.3f}) |")
-    out += f"""
-**P1's 115-meningioma question, answered image by image (`{TEST_P}` → `metrics.meningioma_444`).** P1 found {p1.get('with_444')} official-test meningioma with raw JPEG chroma 4:4:4 and {(p1.get('tumor_called_no_tumor_counts') or ['?'])[0]} binary errors (all meningioma) for its header probes. Here {a['n_official_meningioma_444']} official meningioma carry 4:4:4; no P2 probe sees the header (the processed PNGs have none). The number of 4:4:4 meningioma called "no tumor" by ALL 12 binary configurations is {a['images_444_called_no_tumor_by_ALL_binary_configs']}, by ANY of them {a['images_444_called_no_tumor_by_ANY_binary_config']}:
+        rows.append(
+            f"| {k} | {v['run_id']} | {v['n_444_called_no_tumor']}/{v['n_444']} ({v['rate_444_called_no_tumor']:.3f}) | {v['n_other_called_no_tumor']}/{v['n_other']} ({v['rate_other_called_no_tumor']:.3f}) |"
+        )
+    out += (
+        f"""
+**P1's 115-meningioma question, answered image by image (`{TEST_P}` → `metrics.meningioma_444`).** P1 found {p1.get("with_444")} official-test meningioma with raw JPEG chroma 4:4:4 and {(p1.get("tumor_called_no_tumor_counts") or ["?"])[0]} binary errors (all meningioma) for its header probes. Here {a["n_official_meningioma_444"]} official meningioma carry 4:4:4; no P2 probe sees the header (the processed PNGs have none). The number of 4:4:4 meningioma called "no tumor" by ALL 12 binary configurations is {a["images_444_called_no_tumor_by_ALL_binary_configs"]}, by ANY of them {a["images_444_called_no_tumor_by_ANY_binary_config"]}:
 
-""" + "\n".join(rows) + """
+"""
+        + "\n".join(rows)
+        + """
 
 Reading: for the (ii*) criterion probe the 4:4:4 meningioma are not called "no tumor" more often than the other meningioma, so the P1 header coincidence (115 = 115) does not carry over to removable traces. The scale-only probe, the texture probe and (ii) call far more of them "no tumor" than the other meningioma, consistent with the 4:4:4 images belonging to the lower-resolution source (the residual fingerprint); this is a description, not a tested cause.
 """
+    )
     return out
-
 
 
 def section94(cv: dict, tr: dict, cmp_: dict | None, test: dict | None, zr: dict | None = None) -> str:
     m, t = cv["metrics"], tr["metrics"]
     c = m["criterion"]
-    names = {**F.PROBE_NAMES, "P1a": "P1 (a) raw file metadata, on P2 folds", "P1b": "P1 (b) raw metadata + intensity, on P2 folds", "P1c": "P1 (c) raw 8x8 thumbnail, on P2 folds",
-             **{k: f"ref: {v}" for k, v in REF_PROBES.items()}}
+    names = {
+        **F.PROBE_NAMES,
+        "P1a": "P1 (a) raw file metadata, on P2 folds",
+        "P1b": "P1 (b) raw metadata + intensity, on P2 folds",
+        "P1c": "P1 (c) raw 8x8 thumbnail, on P2 folds",
+        **{k: f"ref: {v}" for k, v in REF_PROBES.items()},
+    }
     main = cv_table(m, [*F.MAIN_PROBES], names)
     abl = cv_table(m, [*F.ABLATION_PROBES], names)
     p1 = cv_table(m, ["P1a", "P1b", "P1c"], names)
@@ -143,16 +199,19 @@ def section94(cv: dict, tr: dict, cmp_: dict | None, test: dict | None, zr: dict
     bins = sc["signed_auc_tumor_higher_by_scale_bin"]
     cmpn = f"`{CMP_P}` (run {cmp_['run_id']})" if cmp_ else "not built"
     zpass = (m.get("criterion_zeroed") or {}).get("pass")
-    audit_txt = (f"Official-test audit: run `{test['run_id']}`, see `{TEST_P}` and the A12 block below; the A9 verdicts in this subsection are history (superseded by A12)." if test
-                 else "**Official-test audit: not run yet.** See the A12 block below.")
+    audit_txt = (
+        f"Official-test audit: run `{test['run_id']}`, see `{TEST_P}` and the A12 block below; the A9 verdicts in this subsection are history (superseded by A12)."
+        if test
+        else "**Official-test audit: not run yet.** See the A12 block below."
+    )
     safety, a12 = safety_block(zr), a12_block(cv, test, zr)
     return f"""{B9}
 ### 9.4 Shortcut probes and JPEG traces (P2.5 / P2.5b / P2.5c, runs P2-PRB-001, 003, 004, 005, 006 (blur diagnostics), 007 (A12 CV), 006-01..24 (official audit), P2-PRE-006)
 _Generated from `{CV_P}` (P2-PRB-001, zeroed block P2-PRB-005/006), `{TR_P}` (P2-PRB-003), {cmpn}; per-image out-of-fold predictions: `reports/metrics/p2_probe_predictions_cv.parquet`. Do not edit by hand._
 
-**Design.** Features were computed only for dev (3,920) and the official test (1,000; scored only in the P2.5c audit); the internal-test was never opened (`internal_test_rows_in_feature_table` = {m['design']['internal_test_rows_in_feature_table']}). Probes are scikit-learn Pipelines (imputer, scaler, model fitted on training folds only, L4), `class_weight="balanced"`, on `folds.csv` (L2/L7), metric = balanced accuracy (chance 0.50 binary, 0.25 4-class), mean ± std over the 5 folds. "Outside" = further than {m['design']['dilate_px']} px from the brain mask (threshold 20 + the P2.2 morphology + largest contour filled).
+**Design.** Features were computed only for dev (3,920) and the official test (1,000; scored only in the P2.5c audit); the internal-test was never opened (`internal_test_rows_in_feature_table` = {m["design"]["internal_test_rows_in_feature_table"]}). Probes are scikit-learn Pipelines (imputer, scaler, model fitted on training folds only, L4), `class_weight="balanced"`, on `folds.csv` (L2/L7), metric = balanced accuracy (chance 0.50 binary, 0.25 4-class), mean ± std over the 5 folds. "Outside" = further than {m["design"]["dilate_px"]} px from the brain mask (threshold 20 + the P2.2 morphology + largest contour filled).
 
-**Criterion verdict, UNZEROED images (P2.5; A9 definition, probe (ii), both models, dev CV mean; superseded by A12, history).** binary LR {c['binary']['lr']:.3f}, HGB {c['binary']['hgb']:.3f} (limit {c['binary']['limit']:.2f}); 4-class LR {c['four_class']['lr']:.3f}, HGB {c['four_class']['hgb']:.3f} (limit {c['four_class']['limit']:.2f}) → **{'PASS' if c['pass'] else 'FAIL'}** (`metrics.criterion` in `{CV_P}`).
+**Criterion verdict, UNZEROED images (P2.5; A9 definition, probe (ii), both models, dev CV mean; superseded by A12, history).** binary LR {c["binary"]["lr"]:.3f}, HGB {c["binary"]["hgb"]:.3f} (limit {c["binary"]["limit"]:.2f}); 4-class LR {c["four_class"]["lr"]:.3f}, HGB {c["four_class"]["hgb"]:.3f} (limit {c["four_class"]["limit"]:.2f}) → **{"PASS" if c["pass"] else "FAIL"}** (`metrics.criterion` in `{CV_P}`).
 
 {audit_txt}
 
@@ -173,13 +232,13 @@ Ablations of (ii) and references (same folds):
 
 {ref}
 
-Sanity rows: label shuffle of the whole dev set, (ii): binary LR {ls['binary-lr']['mean']:.3f}, binary HGB {ls['binary-hgb']['mean']:.3f}, 4-class LR {ls['4class-lr']['mean']:.3f}, 4-class HGB {ls['4class-hgb']['mean']:.3f} (chance 0.50 / 0.25, {m['label_shuffle']['repeats']} repeats); Dummy most_frequent {dm['binary']['most_frequent']['mean']['balanced_accuracy']:.3f} / {dm['4class']['most_frequent']['mean']['balanced_accuracy']:.3f}; Dummy stratified {dm['binary']['stratified']['mean']['balanced_accuracy']:.3f} / {dm['4class']['stratified']['mean']['balanced_accuracy']:.3f}. (i0) is exactly at chance by construction.
+Sanity rows: label shuffle of the whole dev set, (ii): binary LR {ls["binary-lr"]["mean"]:.3f}, binary HGB {ls["binary-hgb"]["mean"]:.3f}, 4-class LR {ls["4class-lr"]["mean"]:.3f}, 4-class HGB {ls["4class-hgb"]["mean"]:.3f} (chance 0.50 / 0.25, {m["label_shuffle"]["repeats"]} repeats); Dummy most_frequent {dm["binary"]["most_frequent"]["mean"]["balanced_accuracy"]:.3f} / {dm["4class"]["most_frequent"]["mean"]["balanced_accuracy"]:.3f}; Dummy stratified {dm["binary"]["stratified"]["mean"]["balanced_accuracy"]:.3f} / {dm["4class"]["stratified"]["mean"]["balanced_accuracy"]:.3f}. (i0) is exactly at chance by construction.
 
-**What carries the (ii) signal** (descriptive, nothing selected from it; direction-free univariate AUC of one feature, tumor vs no-tumor, whole dev): {', '.join(f"`{k}` {v['auc_direction_free']:.3f}" for k, v in top)}. Background-only (ii-bg) and blockiness-only (ii-jpeg) rows above split the probe into its two halves. Mean exact-zero share of the background per class (dev): {', '.join(f"{k} {pcm[k]['bg_zero_frac']:.3f}" for k in pcm)}; share of images with no outside pixel at all: {', '.join(f"{k} {pcm[k]['share_no_outside_px']:.3f}" for k in pcm)}.
+**What carries the (ii) signal** (descriptive, nothing selected from it; direction-free univariate AUC of one feature, tumor vs no-tumor, whole dev): {", ".join(f"`{k}` {v['auc_direction_free']:.3f}" for k, v in top)}. Background-only (ii-bg) and blockiness-only (ii-jpeg) rows above split the probe into its two halves. Mean exact-zero share of the background per class (dev): {", ".join(f"{k} {pcm[k]['bg_zero_frac']:.3f}" for k in pcm)}; share of images with no outside pixel at all: {", ".join(f"{k} {pcm[k]['share_no_outside_px']:.3f}" for k in pcm)}.
 
-**JPEG traces, raw vs processed** (`{TR_P}`; boxes in `reports/figures/p2_jpeg_traces.png`). Cohen's d of the pooled blockiness ratio, no-tumor minus tumor, dev: raw native grid {dd['raw_native']:.2f}, processed projected grid {dd['processed_projected']:.2f}, processed 8-px control {dd['processed_p8']:.2f}. Dev-CV AUC of blockiness alone (best of LR/HGB): raw {t['auc_alone_raw_native']:.3f}, processed projected {t['auc_alone_processed_projected']:.3f}, processed 8-px control {t['auc_alone_processed_p8_control']:.3f}. The processed projected ratio is tied to the resize scale (Pearson with scale {sc['pearson']['proj_vs_scale']:.2f}) and almost not to the raw ratio (Pearson {sc['pearson']['proj_vs_raw']:.3f}); the scale alone gives AUC {t['auc_scale_only']:.3f}. The gain in AUC when blockiness is added on top of the scale is {t['gain_over_scale_raw_native']:.3f} (raw), {t['gain_over_scale_processed_projected']:.3f} (processed projected), {t['gain_over_scale_processed_p8_control']:.3f} (control); retained share {t['retained_share_of_raw_gain']:.2f}. Signed AUC (tumor higher) inside scale bins, raw / processed projected: {'; '.join(f"{k}: {v['raw_native']:.2f} / {v['processed_projected']:.2f} (n={v['n']})" for k, v in bins.items())}. **Verdict `traces_survive` = {t['traces_survive']}** (rule in the JSON: no if gain ≤ {t['rule']['no_if_gain_le']}, yes if retained ≥ {t['rule']['yes_if_retained_ge']}): standardization removes most of the native JPEG grid signal, but the resize leaves its own scale-dependent fingerprint.
+**JPEG traces, raw vs processed** (`{TR_P}`; boxes in `reports/figures/p2_jpeg_traces.png`). Cohen's d of the pooled blockiness ratio, no-tumor minus tumor, dev: raw native grid {dd["raw_native"]:.2f}, processed projected grid {dd["processed_projected"]:.2f}, processed 8-px control {dd["processed_p8"]:.2f}. Dev-CV AUC of blockiness alone (best of LR/HGB): raw {t["auc_alone_raw_native"]:.3f}, processed projected {t["auc_alone_processed_projected"]:.3f}, processed 8-px control {t["auc_alone_processed_p8_control"]:.3f}. The processed projected ratio is tied to the resize scale (Pearson with scale {sc["pearson"]["proj_vs_scale"]:.2f}) and almost not to the raw ratio (Pearson {sc["pearson"]["proj_vs_raw"]:.3f}); the scale alone gives AUC {t["auc_scale_only"]:.3f}. The gain in AUC when blockiness is added on top of the scale is {t["gain_over_scale_raw_native"]:.3f} (raw), {t["gain_over_scale_processed_projected"]:.3f} (processed projected), {t["gain_over_scale_processed_p8_control"]:.3f} (control); retained share {t["retained_share_of_raw_gain"]:.2f}. Signed AUC (tumor higher) inside scale bins, raw / processed projected: {"; ".join(f"{k}: {v['raw_native']:.2f} / {v['processed_projected']:.2f} (n={v['n']})" for k, v in bins.items())}. **Verdict `traces_survive` = {t["traces_survive"]}** (rule in the JSON: no if gain ≤ {t["rule"]["no_if_gain_le"]}, yes if retained ≥ {t["rule"]["yes_if_retained_ge"]}): standardization removes most of the native JPEG grid signal, but the resize leaves its own scale-dependent fingerprint.
 
-**Figure caption — `reports/figures/p2_jpeg_traces.png`.** Blockiness ratio (mean |first difference| on grid lines over off-grid lines, inside the brain; 1 = no block structure) per class on dev: left raw images at the native 8-px JPEG grid, middle processed images at the projected original grid, right processed images at their own 8-px grid (control). Official-test rows: {'included (descriptive only, after the audit)' if t['design']['official_included'] else 'absent (no official audit was run when this was built)'}.
+**Figure caption — `reports/figures/p2_jpeg_traces.png`.** Blockiness ratio (mean |first difference| on grid lines over off-grid lines, inside the brain; 1 = no block structure) per class on dev: left raw images at the native 8-px JPEG grid, middle processed images at the projected original grid, right processed images at their own 8-px grid (control). Official-test rows: {"included (descriptive only, after the audit)" if t["design"]["official_included"] else "absent (no official audit was run when this was built)"}.
 
 **Figure caption — `reports/figures/p2_probe_comparison.png`.** Top row: the A12 criterion panel (binary | 4-class), dev CV balanced accuracy of (ii) A9 on zeroed images (hatched grey, superseded), the criterion probe (ii*) in CV (green) and on the official test (vermillion), and the two residual-shortcut probes (scale only, projected grid only); dotted line = limit (chance + 15 pp), dashed = chance. Lower rows: balanced accuracy of each probe on raw images (P1 folds), the same raw features on the P2 folds, the processed images unzeroed and zeroed (dev CV) and the zeroed images on the official test (all 1,000; fitted once on all dev). Mapping: P1 (a) ↔ (i), P1 (b) ↔ (ii) (not identical: (ii) uses background statistics and blockiness, not header fields), P1 (c) ↔ (iii); (i0) and (iv) have no P1 counterpart. P1 numbers are copied from `p1_probe_cv.json`.
 {E9}"""
@@ -198,28 +257,56 @@ def zeroed_block(cv: dict, zr: dict | None) -> str:
         for lab, cf in (("unzeroed", cu), ("zeroed", cz)):
             if f"{pr}-binary-lr" not in cf:
                 continue
-            rows.append(f"| {names[pr]} — {lab} | " + " | ".join(pm(cf[f'{pr}-{t}-{mo}']['mean']['balanced_accuracy'], cf[f'{pr}-{t}-{mo}']['std']['balanced_accuracy']) for t in TASKS for mo in MODELS) + " |")
+            rows.append(
+                f"| {names[pr]} — {lab} | "
+                + " | ".join(
+                    pm(
+                        cf[f"{pr}-{t}-{mo}"]["mean"]["balanced_accuracy"],
+                        cf[f"{pr}-{t}-{mo}"]["std"]["balanced_accuracy"],
+                    )
+                    for t in TASKS
+                    for mo in MODELS
+                )
+                + " |"
+            )
     ls = z["label_shuffle"]["configs"]
     top = list(z["feature_diagnostics"]["univariate_auc_ii_dev"].items())[:10]
     d = zr["metrics"]["chosen_dilation_px"] if zr else "?"
-    out = f"""**Criterion verdict, ZEROED images (P2.5b, A9 definition (ii), superseded by A12 (history); run {z['run_id']}, d = {d} px; `metrics.criterion_zeroed` in `{CV_P}`).** binary LR {c['binary']['lr']:.3f}, HGB {c['binary']['hgb']:.3f} (limit {c['binary']['limit']:.2f}); 4-class LR {c['four_class']['lr']:.3f}, HGB {c['four_class']['hgb']:.3f} (limit {c['four_class']['limit']:.2f}) → **{'PASS' if c['pass'] else 'FAIL'}**. Same code, same folds, same features (incl. the 10-px outside dilation) as P2.5; only the pixels differ. Label shuffle of (ii) on zeroed images: {', '.join(f"{k} {v['mean']:.3f}" for k, v in ls.items())} (chance 0.50 / 0.25).
+    out = (
+        f"""**Criterion verdict, ZEROED images (P2.5b, A9 definition (ii), superseded by A12 (history); run {z["run_id"]}, d = {d} px; `metrics.criterion_zeroed` in `{CV_P}`).** binary LR {c["binary"]["lr"]:.3f}, HGB {c["binary"]["hgb"]:.3f} (limit {c["binary"]["limit"]:.2f}); 4-class LR {c["four_class"]["lr"]:.3f}, HGB {c["four_class"]["hgb"]:.3f} (limit {c["four_class"]["limit"]:.2f}) → **{"PASS" if c["pass"] else "FAIL"}**. Same code, same folds, same features (incl. the 10-px outside dilation) as P2.5; only the pixels differ. Label shuffle of (ii) on zeroed images: {", ".join(f"{k} {v['mean']:.3f}" for k, v in ls.items())} (chance 0.50 / 0.25).
 
 Balanced accuracy, unzeroed vs zeroed (dev CV mean ± std; `{CV_P}` → `metrics.configs` and `metrics.zeroed.configs`):
 
-""" + "\n".join(rows) + f"""
+"""
+        + "\n".join(rows)
+        + f"""
 
-After zeroing every background statistic is a constant (all outside pixels are 0), so the background half of (ii) sits exactly at chance and (ii) reduces to the blockiness half: (ii) = (ii-jpeg) up to the constant columns. Blockiness is measured inside the brain, which zeroing never touches (max abs difference over all dev rows: see `p2_jpeg_traces.json` → `zeroed_variant_dev`). What remains in (ii) is therefore the resize-scale fingerprint of the projected-grid ratio described under JPEG traces; the scale alone gives binary LR {cz['ref_scale-binary-lr']['mean']['balanced_accuracy']:.3f}, HGB {cz['ref_scale-binary-hgb']['mean']['balanced_accuracy']:.3f}. Top-10 univariate features of (ii) after zeroing (direction-free AUC, descriptive): {', '.join(f"`{k}` {v['auc_direction_free']:.3f}" for k, v in top)}."""
+After zeroing every background statistic is a constant (all outside pixels are 0), so the background half of (ii) sits exactly at chance and (ii) reduces to the blockiness half: (ii) = (ii-jpeg) up to the constant columns. Blockiness is measured inside the brain, which zeroing never touches (max abs difference over all dev rows: see `p2_jpeg_traces.json` → `zeroed_variant_dev`). What remains in (ii) is therefore the resize-scale fingerprint of the projected-grid ratio described under JPEG traces; the scale alone gives binary LR {cz["ref_scale-binary-lr"]["mean"]["balanced_accuracy"]:.3f}, HGB {cz["ref_scale-binary-hgb"]["mean"]["balanced_accuracy"]:.3f}. Top-10 univariate features of (ii) after zeroing (direction-free AUC, descriptive): {", ".join(f"`{k}` {v['auc_direction_free']:.3f}" for k, v in top)}."""
+    )
     bl = z.get("diagnostics_blur")
     if bl:
-        r = ["| σ (px) | (ii) binary LR / HGB | (ii) 4-class LR / HGB | (ii-jpeg) binary LR / HGB | (ii-jpeg) 4-class LR / HGB | (ii) halo-corrected binary LR / HGB | (ii) halo-corrected 4-class LR / HGB |", "|---|---|---|---|---|---|---|"]
+        r = [
+            "| σ (px) | (ii) binary LR / HGB | (ii) 4-class LR / HGB | (ii-jpeg) binary LR / HGB | (ii-jpeg) 4-class LR / HGB | (ii) halo-corrected binary LR / HGB | (ii) halo-corrected 4-class LR / HGB |",
+            "|---|---|---|---|---|---|---|",
+        ]
         g = lambda res, k: " / ".join(f"{res[f'{k}-{mo}']['mean']['balanced_accuracy']:.3f}" for mo in MODELS)  # noqa: E731
-        r.append(f"| 0 (zeroed, no blur) | " + " | ".join(" / ".join(f"{cz[f'{pr}-{t}-{mo}']['mean']['balanced_accuracy']:.3f}" for mo in MODELS) for pr in ('ii', 'ii_jpeg') for t in TASKS) + " | same as (ii-jpeg) | same as (ii-jpeg) |")
+        r.append(
+            f"| 0 (zeroed, no blur) | "
+            + " | ".join(
+                " / ".join(f"{cz[f'{pr}-{t}-{mo}']['mean']['balanced_accuracy']:.3f}" for mo in MODELS)
+                for pr in ("ii", "ii_jpeg")
+                for t in TASKS
+            )
+            + " | same as (ii-jpeg) | same as (ii-jpeg) |"
+        )
         for sg, res in bl["results"].items():
             hc = res["halo_corrected_outside_margin"]["ii"]
-            r.append(f"| {sg} | {g(res, 'ii-binary')} | {g(res, 'ii-4class')} | {g(res, 'ii_jpeg-binary')} | {g(res, 'ii_jpeg-4class')} | {g(hc, 'ii-binary')} | {g(hc, 'ii-4class')} |")
+            r.append(
+                f"| {sg} | {g(res, 'ii-binary')} | {g(res, 'ii-4class')} | {g(res, 'ii_jpeg-binary')} | {g(res, 'ii_jpeg-4class')} | {g(hc, 'ii-binary')} | {g(hc, 'ii-4class')} |"
+            )
         out += f"""
 
-**Blur diagnostics (P2.5b step 7, run {bl['run_id']}; dev only, images on disk unchanged, `metrics.zeroed.diagnostics_blur`).** A Gaussian blur of σ px is applied to the zeroed image in feature extraction only. As specified, (ii) RISES: the zeroed image keeps a {cfg_d(zr)}-px ring around the head that still holds source noise, and the blur spills it into the "outside" zone, which re-creates background signal. The halo-corrected columns (outside margin widened by ceil(3σ) px; extra, not requested) remove that artifact and equal the blockiness-only probe, which is the clean measure:
+**Blur diagnostics (P2.5b step 7, run {bl["run_id"]}; dev only, images on disk unchanged, `metrics.zeroed.diagnostics_blur`).** A Gaussian blur of σ px is applied to the zeroed image in feature extraction only. As specified, (ii) RISES: the zeroed image keeps a {cfg_d(zr)}-px ring around the head that still holds source noise, and the blur spills it into the "outside" zone, which re-creates background signal. The halo-corrected columns (outside margin widened by ceil(3σ) px; extra, not requested) remove that artifact and equal the blockiness-only probe, which is the clean measure:
 
 """ + "\n".join(r)
     return out
@@ -232,38 +319,53 @@ def cfg_d(zr: dict | None) -> str:
 def zero_section92(zr: dict, cv: dict) -> str:
     m = zr["metrics"]
     d = m["chosen_dilation_px"]
-    rows = ["| d (px) | tumor pixels outside the dilated head (all 4,793 masks) | images affected | mean fraction of image zeroed (gl / me / pi / no) |", "|---|---|---|---|"]
+    rows = [
+        "| d (px) | tumor pixels outside the dilated head (all 4,793 masks) | images affected | mean fraction of image zeroed (gl / me / pi / no) |",
+        "|---|---|---|---|",
+    ]
     for c in m["candidates"]:
         t = m["table"][str(c)]
-        rows.append(f"| {c} | {t['all_images']['tumor_px_outside']} | {t['all_images']['n_images_affected']} | " + " / ".join(f"{t['mean_zeroed_fraction_per_class'][k]:.3f}" for k in ("gl", "me", "pi", "no")) + " |")
+        rows.append(
+            f"| {c} | {t['all_images']['tumor_px_outside']} | {t['all_images']['n_images_affected']} | "
+            + " / ".join(f"{t['mean_zeroed_fraction_per_class'][k]:.3f}" for k in ("gl", "me", "pi", "no"))
+            + " |"
+        )
     off = m["table"][str(m["candidates"][0])]["offending_images"]
     a = m.get("applied", {})
     return f"""{BZ}
-**Background zeroing (P2.5b, run {zr['run_id']}, D-004 amendment A9; `{ZERO_P}`).** Every pixel further than d px from the head mask of the processed image is set to 0; head mask = threshold 20 + 5 px elliptical open+close + largest contour filled (the P2.2 rule, image-only, so the app applies it unchanged; `btmri.preprocessing.zero_background`, called from `standardize_one` behind `standardize.zero_background.enabled`). Masks are unchanged (`crops/masks/`). Zeroed images: `data/processed/crops_z/images/`; metadata columns `processed_z_path`, `zeroed_px_frac` (share of the image forced to 0); `data.image_variant: zeroed` is the default for loaders.
+**Background zeroing (P2.5b, run {zr["run_id"]}, D-004 amendment A9; `{ZERO_P}`).** Every pixel further than d px from the head mask of the processed image is set to 0; head mask = threshold 20 + 5 px elliptical open+close + largest contour filled (the P2.2 rule, image-only, so the app applies it unchanged; `btmri.preprocessing.zero_background`, called from `standardize_one` behind `standardize.zero_background.enabled`). Masks are unchanged (`crops/masks/`). Zeroed images: `data/processed/crops_z/images/`; metadata columns `processed_z_path`, `zeroed_px_frac` (share of the image forced to 0); `data.image_variant: zeroed` is the default for loaders.
 
 {chr(10).join(rows)}
 
-**d = {d} px is FIXED (A12 item 5; `configs/preprocess.yaml`, asserted by the code; no code path chooses it from masks).** History (P2.5b): d = {d} was the smallest candidate (A9 range 5–15) with 0 tumor pixels zeroed in every image. At d = 5, {m['table']['5']['all_images']['n_images_affected']} image loses {m['table']['5']['all_images']['tumor_px_outside']} tumor pixels ({', '.join(f"{o['basename']} [{o['role']}]" for o in off)}); the train-side masks alone would have allowed d = {m['selection']['smallest_d_zero_loss_selection_roles']}. **Disclosure (L1; recorded as the protocol deviation in A12 item 6 and in `{ZERO_P}` → `metrics.protocol_deviation`):** the P2.5b rule read every mask including test-role masks, so the internal-test mask of that image decided between d = 5 and d = {d}; it is a safety constraint (never zero a tumor pixel), not a performance criterion, and no image or label of the test sets entered any fit. Check on the written images: tumor pixels zeroed = {a.get('tumor_px_zeroed_check_on_written_images', {}).get('tumor_px_zeroed_total')} over {a.get('tumor_px_zeroed_check_on_written_images', {}).get('n_masks_checked')} masks; idempotent on a seeded sample of 20: {a.get('idempotent_on_sample_of_20')}. Groups, folds, internal-test and clean lists are unchanged (hashes asserted in `tests/test_p2_zeroing.py`).
+**d = {d} px is FIXED (A12 item 5; `configs/preprocess.yaml`, asserted by the code; no code path chooses it from masks).** History (P2.5b): d = {d} was the smallest candidate (A9 range 5–15) with 0 tumor pixels zeroed in every image. At d = 5, {m["table"]["5"]["all_images"]["n_images_affected"]} image loses {m["table"]["5"]["all_images"]["tumor_px_outside"]} tumor pixels ({", ".join(f"{o['basename']} [{o['role']}]" for o in off)}); the train-side masks alone would have allowed d = {m["selection"]["smallest_d_zero_loss_selection_roles"]}. **Disclosure (L1; recorded as the protocol deviation in A12 item 6 and in `{ZERO_P}` → `metrics.protocol_deviation`):** the P2.5b rule read every mask including test-role masks, so the internal-test mask of that image decided between d = 5 and d = {d}; it is a safety constraint (never zero a tumor pixel), not a performance criterion, and no image or label of the test sets entered any fit. Check on the written images: tumor pixels zeroed = {a.get("tumor_px_zeroed_check_on_written_images", {}).get("tumor_px_zeroed_total")} over {a.get("tumor_px_zeroed_check_on_written_images", {}).get("n_masks_checked")} masks; idempotent on a seeded sample of 20: {a.get("idempotent_on_sample_of_20")}. Groups, folds, internal-test and clean lists are unchanged (hashes asserted in `tests/test_p2_zeroing.py`).
 
-**Figure caption — `reports/figures/p2_zeroing_review.png`.** Processed image (left of each pair) and zeroed image (right) with the tumor mask contour (blue), for 1 random dev image per class × plane (12) and the 4 dev images with the largest zeroed fraction (all no-tumor coronal slices with a small head in a large frame; the largest zeroed share is {a.get('max_zeroed_px_frac', float('nan')):.0%} of the image). The head, skull and every tumor contour stay intact; only the frame is blanked.
+**Figure caption — `reports/figures/p2_zeroing_review.png`.** Processed image (left of each pair) and zeroed image (right) with the tumor mask contour (blue), for 1 random dev image per class × plane (12) and the 4 dev images with the largest zeroed fraction (all no-tumor coronal slices with a small head in a large frame; the largest zeroed share is {a.get("max_zeroed_px_frac", float("nan")):.0%} of the image). The head, skull and every tumor contour stay intact; only the frame is blanked.
 {EZ}"""
 
 
 def section7(cv: dict, tr: dict, test: dict | None = None) -> str:
     m = cv["metrics"]
     c, ca = m["criterion"], m.get("criterion_a12")
-    a12 = (f" **A12 criterion (ii*), zeroed images, dev CV (run {ca['run_id']}):** binary LR {ca['binary']['lr']:.3f}, HGB {ca['binary']['hgb']:.3f} (limit {ca['binary']['limit']:.2f}); "
-           f"4-class LR {ca['four_class']['lr']:.3f}, HGB {ca['four_class']['hgb']:.3f} (limit {ca['four_class']['limit']:.2f}) → **{'PASS' if ca['pass'] else 'FAIL'}**. "
-           f"The A9 definition (ii) is kept as history: unzeroed binary max {c['binary']['max']:.3f} / 4-class {c['four_class']['max']:.3f} → FAIL; zeroed binary max {m['criterion_zeroed']['binary']['max']:.3f} / "
-           f"4-class {m['criterion_zeroed']['four_class']['max']:.3f} → FAIL (superseded). The scale-locked part is a **documented residual shortcut (A12)**: scale-only probe binary LR "
-           f"{m['residual_shortcut']['probes']['scale_only']['balanced_accuracy']['binary-lr']:.3f}, HGB {m['residual_shortcut']['probes']['scale_only']['balanced_accuracy']['binary-hgb']:.3f}.") if ca else ""
+    a12 = (
+        (
+            f" **A12 criterion (ii*), zeroed images, dev CV (run {ca['run_id']}):** binary LR {ca['binary']['lr']:.3f}, HGB {ca['binary']['hgb']:.3f} (limit {ca['binary']['limit']:.2f}); "
+            f"4-class LR {ca['four_class']['lr']:.3f}, HGB {ca['four_class']['hgb']:.3f} (limit {ca['four_class']['limit']:.2f}) → **{'PASS' if ca['pass'] else 'FAIL'}**. "
+            f"The A9 definition (ii) is kept as history: unzeroed binary max {c['binary']['max']:.3f} / 4-class {c['four_class']['max']:.3f} → FAIL; zeroed binary max {m['criterion_zeroed']['binary']['max']:.3f} / "
+            f"4-class {m['criterion_zeroed']['four_class']['max']:.3f} → FAIL (superseded). The scale-locked part is a **documented residual shortcut (A12)**: scale-only probe binary LR "
+            f"{m['residual_shortcut']['probes']['scale_only']['balanced_accuracy']['binary-lr']:.3f}, HGB {m['residual_shortcut']['probes']['scale_only']['balanced_accuracy']['binary-hgb']:.3f}."
+        )
+        if ca
+        else ""
+    )
     off = ""
     if test:
         r = {x["config"]: x["metrics"]["all_1000"]["balanced_accuracy"] for x in test["metrics"]["runs"]}
-        off = (f" Official-test audit (P2.5c, run {test['run_id']}-01..24, audit probes, not models; leakage-affected): (ii*) all 1,000 binary LR {r['ii_a12-binary-lr']:.3f}, HGB {r['ii_a12-binary-hgb']:.3f}; "
-               f"4-class LR {r['ii_a12-4class-lr']:.3f}, HGB {r['ii_a12-4class-hgb']:.3f}; scale-only binary LR {r['ref_scale-binary-lr']:.3f}, HGB {r['ref_scale-binary-hgb']:.3f} (`{TEST_P}`).")
+        off = (
+            f" Official-test audit (P2.5c, run {test['run_id']}-01..24, audit probes, not models; leakage-affected): (ii*) all 1,000 binary LR {r['ii_a12-binary-lr']:.3f}, HGB {r['ii_a12-binary-hgb']:.3f}; "
+            f"4-class LR {r['ii_a12-4class-lr']:.3f}, HGB {r['ii_a12-4class-hgb']:.3f}; scale-only binary LR {r['ref_scale-binary-lr']:.3f}, HGB {r['ref_scale-binary-hgb']:.3f} (`{TEST_P}`)."
+        )
     return f"""{B7}
-**After standardization (P2.5 / P2.5b / P2.5c, runs P2-PRB-001/003/004/005/006/007; details in §9.4).**{a12}{off} The file-metadata probe (i) fell from P1 and (i0) is exactly at chance; JPEG traces survive: **{tr['metrics']['traces_survive']}**. Evidence: `{CV_P}`, `{TR_P}`, `{TEST_P}`, `reports/figures/p2_probe_comparison.png`. The internal-test is untouched by every probe (no feature, fit or prediction). (The original placeholder named a probe JSON for the internal-test; the brief and A9 forbid any probe on the internal-test, so none exists.)
+**After standardization (P2.5 / P2.5b / P2.5c, runs P2-PRB-001/003/004/005/006/007; details in §9.4).**{a12}{off} The file-metadata probe (i) fell from P1 and (i0) is exactly at chance; JPEG traces survive: **{tr["metrics"]["traces_survive"]}**. Evidence: `{CV_P}`, `{TR_P}`, `{TEST_P}`, `reports/figures/p2_probe_comparison.png`. The internal-test is untouched by every probe (no feature, fit or prediction). (The original placeholder named a probe JSON for the internal-test; the brief and A9 forbid any probe on the internal-test, so none exists.)
 {E7}"""
 
 
@@ -301,32 +403,54 @@ def exp_rows(cv: dict, tr: dict, cmp_: dict | None, zr: dict | None = None, test
     rows = []
     if zr is not None:
         m = zr["metrics"]
-        rows.append(f"| P2-PRE-005 | {zr['timestamp'][:10]} | — (data transform, no model) | background zeroing: head mask thr 20 / kernel 5, dilation chosen = {m['chosen_dilation_px']} px (candidates {m['candidates']}), seed 42 | — | — | — | `{ZERO_P}` | "
-                    f"0 tumor pixels zeroed in {m['n_masks']} masks; d=5 would zero {m['table']['5']['all_images']['tumor_px_outside']} px in {m['table']['5']['all_images']['n_images_affected']} image (L1 protocol deviation, see PHASE_2_LOG) |")
+        rows.append(
+            f"| P2-PRE-005 | {zr['timestamp'][:10]} | — (data transform, no model) | background zeroing: head mask thr 20 / kernel 5, dilation chosen = {m['chosen_dilation_px']} px (candidates {m['candidates']}), seed 42 | — | — | — | `{ZERO_P}` | "
+            f"0 tumor pixels zeroed in {m['n_masks']} masks; d=5 would zero {m['table']['5']['all_images']['tumor_px_outside']} px in {m['table']['5']['all_images']['n_images_affected']} image (L1 protocol deviation, see PHASE_2_LOG) |"
+        )
         sa = m.get("safety_after_fixing")
         if sa:
-            rows.append(f"| {sa['run_id']} | {sa['timestamp'][:10]} | — (data check, no model) | d = {sa['fixed_dilation_px']} px FIXED (A12 item 5); safety per role: " + ", ".join(f"{k} {v['tumor_px_zeroed_written_images']}" for k, v in sa['per_role'].items()) +
-                        f" | — | — | — | `{ZERO_P}` → safety_after_fixing | total tumor px zeroed {sa['total_tumor_px_zeroed']}, outside the dilated head {sa['total_tumor_px_outside_dilated_head']} (expected 0) |")
+            rows.append(
+                f"| {sa['run_id']} | {sa['timestamp'][:10]} | — (data check, no model) | d = {sa['fixed_dilation_px']} px FIXED (A12 item 5); safety per role: "
+                + ", ".join(f"{k} {v['tumor_px_zeroed_written_images']}" for k, v in sa["per_role"].items())
+                + f" | — | — | — | `{ZERO_P}` → safety_after_fixing | total tumor px zeroed {sa['total_tumor_px_zeroed']}, outside the dilated head {sa['total_tumor_px_outside_dilated_head']} (expected 0) |"
+            )
     for pr in F.MAIN_PROBES:
         for t in TASKS:
             for mo in MODELS:
                 v = c["configs"][f"{pr}-{t}-{mo}"]
                 crit = " A9 criterion probe (superseded by A12)" if pr == "ii" else ""
-                rows.append(f"| P2-PRB-001 · {pr}-{t}-{mo} | {date} | {MODEL_NAMES[mo]} on {F.PROBE_NAMES[pr]}, {TL[t]}, class_weight balanced (audit probe, not a model) | dev grouped 5-fold CV (folds.csv), seed 42 | "
-                            f"bal-acc {pm(v['mean']['balanced_accuracy'], v['std']['balanced_accuracy'])} | not scored (audit used the zeroed images) | — | `{j}` | chance {0.5 if t == 'binary' else 0.25:.2f}{crit} |")
+                rows.append(
+                    f"| P2-PRB-001 · {pr}-{t}-{mo} | {date} | {MODEL_NAMES[mo]} on {F.PROBE_NAMES[pr]}, {TL[t]}, class_weight balanced (audit probe, not a model) | dev grouped 5-fold CV (folds.csv), seed 42 | "
+                    f"bal-acc {pm(v['mean']['balanced_accuracy'], v['std']['balanced_accuracy'])} | not scored (audit used the zeroed images) | — | `{j}` | chance {0.5 if t == 'binary' else 0.25:.2f}{crit} |"
+                )
 
     def group(label: str, probes: list[str], why: str) -> None:
         for pr in probes:
-            cells = "; ".join(f"{TL[t]} {mo.upper()} {c['configs'][f'{pr}-{t}-{mo}']['mean']['balanced_accuracy']:.3f}" for t in TASKS for mo in MODELS)
-            rows.append(f"| P2-PRB-001 · {pr} | {date} | LR + HGB on {label}: {pr} | dev grouped 5-fold CV (folds.csv), seed 42 | bal-acc (mean) {cells} | — | — | `{j}` | {why} |")
+            cells = "; ".join(
+                f"{TL[t]} {mo.upper()} {c['configs'][f'{pr}-{t}-{mo}']['mean']['balanced_accuracy']:.3f}"
+                for t in TASKS
+                for mo in MODELS
+            )
+            rows.append(
+                f"| P2-PRB-001 · {pr} | {date} | LR + HGB on {label}: {pr} | dev grouped 5-fold CV (folds.csv), seed 42 | bal-acc (mean) {cells} | — | — | `{j}` | {why} |"
+            )
+
     group("ablation of (ii)", list(F.ABLATION_PROBES), "ablation, CV only")
-    group("P1 feature set recomputed for dev", ["P1a", "P1b", "P1c"], "P1 features on the P2 folds (separates folds from standardization)")
+    group(
+        "P1 feature set recomputed for dev",
+        ["P1a", "P1b", "P1c"],
+        "P1 features on the P2 folds (separates folds from standardization)",
+    )
     group("diagnostic reference", list(REF_PROBES), "reference, not a criterion")
     runs = {r["config"]: r for r in test["metrics"]["runs"]} if test else {}
 
     def off_cell(pr: str, t: str, mo: str) -> str:
         r = runs.get(f"{pr}-{t}-{mo}")
-        return f"{r['metrics']['all_1000']['balanced_accuracy']:.3f} ({r['run_id']})" if r else "not scored (not in the audit)"
+        return (
+            f"{r['metrics']['all_1000']['balanced_accuracy']:.3f} ({r['run_id']})"
+            if r
+            else "not scored (not in the audit)"
+        )
 
     zc = c.get("zeroed")
     if zc:
@@ -335,15 +459,32 @@ def exp_rows(cv: dict, tr: dict, cmp_: dict | None, zr: dict | None = None, test
                 for mo in MODELS:
                     v = zc["configs"][f"{pr}-{t}-{mo}"]
                     crit = " A9 criterion probe, zeroed (superseded by A12)" if pr == "ii" else ""
-                    rows.append(f"| {zc['run_id']} · {pr}-{t}-{mo} | {zc['timestamp'][:10]} | {MODEL_NAMES[mo]} on {F.PROBE_NAMES[pr]}, ZEROED images, {TL[t]}, class_weight balanced (audit probe, not a model) | dev grouped 5-fold CV (folds.csv), seed 42 | "
-                                f"bal-acc {pm(v['mean']['balanced_accuracy'], v['std']['balanced_accuracy'])} | {off_cell(pr, t, mo)} | — | `{j}` | chance {0.5 if t == 'binary' else 0.25:.2f}{crit} |")
+                    rows.append(
+                        f"| {zc['run_id']} · {pr}-{t}-{mo} | {zc['timestamp'][:10]} | {MODEL_NAMES[mo]} on {F.PROBE_NAMES[pr]}, ZEROED images, {TL[t]}, class_weight balanced (audit probe, not a model) | dev grouped 5-fold CV (folds.csv), seed 42 | "
+                        f"bal-acc {pm(v['mean']['balanced_accuracy'], v['std']['balanced_accuracy'])} | {off_cell(pr, t, mo)} | — | `{j}` | chance {0.5 if t == 'binary' else 0.25:.2f}{crit} |"
+                    )
         for pr in (*F.ABLATION_PROBES, *REF_PROBES):
-            cells = "; ".join(f"{TL[t]} {mo.upper()} {zc['configs'][f'{pr}-{t}-{mo}']['mean']['balanced_accuracy']:.3f}" for t in TASKS for mo in MODELS)
-            rows.append(f"| {zc['run_id']} · {pr} | {zc['timestamp'][:10]} | LR + HGB, ZEROED images: {pr} | dev grouped 5-fold CV (folds.csv), seed 42 | bal-acc (mean) {cells} | — | — | `{j}` | ablation / reference |")
+            cells = "; ".join(
+                f"{TL[t]} {mo.upper()} {zc['configs'][f'{pr}-{t}-{mo}']['mean']['balanced_accuracy']:.3f}"
+                for t in TASKS
+                for mo in MODELS
+            )
+            rows.append(
+                f"| {zc['run_id']} · {pr} | {zc['timestamp'][:10]} | LR + HGB, ZEROED images: {pr} | dev grouped 5-fold CV (folds.csv), seed 42 | bal-acc (mean) {cells} | — | — | `{j}` | ablation / reference |"
+            )
         bl = zc.get("diagnostics_blur")
         if bl:
             for sg, res in bl["results"].items():
-                rows.append(f"| {bl['run_id']} · sigma {sg} | {bl['timestamp'][:10]} | LR + HGB, ZEROED images blurred in feature extraction only (diagnostic) | dev only | (ii) binary " + " / ".join(f"{res[f'ii-binary-{mo}']['mean']['balanced_accuracy']:.3f}" for mo in MODELS) + " (as specified, halo artifact); halo-corrected " + " / ".join(f"{res['halo_corrected_outside_margin']['ii'][f'ii-binary-{mo}']['mean']['balanced_accuracy']:.3f}" for mo in MODELS) + f" | — | — | `{j}` | diagnostic for the Director (images unchanged) |")
+                rows.append(
+                    f"| {bl['run_id']} · sigma {sg} | {bl['timestamp'][:10]} | LR + HGB, ZEROED images blurred in feature extraction only (diagnostic) | dev only | (ii) binary "
+                    + " / ".join(f"{res[f'ii-binary-{mo}']['mean']['balanced_accuracy']:.3f}" for mo in MODELS)
+                    + " (as specified, halo artifact); halo-corrected "
+                    + " / ".join(
+                        f"{res['halo_corrected_outside_margin']['ii'][f'ii-binary-{mo}']['mean']['balanced_accuracy']:.3f}"
+                        for mo in MODELS
+                    )
+                    + f" | — | — | `{j}` | diagnostic for the Director (images unchanged) |"
+                )
     a12 = c.get("a12")
     if a12:
         for pr in ("ii_a12", *P_RESIDUAL):
@@ -352,23 +493,34 @@ def exp_rows(cv: dict, tr: dict, cmp_: dict | None, zr: dict | None = None, test
                     v = a12["configs"][f"{pr}-{t}-{mo}"]
                     tag = " **A12 criterion probe**" if pr == "ii_a12" else " documented residual shortcut (A12)"
                     lim = f"; limit {0.65 if t == 'binary' else 0.40:.2f}" if pr == "ii_a12" else ""
-                    rows.append(f"| {a12['run_id']} · {pr}-{t}-{mo} | {a12['timestamp'][:10]} | {MODEL_NAMES[mo]} on {probe_label(pr)}, ZEROED images, {TL[t]}, class_weight balanced (audit probe, not a model) | dev grouped 5-fold CV (folds.csv), seed 42 | "
-                                f"bal-acc {pm(v['mean']['balanced_accuracy'], v['std']['balanced_accuracy'])} | {off_cell(pr, t, mo)} | — | `{j}` | chance {0.5 if t == 'binary' else 0.25:.2f}{lim};{tag} |")
-    for r in (test["metrics"]["runs"] if test else []):
+                    rows.append(
+                        f"| {a12['run_id']} · {pr}-{t}-{mo} | {a12['timestamp'][:10]} | {MODEL_NAMES[mo]} on {probe_label(pr)}, ZEROED images, {TL[t]}, class_weight balanced (audit probe, not a model) | dev grouped 5-fold CV (folds.csv), seed 42 | "
+                        f"bal-acc {pm(v['mean']['balanced_accuracy'], v['std']['balanced_accuracy'])} | {off_cell(pr, t, mo)} | — | `{j}` | chance {0.5 if t == 'binary' else 0.25:.2f}{lim};{tag} |"
+                    )
+    for r in test["metrics"]["runs"] if test else []:
         mt = r["metrics"]
         zc_ = {**(zc or {}).get("configs", {}), **(a12 or {}).get("configs", {})}
         cvv = zc_.get(r["config"])
-        rows.append(f"| {r['run_id']} · {r['config']} | {test['timestamp'][:10]} | {MODEL_NAMES[r['model']]} on {r['probe_name']}, ZEROED images, {TL[r['task']]} — OFFICIAL-TEST AUDIT (audit probe, not a model), fit on all dev 3,920 | official test scored once, seed 42 | "
-                    + (f"dev CV {cvv['mean']['balanced_accuracy']:.3f}" if cvv else "—") + f" | all 1,000 {mt['all_1000']['balanced_accuracy']:.3f}; 990 {mt['non_excluded_990']['balanced_accuracy']:.3f} — paper-comparable, leakage-affected | "
-                    f"clean-t1 {mt['clean_t1']['balanced_accuracy']:.3f}; clean-t2 {mt['clean_t2']['balanced_accuracy']:.3f} | `{TEST_P}` → runs[{r['run_id']}] | shortcut audit (E2-type, A12); logged in the test-set log |")
+        rows.append(
+            f"| {r['run_id']} · {r['config']} | {test['timestamp'][:10]} | {MODEL_NAMES[r['model']]} on {r['probe_name']}, ZEROED images, {TL[r['task']]} — OFFICIAL-TEST AUDIT (audit probe, not a model), fit on all dev 3,920 | official test scored once, seed 42 | "
+            + (f"dev CV {cvv['mean']['balanced_accuracy']:.3f}" if cvv else "—")
+            + f" | all 1,000 {mt['all_1000']['balanced_accuracy']:.3f}; 990 {mt['non_excluded_990']['balanced_accuracy']:.3f} — paper-comparable, leakage-affected | "
+            f"clean-t1 {mt['clean_t1']['balanced_accuracy']:.3f}; clean-t2 {mt['clean_t2']['balanced_accuracy']:.3f} | `{TEST_P}` → runs[{r['run_id']}] | shortcut audit (E2-type, A12); logged in the test-set log |"
+        )
     t = tr["metrics"]
-    rows.append(f"| P2-PRB-003 | {tr['timestamp'][:10]} | — (JPEG blockiness traces, raw vs processed; LR/HGB CV AUC) | dev only (official not summarised), seed 42 | `traces_survive` = {t['traces_survive']}; gain over scale raw {t['gain_over_scale_raw_native']:.3f}, processed {t['gain_over_scale_processed_projected']:.3f} | — | — | `{TR_P}` | blockiness at native vs projected grid; scale artifact controlled |")
+    rows.append(
+        f"| P2-PRB-003 | {tr['timestamp'][:10]} | — (JPEG blockiness traces, raw vs processed; LR/HGB CV AUC) | dev only (official not summarised), seed 42 | `traces_survive` = {t['traces_survive']}; gain over scale raw {t['gain_over_scale_raw_native']:.3f}, processed {t['gain_over_scale_processed_projected']:.3f} | — | — | `{TR_P}` | blockiness at native vs projected grid; scale artifact controlled |"
+    )
     if cmp_:
-        rows.append(f"| P2-PRB-004 | {cmp_['timestamp'][:10]} | — (P1 vs P2 probe comparison, no new fit) | rows copied from p1_probe_cv.json, p2_probe_cv.json and p2_probe_test_audit.json | {cmp_['metrics']['n_rows']} rows | {'official columns filled (all 1,000 / 990 / clean-t1 / clean-t2)' if cmp_['metrics']['official_included'] else 'official columns empty'} | — | `{CMP_P}` | figure `p2_probe_comparison.png` |")
+        rows.append(
+            f"| P2-PRB-004 | {cmp_['timestamp'][:10]} | — (P1 vs P2 probe comparison, no new fit) | rows copied from p1_probe_cv.json, p2_probe_cv.json and p2_probe_test_audit.json | {cmp_['metrics']['n_rows']} rows | {'official columns filled (all 1,000 / 990 / clean-t1 / clean-t2)' if cmp_['metrics']['official_included'] else 'official columns empty'} | — | `{CMP_P}` | figure `p2_probe_comparison.png` |"
+        )
     return rows
 
 
-def update_experiments(path: Path, cv: dict, tr: dict, cmp_: dict | None, test: dict | None, zr: dict | None = None) -> None:
+def update_experiments(
+    path: Path, cv: dict, tr: dict, cmp_: dict | None, test: dict | None, zr: dict | None = None
+) -> None:
     lines = path.read_text().split("\n")
     h = next(i for i, ln in enumerate(lines) if ln.startswith("## P2 — Preprocessing checks"))
     j = h + 1
@@ -395,12 +547,20 @@ def update_experiments(path: Path, cv: dict, tr: dict, cmp_: dict | None, test: 
 
 def main() -> None:
     load_config("configs/preprocess.yaml")
-    cv, tr, cmp_, test = load("p2_probe_cv.json"), load("p2_jpeg_traces.json"), load("p2_probe_comparison.json"), load("p2_probe_test_audit.json")
+    cv, tr, cmp_, test = (
+        load("p2_probe_cv.json"),
+        load("p2_jpeg_traces.json"),
+        load("p2_probe_comparison.json"),
+        load("p2_probe_test_audit.json"),
+    )
     assert cv and tr, "run --stage cv and --stage traces first"
     zr = load("p2_zeroing.json")
     update_audit(repo_path("docs/04_DATA_AUDIT.md"), cv, tr, cmp_, test, zr)
     update_experiments(repo_path("docs/03_EXPERIMENTS.md"), cv, tr, cmp_, test, zr)
-    print("docs updated: 04_DATA_AUDIT §7 slot + §9.4, 03_EXPERIMENTS P2-PRB rows" + (" + test-set log" if test else " (no official audit: no test-log rows)"))
+    print(
+        "docs updated: 04_DATA_AUDIT §7 slot + §9.4, 03_EXPERIMENTS P2-PRB rows"
+        + (" + test-set log" if test else " (no official audit: no test-log rows)")
+    )
 
 
 if __name__ == "__main__":

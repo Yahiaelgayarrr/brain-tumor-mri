@@ -1,4 +1,5 @@
 """P6.4 (D-021): the model download script, with small temporary files and a fake downloader (no network)."""
+
 from __future__ import annotations
 
 import hashlib
@@ -20,8 +21,10 @@ CONTENT = {"best.pt": b"weights", "config.yaml": b"settings"}
 
 
 def manifest() -> dict:
-    files = [{"name": n, "asset": f"R-1__{n}", "size": len(b), "sha256": hashlib.sha256(b).hexdigest()}
-             for n, b in CONTENT.items()]
+    files = [
+        {"name": n, "asset": f"R-1__{n}", "size": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+        for n, b in CONTENT.items()
+    ]
     return {"tag": "t", "repo": "o/r", "models": [{"run_id": "R-1", "role": "classifier", "files": files}]}
 
 
@@ -40,7 +43,7 @@ def test_downloads_and_places_every_file(tmp_path: Path) -> None:
     result = dm.sync(manifest(), tmp_path / "m", fetch=fetch)
     assert len(result["downloaded"]) == 2 and not result["verified"]
     assert {n: (tmp_path / "m" / "R-1" / n).read_bytes() for n in CONTENT} == CONTENT
-    assert [p.name for p in (tmp_path / "m").iterdir()] == ["R-1"]          # no temporary folder left behind
+    assert [p.name for p in (tmp_path / "m").iterdir()] == ["R-1"]  # no temporary folder left behind
 
 
 def test_existing_good_file_is_skipped(tmp_path: Path) -> None:
@@ -92,8 +95,9 @@ def test_release_stage_uses_flat_names_and_lists_every_sha(tmp_path: Path) -> No
 def test_models_yaml_matches_the_inference_config() -> None:
     released = load_config(repo_path("configs/models.yaml"))
     inference = load_config(repo_path("configs/p6_inference.yaml"))
-    assert {m["role"]: m["run_id"] for m in released["models"]} == {k: inference[k]["run_id"]
-                                                                    for k in ("classifier", "plane", "segmenter")}
+    assert {m["role"]: m["run_id"] for m in released["models"]} == {
+        k: inference[k]["run_id"] for k in ("classifier", "plane", "segmenter")
+    }
     assert released["tag"] == "models-v1"
 
 
@@ -116,7 +120,7 @@ def mocked_urlopen(monkeypatch, content: dict = CONTENT) -> list[str]:
 
     def urlopen(request, timeout):
         seen.append(request.full_url)
-        assert request.get_header("Authorization") is None          # the public mirror needs no token
+        assert request.get_header("Authorization") is None  # the public mirror needs no token
         name = request.full_url.rsplit("__", 1)[1]
         if name not in content:
             raise urllib.error.URLError("not found")
@@ -129,8 +133,19 @@ def mocked_urlopen(monkeypatch, content: dict = CONTENT) -> list[str]:
 def run_hf(tmp_path: Path, extra: tuple[str, ...] = ()) -> int:
     (tmp_path / "models.yaml").write_text(yaml.safe_dump(manifest()))
     (tmp_path / "hf.yaml").write_text(yaml.safe_dump(HF))
-    return dm.main(["--source", "hf", "--dest", str(tmp_path / "m"), "--config", str(tmp_path / "models.yaml"),
-                    "--hf-config", str(tmp_path / "hf.yaml"), *extra])
+    return dm.main(
+        [
+            "--source",
+            "hf",
+            "--dest",
+            str(tmp_path / "m"),
+            "--config",
+            str(tmp_path / "models.yaml"),
+            "--hf-config",
+            str(tmp_path / "hf.yaml"),
+            *extra,
+        ]
+    )
 
 
 def test_hf_source_downloads_the_pinned_revision(tmp_path: Path, monkeypatch) -> None:
@@ -140,8 +155,11 @@ def test_hf_source_downloads_the_pinned_revision(tmp_path: Path, monkeypatch) ->
     assert {n: (tmp_path / "m" / "R-1" / n).read_bytes() for n in CONTENT} == CONTENT
 
 
-@pytest.mark.parametrize("content", [{**CONTENT, "config.yaml": b"corrupt"}, {"best.pt": CONTENT["best.pt"]}],
-                         ids=["wrong bytes", "missing file"])
+@pytest.mark.parametrize(
+    "content",
+    [{**CONTENT, "config.yaml": b"corrupt"}, {"best.pt": CONTENT["best.pt"]}],
+    ids=["wrong bytes", "missing file"],
+)
 def test_hf_source_applies_the_same_checks(tmp_path: Path, monkeypatch, content: dict) -> None:
     mocked_urlopen(monkeypatch, content)
     assert run_hf(tmp_path) == 1

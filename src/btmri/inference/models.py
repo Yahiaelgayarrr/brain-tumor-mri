@@ -4,6 +4,7 @@ Why the checks: the app must run exactly the models whose numbers are reported. 
 recorded in its validation JSON, the temperature and minimum area with the values in the decision records, and the three saved
 model configs must agree on preprocessing, so one processed image can feed all of them.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -28,12 +29,13 @@ from btmri.xai import model_io
 
 PREPROCESS_KEYS = ("threshold", "morph_kernel", "crop_margin", "fallback_contour_frac", "out_size", "zero_background")
 N_ROTATIONS = 4
-CPU_BATCH = {"classifier": N_ROTATIONS, "plane": 1, "segmenter": 1, "gradcam": 1}      # fp32: no padding needed
+CPU_BATCH = {"classifier": N_ROTATIONS, "plane": 1, "segmenter": 1, "gradcam": 1}  # fp32: no padding needed
 
 
 @dataclass(frozen=True)
 class LoadedModels:
     """Everything inference needs. ``amp`` is the autocast dtype on CUDA and None (full precision) on CPU."""
+
     device: torch.device
     amp: torch.dtype | None
     classifier: torch.nn.Module
@@ -49,10 +51,10 @@ class LoadedModels:
     location_cfg: dict
     gradcam_layer: str
     gradcam_map_size: int
-    info: dict                                             # per model: run_id, file, sha256
-    batch: dict                                            # forward batch size per model call (see _batch_sizes)
-    guard: dict                                            # D-020/A21: threshold, uncertainty, min_short_side
-    lock: threading.Lock = field(default_factory=threading.Lock)   # Grad-CAM hooks live on the shared classifier
+    info: dict  # per model: run_id, file, sha256
+    batch: dict  # forward batch size per model call (see _batch_sizes)
+    guard: dict  # D-020/A21: threshold, uncertainty, min_short_side
+    lock: threading.Lock = field(default_factory=threading.Lock)  # Grad-CAM hooks live on the shared classifier
 
     @property
     def precision(self) -> str:
@@ -64,7 +66,7 @@ class LoadedModels:
 
 
 def resolve_device(device: str | None, config_path: str | Path = DEFAULT_CONFIG) -> str:
-    """"auto"/None -> config default -> "cuda" if available else "cpu"."""
+    """ "auto"/None -> config default -> "cuda" if available else "cpu"."""
     name = device or load_config(repo_path(config_path))["device"]
     if name == "auto":
         return "cuda" if torch.cuda.is_available() else "cpu"
@@ -78,7 +80,9 @@ def resolve_device(device: str | None, config_path: str | Path = DEFAULT_CONFIG)
 def _check_sha(name: str, sha: str, reference: str) -> None:
     expected = json.loads(repo_path(reference).read_text())["metrics"]["checkpoint_sha256"]
     if sha != expected:
-        raise RuntimeError(f"{name}: checkpoint sha256 {sha[:12]}... differs from the evaluated one {expected[:12]}... ({reference})")
+        raise RuntimeError(
+            f"{name}: checkpoint sha256 {sha[:12]}... differs from the evaluated one {expected[:12]}... ({reference})"
+        )
 
 
 def _batch_sizes(cfg: dict, device: torch.device, model_cfgs: dict) -> dict:
@@ -103,7 +107,11 @@ def _batch_sizes(cfg: dict, device: torch.device, model_cfgs: dict) -> dict:
 def _entry(models_dir: Path, spec: dict, sha: str) -> dict:
     path = models_dir / spec["run_id"] / spec["weights"]
     root = repo_path("")
-    return {"run_id": spec["run_id"], "file": str(path.relative_to(root)) if path.is_relative_to(root) else path.name, "sha256": sha}
+    return {
+        "run_id": spec["run_id"],
+        "file": str(path.relative_to(root)) if path.is_relative_to(root) else path.name,
+        "sha256": sha,
+    }
 
 
 def _shared_settings(cfg: dict) -> tuple:
@@ -151,16 +159,29 @@ def _load(device_name: str, config_path: str) -> LoadedModels:
         raise RuntimeError("expected zeroed images with dilation 10 px (D-004 A9/A12)")
 
     return LoadedModels(
-        device=device, amp=amp_dtype() if device.type == "cuda" else None,
-        classifier=clf.model, class_order=tuple(clf.order), temperature=clf.temperature, threshold=float(cls["decision_threshold"]),
-        plane=plane_model, plane_order=tuple(plane_spec.order), segmenter=unet, min_area=min_area,
-        preprocess_params=clf.cfg["standardize"], transform=build_transform(clf.cfg, train=False),
+        device=device,
+        amp=amp_dtype() if device.type == "cuda" else None,
+        classifier=clf.model,
+        class_order=tuple(clf.order),
+        temperature=clf.temperature,
+        threshold=float(cls["decision_threshold"]),
+        plane=plane_model,
+        plane_order=tuple(plane_spec.order),
+        segmenter=unet,
+        min_area=min_area,
+        preprocess_params=clf.cfg["standardize"],
+        transform=build_transform(clf.cfg, train=False),
         location_cfg=load_config(repo_path(cfg["paths"]["location_config"])),
-        gradcam_layer=cfg["gradcam"]["layer"], gradcam_map_size=int(cfg["gradcam"]["map_size"]),
-        info={"classifier": _entry(models_dir, cls, clf.checkpoint_sha256), "plane": _entry(models_dir, pln, plane_sha),
-              "segmenter": _entry(models_dir, seg, seg_sha)},
+        gradcam_layer=cfg["gradcam"]["layer"],
+        gradcam_map_size=int(cfg["gradcam"]["map_size"]),
+        info={
+            "classifier": _entry(models_dir, cls, clf.checkpoint_sha256),
+            "plane": _entry(models_dir, pln, plane_sha),
+            "segmenter": _entry(models_dir, seg, seg_sha),
+        },
         batch=_batch_sizes(cfg, device, {"classifier": clf.cfg, "plane": plane_cfg, "segmenter": seg_cfg}),
-        guard=dict(cfg["guard"]))
+        guard=dict(cfg["guard"]),
+    )
 
 
 def load_models(device: str | None = None, config_path: str | Path = DEFAULT_CONFIG) -> LoadedModels:

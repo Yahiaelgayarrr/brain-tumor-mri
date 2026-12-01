@@ -6,6 +6,7 @@ Download BRISC only if ``data/raw`` is absent, then hash every file and require 
 Why: a reproduction on different input files proves nothing. This stage only reads raw data once it exists and writes no
 report or processed file, so it can be run any number of times.
 """
+
 from __future__ import annotations
 
 import hashlib

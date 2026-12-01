@@ -6,6 +6,7 @@ audit (outliers, duplicates, shortcut probes, splits) reads. Nothing here modifi
 Segmentation masks are attached by file stem (D-005: the classification and segmentation copies are a mapping).
 Columns are documented in docs/04_DATA_AUDIT.md §1 (data dictionary).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -34,8 +35,11 @@ def rgb_features(arr: np.ndarray) -> tuple[bool, int]:
     if arr.ndim == 2 or arr.shape[2] == 1:
         return True, 0
     a = arr[..., :3].astype(np.int16)
-    d = max(int(np.abs(a[..., 0] - a[..., 1]).max()), int(np.abs(a[..., 0] - a[..., 2]).max()),
-            int(np.abs(a[..., 1] - a[..., 2]).max()))
+    d = max(
+        int(np.abs(a[..., 0] - a[..., 1]).max()),
+        int(np.abs(a[..., 0] - a[..., 2]).max()),
+        int(np.abs(a[..., 1] - a[..., 2]).max()),
+    )
     return d == 0, d
 
 
@@ -58,13 +62,22 @@ def intensity_features(gray: np.ndarray, brain_threshold: int, open_kernel: int,
     opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)
     otsu, _ = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     p1, p99 = np.percentile(gray, [1, 99])
-    return {"int_mean": float(gray.mean()), "int_std": float(gray.std()), "int_min": int(gray.min()),
-            "int_max": int(gray.max()), "int_p1": float(p1), "int_p99": float(p99),
-            "near_black_frac": float((gray <= near_black).mean()),
-            "brain_frac": largest_component_fraction(opened), "otsu_threshold": float(otsu)}
+    return {
+        "int_mean": float(gray.mean()),
+        "int_std": float(gray.std()),
+        "int_min": int(gray.min()),
+        "int_max": int(gray.max()),
+        "int_p1": float(p1),
+        "int_p99": float(p99),
+        "near_black_frac": float((gray <= near_black).mean()),
+        "brain_frac": largest_component_fraction(opened),
+        "otsu_threshold": float(otsu),
+    }
 
 
-def mask_features(raw: np.ndarray, img_h: int, img_w: int, binarize: int = 127, band: tuple[int, int] = (32, 223)) -> dict:
+def mask_features(
+    raw: np.ndarray, img_h: int, img_w: int, binarize: int = 127, band: tuple[int, int] = (32, 223)
+) -> dict:
     """Geometry of a segmentation mask (foreground = raw > binarize), centroid normalised by the mask's own size.
 
     The raw unique values are kept (n_unique, is_binary) so non-binary masks are reported, not silently fixed.
@@ -84,12 +97,19 @@ def mask_features(raw: np.ndarray, img_h: int, img_w: int, binarize: int = 127, 
         cx, cy = float(cols.mean() / w), float(rows.mean() / h)
     else:
         cx = cy = NAN
-    return {"mask_area_px": area, "mask_area_pct": 100.0 * area / (img_h * img_w), "mask_n_components": n_comp,
-            "mask_n_unique_raw": len(uniq), "mask_is_binary_raw": uniq <= {0, 255} or uniq <= {0, 1},
-            "mask_nonbinary_px_frac": float(((raw != 0) & (raw != 255)).mean()),
-            "mask_ambiguous_px": int(((raw >= band[0]) & (raw <= band[1])).sum()),
-            "mask_size_matches_image": (h, w) == (img_h, img_w), "mask_centroid_x_norm": cx,
-            "mask_centroid_y_norm": cy, "mask_empty": area == 0}
+    return {
+        "mask_area_px": area,
+        "mask_area_pct": 100.0 * area / (img_h * img_w),
+        "mask_n_components": n_comp,
+        "mask_n_unique_raw": len(uniq),
+        "mask_is_binary_raw": uniq <= {0, 255} or uniq <= {0, 1},
+        "mask_nonbinary_px_frac": float(((raw != 0) & (raw != 255)).mean()),
+        "mask_ambiguous_px": int(((raw >= band[0]) & (raw <= band[1])).sum()),
+        "mask_size_matches_image": (h, w) == (img_h, img_w),
+        "mask_centroid_x_norm": cx,
+        "mask_centroid_y_norm": cy,
+        "mask_empty": area == 0,
+    }
 
 
 def jpeg_features(im: Image.Image) -> dict:
@@ -100,17 +120,25 @@ def jpeg_features(im: Image.Image) -> dict:
     """
     q = getattr(im, "quantization", None)
     if im.format != "JPEG" or not q:
-        return {"jpeg_n_qtables": None, "jpeg_qt_luma_mean": NAN, "jpeg_qt_chroma_mean": NAN,
-                "jpeg_qt_hash": None, "jpeg_subsampling": None}
+        return {
+            "jpeg_n_qtables": None,
+            "jpeg_qt_luma_mean": NAN,
+            "jpeg_qt_chroma_mean": NAN,
+            "jpeg_qt_hash": None,
+            "jpeg_subsampling": None,
+        }
     keys = sorted(q)
     try:
         sub = int(JpegImagePlugin.get_sampling(im))
     except Exception:  # noqa: BLE001
         sub = None
-    return {"jpeg_n_qtables": len(keys), "jpeg_qt_luma_mean": float(np.mean(q[keys[0]])),
-            "jpeg_qt_chroma_mean": float(np.mean(q[keys[1]])) if len(keys) > 1 else NAN,
-            "jpeg_qt_hash": hashlib.sha1(repr([(k, list(q[k])) for k in keys]).encode()).hexdigest(),
-            "jpeg_subsampling": sub}
+    return {
+        "jpeg_n_qtables": len(keys),
+        "jpeg_qt_luma_mean": float(np.mean(q[keys[0]])),
+        "jpeg_qt_chroma_mean": float(np.mean(q[keys[1]])) if len(keys) > 1 else NAN,
+        "jpeg_qt_hash": hashlib.sha1(repr([(k, list(q[k])) for k in keys]).encode()).hexdigest(),
+        "jpeg_subsampling": sub,
+    }
 
 
 def _row(args: tuple) -> dict:
@@ -124,12 +152,28 @@ def _row(args: tuple) -> dict:
         gray = np.asarray(im.convert("L"))
     ident, diff = rgb_features(arr)
     row = {
-        "rel_path": rec["rel_path"], "basename": Path(rec["rel_path"]).name, "split": rec["split"],
-        "folder_label": rec["folder_label"], "class_code": rec["class_code"], "plane_code": rec["plane_code"],
-        "index": int(rec["index"]), "sha256": rec["sha256"], "seg_image_rel_path": seg_rel, "mask_rel_path": mask_rel,
-        "ext": rec["ext"], "pil_format": fmt, "format_matches_ext": EXT_FORMAT.get(rec["ext"]) == fmt,
-        "width": w, "height": h, "aspect": w / h, "pil_mode": mode, "n_channels": n_ch,
-        "rgb_identical": ident, "rgb_max_channel_diff": diff, "file_bytes": int(rec["bytes"]), **jf,
+        "rel_path": rec["rel_path"],
+        "basename": Path(rec["rel_path"]).name,
+        "split": rec["split"],
+        "folder_label": rec["folder_label"],
+        "class_code": rec["class_code"],
+        "plane_code": rec["plane_code"],
+        "index": int(rec["index"]),
+        "sha256": rec["sha256"],
+        "seg_image_rel_path": seg_rel,
+        "mask_rel_path": mask_rel,
+        "ext": rec["ext"],
+        "pil_format": fmt,
+        "format_matches_ext": EXT_FORMAT.get(rec["ext"]) == fmt,
+        "width": w,
+        "height": h,
+        "aspect": w / h,
+        "pil_mode": mode,
+        "n_channels": n_ch,
+        "rgb_identical": ident,
+        "rgb_max_channel_diff": diff,
+        "file_bytes": int(rec["bytes"]),
+        **jf,
         **intensity_features(gray, p["brain_threshold"], p["brain_open_kernel"], p["near_black_threshold"]),
         "has_mask": mask_rel is not None,
     }
@@ -140,14 +184,39 @@ def _row(args: tuple) -> dict:
 
 
 DTYPES = {  # explicit dtypes: nullable where NaN is legitimate
-    "index": "int64", "width": "int64", "height": "int64", "n_channels": "int64", "rgb_max_channel_diff": "int64",
-    "file_bytes": "int64", "int_min": "int64", "jpeg_n_qtables": "Int64", "jpeg_subsampling": "Int64",
-    "mask_area_px": "Int64", "mask_n_components": "Int64", "mask_n_unique_raw": "Int64", "mask_ambiguous_px": "Int64",
-    "mask_is_binary_raw": "boolean", "mask_size_matches_image": "boolean", "has_mask": "bool",
-    "mask_empty": "bool", "format_matches_ext": "bool", "rgb_identical": "bool",
+    "index": "int64",
+    "width": "int64",
+    "height": "int64",
+    "n_channels": "int64",
+    "rgb_max_channel_diff": "int64",
+    "file_bytes": "int64",
+    "int_min": "int64",
+    "jpeg_n_qtables": "Int64",
+    "jpeg_subsampling": "Int64",
+    "mask_area_px": "Int64",
+    "mask_n_components": "Int64",
+    "mask_n_unique_raw": "Int64",
+    "mask_ambiguous_px": "Int64",
+    "mask_is_binary_raw": "boolean",
+    "mask_size_matches_image": "boolean",
+    "has_mask": "bool",
+    "mask_empty": "bool",
+    "format_matches_ext": "bool",
+    "rgb_identical": "bool",
 }
-MASK_COLS = ["mask_area_px", "mask_area_pct", "mask_n_components", "mask_n_unique_raw", "mask_is_binary_raw",
-             "mask_nonbinary_px_frac", "mask_ambiguous_px", "mask_size_matches_image", "mask_centroid_x_norm", "mask_centroid_y_norm", "mask_empty"]
+MASK_COLS = [
+    "mask_area_px",
+    "mask_area_pct",
+    "mask_n_components",
+    "mask_n_unique_raw",
+    "mask_is_binary_raw",
+    "mask_nonbinary_px_frac",
+    "mask_ambiguous_px",
+    "mask_size_matches_image",
+    "mask_centroid_x_norm",
+    "mask_centroid_y_norm",
+    "mask_empty",
+]
 
 
 def build_metadata(cfg: dict) -> pd.DataFrame:
@@ -155,10 +224,18 @@ def build_metadata(cfg: dict) -> pd.DataFrame:
     p = cfg["metadata"]
     man = pd.read_csv(repo_path(cfg["paths"]["manifest_csv"]), keep_default_na=False, na_values=[""])
     stem = man["rel_path"].str.rsplit("/", n=1).str[-1].str.rsplit(".", n=1).str[0]
-    seg = dict(zip(stem[(man["task"] == "segmentation") & (man["role"] == "image")],
-                   man.loc[(man["task"] == "segmentation") & (man["role"] == "image"), "rel_path"]))
-    msk = dict(zip(stem[(man["task"] == "segmentation") & (man["role"] == "mask")],
-                   man.loc[(man["task"] == "segmentation") & (man["role"] == "mask"), "rel_path"]))
+    seg = dict(
+        zip(
+            stem[(man["task"] == "segmentation") & (man["role"] == "image")],
+            man.loc[(man["task"] == "segmentation") & (man["role"] == "image"), "rel_path"],
+        )
+    )
+    msk = dict(
+        zip(
+            stem[(man["task"] == "segmentation") & (man["role"] == "mask")],
+            man.loc[(man["task"] == "segmentation") & (man["role"] == "mask"), "rel_path"],
+        )
+    )
     cls = man[(man["task"] == "classification") & (man["role"] == "image")]
     raw_dir = str(repo_path(cfg["paths"]["raw_dir"]))
     jobs = []
@@ -166,7 +243,9 @@ def build_metadata(cfg: dict) -> pd.DataFrame:
         jobs.append((raw_dir, r, seg.get(s), msk.get(s), p))
     print(f"indexing {len(jobs)} images with {p['n_workers']} workers")
     with ProcessPoolExecutor(p["n_workers"]) as ex:
-        rows = list(tqdm(ex.map(_row, jobs, chunksize=32), total=len(jobs), desc="metadata (ETA shown)", mininterval=10))
+        rows = list(
+            tqdm(ex.map(_row, jobs, chunksize=32), total=len(jobs), desc="metadata (ETA shown)", mininterval=10)
+        )
     df = pd.DataFrame(rows).sort_values("rel_path").reset_index(drop=True)
     for c in MASK_COLS:
         if c not in df:

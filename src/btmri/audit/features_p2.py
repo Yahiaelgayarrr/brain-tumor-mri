@@ -15,6 +15,7 @@ features measure what could still be read from a processed image *without lookin
 Leakage guard (L1): ``feature_rows`` keeps ONLY dev and official-test rows; the internal-test is never opened.
 Everything here is deterministic and fits nothing; fitted parts live in ``probes_p2`` (scikit-learn Pipelines).
 """
+
 from __future__ import annotations
 
 import warnings
@@ -30,40 +31,57 @@ from btmri.preprocessing.standardize import load_gray
 from btmri.preprocessing.zero_background import dilate, head_mask
 from btmri.utils.metrics_io import repo_path
 
-ALLOWED_ROLES = ("dev", "official_test")        # internal_test / excluded-train / dropped rows are never featurised
+ALLOWED_ROLES = ("dev", "official_test")  # internal_test / excluded-train / dropped rows are never featurised
 BG_BINS = ((1, 1), (2, 2), (3, 5), (6, 10), (11, 20))
 BG_COLS = ["bg_mean", "bg_std", "bg_zero_frac", "bg_le2_frac", *[f"bg_bin_{a}_{b}" for a, b in BG_BINS], "bg_lap_mad"]
 BLK_AXES = ("h", "v", "all")
-JPEG_PROJ_COLS = [f"blk_proj_{a}" for a in BLK_AXES]      # original 8-px grid projected into the processed image: tied to the resize scale (A12)
-JPEG_P8_COLS = [f"blk_p8_{a}" for a in BLK_AXES]          # the processed image's own 8-px grid (control, scale-free)
+JPEG_PROJ_COLS = [
+    f"blk_proj_{a}" for a in BLK_AXES
+]  # original 8-px grid projected into the processed image: tied to the resize scale (A12)
+JPEG_P8_COLS = [f"blk_p8_{a}" for a in BLK_AXES]  # the processed image's own 8-px grid (control, scale-free)
 JPEG_COLS = JPEG_PROJ_COLS + JPEG_P8_COLS
 RAW_BLK_COLS = [f"rawblk_{a}" for a in BLK_AXES]
 TEX_COLS = ["tex_lap_var", "tex_fft_hl", "tex_local_noise", "tex_png_bytes_per_px"]
 FILE_COLS_I = ["png_log10_bytes", "png_width", "png_height", "png_bit_depth", "png_color_type"]
 FILE_COLS_I0 = [c for c in FILE_COLS_I if c != "png_log10_bytes"]
-THUMB_P_COLS = [f"pt{i:02d}" for i in range(THUMB_SIZE * THUMB_SIZE)]      # processed thumbnail
-THUMB_R_COLS = [f"rt{i:02d}" for i in range(THUMB_SIZE * THUMB_SIZE)]      # raw thumbnail (P1 feature set c)
+THUMB_P_COLS = [f"pt{i:02d}" for i in range(THUMB_SIZE * THUMB_SIZE)]  # processed thumbnail
+THUMB_R_COLS = [f"rt{i:02d}" for i in range(THUMB_SIZE * THUMB_SIZE)]  # raw thumbnail (P1 feature set c)
 DIAG_COLS = ["n_outside_px", "n_brain_px", "mask_empty"]
-EPS = 1e-3                                                                  # intensity units; keeps ratios finite on flat images
+EPS = 1e-3  # intensity units; keeps ratios finite on flat images
 
 #: probe name -> feature columns. ii_bg / ii_jpeg are ablations of (ii) (CV only, to say which half carries the signal).
 FEATURE_SETS: dict[str, list[str]] = {
-    "i": FILE_COLS_I, "i0": FILE_COLS_I0, "ii": BG_COLS + JPEG_COLS, "iii": THUMB_P_COLS, "iv": TEX_COLS,
-    "ii_bg": BG_COLS, "ii_jpeg": JPEG_COLS,
+    "i": FILE_COLS_I,
+    "i0": FILE_COLS_I0,
+    "ii": BG_COLS + JPEG_COLS,
+    "iii": THUMB_P_COLS,
+    "iv": TEX_COLS,
+    "ii_bg": BG_COLS,
+    "ii_jpeg": JPEG_COLS,
     # A12 (D-004 item 1): the criterion covers REMOVABLE traces only = background + 8-px-grid blockiness; every projected-grid feature is out
     "ii_a12": BG_COLS + JPEG_P8_COLS,
     # A12 item 2: the scale-locked projected-grid features alone (a documented residual shortcut, not a criterion)
     "res_projgrid": JPEG_PROJ_COLS,
 }
 PROBE_NAMES = {
-    "i": "(i) processed-file metadata", "i0": "(i0) file metadata without PNG bytes", "ii": "(ii) A9 source trace [superseded by A12; diagnostic]",
-    "iii": "(iii) processed 8x8 thumbnail", "iv": "(iv) resampling/texture diagnostic", "ii_bg": "(ii-bg) background only",
+    "i": "(i) processed-file metadata",
+    "i0": "(i0) file metadata without PNG bytes",
+    "ii": "(ii) A9 source trace [superseded by A12; diagnostic]",
+    "iii": "(iii) processed 8x8 thumbnail",
+    "iv": "(iv) resampling/texture diagnostic",
+    "ii_bg": "(ii-bg) background only",
     "ii_jpeg": "(ii-jpeg) blockiness only",
     "ii_a12": "(ii*) removable source trace: background + 8-px-grid blockiness [A12 CRITERION]",
     "res_projgrid": "(res) projected-grid blockiness only [residual shortcut]",
 }
-MAIN_PROBES = ("i", "i0", "ii", "iii", "iv")          # CV set of P2.5 / P2.5b (the P2.5c official audit uses AUDIT_PROBES in probes_p2)
-ABLATION_PROBES = ("ii_bg", "ii_jpeg")                # CV only
+MAIN_PROBES = (
+    "i",
+    "i0",
+    "ii",
+    "iii",
+    "iv",
+)  # CV set of P2.5 / P2.5b (the P2.5c official audit uses AUDIT_PROBES in probes_p2)
+ABLATION_PROBES = ("ii_bg", "ii_jpeg")  # CV only
 
 
 # ------------------------------------------------------------------ masks
@@ -95,7 +113,9 @@ def background_features(gray: np.ndarray, dilated: np.ndarray) -> dict[str, floa
     for a, b in BG_BINS:
         f[f"bg_bin_{a}_{b}"] = float(((v >= a) & (v <= b)).mean())
     lap = cv2.Laplacian(gray.astype(np.float32), cv2.CV_32F, ksize=1)
-    valid = cv2.erode(out_px.astype(np.uint8), np.ones((3, 3), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
+    valid = cv2.erode(
+        out_px.astype(np.uint8), np.ones((3, 3), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0
+    ).astype(bool)
     if valid.any():
         x = lap[valid].astype(np.float64)
         f["bg_lap_mad"] = float(np.median(np.abs(x - np.median(x))))
@@ -157,7 +177,9 @@ def projected_phase(crop0: int, pad: int, scale: float, period: int = 8) -> tupl
     return p, float((first_k * period - crop0 + pad) * scale)
 
 
-def raw_blockiness(raw_gray: np.ndarray, box: tuple[int, int, int, int], threshold: int, kernel: int) -> dict[str, float]:
+def raw_blockiness(
+    raw_gray: np.ndarray, box: tuple[int, int, int, int], threshold: int, kernel: int
+) -> dict[str, float]:
     """Blockiness on the RAW image at its native JPEG grid (boundaries at multiples of 8), restricted to brain pixels that
     lie inside the crop box (the part that survives into the processed image)."""
     h, w = raw_gray.shape
@@ -178,12 +200,16 @@ def processed_blockiness(gray: np.ndarray, brain: np.ndarray, row: dict) -> dict
 
 
 # ------------------------------------------------------------------ texture / resampling diagnostics (iv)
-def texture_features(gray: np.ndarray, brain: np.ndarray, png_bytes: int, low: float = 0.125, high: float = 0.25) -> dict[str, float]:
+def texture_features(
+    gray: np.ndarray, brain: np.ndarray, png_bytes: int, low: float = 0.125, high: float = 0.25
+) -> dict[str, float]:
     """Supplementary diagnostics INSIDE the brain (eroded by 1 px so the mask edge is excluded):
     Laplacian variance (sharpness), log10 of the high/low radial FFT energy ratio (outside the brain replaced by the inside
     mean so the frame does not dominate), local noise = MAD of the residual after a 3x3 median, PNG bytes per brain pixel."""
     f = {c: np.nan for c in TEX_COLS}
-    inner = cv2.erode(brain.astype(np.uint8), np.ones((3, 3), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
+    inner = cv2.erode(
+        brain.astype(np.uint8), np.ones((3, 3), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0
+    ).astype(bool)
     if inner.sum() < 100:
         return f
     g = gray.astype(np.float32)
@@ -206,15 +232,23 @@ def png_header(path: str | Path) -> dict[str, float]:
     """Width, height, bit depth, colour type read from the PNG IHDR chunk + file size (no pixel decoding)."""
     b = Path(path).read_bytes()
     assert b[:8] == b"\x89PNG\r\n\x1a\n", f"not a PNG: {path}"
-    return {"png_log10_bytes": float(np.log10(len(b))), "png_width": int.from_bytes(b[16:20], "big"),
-            "png_height": int.from_bytes(b[20:24], "big"), "png_bit_depth": b[24], "png_color_type": b[25], "_png_bytes": len(b)}
+    return {
+        "png_log10_bytes": float(np.log10(len(b))),
+        "png_width": int.from_bytes(b[16:20], "big"),
+        "png_height": int.from_bytes(b[20:24], "big"),
+        "png_bit_depth": b[24],
+        "png_color_type": b[25],
+        "_png_bytes": len(b),
+    }
 
 
 # ------------------------------------------------------------------ one image / the whole table
 VARIANT_COL = {"unzeroed": "processed_path", "zeroed": "processed_z_path"}
 
 
-def image_features(row: dict, cfg: dict, variant: str = "unzeroed", blur: float = 0.0, halo_corrected: bool = False) -> dict:
+def image_features(
+    row: dict, cfg: dict, variant: str = "unzeroed", blur: float = 0.0, halo_corrected: bool = False
+) -> dict:
     """All P2.5 feature columns for one image (dict from a metadata row). Runs in a worker process.
 
     ``variant``: which processed image is read (unzeroed crops/ or zeroed crops_z/). ``blur`` (> 0): Gaussian sigma in px applied
@@ -234,11 +268,18 @@ def image_features(row: dict, cfg: dict, variant: str = "unzeroed", blur: float 
     hdr = png_header(proc)
     png_bytes = hdr.pop("_png_bytes")
     raw_path = repo_path(cfg["paths"]["raw_dir"]) / row["rel_path"]
-    raw = load_gray(raw_path)                      # PIL convert("L"): the same decoding as P1/P2.2
+    raw = load_gray(raw_path)  # PIL convert("L"): the same decoding as P1/P2.2
     box = (int(row["crop_x0"]), int(row["crop_y0"]), int(row["crop_x1"]), int(row["crop_y1"]))
-    out = {"basename": row["basename"], **hdr, **background_features(gray, dil), **processed_blockiness(gray, brain, row),
-           **texture_features(gray, brain, png_bytes, p["fft_low"], p["fft_high"]),
-           "n_outside_px": int((~dil).sum()), "n_brain_px": int(brain.sum()), "mask_empty": bool(not brain.any())}
+    out = {
+        "basename": row["basename"],
+        **hdr,
+        **background_features(gray, dil),
+        **processed_blockiness(gray, brain, row),
+        **texture_features(gray, brain, png_bytes, p["fft_low"], p["fft_high"]),
+        "n_outside_px": int((~dil).sum()),
+        "n_brain_px": int(brain.sum()),
+        "mask_empty": bool(not brain.any()),
+    }
     out.update({f"rawblk_{a}": v for a, v in raw_blockiness(raw, box, s["threshold"], s["morph_kernel"]).items()})
     out.update(dict(zip(THUMB_P_COLS, thumbnail(proc))))
     out.update(dict(zip(THUMB_R_COLS, thumbnail(raw_path))))
@@ -259,8 +300,14 @@ def _work(args: tuple) -> dict:
         return image_features(row, cfg, variant, blur, halo)
 
 
-def build_feature_table(meta: pd.DataFrame, cfg: dict, variant: str = "unzeroed", blur: float = 0.0, roles: tuple[str, ...] = ALLOWED_ROLES,
-                        halo_corrected: bool = False) -> pd.DataFrame:
+def build_feature_table(
+    meta: pd.DataFrame,
+    cfg: dict,
+    variant: str = "unzeroed",
+    blur: float = 0.0,
+    roles: tuple[str, ...] = ALLOWED_ROLES,
+    halo_corrected: bool = False,
+) -> pd.DataFrame:
     """Feature table for dev + official-test rows (or a subset of ``roles``) in metadata order (parallel).
 
     Identification columns come from metadata."""
@@ -272,5 +319,18 @@ def build_feature_table(meta: pd.DataFrame, cfg: dict, variant: str = "unzeroed"
         feats = list(ex.map(_work, [(r, cfg, variant, blur, halo_corrected) for r in recs], chunksize=32))
     ft = pd.DataFrame(feats)
     assert (ft["basename"].to_numpy() == rows["basename"].to_numpy()).all()
-    ids = rows[["basename", "role", "split", "class_code", "plane_code", "fold", "is_excluded", "clean_t1", "clean_t2", "jpeg_subsampling"]].reset_index(drop=True)
+    ids = rows[
+        [
+            "basename",
+            "role",
+            "split",
+            "class_code",
+            "plane_code",
+            "fold",
+            "is_excluded",
+            "clean_t1",
+            "clean_t2",
+            "jpeg_subsampling",
+        ]
+    ].reset_index(drop=True)
     return pd.concat([ids, ft.drop(columns=["basename"])], axis=1)

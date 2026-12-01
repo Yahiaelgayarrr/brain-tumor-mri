@@ -9,6 +9,7 @@ Why centering: ReLU/GAP features are non-negative, so every pair of images has a
 then measures how two images differ from the *typical training image*. The mean is computed on those rows only (CLAUDE.md L1/L4)
 and applied to all 6,000 images. The raw (uncentered) cosine is kept for comparison.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,7 +36,9 @@ def centering_index(meta: pd.DataFrame) -> np.ndarray:
     """
     ex = meta["is_excluded"].to_numpy().astype(bool)
     if "exclusion_reason" in meta.columns and "dup_cluster_t1" in meta.columns:
-        later = ex & (meta["exclusion_reason"] == "non_mri_ct").to_numpy() & (meta["dup_cluster_t1"] != "c00260").to_numpy()
+        later = (
+            ex & (meta["exclusion_reason"] == "non_mri_ct").to_numpy() & (meta["dup_cluster_t1"] != "c00260").to_numpy()
+        )
         ex = ex & ~later
     idx = np.flatnonzero(((meta["split"] == "train").to_numpy()) & ~ex)
     assert (meta["split"].to_numpy()[idx] == "train").all()
@@ -59,15 +62,26 @@ def fit_mean(feats: np.ndarray, rows: np.ndarray) -> np.ndarray:
 def load_model(t: dict) -> tuple[torch.nn.Module, dict]:
     """timm backbone, ImageNet weights, frozen, ``num_classes=0`` (-> pooled 2048-d); also returns the exact weight tag."""
     import timm
+
     model = timm.create_model(t["backbone"], pretrained=t["pretrained"], num_classes=0)
     model.eval()
     for p in model.parameters():
         p.requires_grad_(False)
     pc = getattr(model, "pretrained_cfg", {}) or {}
-    info = {"timm_version": timm.__version__, "backbone": t["backbone"], "weight_tag": pc.get("tag"), "architecture": pc.get("architecture"),
-            "hf_hub_id": pc.get("hf_hub_id"), "num_features": int(model.num_features), "pretrained_mean": list(pc.get("mean", [])),
-            "pretrained_std": list(pc.get("std", [])), "global_pool": "avg (timm default for resnet50, num_classes=0)"}
-    assert list(info["pretrained_mean"]) == list(t["imagenet_mean"]) and list(info["pretrained_std"]) == list(t["imagenet_std"])
+    info = {
+        "timm_version": timm.__version__,
+        "backbone": t["backbone"],
+        "weight_tag": pc.get("tag"),
+        "architecture": pc.get("architecture"),
+        "hf_hub_id": pc.get("hf_hub_id"),
+        "num_features": int(model.num_features),
+        "pretrained_mean": list(pc.get("mean", [])),
+        "pretrained_std": list(pc.get("std", [])),
+        "global_pool": "avg (timm default for resnet50, num_classes=0)",
+    }
+    assert list(info["pretrained_mean"]) == list(t["imagenet_mean"]) and list(info["pretrained_std"]) == list(
+        t["imagenet_std"]
+    )
     return model, info
 
 
@@ -80,7 +94,7 @@ def embed(model: torch.nn.Module, paths: list[str], t: dict, device: torch.devic
     t0 = time.time()
     for i in range(0, len(paths), bs):
         imgs = []
-        for p in paths[i:i + bs]:
+        for p in paths[i : i + bs]:
             g = cv2.imread(p, cv2.IMREAD_GRAYSCALE)
             if g.shape != (size, size):
                 g = cv2.resize(g, (size, size), interpolation=cv2.INTER_AREA)
@@ -90,7 +104,10 @@ def embed(model: torch.nn.Module, paths: list[str], t: dict, device: torch.devic
         done = min(i + bs, len(paths))
         if (i // bs) % 20 == 0 or done == len(paths):
             el = time.time() - t0
-            print(f"  embed {done}/{len(paths)}  elapsed {el:.1f}s  ETA {el / done * (len(paths) - done):.1f}s", flush=True)
+            print(
+                f"  embed {done}/{len(paths)}  elapsed {el:.1f}s  ETA {el / done * (len(paths) - done):.1f}s",
+                flush=True,
+            )
     return np.concatenate(out).astype(np.float32)
 
 
@@ -113,6 +130,7 @@ def run(cfg: dict) -> dict:
     np.save(repo_path(t["feats_npy"]), feats)
     Path(repo_path(t["names_txt"])).write_text("\n".join(meta["basename"]) + "\n")
     import json
+
     repo_path(t["feats_npy"]).with_suffix(".info.json").write_text(json.dumps(info, indent=2) + "\n")
     print(f"saved {t['feats_npy']} {feats.shape}")
     return info

@@ -5,6 +5,7 @@ so they are saved to ``data/processed/download_info.json`` and quoted by ``p1_da
 Idempotent: the download is skipped when the zip exists and matches the recorded sha256; extraction is skipped
 when the raw dir already holds every file of the zip. The Kaggle token file is never opened here (the CLI reads it).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -64,10 +65,15 @@ def run(cfg: dict) -> dict:
     info_keys = meta.get("info", {})
     version_keys = {k: v for k, v in info_keys.items() if "version" in k.lower()}
     info = {
-        "slug": slug, "zip_name": zpath.name, "zip_bytes": zpath.stat().st_size, "zip_sha256": sha,
-        "kaggle_list_row": row, "kaggle_metadata_info": {k: v for k, v in info_keys.items() if k != "description"},
+        "slug": slug,
+        "zip_name": zpath.name,
+        "zip_bytes": zpath.stat().st_size,
+        "zip_sha256": sha,
+        "kaggle_list_row": row,
+        "kaggle_metadata_info": {k: v for k, v in info_keys.items() if k != "description"},
         "version_fields_in_metadata": version_keys,
-        "version_note": ("Kaggle API version fields: " + json.dumps(version_keys)) if version_keys
+        "version_note": ("Kaggle API version fields: " + json.dumps(version_keys))
+        if version_keys
         else "version number not exposed by API; identify the release by lastUpdated + zip sha256",
     }
     info_path.parent.mkdir(parents=True, exist_ok=True)

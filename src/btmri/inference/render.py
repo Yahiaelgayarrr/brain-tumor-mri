@@ -1,4 +1,5 @@
 """Pictures for the screen, drawn from a ``predict()`` result on the rotated original image. Display only: no result changes."""
+
 from __future__ import annotations
 
 from typing import Sequence
@@ -12,8 +13,14 @@ def _rgb(gray: np.ndarray) -> np.ndarray:
     return np.repeat(gray[:, :, None], 3, axis=2).astype(np.float32)
 
 
-def mask_overlay(gray: np.ndarray, mask: np.ndarray, bbox: Sequence[int] | None, color: Sequence[int], alpha: float,
-                 box_color: Sequence[int]) -> np.ndarray:
+def mask_overlay(
+    gray: np.ndarray,
+    mask: np.ndarray,
+    bbox: Sequence[int] | None,
+    color: Sequence[int],
+    alpha: float,
+    box_color: Sequence[int],
+) -> np.ndarray:
     """The image with the mask tinted and the bounding box (both corners included) drawn around it."""
     out = _rgb(gray)
     on = np.asarray(mask) > 0
@@ -22,8 +29,9 @@ def mask_overlay(gray: np.ndarray, mask: np.ndarray, bbox: Sequence[int] | None,
     if bbox is not None:
         width = max(1, round(max(gray.shape) / 256))
         x0, y0, x1, y1 = bbox
-        ImageDraw.Draw(picture).rectangle([x0 - width, y0 - width, x1 + width, y1 + width], outline=tuple(box_color),
-                                          width=width)
+        ImageDraw.Draw(picture).rectangle(
+            [x0 - width, y0 - width, x1 + width, y1 + width], outline=tuple(box_color), width=width
+        )
     return np.asarray(picture)
 
 

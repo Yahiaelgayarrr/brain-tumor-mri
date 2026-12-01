@@ -6,6 +6,7 @@ of this CSV, so any change to the data or to our indexing changes the hash that 
 Labels come only from folder + filename code (CLAUDE.md §5). ``readable`` is filled for images and masks only
 (decoded with PIL ``.load()`` and ``cv2.imread``); for other files it is left empty.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,9 +21,27 @@ from PIL import Image
 from btmri.data.labels import FOLDER_TO_CODE, try_parse_filename
 from btmri.utils.metrics_io import load_config, repo_path
 
-COLUMNS = ["rel_path", "task", "role", "split", "folder_split", "folder_label", "class_code", "plane_code",
-           "index", "ext", "bytes", "sha256", "width", "height", "pil_mode", "pil_format", "readable",
-           "read_error", "parse_ok"]
+COLUMNS = [
+    "rel_path",
+    "task",
+    "role",
+    "split",
+    "folder_split",
+    "folder_label",
+    "class_code",
+    "plane_code",
+    "index",
+    "ext",
+    "bytes",
+    "sha256",
+    "width",
+    "height",
+    "pil_mode",
+    "pil_format",
+    "readable",
+    "read_error",
+    "parse_ok",
+]
 
 
 def classify_path(rel: Path) -> dict:
@@ -47,8 +66,12 @@ def _file_row(args: tuple[str, str]) -> dict:
     rel = path.relative_to(rootp)
     data = path.read_bytes()
     row = {c: None for c in COLUMNS}
-    row.update(rel_path=rel.as_posix(), ext=path.suffix.lstrip(".").lower(), bytes=len(data),
-               sha256=hashlib.sha256(data).hexdigest())
+    row.update(
+        rel_path=rel.as_posix(),
+        ext=path.suffix.lstrip(".").lower(),
+        bytes=len(data),
+        sha256=hashlib.sha256(data).hexdigest(),
+    )
     row.update(classify_path(Path(*rel.parts[1:])) if rel.parts[0] == "brisc2025" else classify_path(rel))
     p = try_parse_filename(path.name)
     row["parse_ok"] = p is not None

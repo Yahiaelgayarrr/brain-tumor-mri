@@ -1,4 +1,5 @@
 """Reproducibility helpers (CLAUDE.md §10)."""
+
 from __future__ import annotations
 
 import os
@@ -46,7 +47,9 @@ def seed_worker(worker_id: int) -> None:
 worker_init_fn = seed_worker  # backwards-compatible name (P2.6)
 
 
-def make_loader(dataset, batch_size: int, shuffle: bool, seed: int, num_workers: int, sampler=None, **kwargs) -> torch.utils.data.DataLoader:
+def make_loader(
+    dataset, batch_size: int, shuffle: bool, seed: int, num_workers: int, sampler=None, **kwargs
+) -> torch.utils.data.DataLoader:
     """DataLoader with a seeded ``torch.Generator`` and :func:`seed_worker`: same seed -> same batches, different workers -> different augmentations.
 
     With ``sampler`` the ``shuffle`` flag is ignored (the sampler decides the order). ``pin_memory`` defaults to True and
@@ -54,5 +57,13 @@ def make_loader(dataset, batch_size: int, shuffle: bool, seed: int, num_workers:
     """
     kwargs.setdefault("pin_memory", True)
     kwargs.setdefault("persistent_workers", num_workers > 0)
-    return torch.utils.data.DataLoader(dataset, batch_size=batch_size, shuffle=(shuffle and sampler is None), sampler=sampler, num_workers=num_workers,
-                                       worker_init_fn=seed_worker, generator=torch.Generator().manual_seed(seed), **kwargs)
+    return torch.utils.data.DataLoader(
+        dataset,
+        batch_size=batch_size,
+        shuffle=(shuffle and sampler is None),
+        sampler=sampler,
+        num_workers=num_workers,
+        worker_init_fn=seed_worker,
+        generator=torch.Generator().manual_seed(seed),
+        **kwargs,
+    )

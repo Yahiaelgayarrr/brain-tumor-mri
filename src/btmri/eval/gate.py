@@ -5,6 +5,7 @@ The log row is **claimed before any test row is read** and filled in afterwards.
 The log is the table under "## Test-set evaluation log" in docs/03_EXPERIMENTS.md; column 2 is the evaluated run, column 4 starts
 with the split name.
 """
+
 from __future__ import annotations
 
 import fcntl
@@ -17,8 +18,12 @@ from zoneinfo import ZoneInfo
 HEADING = "## Test-set evaluation log"
 TEST_SPLITS = ("internal_test", "official", "clean_t1", "clean_t2")
 SPLITS = ("val", *TEST_SPLITS)
-SPLIT_LABELS = {"internal_test": "internal_test (headline, D-018)", "official": "official — paper-comparable, leakage-affected: 56.6% near-duplicates",
-                "clean_t1": "clean_t1 (sensitivity analysis)", "clean_t2": "clean_t2 (sensitivity analysis)"}
+SPLIT_LABELS = {
+    "internal_test": "internal_test (headline, D-018)",
+    "official": "official — paper-comparable, leakage-affected: 56.6% near-duplicates",
+    "clean_t1": "clean_t1 (sensitivity analysis)",
+    "clean_t2": "clean_t2 (sensitivity analysis)",
+}
 
 
 class GateError(RuntimeError):
@@ -90,12 +95,23 @@ def claim(log_path: Path, run_id: str, split: str, outputs: Sequence[Path] = ())
     """Refuse if already evaluated, else append the provisional row and return it (the ticket for :func:`replace_row`)."""
     with _locked_lines(Path(log_path)) as lines:
         if (run_id, split) in _pairs(lines):
-            raise GateError(f"{run_id} was already evaluated on {split} (see the test-set log); a re-run needs approval (L5)")
+            raise GateError(
+                f"{run_id} was already evaluated on {split} (see the test-set log); a re-run needs approval (L5)"
+            )
         existing = [str(p) for p in outputs if Path(p).exists()]
         if existing:
-            raise GateError(f"test outputs already exist for {run_id} on {split}: {existing}; refusing to overwrite (L5)")
-        ticket = make_row(now(), run_id, "—", SPLIT_LABELS[split],
-                          "INCOMPLETE: --final started; test rows may have been read; a re-run needs approval", "—", "—")
+            raise GateError(
+                f"test outputs already exist for {run_id} on {split}: {existing}; refusing to overwrite (L5)"
+            )
+        ticket = make_row(
+            now(),
+            run_id,
+            "—",
+            SPLIT_LABELS[split],
+            "INCOMPLETE: --final started; test rows may have been read; a re-run needs approval",
+            "—",
+            "—",
+        )
         start, end = _section(lines)
         last = max(i for i in range(start, end) if lines[i].startswith("|"))
         lines.insert(last + 1, ticket)

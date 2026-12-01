@@ -10,6 +10,7 @@ temporary folder and removed; the real ``crops/`` are built later by ``standardi
 
 Leakage (L1): all 6,000 images are read class-blind as in P2 (A10); the centering mean uses official-train rows only; nothing is scored.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -25,7 +26,7 @@ from btmri.utils.metrics_io import load_config, repo_path
 from btmri.utils.paths import LOGS, REPO_ROOT
 from btmri.utils.seed import set_seed
 
-LAST_ROUND_SEEN = 2   # round-3 verdicts were appended after the final scores table was written (P2.1b)
+LAST_ROUND_SEEN = 2  # round-3 verdicts were appended after the final scores table was written (P2.1b)
 
 
 def original_exclusion_reason(meta: pd.DataFrame, prep_cfg: dict) -> pd.Series:
@@ -60,8 +61,11 @@ def build(cfg: dict) -> pd.DataFrame:
         s["out_images"], s["out_masks"] = str(rel / "images"), str(rel / "masks")
         s["zero_background"]["out_images"] = str(rel / "images_z")
         processed = standardize.run_all(meta, tmp_cfg)
-        meta = meta.assign(processed_path=processed["processed_path"].to_numpy(), is_excluded=reason.notna().to_numpy(),
-                           exclusion_reason=reason.to_numpy())
+        meta = meta.assign(
+            processed_path=processed["processed_path"].to_numpy(),
+            is_excluded=reason.notna().to_numpy(),
+            exclusion_reason=reason.to_numpy(),
+        )
 
         t = cfg["groups"]["tier2"]
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

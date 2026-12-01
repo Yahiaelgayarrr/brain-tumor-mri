@@ -3,6 +3,7 @@
 Saved masks are the binary masks at threshold 0.5 BEFORE any small-component removal, bit-packed (1 bit per pixel) and
 compressed, so min-area choices, figures and pipeline numbers can be recomputed without running the network again.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,10 +15,10 @@ from torch import nn
 
 from btmri.train.engine import autocast
 
-THRESHOLD = 0.5                      # fixed (D-012); never tuned
-LOGIT_THRESHOLD = 0.0                # sigmoid(x) > 0.5  <=>  x > 0
+THRESHOLD = 0.5  # fixed (D-012); never tuned
+LOGIT_THRESHOLD = 0.0  # sigmoid(x) > 0.5  <=>  x > 0
 SHAPE_KEY = "__shape__"
-CF_PREFIX = "cf/"                    # masks predicted on the resolution-counterfactual copy
+CF_PREFIX = "cf/"  # masks predicted on the resolution-counterfactual copy
 
 
 def binarize_logits(logits: torch.Tensor) -> torch.Tensor:
@@ -25,8 +26,9 @@ def binarize_logits(logits: torch.Tensor) -> torch.Tensor:
 
 
 @torch.no_grad()
-def predict_masks(model: nn.Module, loader, device: torch.device, dtype: torch.dtype,
-                  criterion: nn.Module | None = None) -> tuple[np.ndarray, np.ndarray | None, list[str], float | None, list]:
+def predict_masks(
+    model: nn.Module, loader, device: torch.device, dtype: torch.dtype, criterion: nn.Module | None = None
+) -> tuple[np.ndarray, np.ndarray | None, list[str], float | None, list]:
     """Eval-mode pass over a non-shuffled loader of (image, target, name).
 
     ``target`` is a mask tensor (Nx1xHxW) or, for the counterfactual loader, a per-image flag (N,).
@@ -64,7 +66,7 @@ def save_masks(path: str | Path, masks: Mapping[str, np.ndarray]) -> Path:
     packed = {k: np.packbits(np.asarray(m, bool).ravel()) for k, m in masks.items()}
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("wb") as fh:                      # a file handle stops numpy from appending a second ".npz"
+    with path.open("wb") as fh:  # a file handle stops numpy from appending a second ".npz"
         np.savez_compressed(fh, **{SHAPE_KEY: np.array(shapes.pop())}, **packed)
     return path
 
@@ -78,5 +80,5 @@ def load_masks(path: str | Path, prefix: str = "") -> dict[str, np.ndarray]:
         for key in z.files:
             if key == SHAPE_KEY or key.startswith(CF_PREFIX) != (prefix == CF_PREFIX):
                 continue
-            out[key[len(prefix):]] = np.unpackbits(z[key], count=size).reshape(shape).astype(bool)
+            out[key[len(prefix) :]] = np.unpackbits(z[key], count=size).reshape(shape).astype(bool)
     return out

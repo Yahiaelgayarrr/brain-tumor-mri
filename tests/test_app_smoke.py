@@ -1,4 +1,5 @@
 """P6.3 app smoke test (Streamlit AppTest) on fold-0 validation samples only. Skips only without models/ or data/raw."""
+
 from __future__ import annotations
 
 import json
@@ -14,10 +15,14 @@ from btmri.utils.metrics_io import load_config, repo_path
 
 CFG = app_config()
 INF = load_config(repo_path("configs/p6_inference.yaml"))
-WEIGHTS = [repo_path(INF["paths"]["models_dir"]) / INF[k]["run_id"] / INF[k]["weights"]
-           for k in ("classifier", "plane", "segmenter")]
-needs_all = pytest.mark.skipif(not all(p.is_file() for p in WEIGHTS) or not available_samples(CFG),
-                               reason="models/ or data/raw is absent (git-ignored)")
+WEIGHTS = [
+    repo_path(INF["paths"]["models_dir"]) / INF[k]["run_id"] / INF[k]["weights"]
+    for k in ("classifier", "plane", "segmenter")
+]
+needs_all = pytest.mark.skipif(
+    not all(p.is_file() for p in WEIGHTS) or not available_samples(CFG),
+    reason="models/ or data/raw is absent (git-ignored)",
+)
 LABELS = {s["key"]: s["label"] for s in CFG["samples"]}
 TIMEOUT = 300
 
@@ -63,7 +68,15 @@ def test_meningioma_sample_shows_all_outputs() -> None:
     at = pick("meningioma")
     shown = text(at)
     assert DISCLAIMER in shown
-    for part in ("Detection", "Tumor type", "Location", "Grad-CAM", "**Tumor: yes**", "**meningioma**", "Tumor region: "):
+    for part in (
+        "Detection",
+        "Tumor type",
+        "Location",
+        "Grad-CAM",
+        "**Tumor: yes**",
+        "**meningioma**",
+        "Tumor region: ",
+    ):
         assert part in shown
     assert "Model attention, not a diagnosis." in image_captions(at)
     assert "Predicted mask and bounding box" in image_captions(at)
@@ -73,7 +86,7 @@ def test_meningioma_sample_shows_all_outputs() -> None:
 @pytest.mark.models
 @needs_all
 def test_plane_override_changes_the_location_text() -> None:
-    at = pick("meningioma")                                    # predicted sagittal
+    at = pick("meningioma")  # predicted sagittal
     at.selectbox(key="plane").select("axial").run()
     assert not at.exception
     assert any("posterior" in m.value or "anterior" in m.value for m in at.markdown)
@@ -146,7 +159,7 @@ def test_input_error_is_shown_without_a_traceback(monkeypatch) -> None:
         raise btmri.inference.InputError("the file is not a readable image")
 
     monkeypatch.setattr(btmri.inference, "predict", refuse)
-    st.cache_data.clear()                                      # an earlier test may have cached this sample
+    st.cache_data.clear()  # an earlier test may have cached this sample
     at = start()
     at.selectbox(key="sample").select(LABELS["meningioma"]).run()
     assert not at.exception
@@ -180,10 +193,15 @@ def test_about_numbers_equal_the_json_values() -> None:
         return [d["count"], d["n"], *[round(100 * d[k], 1) for k in ("rate", "ci_lo", "ci_hi")]]
 
     expected = [
-        trio(cls["macro_f1"]), trio(cls["tumor_sensitivity"]), trio(cls["tumor_specificity"]), trio(seg),
+        trio(cls["macro_f1"]),
+        trio(cls["tumor_sensitivity"]),
+        trio(cls["tumor_specificity"]),
+        trio(seg),
         [loc["k_agree"], loc["n"], *trio(loc["share"], 100, 1)],
-        trio(cam["cam"]["pointing_strict"], 100, 1), trio(cam["baselines"]["centre_point"]["pointing_strict"], 100, 1),
-        [t], rate(guard["false_warning"]["table"][f"{t:.2f}"]),
+        trio(cam["cam"]["pointing_strict"], 100, 1),
+        trio(cam["baselines"]["centre_point"]["pointing_strict"], 100, 1),
+        [t],
+        rate(guard["false_warning"]["table"][f"{t:.2f}"]),
         rate(guard["upright_rates_by_true_class"]["orientation_sensitivity_note"]["overall"]),
     ]
     assert [_numbers(v) for v in table["value"]] == expected

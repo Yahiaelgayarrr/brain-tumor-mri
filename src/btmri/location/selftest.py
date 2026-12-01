@@ -2,6 +2,7 @@
 
 ``python -m btmri.location.selftest [--config configs/location.yaml]``
 """
+
 from __future__ import annotations
 
 import argparse
@@ -58,8 +59,16 @@ def build_cases() -> list[dict]:
 
     Boundary offsets: 0.10 * width 200 = 20 px, 0.10 * height 180 = 18 px. r_eq = sqrt(100*90) ≈ 94.9, so cut 0.4 ≈ 38 px.
     """
+
     def c(name, plane, tumor, expected, **cfg_over):
-        return {"name": name, "plane": plane, "tumor": tumor, "brain": brain(), "cfg_over": cfg_over, "expected": expected}
+        return {
+            "name": name,
+            "plane": plane,
+            "tumor": tumor,
+            "brain": brain(),
+            "cfg_over": cfg_over,
+            "expected": expected,
+        }
 
     two = disc(-50, -30) | disc(30, -30)
     outside = square(100, 0, 10)
@@ -77,23 +86,67 @@ def build_cases() -> list[dict]:
         c("coronal_superior", "coronal", disc(-40, -50), {"vertical": "superior", "side": "image_left"}),
         c("coronal_inferior", "co", disc(40, 50), {"plane": "coronal", "vertical": "inferior", "side": "image_right"}),
         c("coronal_mid", "coronal", disc(0, 0), {"vertical": VMID}),
-        c("sagittal_superior_left", "sagittal", disc(-50, -50),
-          {"side": "not_applicable", "vertical": "superior", "horizontal": "toward the image left", "sagittal_ap": "not_reported"}),
-        c("sagittal_inferior_right", "sa", disc(50, 50),
-          {"plane": "sagittal", "vertical": "inferior", "horizontal": "toward the image right", "sagittal_ap": "not_reported"}),
-        c("sagittal_central", "sagittal", disc(0, 0),
-          {"side": "not_applicable", "vertical": VMID, "horizontal": "horizontally central"}),
-        c("sagittal_front_left", "sagittal", disc(-50, 0), {"sagittal_ap": "anterior", "horizontal": None},
-          sagittal_anterior_side="left"),
-        c("sagittal_front_right", "sagittal", disc(-50, 0), {"sagittal_ap": "posterior", "horizontal": None},
-          sagittal_anterior_side="right"),
+        c(
+            "sagittal_superior_left",
+            "sagittal",
+            disc(-50, -50),
+            {
+                "side": "not_applicable",
+                "vertical": "superior",
+                "horizontal": "toward the image left",
+                "sagittal_ap": "not_reported",
+            },
+        ),
+        c(
+            "sagittal_inferior_right",
+            "sa",
+            disc(50, 50),
+            {
+                "plane": "sagittal",
+                "vertical": "inferior",
+                "horizontal": "toward the image right",
+                "sagittal_ap": "not_reported",
+            },
+        ),
+        c(
+            "sagittal_central",
+            "sagittal",
+            disc(0, 0),
+            {"side": "not_applicable", "vertical": VMID, "horizontal": "horizontally central"},
+        ),
+        c(
+            "sagittal_front_left",
+            "sagittal",
+            disc(-50, 0),
+            {"sagittal_ap": "anterior", "horizontal": None},
+            sagittal_anterior_side="left",
+        ),
+        c(
+            "sagittal_front_right",
+            "sagittal",
+            disc(-50, 0),
+            {"sagittal_ap": "posterior", "horizontal": None},
+            sagittal_anterior_side="right",
+        ),
         c("sagittal_ap_mid", "sagittal", disc(0, 0), {"sagittal_ap": AMID}, sagittal_anterior_side="left"),
-        c("two_components", "axial", two,
-          {"n_components": 2, "centroid": [BCX - 10, BCY - 30], "side": "midline", "vertical": "anterior"}),
-        c("empty_mask", "axial", np.zeros((256, 256), bool),
-          {"empty": True, "n_components": 0, "centroid": None, "bbox": None, "side": None}),
-        c("partly_outside_brain", "axial", outside,
-          {"outside_brain_px": int((outside & ~brain()).sum()), "side": "image_right"}),
+        c(
+            "two_components",
+            "axial",
+            two,
+            {"n_components": 2, "centroid": [BCX - 10, BCY - 30], "side": "midline", "vertical": "anterior"},
+        ),
+        c(
+            "empty_mask",
+            "axial",
+            np.zeros((256, 256), bool),
+            {"empty": True, "n_components": 0, "centroid": None, "bbox": None, "side": None},
+        ),
+        c(
+            "partly_outside_brain",
+            "axial",
+            outside,
+            {"outside_brain_px": int((outside & ~brain()).sum()), "side": "image_right"},
+        ),
     ]
 
 
@@ -111,8 +164,16 @@ def run_case(case: dict, cfg: dict) -> dict:
     sentence = location_sentence(info)
     got = {k: info[k] for k in case["expected"]}
     ok = all(_matches(v, got[k]) for k, v in case["expected"].items()) and sentence.endswith(CAVEAT)
-    return {"name": case["name"], "plane": case["plane"], "config_override": case["cfg_over"], "expected": case["expected"],
-            "got": got, "sentence": sentence, "pass": bool(ok), "info": info}
+    return {
+        "name": case["name"],
+        "plane": case["plane"],
+        "config_override": case["cfg_over"],
+        "expected": case["expected"],
+        "got": got,
+        "sentence": sentence,
+        "pass": bool(ok),
+        "info": info,
+    }
 
 
 def run_other_checks(cfg: dict) -> list[dict]:
@@ -131,18 +192,35 @@ def run_other_checks(cfg: dict) -> list[dict]:
             got = "ValueError"
         out.append({"name": name, "plane": plane, "expected": "ValueError", "got": got, "pass": got == "ValueError"})
     mask = brain_mask_from_processed(brain_image())
-    got = {"hole_filled": bool(mask[128, 128]), "speck_dropped": not bool(mask[6, 6]), "equals_ellipse": bool(np.array_equal(mask, brain()))}
+    got = {
+        "hole_filled": bool(mask[128, 128]),
+        "speck_dropped": not bool(mask[6, 6]),
+        "equals_ellipse": bool(np.array_equal(mask, brain())),
+    }
     expected = {"hole_filled": True, "speck_dropped": True, "equals_ellipse": True}
-    out.append({"name": "brain_mask_hole_and_speck", "plane": "-", "expected": expected, "got": got, "pass": got == expected})
+    out.append(
+        {"name": "brain_mask_hole_and_speck", "plane": "-", "expected": expected, "got": got, "pass": got == expected}
+    )
     return out
 
 
 def _label(value) -> str:
-    return AMID_SHORT.get(value, value) if isinstance(value, str) else ("%.2f" % value if isinstance(value, float) else str(value))
+    return (
+        AMID_SHORT.get(value, value)
+        if isinstance(value, str)
+        else ("%.2f" % value if isinstance(value, float) else str(value))
+    )
 
 
-AMID_SHORT = {AMID: "mid", VMID: "mid", "toward the image left": "toward left", "toward the image right": "toward right",
-              "horizontally central": "h-central", "not_applicable": "n/a", "not_reported": "not rep."}
+AMID_SHORT = {
+    AMID: "mid",
+    VMID: "mid",
+    "toward the image left": "toward left",
+    "toward the image right": "toward right",
+    "horizontally central": "h-central",
+    "not_applicable": "n/a",
+    "not_reported": "not rep.",
+}
 
 
 def draw(cases: list[dict], results: list[dict], others: list[dict], cfg: dict, path) -> None:
@@ -177,18 +255,34 @@ def draw(cases: list[dict], results: list[dict], others: list[dict], cfg: dict, 
         ax.set_title("\n".join(lines), fontsize=8)
         ax.set_xlim(-0.5, 255.5)
         ax.set_ylim(255.5, -0.5)
-    for ax, res in zip(list(axes.flat)[len(results):], others):
-        exp = res["expected"] if isinstance(res["expected"], str) else "\n".join(f"{k}={v}" for k, v in res["expected"].items())
+    for ax, res in zip(list(axes.flat)[len(results) :], others):
+        exp = (
+            res["expected"]
+            if isinstance(res["expected"], str)
+            else "\n".join(f"{k}={v}" for k, v in res["expected"].items())
+        )
         got = res["got"] if isinstance(res["got"], str) else "\n".join(f"{k}={v}" for k, v in res["got"].items())
-        ax.text(0.5, 0.5, f"{'PASS' if res['pass'] else 'FAIL'}  {res['name']}\n\nexpected:\n{exp}\n\ngot:\n{got}",
-                ha="center", va="center", fontsize=9, transform=ax.transAxes)
-    handles = [Line2D([], [], color="black", lw=1.2, label="brain outline (white)"),
-               Line2D([], [], color="#E69F00", marker="s", ls="", label="tumor"),
-               Line2D([], [], color="#0072B2", marker="x", ls="", label="tumor centroid"),
-               Line2D([], [], color="#56B4E9", ls="--", label=f"midline band ±{cfg['midline_band']:.2f} of width"),
-               Line2D([], [], color="#009E73", ls=":", label=f"vertical band ±{cfg['vertical_band']:.2f} of height"),
-               Line2D([], [], color="#CC79A7", label=f"central circle {cfg['central_cut']:.2f} × r_eq")]
-    fig.suptitle("Location rules on synthetic masks: expected / got (axes in pixels of a 256×256 slice, row 0 = top)", fontsize=14)
+        ax.text(
+            0.5,
+            0.5,
+            f"{'PASS' if res['pass'] else 'FAIL'}  {res['name']}\n\nexpected:\n{exp}\n\ngot:\n{got}",
+            ha="center",
+            va="center",
+            fontsize=9,
+            transform=ax.transAxes,
+        )
+    handles = [
+        Line2D([], [], color="black", lw=1.2, label="brain outline (white)"),
+        Line2D([], [], color="#E69F00", marker="s", ls="", label="tumor"),
+        Line2D([], [], color="#0072B2", marker="x", ls="", label="tumor centroid"),
+        Line2D([], [], color="#56B4E9", ls="--", label=f"midline band ±{cfg['midline_band']:.2f} of width"),
+        Line2D([], [], color="#009E73", ls=":", label=f"vertical band ±{cfg['vertical_band']:.2f} of height"),
+        Line2D([], [], color="#CC79A7", label=f"central circle {cfg['central_cut']:.2f} × r_eq"),
+    ]
+    fig.suptitle(
+        "Location rules on synthetic masks: expected / got (axes in pixels of a 256×256 slice, row 0 = top)",
+        fontsize=14,
+    )
     fig.legend(handles=handles, loc="outside lower center", ncol=3, fontsize=10)
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -206,9 +300,16 @@ def main() -> None:
     fig_path = FIGURES / "p5_location_tests.png"
     draw(cases, results, others, cfg, fig_path)
     out = METRICS / "p5_location_tests.json"
-    write_metrics_json(out, run_id="P5-LOC-001", phase=5, task="LOC", cfg=cfg, split="synthetic",
-                       metrics={"cases": rows, "n_cases": len(rows), "n_pass": n_pass, "n_fail": len(rows) - n_pass},
-                       artifacts=[str(out.relative_to(repo_path("."))), str(fig_path.relative_to(repo_path(".")))])
+    write_metrics_json(
+        out,
+        run_id="P5-LOC-001",
+        phase=5,
+        task="LOC",
+        cfg=cfg,
+        split="synthetic",
+        metrics={"cases": rows, "n_cases": len(rows), "n_pass": n_pass, "n_fail": len(rows) - n_pass},
+        artifacts=[str(out.relative_to(repo_path("."))), str(fig_path.relative_to(repo_path(".")))],
+    )
     print(f"{n_pass}/{len(rows)} synthetic cases pass -> {out.name}, {fig_path.name}")
     if n_pass != len(rows):
         raise SystemExit(1)

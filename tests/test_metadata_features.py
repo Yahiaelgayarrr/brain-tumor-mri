@@ -1,4 +1,5 @@
 """Tests for metadata feature functions (CLAUDE.md §4: preprocessing/metric invariants on synthetic data)."""
+
 import math
 
 import numpy as np
@@ -10,13 +11,13 @@ from btmri.utils.code_hash import compute_code_hash
 def _disk_image() -> np.ndarray:
     yy, xx = np.mgrid[:256, :256]
     img = np.zeros((256, 256), np.uint8)
-    img[(yy - 128) ** 2 + (xx - 128) ** 2 <= 80 ** 2] = 120
+    img[(yy - 128) ** 2 + (xx - 128) ** 2 <= 80**2] = 120
     return img
 
 
 def test_brain_frac_and_near_black_on_disk():
     f = intensity_features(_disk_image(), brain_threshold=20, open_kernel=5, near_black=10)
-    expected = math.pi * 80 ** 2 / 256 ** 2
+    expected = math.pi * 80**2 / 256**2
     assert abs(f["brain_frac"] - expected) < 0.02
     assert abs(f["near_black_frac"] - (1 - expected)) < 0.02
     assert f["int_min"] == 0 and f["int_max"] == 120
@@ -24,8 +25,8 @@ def test_brain_frac_and_near_black_on_disk():
 
 def test_mask_two_squares_components_area_centroid():
     m = np.zeros((100, 200), np.uint8)
-    m[10:20, 10:20] = 255      # 10x10 square, centre (14.5, 14.5)
-    m[60:80, 150:170] = 255    # 20x20 square, centre (159.5, 69.5)
+    m[10:20, 10:20] = 255  # 10x10 square, centre (14.5, 14.5)
+    m[60:80, 150:170] = 255  # 20x20 square, centre (159.5, 69.5)
     f = mask_features(m, 100, 200)
     assert f["mask_n_components"] == 2 and f["mask_area_px"] == 100 + 400
     cx = ((np.arange(10, 20).mean() * 100) + (np.arange(150, 170).mean() * 400)) / 500 / 200

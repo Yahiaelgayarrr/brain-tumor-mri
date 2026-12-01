@@ -9,6 +9,7 @@ trained on much better than unseen ones (overfitting).
 
 Only dev rows are read (L1); no test set, no ``--final``. Writes ``reports/metrics/p4_train_val_gap.json``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,7 +36,7 @@ from btmri.utils.seed import set_seed
 RUNS = ("P4-SEG-003", "P4-SEG-004", "P4-SEG-005")
 FOLD = 0
 N_TRAIN_TUMOR, N_TRAIN_NO_TUMOR = 2494, 642
-REPRODUCE_TOL = 1e-4           # this code path must give the saved val mean Dice again
+REPRODUCE_TOL = 1e-4  # this code path must give the saved val mean Dice again
 OUT = "p4_train_val_gap.json"
 
 
@@ -45,20 +46,34 @@ def score(preds: np.ndarray, gts: np.ndarray, is_tumor: np.ndarray, classes: np.
     d = np.array([seg_metrics.dice(preds[i], gts[i]) for i in tumor])
     j = np.array([seg_metrics.iou(preds[i], gts[i]) for i in tumor])
     n_fp = int(sum(bool(preds[i].any()) for i in healthy))
-    return {"n_tumor": int(len(tumor)), "mean_dice": float(d.mean()), "median_dice": float(np.median(d)), "mean_iou": float(j.mean()),
-            "mean_dice_per_class": {str(c): float(d[classes[tumor] == c].mean()) for c in sorted(set(classes[tumor]))},
-            "n_no_tumor": int(len(healthy)), "n_fp": n_fp, "fp_rate": n_fp / len(healthy) if len(healthy) else float("nan")}
+    return {
+        "n_tumor": int(len(tumor)),
+        "mean_dice": float(d.mean()),
+        "median_dice": float(np.median(d)),
+        "mean_iou": float(j.mean()),
+        "mean_dice_per_class": {str(c): float(d[classes[tumor] == c].mean()) for c in sorted(set(classes[tumor]))},
+        "n_no_tumor": int(len(healthy)),
+        "n_fp": n_fp,
+        "fp_rate": n_fp / len(healthy) if len(healthy) else float("nan"),
+    }
 
 
 def gap(train: dict, val: dict) -> dict:
     """train − val for the numbers that have both sides."""
-    return {"gap_mean_dice": train["mean_dice"] - val["mean_dice"], "gap_mean_iou": train["mean_iou"] - val["mean_iou"],
-            "gap_fp_rate": train["fp_rate"] - val["fp_rate"],
-            "gap_mean_dice_per_class": {c: train["mean_dice_per_class"][c] - val["mean_dice_per_class"][c] for c in val["mean_dice_per_class"]}}
+    return {
+        "gap_mean_dice": train["mean_dice"] - val["mean_dice"],
+        "gap_mean_iou": train["mean_iou"] - val["mean_iou"],
+        "gap_fp_rate": train["fp_rate"] - val["fp_rate"],
+        "gap_mean_dice_per_class": {
+            c: train["mean_dice_per_class"][c] - val["mean_dice_per_class"][c] for c in val["mean_dice_per_class"]
+        },
+    }
 
 
 def _predict(model, rows: pd.DataFrame, cfg: dict, device, dtype) -> dict:
-    ds = SegmentationDataset(rows, cfg, build_transform(cfg, train=False), include_empty=True)       # final=False: dev rows only
+    ds = SegmentationDataset(
+        rows, cfg, build_transform(cfg, train=False), include_empty=True
+    )  # final=False: dev rows only
     assert_dev_only(ds.basenames, cfg)
     preds, gts, names, _, _ = predict_masks(model, _loader(ds, cfg), device, dtype)
     assert names == ds.basenames, "prediction order changed"
@@ -88,15 +103,26 @@ def run_one(run_id: str, device, dtype) -> dict:
     saved = json.loads((METRICS / f"{run_id}_val_seg.json").read_text())["metrics"]["raw"]
     diff = abs(val["mean_dice"] - saved["tumor"]["overall"]["dice"]["mean"])
     if diff > REPRODUCE_TOL or val["n_fp"] != saved["no_tumor"]["overall"]["n_fp"]:
-        raise RuntimeError(f"{run_id}: val re-prediction differs from the saved evaluation (|d Dice| {diff}, FP {val['n_fp']})")
+        raise RuntimeError(
+            f"{run_id}: val re-prediction differs from the saved evaluation (|d Dice| {diff}, FP {val['n_fp']})"
+        )
     seen = bool(cfg["train"]["include_empty"])
     best = history["history"][history["best_epoch"] - 1]
-    return {"loss": cfg["loss"]["name"], "include_empty": seen, "best_epoch": history["best_epoch"],
-            "checkpoint_epoch": int(ckpt["epoch"]), "train": train, "val": val, **gap(train, val),
-            "train_no_tumor_images_seen_in_training": seen,
-            "train_fp_label": "no-tumor images the model was trained on" if seen
-            else "unseen: fold-0 train no-tumor images, not used to train this tumor-only model",
-            "train_dice_augmented_at_best_epoch": best["train_dice"], "val_reproduces_saved_abs_diff_dice": diff}
+    return {
+        "loss": cfg["loss"]["name"],
+        "include_empty": seen,
+        "best_epoch": history["best_epoch"],
+        "checkpoint_epoch": int(ckpt["epoch"]),
+        "train": train,
+        "val": val,
+        **gap(train, val),
+        "train_no_tumor_images_seen_in_training": seen,
+        "train_fp_label": "no-tumor images the model was trained on"
+        if seen
+        else "unseen: fold-0 train no-tumor images, not used to train this tumor-only model",
+        "train_dice_augmented_at_best_epoch": best["train_dice"],
+        "val_reproduces_saved_abs_diff_dice": diff,
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -107,15 +133,34 @@ def main(argv: list[str] | None = None) -> None:
     for r in RUNS:
         runs[r] = run_one(r, device, dtype)
         m = runs[r]
-        print(f"{r}: train Dice {m['train']['mean_dice']:.4f} | val {m['val']['mean_dice']:.4f} | gap {m['gap_mean_dice']:+.4f} | "
-              f"FP train {m['train']['n_fp']}/{m['train']['n_no_tumor']} val {m['val']['n_fp']}/{m['val']['n_no_tumor']}", flush=True)
-    metrics = {"definition": "best checkpoint, eval mode, no augmentation, threshold 0.5, min_area 0; mean per-image Dice over tumor "
-                             "images (empty prediction = 0); FP = any predicted pixel on a no-tumor image; gap = train − val",
-               "sigmoid_threshold": THRESHOLD, "min_area": 0, "augmentation": "none (normalise only)", "fold": FOLD, "runs": runs}
-    write_metrics_json(METRICS / OUT, run_id="P4-REP-004", phase=4, task="REP", cfg=load_seg_config("configs/seg_base.yaml"),
-                       metrics=metrics, split="dev fold 0 train and validation",
-                       artifacts=[f"reports/metrics/{OUT}", *[f"reports/metrics/{r}_val_seg.json" for r in RUNS],
-                                  str(REPORTS.name) + "/figures/p4_train_val_gap.png"])
+        print(
+            f"{r}: train Dice {m['train']['mean_dice']:.4f} | val {m['val']['mean_dice']:.4f} | gap {m['gap_mean_dice']:+.4f} | "
+            f"FP train {m['train']['n_fp']}/{m['train']['n_no_tumor']} val {m['val']['n_fp']}/{m['val']['n_no_tumor']}",
+            flush=True,
+        )
+    metrics = {
+        "definition": "best checkpoint, eval mode, no augmentation, threshold 0.5, min_area 0; mean per-image Dice over tumor "
+        "images (empty prediction = 0); FP = any predicted pixel on a no-tumor image; gap = train − val",
+        "sigmoid_threshold": THRESHOLD,
+        "min_area": 0,
+        "augmentation": "none (normalise only)",
+        "fold": FOLD,
+        "runs": runs,
+    }
+    write_metrics_json(
+        METRICS / OUT,
+        run_id="P4-REP-004",
+        phase=4,
+        task="REP",
+        cfg=load_seg_config("configs/seg_base.yaml"),
+        metrics=metrics,
+        split="dev fold 0 train and validation",
+        artifacts=[
+            f"reports/metrics/{OUT}",
+            *[f"reports/metrics/{r}_val_seg.json" for r in RUNS],
+            str(REPORTS.name) + "/figures/p4_train_val_gap.png",
+        ],
+    )
     print("->", METRICS / OUT)
 
 

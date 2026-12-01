@@ -6,6 +6,7 @@ which is the CUDA environment and fails it by design (A26).
 
 Run (inside the CPU environment): ``python scripts/ci/check_cpu_env.py``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -21,8 +22,13 @@ TORCHVISION_BASE = "0.29.2"
 ALLOWED_EXTRA = frozenset({"btmri", "pip", "uv", "wheel"})
 
 
-def problems(pins: dict[str, str], installed: dict[str, str], torch_version: str, torch_cuda: str | None,
-             torchvision_version: str) -> list[str]:
+def problems(
+    pins: dict[str, str],
+    installed: dict[str, str],
+    torch_version: str,
+    torch_cuda: str | None,
+    torchvision_version: str,
+) -> list[str]:
     """Every way the environment differs from the requirement (empty = pass). Pure, so it is testable without CPU torch."""
     found = []
     if torch_version.split("+")[0] != TORCH_BASE:
@@ -49,7 +55,9 @@ def main(argv: list[str] | None = None) -> int:
 
     pins = {n: p.version for n, p in gen.parse_requirements(args.ci.read_text(encoding="utf-8")).items()}
     found = problems(pins, installed_packages(), torch.__version__, torch.version.cuda, torchvision.__version__)
-    print(f"torch {torch.__version__} (cuda {torch.version.cuda}), torchvision {torchvision.__version__}, {len(pins)} pins")
+    print(
+        f"torch {torch.__version__} (cuda {torch.version.cuda}), torchvision {torchvision.__version__}, {len(pins)} pins"
+    )
     for line in found:
         print(f"  - {line}")
     print("CPU environment check: " + ("FAIL" if found else "PASS"))

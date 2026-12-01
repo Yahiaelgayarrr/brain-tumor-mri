@@ -5,6 +5,7 @@ p1_probe_results: two panels (binary, 4-class). For each feature set x model: gr
 std over 5 folds) next to the official-test balanced accuracy (E2 audit, "paper-comparable, leakage-affected").
 Dashed line = analytic chance; dotted line = the published header-only probe on ANOTHER corpus (Nickparvar), context only.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,7 @@ from btmri.audit.probe_features import FEATURE_SETS
 from btmri.audit.probes import CHANCE, CV_JSON, MODEL_NAMES, MODELS, PUBLISHED_REFERENCE, TEST_JSON, key_str
 from btmri.utils.metrics_io import load_config, repo_path
 
-C_CV, C_TEST = "#0072B2", "#D55E00"          # Okabe-Ito blue / vermillion (fixed: CV vs official test)
+C_CV, C_TEST = "#0072B2", "#D55E00"  # Okabe-Ito blue / vermillion (fixed: CV vs official test)
 TASK_TITLE = {"binary": "binary: tumor vs no-tumor", "4class": "4-class: glioma / meningioma / pituitary / no-tumor"}
 
 
@@ -43,11 +44,19 @@ def results_figure(cv: dict, test: dict, out) -> None:
                 tst.append(runs[k]["metrics"]["balanced_accuracy"])
         w = 0.38
         b1 = ax.bar(xs - w / 2, cvm, w, yerr=cvs, capsize=3, color=C_CV, label="grouped 5-fold CV (mean ± std)")
-        b2 = ax.bar(xs + w / 2, tst, w, color=C_TEST, label="official test (E2 audit; paper-comparable, leakage-affected)")
+        b2 = ax.bar(
+            xs + w / 2, tst, w, color=C_TEST, label="official test (E2 audit; paper-comparable, leakage-affected)"
+        )
         for bars in (b1, b2):
             for r in bars:
-                ax.text(r.get_x() + r.get_width() / 2, r.get_height() + 0.012, f"{r.get_height():.2f}", ha="center", fontsize=8,
-                        bbox={"fc": "white", "ec": "none", "pad": 0.5, "alpha": 0.85})
+                ax.text(
+                    r.get_x() + r.get_width() / 2,
+                    r.get_height() + 0.012,
+                    f"{r.get_height():.2f}",
+                    ha="center",
+                    fontsize=8,
+                    bbox={"fc": "white", "ec": "none", "pad": 0.5, "alpha": 0.85},
+                )
         ax.axhline(CHANCE[task], color="#555555", ls="--", lw=1.2, label=f"chance ({CHANCE[task]:.2f})")
         ref = PUBLISHED_REFERENCE["balanced_accuracy"][task]
         ax.axhline(ref, color="#000000", ls=":", lw=1.4, label=f"published header-only probe, OTHER corpus ({ref:.3f})")
@@ -58,12 +67,16 @@ def results_figure(cv: dict, test: dict, out) -> None:
         ax.grid(axis="y", alpha=0.25)
     axes[0].set_ylabel("balanced accuracy (mean recall per class)")
     uniq: dict[str, object] = {}
-    for ax in axes:                                          # one legend; the panels differ only in chance / reference lines
+    for ax in axes:  # one legend; the panels differ only in chance / reference lines
         for h, lab in zip(*ax.get_legend_handles_labels()):
             uniq.setdefault(lab, h)
     fig.legend(list(uniq.values()), list(uniq.keys()), loc="lower center", ncol=3, fontsize=9, frameon=False)
-    fig.suptitle("Shortcut probes on raw BRISC images: non-anatomical features alone predict the label "
-                 "(LR = logistic regression, HGB = HistGradientBoosting)", fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "Shortcut probes on raw BRISC images: non-anatomical features alone predict the label "
+        "(LR = logistic regression, HGB = HistGradientBoosting)",
+        fontsize=12,
+        fontweight="bold",
+    )
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=170)
@@ -83,8 +96,11 @@ def importance_figure(cv: dict, out) -> None:
         ax.set_title(f"HGB, feature set ({fs}), {task}", fontsize=10)
         ax.set_xlabel("drop in balanced accuracy when shuffled (mean ± std over folds)")
         ax.grid(axis="x", alpha=0.25)
-    fig.suptitle("Permutation importance of the probe features (top 10; HistGradientBoosting; computed on validation folds only)",
-                 fontsize=12, fontweight="bold")
+    fig.suptitle(
+        "Permutation importance of the probe features (top 10; HistGradientBoosting; computed on validation folds only)",
+        fontsize=12,
+        fontweight="bold",
+    )
     fig.tight_layout()
     fig.savefig(out, dpi=170)
     plt.close(fig)

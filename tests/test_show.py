@@ -1,4 +1,5 @@
 """Tests for the JSON flattener used by `python -m btmri.utils.show`."""
+
 from btmri.utils.show import flatten
 
 

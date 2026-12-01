@@ -3,6 +3,7 @@
 Why one function: the app, the tests and the parity run must all go through the same code, so that what is demonstrated is what
 was evaluated. Inference only: nothing is trained, tuned or re-calibrated here.
 """
+
 from __future__ import annotations
 
 import time
@@ -31,14 +32,18 @@ from btmri.utils.metrics_io import load_config, repo_path
 from btmri.xai import gradcam
 
 SCHEMA_VERSION = "1.0"
-DISCLAIMER = "Research prototype for education. Not a medical device. Not for diagnosis or treatment decisions."   # D-020 item 5
+DISCLAIMER = (
+    "Research prototype for education. Not a medical device. Not for diagnosis or treatment decisions."  # D-020 item 5
+)
 NO_TUMOR_SENTENCE = "No tumor region found."
 NO_BRAIN_SENTENCE = "Location unavailable: no brain region was found."
 CLASS_NAMES = {"gl": "glioma", "me": "meningioma", "pi": "pituitary", "no": "no tumor"}
 PLANE_CODES = {"axial": "ax", "coronal": "co", "sagittal": "sa"}
 MASK_VALUE = 255
-CPU_NOTE_TEMPLATE = ("Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer "
-                     "({n_diff} of {n} validation decisions differed; see p6_parity.json).")                       # A22
+CPU_NOTE_TEMPLATE = (
+    "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer "
+    "({n_diff} of {n} validation decisions differed; see p6_parity.json)."
+)  # A22
 
 
 # ------------------------------------------------------------------ model calls on a processed image
@@ -94,8 +99,8 @@ def plane_processed(x: np.ndarray, models: LoadedModels | None = None, batch: in
 
 @dataclass(frozen=True)
 class SegResult:
-    raw: np.ndarray       # bool 256x256, sigmoid > 0.5
-    mask: np.ndarray      # bool 256x256, components smaller than min_area removed
+    raw: np.ndarray  # bool 256x256, sigmoid > 0.5
+    mask: np.ndarray  # bool 256x256, components smaller than min_area removed
 
 
 def segment_processed(x: np.ndarray, models: LoadedModels | None = None, batch: int | None = None) -> SegResult:
@@ -112,8 +117,14 @@ def gradcam_processed(x: np.ndarray, target: int, models: LoadedModels | None = 
     tensor = _batch([x], m.batch["gradcam"], m)
     with m.lock:
         m.classifier.eval()
-        out = gradcam.compute_cams(m.classifier, tensor, [int(target)] * len(tensor),
-                                   gradcam.target_layer(m.classifier, m.gradcam_layer), m.gradcam_map_size, m.amp)
+        out = gradcam.compute_cams(
+            m.classifier,
+            tensor,
+            [int(target)] * len(tensor),
+            gradcam.target_layer(m.classifier, m.gradcam_layer),
+            m.gradcam_map_size,
+            m.amp,
+        )
     return out.low[0]
 
 
@@ -121,8 +132,11 @@ def cpu_numerics_note(config_path: str | Path = DEFAULT_CONFIG) -> dict:
     """A22: on CPU, say that the answer can differ, with the counts read from the parity run (never typed by hand)."""
     path = repo_path(load_config(repo_path(config_path))["inference"]["parity_json"])
     row = json.loads(path.read_text())["metrics"]["diagnostics"]["classifier"]["cpu_fp32_batch1"]
-    return {"code": "cpu_numerics", "severity": "note",
-            "message": CPU_NOTE_TEMPLATE.format(n_diff=row["n"] - row["n_decision_agree"], n=row["n"])}
+    return {
+        "code": "cpu_numerics",
+        "severity": "note",
+        "message": CPU_NOTE_TEMPLATE.format(n_diff=row["n"] - row["n_decision_agree"], n=row["n"]),
+    }
 
 
 # ------------------------------------------------------------------ output blocks
@@ -138,12 +152,23 @@ def _classification(probs: np.ndarray, m: LoadedModels) -> tuple[dict, dict, int
     decision = int(decide_threshold(probs[None], m.threshold, m.no_idx)[0])
     tumor = decision != m.no_idx
     code = m.class_order[decision]
-    detection = {"tumor": tumor, "decision": "tumor" if tumor else "no_tumor", "p_tumor": float(1.0 - probs[m.no_idx]),
-                 "threshold": m.threshold, "rule": "A15: tumor if calibrated P(tumor) >= threshold"}
-    classification = {"probabilities": {c: float(p) for c, p in zip(m.class_order, probs)}, "temperature": float(m.temperature),
-                      "argmax": m.class_order[int(probs.argmax())], "decision": code, "decision_name": CLASS_NAMES[code],
-                      "type": code if tumor else None, "type_name": CLASS_NAMES[code] if tumor else None,
-                      "type_probability": float(probs[decision]) if tumor else None}
+    detection = {
+        "tumor": tumor,
+        "decision": "tumor" if tumor else "no_tumor",
+        "p_tumor": float(1.0 - probs[m.no_idx]),
+        "threshold": m.threshold,
+        "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+    }
+    classification = {
+        "probabilities": {c: float(p) for c, p in zip(m.class_order, probs)},
+        "temperature": float(m.temperature),
+        "argmax": m.class_order[int(probs.argmax())],
+        "decision": code,
+        "decision_name": CLASS_NAMES[code],
+        "type": code if tumor else None,
+        "type_name": CLASS_NAMES[code] if tumor else None,
+        "type_probability": float(probs[decision]) if tumor else None,
+    }
     return detection, classification, decision
 
 
@@ -151,30 +176,56 @@ def _segmentation(result: SegResult | None, processed: Processed, m: LoadedModel
     """Mask in both frames. When the classifier says "no tumor" the segmenter is not run and both masks are zero."""
     small = np.zeros((256, 256), bool) if result is None else result.mask
     full = mask_to_original(small, processed)
-    return {"ran": result is not None, "mask": full.astype(np.uint8) * MASK_VALUE,
-            "mask_processed": small.astype(np.uint8) * MASK_VALUE, "bbox": bbox_of(full), "area_px": int(full.sum()),
-            "area_px_processed": int(small.sum()), "sigmoid_threshold": SIGMOID_THRESHOLD, "min_area": m.min_area}
+    return {
+        "ran": result is not None,
+        "mask": full.astype(np.uint8) * MASK_VALUE,
+        "mask_processed": small.astype(np.uint8) * MASK_VALUE,
+        "bbox": bbox_of(full),
+        "area_px": int(full.sum()),
+        "area_px_processed": int(small.sum()),
+        "sigmoid_threshold": SIGMOID_THRESHOLD,
+        "min_area": m.min_area,
+    }
 
 
-def _location(result: SegResult | None, processed: Processed, mask_original: np.ndarray, plane: str, m: LoadedModels) -> dict:
+def _location(
+    result: SegResult | None, processed: Processed, mask_original: np.ndarray, plane: str, m: LoadedModels
+) -> dict:
     """Location facts are computed in the processed frame (as in P5); the centroid of the mapped mask is also given."""
-    out = {"available": False, "sentence": NO_TUMOR_SENTENCE, "plane": PLANES[plane], "frame": "processed_256", "facts": None,
-           "centroid_original": None}
+    out = {
+        "available": False,
+        "sentence": NO_TUMOR_SENTENCE,
+        "plane": PLANES[plane],
+        "frame": "processed_256",
+        "facts": None,
+        "centroid_original": None,
+    }
     if result is None or not result.mask.any():
         return out
     if not processed.processed.any():
         return {**out, "sentence": NO_BRAIN_SENTENCE}
     facts = describe_location(result.mask, brain_mask_from_processed(processed.processed), plane, m.location_cfg)
-    ys, xs = np.nonzero(mask_original)             # from the mask that is drawn, so the point and the overlay agree
-    return {**out, "available": True, "sentence": location_sentence(facts), "facts": facts,
-            "centroid_original": [float(xs.mean()), float(ys.mean())] if len(xs) else None}
+    ys, xs = np.nonzero(mask_original)  # from the mask that is drawn, so the point and the overlay agree
+    return {
+        **out,
+        "available": True,
+        "sentence": location_sentence(facts),
+        "facts": facts,
+        "centroid_original": [float(xs.mean()), float(ys.mean())] if len(xs) else None,
+    }
 
 
 def _gradcam(low: np.ndarray, processed: Processed, target: int, m: LoadedModels) -> dict:
     heat = gradcam.upsample(low[None])[0]
-    return {"map": heatmap_to_original(heat, processed), "target_class": m.class_order[target],
-            "target_rule": "the A15 decision (tumor type, or 'no'), as in P5", "layer": m.gradcam_layer,
-            "map_size": m.gradcam_map_size, "precision": m.precision, "all_zero": bool(gradcam.is_all_zero(low[None])[0])}
+    return {
+        "map": heatmap_to_original(heat, processed),
+        "target_class": m.class_order[target],
+        "target_rule": "the A15 decision (tumor type, or 'no'), as in P5",
+        "layer": m.gradcam_layer,
+        "map_size": m.gradcam_map_size,
+        "precision": m.precision,
+        "all_zero": bool(gradcam.is_all_zero(low[None])[0]),
+    }
 
 
 @contextmanager
@@ -185,8 +236,14 @@ def _timed(store: dict, name: str) -> Iterator[None]:
 
 
 # ------------------------------------------------------------------ the entry point
-def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = None, *, device: str | None = None,
-            config_path: str | Path = DEFAULT_CONFIG) -> dict:
+def predict(
+    image: ImageInput,
+    rotate: int = 0,
+    plane_override: str | None = None,
+    *,
+    device: str | None = None,
+    config_path: str | Path = DEFAULT_CONFIG,
+) -> dict:
     """Run the whole pipeline on one image.
 
     ``rotate`` (0/90/180/270, clockwise) is applied before preprocessing, and every coordinate in the result refers to the rotated
@@ -212,8 +269,11 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
         predicted = m.plane_order[int(plane_probs.argmax())]
     used = override or predicted
     warnings = input_warnings(processed.original_shape, processed.fallback, m.guard["min_short_side"])
-    guard_warnings, notes = evaluate_guards(**rotation_inputs(rotation_probs, m.class_order, m.threshold),
-                                            t=m.guard["threshold"], uncertainty=m.guard["uncertainty"])
+    guard_warnings, notes = evaluate_guards(
+        **rotation_inputs(rotation_probs, m.class_order, m.threshold),
+        t=m.guard["threshold"],
+        uncertainty=m.guard["uncertainty"],
+    )
     if m.device.type == "cpu":
         notes.append(cpu_numerics_note(config_path))
     with _timed(latency, "segmentation"):
@@ -226,16 +286,33 @@ def predict(image: ImageInput, rotate: int = 0, plane_override: str | None = Non
     latency["total"] = sum(latency.values())
     return {
         "schema_version": SCHEMA_VERSION,
-        "input": {"source_type": upload.source_type, "format": upload.format, "mode": upload.mode,
-                  "uploaded_shape": list(upload.uploaded_shape), "original_shape": list(processed.original_shape), "rotate": upload.rotate},
-        "preprocessing": {"crop_box": list(processed.crop_box), "pad": dict(processed.pad), "square_side": processed.square_side,
-                          "scale": processed.scale, "interp": processed.interp, "out_size": int(m.preprocess_params["out_size"]),
-                          "fallback": processed.fallback, "fallback_reason": processed.fallback_reason,
-                          "contour_area_frac": processed.contour_area_frac},
+        "input": {
+            "source_type": upload.source_type,
+            "format": upload.format,
+            "mode": upload.mode,
+            "uploaded_shape": list(upload.uploaded_shape),
+            "original_shape": list(processed.original_shape),
+            "rotate": upload.rotate,
+        },
+        "preprocessing": {
+            "crop_box": list(processed.crop_box),
+            "pad": dict(processed.pad),
+            "square_side": processed.square_side,
+            "scale": processed.scale,
+            "interp": processed.interp,
+            "out_size": int(m.preprocess_params["out_size"]),
+            "fallback": processed.fallback,
+            "fallback_reason": processed.fallback_reason,
+            "contour_area_frac": processed.contour_area_frac,
+        },
         "detection": detection,
         "classification": classification,
-        "plane": {"predicted": predicted, "probabilities": {c: float(p) for c, p in zip(m.plane_order, plane_probs)},
-                  "override": override, "used": used},
+        "plane": {
+            "predicted": predicted,
+            "probabilities": {c: float(p) for c, p in zip(m.plane_order, plane_probs)},
+            "override": override,
+            "used": used,
+        },
         "segmentation": segmentation,
         "location": location,
         "gradcam": cam,

@@ -1,4 +1,5 @@
 """P7.9 (R8): the end-to-end record is built from the run's log and committed files; the README quotes it."""
+
 import json
 
 import pytest
@@ -10,8 +11,10 @@ from btmri.utils.paths import REPO_ROOT
 def log(codes=None, tail="all stages passed"):
     codes = codes or [0] * len(F.STAGES)
     inner = "=== p1-reproduce: end 2026-12-01T01:47:56+02:00  wall=352.7s  exit=0\nreproduce end X  wall=9.0s  all stages passed\n"
-    body = "".join(f"=== {n}: end 2026-12-01T01:42:07+02:00  wall={i + 1}.5s  exit={c}\n"
-                   for i, (n, c) in enumerate(zip(F.STAGES, codes)))
+    body = "".join(
+        f"=== {n}: end 2026-12-01T01:42:07+02:00  wall={i + 1}.5s  exit={c}\n"
+        for i, (n, c) in enumerate(zip(F.STAGES, codes))
+    )
     return inner + body + f"reproduce end 2026-12-01T02:40:06+02:00  wall=31.5s  {tail}\n"
 
 

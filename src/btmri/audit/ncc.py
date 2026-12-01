@@ -17,6 +17,7 @@ horizontally (reverse the columns). Reflections are involutions; rot90 and rot27
 float32 with TF32 off is deliberate: fp16 rounding (~1e-3) could move pairs across the 0.985 / 0.99 thresholds.
 Zero-norm (constant) images cannot be normalised: they are flagged, given a zero vector and excluded from pairs.
 """
+
 from __future__ import annotations
 
 import time
@@ -26,9 +27,26 @@ import cv2
 import numpy as np
 import torch
 
-TRANSFORMS: tuple[str, ...] = ("id", "rot90", "rot180", "rot270", "flipH", "flipH_rot90", "flipH_rot180", "flipH_rot270")
-INVERSE = {"id": "id", "rot90": "rot270", "rot180": "rot180", "rot270": "rot90", "flipH": "flipH",
-           "flipH_rot90": "flipH_rot90", "flipH_rot180": "flipH_rot180", "flipH_rot270": "flipH_rot270"}
+TRANSFORMS: tuple[str, ...] = (
+    "id",
+    "rot90",
+    "rot180",
+    "rot270",
+    "flipH",
+    "flipH_rot90",
+    "flipH_rot180",
+    "flipH_rot270",
+)
+INVERSE = {
+    "id": "id",
+    "rot90": "rot270",
+    "rot180": "rot180",
+    "rot270": "rot90",
+    "flipH": "flipH",
+    "flipH_rot90": "flipH_rot90",
+    "flipH_rot180": "flipH_rot180",
+    "flipH_rot270": "flipH_rot270",
+}
 
 
 def apply_np(img: np.ndarray, name: str) -> np.ndarray:
@@ -103,18 +121,25 @@ def best_transform(xa: np.ndarray, xb: np.ndarray, size: int = 64) -> tuple[floa
 class NccResult:
     """Output of :func:`all_pairs`."""
 
-    pairs: dict[str, np.ndarray]          # idx_a, idx_b, ncc, transform (index) for i<j with ncc >= keep_min
-    nn_any: np.ndarray                    # best NCC to any other valid image
+    pairs: dict[str, np.ndarray]  # idx_a, idx_b, ncc, transform (index) for i<j with ncc >= keep_min
+    nn_any: np.ndarray  # best NCC to any other valid image
     nn_any_idx: np.ndarray
     nn_any_t: np.ndarray
-    nn_train: np.ndarray                  # best NCC to a TRAIN image (self excluded)
+    nn_train: np.ndarray  # best NCC to a TRAIN image (self excluded)
     nn_train_idx: np.ndarray
     nn_train_t: np.ndarray
     seconds: float
 
 
-def all_pairs(X: np.ndarray, valid: np.ndarray, is_train: np.ndarray, keep_min: float, chunk_rows: int = 1024,
-              size: int = 64, device: torch.device | None = None) -> NccResult:
+def all_pairs(
+    X: np.ndarray,
+    valid: np.ndarray,
+    is_train: np.ndarray,
+    keep_min: float,
+    chunk_rows: int = 1024,
+    size: int = 64,
+    device: torch.device | None = None,
+) -> NccResult:
     """Max-over-D4 NCC of every image against every other, in row chunks on the GPU.
 
     For each of the 8 transforms t and a chunk of rows, ``S_t = X[chunk] @ T_t(X).T``; a running max and argmax
@@ -144,7 +169,7 @@ def all_pairs(X: np.ndarray, valid: np.ndarray, is_train: np.ndarray, keep_min: 
             best = torch.where(upd, S, best)
             arg = torch.where(upd, torch.tensor(ti, dtype=torch.int8, device=device), arg)
         rows = torch.arange(r0, r1, device=device)
-        best[torch.arange(r1 - r0, device=device), rows] = -2.0           # self-pairs out
+        best[torch.arange(r1 - r0, device=device), rows] = -2.0  # self-pairs out
         best[:, ~validg] = -2.0
         best[~validg[r0:r1], :] = -2.0
         for key, colmask in (("any", validg), ("train", train_g)):
@@ -156,12 +181,20 @@ def all_pairs(X: np.ndarray, valid: np.ndarray, is_train: np.ndarray, keep_min: 
         upper = torch.arange(N, device=device)[None, :] > rows[:, None]
         sel = (best >= keep_min) & upper
         ii, jj = torch.nonzero(sel, as_tuple=True)
-        ia.append((ii + r0).cpu().numpy()); ib.append(jj.cpu().numpy())
-        sc.append(best[ii, jj].cpu().numpy()); tr.append(arg[ii, jj].long().cpu().numpy())
+        ia.append((ii + r0).cpu().numpy())
+        ib.append(jj.cpu().numpy())
+        sc.append(best[ii, jj].cpu().numpy())
+        tr.append(arg[ii, jj].long().cpu().numpy())
         done = r1 / N
         el = time.time() - t0
         print(f"  NCC rows {r1}/{N}  elapsed {el:.1f}s  ETA {el / done * (1 - done):.1f}s", flush=True)
     cat = lambda xs: np.concatenate(xs) if xs else np.array([])  # noqa: E731
-    pairs = {"idx_a": cat(ia).astype(np.int64), "idx_b": cat(ib).astype(np.int64),
-             "ncc": cat(sc).astype(np.float32), "transform": cat(tr).astype(np.int64)}
-    return NccResult(pairs, nn["any"], nni["any"], nnt["any"], nn["train"], nni["train"], nnt["train"], time.time() - t0)
+    pairs = {
+        "idx_a": cat(ia).astype(np.int64),
+        "idx_b": cat(ib).astype(np.int64),
+        "ncc": cat(sc).astype(np.float32),
+        "transform": cat(tr).astype(np.int64),
+    }
+    return NccResult(
+        pairs, nn["any"], nni["any"], nnt["any"], nn["train"], nni["train"], nnt["train"], time.time() - t0
+    )

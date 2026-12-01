@@ -1,4 +1,5 @@
 """Repo-root-relative paths (no hard-coded absolute paths, CLAUDE.md §4)."""
+
 from __future__ import annotations
 
 from pathlib import Path

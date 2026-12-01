@@ -1,12 +1,20 @@
 """Tests for the P1.6 shortcut probes (grouped folds, test-audit gate, SMOTE inside folds only, thumbnails, metrics)."""
+
 import numpy as np
 import pandas as pd
 import pytest
 from PIL import Image
 
 from btmri.audit import probes
-from btmri.audit.probe_features import (THUMB_COLS, assert_no_group_leak, grouped_folds, labels, load_thumbnails,
-                                        probe_splits, thumbnail)
+from btmri.audit.probe_features import (
+    THUMB_COLS,
+    assert_no_group_leak,
+    grouped_folds,
+    labels,
+    load_thumbnails,
+    probe_splits,
+    thumbnail,
+)
 from btmri.audit.probe_smote import assert_validation_untouched, fold0_before_after, make_demo_pipeline
 from btmri.utils.metrics_io import load_config, repo_path
 
@@ -25,21 +33,21 @@ def test_real_folds_have_no_group_leak_and_no_conflicts():
     tr, te = probe_splits(meta, conf)
     train_conflicts = set(conf.loc[conf["split"] == "train", "basename"])
     assert len(train_conflicts) == 4
-    assert not (set(meta["basename"].iloc[tr]) & train_conflicts)             # the 4 train conflicts are absent
-    assert set(meta["basename"].iloc[te]) >= set(conf.loc[conf["split"] == "test", "basename"])   # the 2 test ones stay
+    assert not (set(meta["basename"].iloc[tr]) & train_conflicts)  # the 4 train conflicts are absent
+    assert set(meta["basename"].iloc[te]) >= set(conf.loc[conf["split"] == "test", "basename"])  # the 2 test ones stay
     assert (meta["split"].iloc[tr] == "train").all() and (meta["split"].iloc[te] == "test").all()
     y4 = labels(meta)["4class"][tr]
     groups = meta["dup_cluster_t1"].to_numpy()[tr]
     folds = grouped_folds(y4, groups)
     assert len(folds) == 5
-    assert_no_group_leak(folds, groups)                                        # also asserted inside grouped_folds
-    for k, (a, b) in enumerate(folds):                                         # explicit double check
+    assert_no_group_leak(folds, groups)  # also asserted inside grouped_folds
+    for k, (a, b) in enumerate(folds):  # explicit double check
         assert not (set(groups[a]) & set(groups[b])), f"fold {k}"
 
 
 def test_group_leak_detector_fires():
     groups = np.array(["g1", "g1", "g2", "g2"])
-    bad = [(np.array([0, 2]), np.array([1, 3])), (np.array([1, 3]), np.array([0, 2]))]   # g1 and g2 straddle both parts
+    bad = [(np.array([0, 2]), np.array([1, 3])), (np.array([1, 3]), np.array([0, 2]))]  # g1 and g2 straddle both parts
     with pytest.raises(AssertionError):
         assert_no_group_leak(bad, groups)
 
@@ -58,8 +66,8 @@ def test_official_test_path_refuses_without_flag(monkeypatch):
     with pytest.raises(SystemExit) as e:
         probes.main(["--stage", "test"])
     assert e.value.code == 2
-    probes.require_audit_flag("cv", False)                                     # the CV stage needs no flag
-    probes.require_audit_flag("test", True)                                    # and the flag opens the test stage
+    probes.require_audit_flag("cv", False)  # the CV stage needs no flag
+    probes.require_audit_flag("test", True)  # and the flag opens the test stage
 
 
 def test_test_stage_refuses_to_overwrite_existing_audit(monkeypatch, tmp_path):
@@ -76,10 +84,15 @@ def test_test_stage_refuses_to_overwrite_existing_audit(monkeypatch, tmp_path):
 # ---------- SMOTE only touches training rows ----------
 def _toy(n=400, seed=0):
     rng = np.random.default_rng(seed)
-    y = (rng.random(n) < 0.8).astype(int)                                      # 80% tumor, 20% no-tumor
-    X = pd.DataFrame({"width": 512.0 - 30 * y + rng.normal(0, 5, n), "height": 512.0 + rng.normal(0, 5, n),
-                      "jpeg_qt_chroma_mean": np.where(rng.random(n) < 0.3, np.nan, 13.9),
-                      "jpeg_subsampling": rng.choice(["1", "2", "NA"], n)})
+    y = (rng.random(n) < 0.8).astype(int)  # 80% tumor, 20% no-tumor
+    X = pd.DataFrame(
+        {
+            "width": 512.0 - 30 * y + rng.normal(0, 5, n),
+            "height": 512.0 + rng.normal(0, 5, n),
+            "jpeg_qt_chroma_mean": np.where(rng.random(n) < 0.3, np.nan, 13.9),
+            "jpeg_subsampling": rng.choice(["1", "2", "NA"], n),
+        }
+    )
     return X, y
 
 
@@ -92,7 +105,7 @@ def test_oversampling_pipeline_leaves_validation_untouched(model, method):
     pipe = make_demo_pipeline(model, method, X).fit(X.iloc[tr], y[tr])
     assert_validation_untouched(pipe, X.iloc[va], y[va])
     assert len(pipe.predict(X.iloc[va])) == 100
-    assert (y[va] == y_val_before).all()                                       # validation labels/counts unchanged
+    assert (y[va] == y_val_before).all()  # validation labels/counts unchanged
     assert np.bincount(y[va]).tolist() == np.bincount(y_val_before).tolist()
 
 
@@ -101,8 +114,8 @@ def test_smote_balances_training_counts_only():
     tr = np.arange(300)
     c = fold0_before_after(X, y, tr)
     assert c["before"] == {"no_tumor": int((y[tr] == 0).sum()), "tumor": int((y[tr] == 1).sum())}
-    assert c["smote"]["no_tumor"] == c["smote"]["tumor"] == c["before"]["tumor"]   # minority grown to the majority size
-    assert abs(c["adasyn"]["no_tumor"] - c["adasyn"]["tumor"]) <= 3                # ADASYN is only approximately balanced
+    assert c["smote"]["no_tumor"] == c["smote"]["tumor"] == c["before"]["tumor"]  # minority grown to the majority size
+    assert abs(c["adasyn"]["no_tumor"] - c["adasyn"]["tumor"]) <= 3  # ADASYN is only approximately balanced
 
 
 # ---------- thumbnails ----------
@@ -116,7 +129,7 @@ def test_thumbnail_shape_and_range(tmp_path):
     th = load_thumbnails(meta, tmp_path, tmp_path / "thumb.npy")
     assert th.shape == (1, 64) and len(THUMB_COLS) == 64
     assert np.allclose(th[0], t)
-    assert load_thumbnails(meta, tmp_path, tmp_path / "thumb.npy").shape == (1, 64)   # cached path
+    assert load_thumbnails(meta, tmp_path, tmp_path / "thumb.npy").shape == (1, 64)  # cached path
 
 
 def test_thumbnail_is_block_average_for_a_constant_image(tmp_path):
@@ -137,7 +150,7 @@ def test_cached_thumbnails_cover_all_rows():
 # ---------- metrics against hand-computed values ----------
 def test_task_metrics_binary_hand_example():
     y = np.array([0, 0, 0, 0, 1, 1])
-    proba = np.array([[.9, .1], [.8, .2], [.4, .6], [.7, .3], [.2, .8], [.6, .4]])   # preds 0,0,1,0,1,0
+    proba = np.array([[0.9, 0.1], [0.8, 0.2], [0.4, 0.6], [0.7, 0.3], [0.2, 0.8], [0.6, 0.4]])  # preds 0,0,1,0,1,0
     m = probes.task_metrics(y, proba, np.array([0, 1]), "binary")
     assert m["specificity"] == pytest.approx(0.75) and m["sensitivity"] == pytest.approx(0.5)
     assert m["balanced_accuracy"] == pytest.approx(0.625) and m["accuracy"] == pytest.approx(4 / 6)
@@ -147,7 +160,7 @@ def test_task_metrics_binary_hand_example():
 
 def test_task_metrics_subset_missing_class_gives_no_auc():
     y = np.array([1, 1, 1])
-    proba = np.array([[.1, .9], [.3, .7], [.6, .4]])
+    proba = np.array([[0.1, 0.9], [0.3, 0.7], [0.6, 0.4]])
     m = probes.task_metrics(y, proba, np.array([0, 1]), "binary")
     assert m["roc_auc"] is None and m["balanced_accuracy"] == pytest.approx(2 / 3)
 

@@ -9,6 +9,7 @@ versions: standard, A1 (counterfactual at the no-tumor dev median side) and A2 (
 tumor image look like the low-resolution no-tumor source, P(no tumor) must rise. Only dev rows are read (``load_folds()``); the
 internal-test and the official test are never opened. Bootstrap: resample ``split_group`` clusters (duplicates stay together), 1,000x.
 """
+
 from __future__ import annotations
 
 import warnings
@@ -31,7 +32,7 @@ OUT_JSON = "reports/metrics/p2_counterfactual_validity.json"
 OUT_PRED = "reports/metrics/p2_counterfactual_validity_predictions.parquet"
 VERSIONS = ("standard", "A1", "A2")
 CLASSES = ("gl", "me", "pi", "no")
-THRESH = 0.5            # probe decision threshold on P(no tumor) (probes use class_weight="balanced")
+THRESH = 0.5  # probe decision threshold on P(no tumor) (probes use class_weight="balanced")
 N_BOOT = 1000
 MODELS = ("hgb", "lr")
 
@@ -54,7 +55,10 @@ def _work(args: tuple) -> dict:
         warnings.simplefilter("ignore", RuntimeWarning)
         std = cv2.imread(str(repo_path(row["processed_z_path"])), cv2.IMREAD_GRAYSCALE)
         out = {"basename": row["basename"], "identity": padded_side(row) <= target, "side": padded_side(row)}
-        imgs = {"standard": std, **{v: resolution_counterfactual_from_raw(row, target, q, cfg).image for v, q in variants.items()}}
+        imgs = {
+            "standard": std,
+            **{v: resolution_counterfactual_from_raw(row, target, q, cfg).image for v, q in variants.items()},
+        }
         for v, g in imgs.items():
             out.update({f"{v}__{c}": x for c, x in tex_features(g, cfg).items()})
         out["max_abs_diff_A1"] = int(np.abs(imgs["A1"].astype(int) - std.astype(int)).max())
@@ -72,20 +76,33 @@ def build_features(tumor_meta: pd.DataFrame, cfg: dict, target: int, variants: d
 # ------------------------------------------------------------------ statistics
 def group_stats(df: pd.DataFrame) -> pd.DataFrame:
     """Per split_group sums needed for every statistic (so the bootstrap only adds rows). df: p_std, p_var, group."""
-    d = df.assign(n=1, s_std=df["p_std"], s_var=df["p_var"], n_pred_t=(df["p_std"] < THRESH).astype(int),
-                  n_flip=((df["p_std"] < THRESH) & (df["p_var"] >= THRESH)).astype(int),
-                  n_no_std=(df["p_std"] >= THRESH).astype(int), n_no_var=(df["p_var"] >= THRESH).astype(int), n_ident=df["identity"].astype(int))
+    d = df.assign(
+        n=1,
+        s_std=df["p_std"],
+        s_var=df["p_var"],
+        n_pred_t=(df["p_std"] < THRESH).astype(int),
+        n_flip=((df["p_std"] < THRESH) & (df["p_var"] >= THRESH)).astype(int),
+        n_no_std=(df["p_std"] >= THRESH).astype(int),
+        n_no_var=(df["p_var"] >= THRESH).astype(int),
+        n_ident=df["identity"].astype(int),
+    )
     return d.groupby("group")[["n", "s_std", "s_var", "n_pred_t", "n_flip", "n_no_std", "n_no_var", "n_ident"]].sum()
 
 
 def summarize(g: pd.DataFrame) -> dict:
     t = g.sum()
     n = max(t["n"], 1)
-    return {"n": int(t["n"]), "mean_p_no_standard": float(t["s_std"] / n), "mean_p_no_variant": float(t["s_var"] / n),
-            "delta_mean_p_no": float((t["s_var"] - t["s_std"]) / n),
-            "pred_no_share_standard": float(t["n_no_std"] / n), "pred_no_share_variant": float(t["n_no_var"] / n),
-            "flip_rate": float(t["n_flip"] / t["n_pred_t"]) if t["n_pred_t"] else None, "n_predicted_tumor_standard": int(t["n_pred_t"]),
-            "identity_share": float(t["n_ident"] / n)}
+    return {
+        "n": int(t["n"]),
+        "mean_p_no_standard": float(t["s_std"] / n),
+        "mean_p_no_variant": float(t["s_var"] / n),
+        "delta_mean_p_no": float((t["s_var"] - t["s_std"]) / n),
+        "pred_no_share_standard": float(t["n_no_std"] / n),
+        "pred_no_share_variant": float(t["n_no_var"] / n),
+        "flip_rate": float(t["n_flip"] / t["n_pred_t"]) if t["n_pred_t"] else None,
+        "n_predicted_tumor_standard": int(t["n_pred_t"]),
+        "identity_share": float(t["n_ident"] / n),
+    }
 
 
 def boot_ci(g: pd.DataFrame, rng: np.random.Generator, n_boot: int = N_BOOT) -> dict:
@@ -120,14 +137,18 @@ def evaluate(pred: pd.DataFrame, seed: int = 42) -> dict:
 
 
 def verdict(stats: dict) -> dict:
-    """"Moves the fingerprint" for a model if mean P(no tumor) rises with a CI excluding 0 for at least one variant (all tumor images)."""
+    """ "Moves the fingerprint" for a model if mean P(no tumor) rises with a CI excluding 0 for at least one variant (all tumor images)."""
     by_model = {}
     for model, v in stats.items():
         ok = {var: bool(r["all"]["overall"]["delta_mean_p_no_ci95"][0] > 0) for var, r in v.items()}
         by_model[model] = {"rises_with_ci_excluding_0": ok, "moves": any(ok.values())}
     moves = all(m["moves"] for m in by_model.values())
-    return {"by_model": by_model, "verdict": "counterfactual moves the fingerprint" if moves else
-            "counterfactual does NOT move the fingerprint (mean P(no tumor) does not rise with a CI excluding 0 for at least one variant in both models)"}
+    return {
+        "by_model": by_model,
+        "verdict": "counterfactual moves the fingerprint"
+        if moves
+        else "counterfactual does NOT move the fingerprint (mean P(no tumor) does not rise with a CI excluding 0 for at least one variant in both models)",
+    }
 
 
 def main() -> None:
@@ -137,8 +158,13 @@ def main() -> None:
     variants = {"A1": cf["variants"]["A1"]["jpeg_quality"], "A2": cf["variants"]["A2"]["jpeg_quality"]}
     folds = load_folds()
     meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"])).set_index("basename")
-    dev = dev_table(load_table(cfg, "zeroed"), cfg)                     # cached zeroed-image probe features, dev rows only, fold checked vs folds.csv
-    assert set(dev["basename"]) == set(folds["basename"]) and (meta.loc[dev["basename"], "role"].astype(str) == "dev").all()
+    dev = dev_table(
+        load_table(cfg, "zeroed"), cfg
+    )  # cached zeroed-image probe features, dev rows only, fold checked vs folds.csv
+    assert (
+        set(dev["basename"]) == set(folds["basename"])
+        and (meta.loc[dev["basename"], "role"].astype(str) == "dev").all()
+    )
     y = (dev["class_code"] == "no").to_numpy().astype(int)
     tum = dev[dev["class_code"] != "no"]
     tmeta = meta.loc[tum["basename"]].reset_index()
@@ -156,34 +182,83 @@ def main() -> None:
     for k in range(5):
         tr = (dev["fold"] != k).to_numpy()
         vi = np.flatnonzero((tum["fold"] == k).to_numpy())
-        assert tr.sum() + (dev["fold"] == k).sum() == len(dev) and not (set(dev_group[tr]) & set(group[vi])), "split_group spans train and validation (L3)"
+        assert tr.sum() + (dev["fold"] == k).sum() == len(dev) and not (set(dev_group[tr]) & set(group[vi])), (
+            "split_group spans train and validation (L3)"
+        )
         for model in MODELS:
-            pipe = make_probe(model, X_all).fit(X_all[tr], y[tr])       # fitted on training folds only (L4)
+            pipe = make_probe(model, X_all).fit(X_all[tr], y[tr])  # fitted on training folds only (L4)
             col = list(pipe.classes_).index(1)
-            p = {v: pipe.predict_proba(ft.iloc[vi][[f"{v}__{c}" for c in TEX_COLS]].rename(columns=lambda s: s.split("__")[1]))[:, col] for v in VERSIONS}
+            p = {
+                v: pipe.predict_proba(
+                    ft.iloc[vi][[f"{v}__{c}" for c in TEX_COLS]].rename(columns=lambda s: s.split("__")[1])
+                )[:, col]
+                for v in VERSIONS
+            }
             for variant in ("A1", "A2"):
-                rows.append(pd.DataFrame({"model": model, "variant": variant, "fold": k, "basename": tum["basename"].to_numpy()[vi], "class_code": tum["class_code"].to_numpy()[vi],
-                                          "group": group[vi], "identity": ft["identity"].to_numpy()[vi], "p_std": p["standard"], "p_var": p[variant]}))
+                rows.append(
+                    pd.DataFrame(
+                        {
+                            "model": model,
+                            "variant": variant,
+                            "fold": k,
+                            "basename": tum["basename"].to_numpy()[vi],
+                            "class_code": tum["class_code"].to_numpy()[vi],
+                            "group": group[vi],
+                            "identity": ft["identity"].to_numpy()[vi],
+                            "p_std": p["standard"],
+                            "p_var": p[variant],
+                        }
+                    )
+                )
     pred = pd.concat(rows, ignore_index=True)
-    assert pred.groupby(["model", "variant"])["basename"].nunique().eq(len(tum)).all() and set(pred["basename"]) <= set(folds["basename"])
+    assert pred.groupby(["model", "variant"])["basename"].nunique().eq(len(tum)).all() and set(pred["basename"]) <= set(
+        folds["basename"]
+    )
     stats = evaluate(pred)
     v = verdict(stats)
     pred.to_parquet(repo_path(OUT_PRED), index=False)
-    metrics = {"rows_used": "dev tumor images only (load_folds()); fold k predicted by a probe fitted on dev folds != k",
-               "probe": "(iv) resampling/texture features, binary tumor vs no-tumor, HGB and LR (probes.make_probe), zeroed images",
-               "target_side_px": target, "variants": {"A1": "raw -> crop+pad -> INTER_AREA to target -> 256 -> zeroing d=10", "A2": "A1 with JPEG q90 round trip at target size"},
-               "decision_threshold_p_no_tumor": THRESH, "flip_definition": "predicted tumor under standard (P<0.5) and no tumor under the variant (P>=0.5), share of images predicted tumor under standard",
-               "bootstrap": {"unit": "split_group", "n_resamples": N_BOOT, "seed": 42},
-               "n_tumor_dev": int(len(tum)), "identity_share_overall": float(ft["identity"].mean()), "n_identity": int(ft["identity"].sum()),
-               "feature_consistency_max_rel_diff_vs_cached_table": feat_dev,
-               "max_abs_pixel_diff_A1_vs_standard": {"median": float(ft["max_abs_diff_A1"].median()), "max": int(ft["max_abs_diff_A1"].max())},
-               "results": stats, "verdict": v["verdict"], "verdict_detail": v["by_model"]}
-    write_metrics_json(repo_path(OUT_JSON), run_id=RUN_ID, phase=2, task="PRB", cfg=cfg, metrics=metrics, artifacts=[OUT_JSON, OUT_PRED], split="dev (5 folds, tumor images)")
+    metrics = {
+        "rows_used": "dev tumor images only (load_folds()); fold k predicted by a probe fitted on dev folds != k",
+        "probe": "(iv) resampling/texture features, binary tumor vs no-tumor, HGB and LR (probes.make_probe), zeroed images",
+        "target_side_px": target,
+        "variants": {
+            "A1": "raw -> crop+pad -> INTER_AREA to target -> 256 -> zeroing d=10",
+            "A2": "A1 with JPEG q90 round trip at target size",
+        },
+        "decision_threshold_p_no_tumor": THRESH,
+        "flip_definition": "predicted tumor under standard (P<0.5) and no tumor under the variant (P>=0.5), share of images predicted tumor under standard",
+        "bootstrap": {"unit": "split_group", "n_resamples": N_BOOT, "seed": 42},
+        "n_tumor_dev": int(len(tum)),
+        "identity_share_overall": float(ft["identity"].mean()),
+        "n_identity": int(ft["identity"].sum()),
+        "feature_consistency_max_rel_diff_vs_cached_table": feat_dev,
+        "max_abs_pixel_diff_A1_vs_standard": {
+            "median": float(ft["max_abs_diff_A1"].median()),
+            "max": int(ft["max_abs_diff_A1"].max()),
+        },
+        "results": stats,
+        "verdict": v["verdict"],
+        "verdict_detail": v["by_model"],
+    }
+    write_metrics_json(
+        repo_path(OUT_JSON),
+        run_id=RUN_ID,
+        phase=2,
+        task="PRB",
+        cfg=cfg,
+        metrics=metrics,
+        artifacts=[OUT_JSON, OUT_PRED],
+        split="dev (5 folds, tumor images)",
+    )
     print("VERDICT:", v["verdict"])
     for m in MODELS:
         for var in ("A1", "A2"):
             o = stats[m][var]["all"]["overall"]
-            print(m, var, f"P(no) {o['mean_p_no_standard']:.3f} -> {o['mean_p_no_variant']:.3f}  delta {o['delta_mean_p_no']:+.4f} CI {o['delta_mean_p_no_ci95']}  flip {o['flip_rate']} CI {o['flip_rate_ci95']}")
+            print(
+                m,
+                var,
+                f"P(no) {o['mean_p_no_standard']:.3f} -> {o['mean_p_no_variant']:.3f}  delta {o['delta_mean_p_no']:+.4f} CI {o['delta_mean_p_no_ci95']}  flip {o['flip_rate']} CI {o['flip_rate_ci95']}",
+            )
     print("identity share", metrics["identity_share_overall"])
 
 

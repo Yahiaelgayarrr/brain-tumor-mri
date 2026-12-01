@@ -8,6 +8,7 @@ Files in ``models/<run_id>/`` (read by ``btmri.eval``): ``calibration.json`` {"t
 {"threshold", "temperature"}, optionally {"rule", "secondary_rules", "t_rule"} (D-011 amendment A15: the primary threshold plus
 labelled secondary rows computed from the same predictions).
 """
+
 from __future__ import annotations
 
 import json
@@ -22,8 +23,8 @@ from btmri.eval.metrics import binary_metrics, classification_panel, decide_argm
 
 CALIBRATION_FILE = "calibration.json"
 THRESHOLD_FILE = "threshold.json"
-LOG_T_BOUNDS = (-4.0, 4.0)      # T in [0.018, 55]
-MIN_SPECIFICITY = 0.85          # D-011 revisit trigger
+LOG_T_BOUNDS = (-4.0, 4.0)  # T in [0.018, 55]
+MIN_SPECIFICITY = 0.85  # D-011 revisit trigger
 STATUS_FINAL = "final"
 STATUS_ESCALATE = "ESCALATE (Sub-Director → Director)"
 
@@ -42,8 +43,9 @@ def nll(logits: np.ndarray, labels: np.ndarray, temperature: float) -> float:
 
 def fit_temperature(val_logits: np.ndarray, val_labels: np.ndarray) -> float:
     """T that minimizes validation NLL, searched over log T (so T stays positive)."""
-    res = minimize_scalar(lambda u: nll(val_logits, val_labels, np.exp(u)), bounds=LOG_T_BOUNDS, method="bounded",
-                          options={"xatol": 1e-6})
+    res = minimize_scalar(
+        lambda u: nll(val_logits, val_labels, np.exp(u)), bounds=LOG_T_BOUNDS, method="bounded", options={"xatol": 1e-6}
+    )
     if min(abs(res.x - LOG_T_BOUNDS[0]), abs(res.x - LOG_T_BOUNDS[1])) < 1e-3:
         raise ValueError(f"temperature fit hit the search bound (log T = {res.x:.3f}); check the logits")
     return float(np.exp(res.x))
@@ -62,19 +64,27 @@ def choose_threshold(p_tumor_scores: np.ndarray, is_tumor: np.ndarray, target: f
     for t in np.unique(tumor)[::-1]:
         if np.mean(tumor >= t) >= target:
             m = binary_metrics(is_tumor, scores >= t)
-            return {"threshold": float(t), "target_sensitivity": float(target), "sensitivity": m["sensitivity"],
-                    "specificity": m["specificity"]}
-    raise ValueError(f"no threshold reaches sensitivity {target}")        # unreachable for target <= 1
+            return {
+                "threshold": float(t),
+                "target_sensitivity": float(target),
+                "sensitivity": m["sensitivity"],
+                "specificity": m["specificity"],
+            }
+    raise ValueError(f"no threshold reaches sensitivity {target}")  # unreachable for target <= 1
 
 
-def threshold_from_logits(logits: np.ndarray, labels: np.ndarray, no_idx: int, temperature: float, target: float = 0.98) -> dict:
+def threshold_from_logits(
+    logits: np.ndarray, labels: np.ndarray, no_idx: int, temperature: float, target: float = 0.98
+) -> dict:
     """Scale by T first, then choose the threshold (keeps the two steps in the right order)."""
     probs = apply_temperature(logits, temperature)
     out = choose_threshold(p_tumor(probs, no_idx), np.asarray(labels) != no_idx, target)
     return {**out, "temperature": float(temperature)}
 
 
-def cross_fit_temperature(logits: np.ndarray, labels: np.ndarray, groups: np.ndarray, n_splits: int = 5) -> tuple[np.ndarray, list[dict]]:
+def cross_fit_temperature(
+    logits: np.ndarray, labels: np.ndarray, groups: np.ndarray, n_splits: int = 5
+) -> tuple[np.ndarray, list[dict]]:
     """Held-out T-scaled probabilities: fit T on 4 group-disjoint parts, apply it to the 5th, pool.
 
     Why: ECE measured on the rows that T was fitted on is optimistic; this is the honesty check for that. It never replaces the
@@ -91,16 +101,27 @@ def cross_fit_temperature(logits: np.ndarray, labels: np.ndarray, groups: np.nda
     return probs, parts
 
 
-def _operating_point(probs: np.ndarray, labels: np.ndarray, order: list[str], pred: np.ndarray, threshold: float | None) -> dict:
+def _operating_point(
+    probs: np.ndarray, labels: np.ndarray, order: list[str], pred: np.ndarray, threshold: float | None
+) -> dict:
     """Binary and 4-class numbers of one decision rule."""
     panel = classification_panel(labels, probs, pred, order)
     b = panel["binary_tumor"]
-    return {"threshold": threshold, **{k: b[k] for k in ("sensitivity", "specificity", "tp", "fn", "fp", "tn", "ppv", "npv")},
-            "macro_f1": panel["macro_f1"], "balanced_accuracy": panel["balanced_accuracy"]}
+    return {
+        "threshold": threshold,
+        **{k: b[k] for k in ("sensitivity", "specificity", "tp", "fn", "fp", "tn", "ppv", "npv")},
+        "macro_f1": panel["macro_f1"],
+        "balanced_accuracy": panel["balanced_accuracy"],
+    }
 
 
-def threshold_candidates(probs: np.ndarray, labels: np.ndarray, order: list[str], target: float = 0.98,
-                         min_specificity: float = MIN_SPECIFICITY) -> dict:
+def threshold_candidates(
+    probs: np.ndarray,
+    labels: np.ndarray,
+    order: list[str],
+    target: float = 0.98,
+    min_specificity: float = MIN_SPECIFICITY,
+) -> dict:
     """Every threshold candidate on T-scaled validation probabilities, the status of the D-011 rule, and the full sweep.
 
     * ``t_rule``: highest t with tumor sensitivity >= ``target`` (D-011);
@@ -116,22 +137,40 @@ def threshold_candidates(probs: np.ndarray, labels: np.ndarray, order: list[str]
         return _operating_point(probs, labels, list(order), decide_threshold(probs, t, no_idx), float(t))
 
     argmax = _operating_point(probs, labels, list(order), decide_argmax(probs), None)
-    cands = {"argmax": argmax,
-             "t_rule": at(choose_threshold(scores, is_tumor, target)["threshold"]),
-             "t_keep": at(choose_threshold(scores, is_tumor, argmax["sensitivity"])["threshold"]),
-             "t_0.5": at(0.5)}
+    cands = {
+        "argmax": argmax,
+        "t_rule": at(choose_threshold(scores, is_tumor, target)["threshold"]),
+        "t_keep": at(choose_threshold(scores, is_tumor, argmax["sensitivity"])["threshold"]),
+        "t_0.5": at(0.5),
+    }
     rule = cands["t_rule"]
     reasons = []
     if rule["sensitivity"] < argmax["sensitivity"]:
-        reasons.append(f"sensitivity at t_rule {rule['sensitivity']:.4f} < sensitivity of argmax {argmax['sensitivity']:.4f}")
+        reasons.append(
+            f"sensitivity at t_rule {rule['sensitivity']:.4f} < sensitivity of argmax {argmax['sensitivity']:.4f}"
+        )
     if rule["specificity"] < min_specificity:
         reasons.append(f"specificity at t_rule {rule['specificity']:.4f} < {min_specificity:.2f}")
-    sweep = [{"t": float(t), "sensitivity": float(np.mean(scores[is_tumor] >= t)),
-              "specificity": float(np.mean(scores[~is_tumor] < t))} for t in np.unique(scores)]
-    return {"target_sensitivity": float(target), "min_specificity": float(min_specificity),
-            "tie_rule": "tumor if P(tumor) >= t; then type = argmax over the tumor classes", "n": int(len(labels)),
-            "n_tumor": int(is_tumor.sum()), "n_no_tumor": int((~is_tumor).sum()), "candidates": cands,
-            "status": STATUS_ESCALATE if reasons else STATUS_FINAL, "status_reasons": reasons, "sweep": sweep}
+    sweep = [
+        {
+            "t": float(t),
+            "sensitivity": float(np.mean(scores[is_tumor] >= t)),
+            "specificity": float(np.mean(scores[~is_tumor] < t)),
+        }
+        for t in np.unique(scores)
+    ]
+    return {
+        "target_sensitivity": float(target),
+        "min_specificity": float(min_specificity),
+        "tie_rule": "tumor if P(tumor) >= t; then type = argmax over the tumor classes",
+        "n": int(len(labels)),
+        "n_tumor": int(is_tumor.sum()),
+        "n_no_tumor": int((~is_tumor).sum()),
+        "candidates": cands,
+        "status": STATUS_ESCALATE if reasons else STATUS_FINAL,
+        "status_reasons": reasons,
+        "sweep": sweep,
+    }
 
 
 def load_calibration(model_dir: str | Path) -> tuple[float | None, float | None]:
@@ -143,7 +182,9 @@ def load_calibration(model_dir: str | Path) -> tuple[float | None, float | None]
         return temperature, None
     rec = json.loads(th_file.read_text())
     if temperature is None or abs(float(rec["temperature"]) - temperature) > 1e-9:
-        raise ValueError(f"{th_file}: threshold was chosen at T={rec['temperature']} but {CALIBRATION_FILE} gives T={temperature}")
+        raise ValueError(
+            f"{th_file}: threshold was chosen at T={rec['temperature']} but {CALIBRATION_FILE} gives T={temperature}"
+        )
     return temperature, float(rec["threshold"])
 
 
@@ -161,7 +202,9 @@ def load_rule_set(model_dir: str | Path) -> dict:
         for name in rec.get("secondary_rules", []):
             if name.startswith("t_rule"):
                 if "t_rule" not in rec:
-                    raise ValueError(f"{path}: secondary rule {name!r} is listed but the exact 't_rule' value is missing")
+                    raise ValueError(
+                        f"{path}: secondary rule {name!r} is listed but the exact 't_rule' value is missing"
+                    )
                 labels["t_rule"], extra["t_rule"] = name, float(rec["t_rule"])
             elif name != "argmax":
                 raise ValueError(f"{path}: unknown secondary rule {name!r}")

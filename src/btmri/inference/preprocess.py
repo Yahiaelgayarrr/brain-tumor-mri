@@ -4,6 +4,7 @@ Why: a model is only the evaluated model if it sees the same pixels. So nothing 
 ``standardize.gray_from_pil`` and the crop, pad, resize and background zeroing are ``standardize.standardize_one`` (D-004 as amended
 A9/A12), called with the parameters stored next to the model weights. The parity run proves the result equals the saved P2 PNGs.
 """
+
 from __future__ import annotations
 
 import io
@@ -29,6 +30,7 @@ class InputError(ValueError):
 @dataclass(frozen=True)
 class Upload:
     """A decoded upload. ``gray`` is uint8 HxW, already rotated; the rest describes what arrived."""
+
     gray: np.ndarray
     source_type: str
     format: str | None
@@ -45,6 +47,7 @@ class Processed:
     ``crop_box`` is (x0, y0, x1, y1) with x1/y1 exclusive, in original pixels. The crop is padded by ``pad`` to a square of
     ``square_side`` pixels and resized to 256, so ``scale = 256 / square_side``.
     """
+
     processed: np.ndarray
     unzeroed: np.ndarray
     original: np.ndarray
@@ -86,7 +89,12 @@ def _decode_bytes(data: bytes, settings: dict) -> tuple[np.ndarray, str, str]:
             return _decode_pil(im, settings["allowed_modes"]), im.format, im.mode
     except InputError:
         raise
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:   # UnidentifiedImageError is an OSError
+    except (
+        OSError,
+        SyntaxError,
+        ValueError,
+        Image.DecompressionBombError,
+    ) as exc:  # UnidentifiedImageError is an OSError
         raise InputError(f"the file is not a readable image: {exc}") from exc
 
 
@@ -131,10 +139,12 @@ def load_upload(image: ImageInput, rotate: int = 0, settings: dict | None = None
     elif isinstance(image, np.ndarray):
         kind, gray = "array", _decode_array(image)
     else:
-        raise InputError(f"unsupported input type {type(image).__name__}; give a path, bytes, a PIL image or a numpy array")
+        raise InputError(
+            f"unsupported input type {type(image).__name__}; give a path, bytes, a PIL image or a numpy array"
+        )
     shape = (int(gray.shape[0]), int(gray.shape[1]))
     if rotate:
-        gray = np.ascontiguousarray(np.rot90(gray, k=-(rotate // 90)))     # negative k = clockwise (as P5's rot90cw)
+        gray = np.ascontiguousarray(np.rot90(gray, k=-(rotate // 90)))  # negative k = clockwise (as P5's rot90cw)
     return Upload(gray, kind, fmt, mode, shape, int(rotate))
 
 
@@ -147,10 +157,21 @@ def preprocess_gray(upload: Upload, params: dict) -> Processed:
     pad = {k.removeprefix("pad_"): int(r[k]) for k in ("pad_top", "pad_bottom", "pad_left", "pad_right")}
     side = max(box[2] - box[0], box[3] - box[1])
     h, w = upload.gray.shape
-    return Processed(processed=r["image_z"], unzeroed=r["image"], original=upload.gray, crop_box=tuple(int(v) for v in box),
-                     pad=pad, square_side=int(side), scale=float(r["scale"]), interp=r["interp"], original_shape=(int(h), int(w)),
-                     fallback=bool(r["fallback"]), fallback_reason=r["fallback_reason"],
-                     contour_area_frac=float(r["contour_area_frac"]), upload=upload)
+    return Processed(
+        processed=r["image_z"],
+        unzeroed=r["image"],
+        original=upload.gray,
+        crop_box=tuple(int(v) for v in box),
+        pad=pad,
+        square_side=int(side),
+        scale=float(r["scale"]),
+        interp=r["interp"],
+        original_shape=(int(h), int(w)),
+        fallback=bool(r["fallback"]),
+        fallback_reason=r["fallback_reason"],
+        contour_area_frac=float(r["contour_area_frac"]),
+        upload=upload,
+    )
 
 
 def model_params(config_path: str | Path = DEFAULT_CONFIG) -> dict:

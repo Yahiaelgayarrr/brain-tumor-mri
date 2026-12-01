@@ -9,6 +9,7 @@ brain fills the frame, so a re-cropped or rescaled copy lands closer to its twin
 (``btmri.audit.ncc``): 64x64 INTER_AREA, mean-centred, L2-normalised, max over the 8 dihedral transforms, float32, TF32 off.
 Reading test images is allowed (L1): nothing is fitted here.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,8 +25,28 @@ from btmri.audit.ncc import TRANSFORMS, all_pairs, normalise, setup_gpu, to_smal
 from btmri.preprocessing.exclusions import pixel_hashes
 from btmri.utils.metrics_io import load_config, repo_path
 
-PAIR_COLS = ["idx_a", "idx_b", "basename_a", "basename_b", "split_a", "split_b", "class_a", "class_b", "plane_a", "plane_b", "ncc",
-             "transform", "pair_type", "cross_class", "cross_plane", "sha_equal", "pixel_equal", "same_size", "same_mode", "same_qt_hash"]
+PAIR_COLS = [
+    "idx_a",
+    "idx_b",
+    "basename_a",
+    "basename_b",
+    "split_a",
+    "split_b",
+    "class_a",
+    "class_b",
+    "plane_a",
+    "plane_b",
+    "ncc",
+    "transform",
+    "pair_type",
+    "cross_class",
+    "cross_plane",
+    "sha_equal",
+    "pixel_equal",
+    "same_size",
+    "same_mode",
+    "same_qt_hash",
+]
 
 
 def small_vector(gray256: np.ndarray, size: int = 64) -> tuple[np.ndarray, bool]:
@@ -56,10 +77,23 @@ def pair_table(meta: pd.DataFrame, pix: list[str], p: dict[str, np.ndarray]) -> 
     sa, sb = col("split")[a], col("split")[b]
     pt = np.where(sa == sb, np.where(sa == "train", "train-train", "test-test"), "train-test").astype(object)
     pixa = np.array(pix, dtype=object)
-    df = pd.DataFrame({
-        "idx_a": a, "idx_b": b, "basename_a": col("basename")[a], "basename_b": col("basename")[b], "split_a": sa, "split_b": sb,
-        "class_a": col("class_code")[a], "class_b": col("class_code")[b], "plane_a": col("plane_code")[a], "plane_b": col("plane_code")[b],
-        "ncc": p["ncc"], "transform": np.array(TRANSFORMS, dtype=object)[p["transform"]], "pair_type": pt})
+    df = pd.DataFrame(
+        {
+            "idx_a": a,
+            "idx_b": b,
+            "basename_a": col("basename")[a],
+            "basename_b": col("basename")[b],
+            "split_a": sa,
+            "split_b": sb,
+            "class_a": col("class_code")[a],
+            "class_b": col("class_code")[b],
+            "plane_a": col("plane_code")[a],
+            "plane_b": col("plane_code")[b],
+            "ncc": p["ncc"],
+            "transform": np.array(TRANSFORMS, dtype=object)[p["transform"]],
+            "pair_type": pt,
+        }
+    )
     df["cross_class"] = df["class_a"] != df["class_b"]
     df["cross_plane"] = df["plane_a"] != df["plane_b"]
     df["sha_equal"] = col("sha256")[a] == col("sha256")[b]
@@ -88,8 +122,14 @@ def run(cfg: dict) -> dict:
     out = Path(repo_path(g["pairs_crop_parquet"]))
     pairs.to_parquet(out, index=False)
     print(f"wrote {out} ({len(pairs)} pairs >= {g['keep_min']}; GPU {res.seconds:.1f}s)")
-    return {"n_pairs": len(pairs), "gpu_seconds": res.seconds, "zero_norm_images": meta.loc[~valid, "basename"].tolist(),
-            "device": str(dev), "float32": True, "tf32": d["allow_tf32"]}
+    return {
+        "n_pairs": len(pairs),
+        "gpu_seconds": res.seconds,
+        "zero_norm_images": meta.loc[~valid, "basename"].tolist(),
+        "device": str(dev),
+        "float32": True,
+        "tf32": d["allow_tf32"],
+    }
 
 
 def main() -> None:

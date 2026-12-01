@@ -1,4 +1,5 @@
 """P2.5b tests: background zeroing (D-004 amendment A9) and the probes re-run on the zeroed images (CLAUDE.md L1, L2, L5, L6)."""
+
 import hashlib
 import json
 
@@ -16,16 +17,20 @@ CFG = load_config("configs/preprocess.yaml")
 ZB = CFG["standardize"]["zero_background"]
 MDIR = repo_path(CFG["paths"]["metrics_dir"])
 META_P = repo_path(CFG["paths"]["metadata_parquet"])
-built = META_P.exists() and "processed_z_path" in pd.read_parquet(META_P).columns and (MDIR / "p2_zeroing.json").exists()
-real = pytest.mark.skipif(not built, reason="run `python -m btmri.preprocessing.zero_background --stage choose|apply` first")
+built = (
+    META_P.exists() and "processed_z_path" in pd.read_parquet(META_P).columns and (MDIR / "p2_zeroing.json").exists()
+)
+real = pytest.mark.skipif(
+    not built, reason="run `python -m btmri.preprocessing.zero_background --stage choose|apply` first"
+)
 
 
 # ------------------------------------------------------------------ synthetic
 def _head(noise_seed: int = 0) -> np.ndarray:
     rng = np.random.default_rng(noise_seed)
-    img = rng.integers(0, 6, (256, 256)).astype(np.uint8)            # source-like frame noise (3-5 grey levels)
+    img = rng.integers(0, 6, (256, 256)).astype(np.uint8)  # source-like frame noise (3-5 grey levels)
     cv2.circle(img, (128, 128), 70, 140, -1)
-    cv2.circle(img, (128, 128), 12, 0, -1)                           # dark hole inside the head
+    cv2.circle(img, (128, 128), 12, 0, -1)  # dark hole inside the head
     return img
 
 
@@ -35,24 +40,26 @@ def test_pixels_outside_dilated_head_become_zero_and_inside_is_unchanged():
     keep = Z.dilate(Z.head_mask(img, 20, 5), d)
     assert (out[~keep] == 0).all() and np.array_equal(out[keep], img[keep])
     assert (img[~keep] > 0).any(), "the test image must have frame noise that is removed"
-    assert out[128, 128] == 0 and keep[128, 128]                      # hole inside the head is kept (not touched)
+    assert out[128, 128] == 0 and keep[128, 128]  # hole inside the head is kept (not touched)
 
 
 def test_zeroing_is_idempotent_and_head_mask_is_unchanged():
     img = _head(1)
     once = Z.zero_background(img, 10, 20, 5)
     assert np.array_equal(Z.zero_background(once, 10, 20, 5), once)
-    assert np.array_equal(Z.head_mask(once, 20, 5), Z.head_mask(img, 20, 5))      # features inside the brain cannot change
+    assert np.array_equal(Z.head_mask(once, 20, 5), Z.head_mask(img, 20, 5))  # features inside the brain cannot change
 
 
 def test_image_without_head_is_left_unchanged_not_blanked():
-    img = np.random.default_rng(0).integers(0, 6, (64, 64)).astype(np.uint8)       # nothing above threshold 20
+    img = np.random.default_rng(0).integers(0, 6, (64, 64)).astype(np.uint8)  # nothing above threshold 20
     assert np.array_equal(Z.zero_background(img, 10, 20, 5), img) and Z.zeroed_frac(img, 10, 20, 5) == 0.0
 
 
 def test_larger_dilation_zeroes_less():
     img = _head(2)
-    assert [int((Z.zero_background(img, d, 20, 5) == 0).sum()) for d in (5, 10, 15)] == sorted([int((Z.zero_background(img, d, 20, 5) == 0).sum()) for d in (5, 10, 15)], reverse=True)
+    assert [int((Z.zero_background(img, d, 20, 5) == 0).sum()) for d in (5, 10, 15)] == sorted(
+        [int((Z.zero_background(img, d, 20, 5) == 0).sum()) for d in (5, 10, 15)], reverse=True
+    )
 
 
 def test_standardize_entry_point_applies_zeroing_behind_the_flag():
@@ -88,15 +95,26 @@ def test_background_features_of_a_zeroed_image_are_constant_zero():
 def test_d_is_fixed_at_10_in_config_and_no_code_path_chooses_d_from_masks():
     """A12 item 5: d = 10 is a constant of the config; the old selection rule survives only as a report that nothing calls."""
     import inspect
+
     assert ZB["dilation_px"] == 10 == Z.FIXED_D and ZB["enabled"] is True
     assert not hasattr(Z, "choose_d"), "the selecting function was renamed rule_d_report (report only)"
-    for fn in (Z.main, Z.apply_zeroing, Z.run_safety, Z.safety_by_role, Z.zero_background, Z.keep_region, st.standardize_one):
+    for fn in (
+        Z.main,
+        Z.apply_zeroing,
+        Z.run_safety,
+        Z.safety_by_role,
+        Z.zero_background,
+        Z.keep_region,
+        st.standardize_one,
+    ):
         body = inspect.getsource(fn)
-        assert "rule_d_report" not in body and "scan_candidates" not in body and "candidate_table" not in body, fn.__name__
+        assert "rule_d_report" not in body and "scan_candidates" not in body and "candidate_table" not in body, (
+            fn.__name__
+        )
     main_src = inspect.getsource(Z.main)
-    assert 'choices=["apply", "safety"]' in main_src and "choose" not in main_src               # no 'choose' stage any more
-    assert 'z["dilation_px"] == FIXED_D' in main_src                                           # a different d in the config stops every stage
-    assert "dilation_px" in inspect.getsource(st.standardize_one)                              # the entry point reads d from the config only
+    assert 'choices=["apply", "safety"]' in main_src and "choose" not in main_src  # no 'choose' stage any more
+    assert 'z["dilation_px"] == FIXED_D' in main_src  # a different d in the config stops every stage
+    assert "dilation_px" in inspect.getsource(st.standardize_one)  # the entry point reads d from the config only
 
 
 @pytest.mark.data
@@ -113,7 +131,11 @@ def test_safety_after_fixing_reports_zero_tumor_pixels_zeroed_per_role():
     dev = pd.read_parquet(META_P, columns=["role", "mask_path"])
     assert sa["per_role"]["dev"]["n_masks_checked"] == int(((dev["role"] == "dev") & dev["mask_path"].notna()).sum())
     pdv = rec["protocol_deviation"]
-    assert {"what_happened", "decision", "impact"} <= set(pdv) and "train_00687_gl_co" in pdv["what_happened"] and "d = 10" in pdv["decision"]
+    assert (
+        {"what_happened", "decision", "impact"} <= set(pdv)
+        and "train_00687_gl_co" in pdv["what_happened"]
+        and "d = 10" in pdv["decision"]
+    )
 
 
 @pytest.mark.data
@@ -143,7 +165,12 @@ def test_written_zeroed_images_equal_the_rule_applied_to_the_unzeroed_images_and
     for i in np.random.default_rng(42).choice(len(meta), 25, replace=False):
         a = cv2.imread(str(root / meta["processed_path"].iat[i]), cv2.IMREAD_GRAYSCALE)
         z = cv2.imread(str(root / meta["processed_z_path"].iat[i]), cv2.IMREAD_GRAYSCALE)
-        assert np.array_equal(z, Z.zero_background(a, ZB["dilation_px"], CFG["standardize"]["threshold"], CFG["standardize"]["morph_kernel"]))
+        assert np.array_equal(
+            z,
+            Z.zero_background(
+                a, ZB["dilation_px"], CFG["standardize"]["threshold"], CFG["standardize"]["morph_kernel"]
+            ),
+        )
         assert np.array_equal(Z.zero_background(z, ZB["dilation_px"]), z)
         assert meta["zeroed_px_frac"].iat[i] == pytest.approx(Z.zeroed_frac(a, ZB["dilation_px"]))
 
@@ -152,9 +179,13 @@ def test_written_zeroed_images_equal_the_rule_applied_to_the_unzeroed_images_and
 @real
 def test_splits_groups_and_lists_are_unchanged():
     from btmri.preprocessing.split_groups_all import col_hash
+
     meta = pd.read_parquet(META_P)
     frozen = load_config("configs/splits.yaml")["ct_screen"]["frozen_group_hashes"]
-    assert col_hash(meta["split_group"]) == frozen["split_group"] and col_hash(meta["split_group_all"]) == frozen["split_group_all"]
+    assert (
+        col_hash(meta["split_group"]) == frozen["split_group"]
+        and col_hash(meta["split_group_all"]) == frozen["split_group_all"]
+    )
     sha = json.loads((MDIR / "p2_splits.json").read_text())["metrics"]["output_sha256"]
     for f, h in sha.items():
         assert hashlib.sha256((repo_path("data/processed") / f).read_bytes()).hexdigest() == h, f
@@ -172,7 +203,10 @@ def test_no_internal_test_basename_in_zeroed_feature_or_prediction_tables():
         assert not (set(d["basename"]) & internal) and d.groupby("config")["basename"].nunique().eq(3920).all()
     rec = json.loads((MDIR / "p2_probe_cv.json").read_text())["metrics"]
     if "zeroed" in rec:
-        assert rec["zeroed"]["design"]["internal_test_used"] is False and rec["zeroed"]["design"]["internal_test_rows_in_feature_table"] == 0
+        assert (
+            rec["zeroed"]["design"]["internal_test_used"] is False
+            and rec["zeroed"]["design"]["internal_test_rows_in_feature_table"] == 0
+        )
 
 
 @pytest.mark.data
@@ -184,7 +218,9 @@ def test_zeroed_block_has_criterion_and_chance_sanity_rows():
     c = rec["criterion_zeroed"]
     assert c["pass"] == (c["binary"]["pass"] and c["four_class"]["pass"]) and rec["zeroed"]["criterion"] == c
     z = rec["zeroed"]["configs"]
-    assert z["ii_bg-binary-lr"]["mean"]["balanced_accuracy"] == pytest.approx(0.5)             # background carries nothing after zeroing
+    assert z["ii_bg-binary-lr"]["mean"]["balanced_accuracy"] == pytest.approx(
+        0.5
+    )  # background carries nothing after zeroing
     assert z["i0-binary-lr"]["mean"]["balanced_accuracy"] == pytest.approx(0.5)
     for k, v in rec["zeroed"]["label_shuffle"]["configs"].items():
         assert abs(v["mean"] - v["chance"]) < 0.03, k

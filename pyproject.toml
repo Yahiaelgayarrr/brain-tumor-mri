@@ -13,6 +13,12 @@ dependencies = []
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.ruff]
+# D-022 item 6. 120, not 100: when ruff was adopted the 95th percentile of line length was 131 characters, so 100 would have
+# re-wrapped about twice as many lines.
+target-version = "py311"
+line-length = 120
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Test tiers (D-022). No "-m" filter here: plain `pytest` runs every tier; CI selects with `-m unit`.

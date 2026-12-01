@@ -1,4 +1,5 @@
 """Tests on the generated tier-1 cluster assignment (skipped if the data has not been built)."""
+
 import pandas as pd
 import pytest
 
@@ -55,5 +56,7 @@ def test_assign_is_idempotent_on_existing_columns(data):
     m, _ = data
     m = m.iloc[:, :53]  # P2 tasks append columns after the 53 P1 ones; this test is about P1 only
     d = repo_path(CFG["paths"]["processed_dir"])
-    again = assign(m, pd.read_parquet(d / "dup_clusters_t1_candidates.parquet"), pd.read_parquet(d / "dup_nn_t1.parquet"), 0.98)
+    again = assign(
+        m, pd.read_parquet(d / "dup_clusters_t1_candidates.parquet"), pd.read_parquet(d / "dup_nn_t1.parquet"), 0.98
+    )
     assert again.equals(m)

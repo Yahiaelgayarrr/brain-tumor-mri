@@ -10,6 +10,7 @@ Idempotent: the six columns are dropped and re-added, the 53 P1 columns are neve
 Why flags instead of deleting rows: the official test keeps every image as released (paper comparability), and the split
 builder (P2.4) needs the full table to compute clean lists.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,8 +42,17 @@ def build_exclusions(meta: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     ex = cfg["exclusions"]
     mi = meta.set_index("basename")
     lc = pd.read_csv(repo_path(ex["label_conflicts_csv"]))
-    rows = [dict(basename=r.basename, split=r.split, class_code=r.class_code, plane_code=r.plane_code, reason="label_conflict",
-                 evidence=f"{ex['label_conflicts_csv']}; partner={r.partner_basename}") for r in lc.itertuples()]
+    rows = [
+        dict(
+            basename=r.basename,
+            split=r.split,
+            class_code=r.class_code,
+            plane_code=r.plane_code,
+            reason="label_conflict",
+            evidence=f"{ex['label_conflicts_csv']}; partner={r.partner_basename}",
+        )
+        for r in lc.itertuples()
+    ]
     ct = []
     for p in ex["ct_prefixes"]:
         hit = meta.loc[meta["basename"].str.startswith(f"brisc2025_{p}_"), "basename"].tolist()
@@ -55,13 +65,27 @@ def build_exclusions(meta: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     cl = clusters.pop()
     members = set(meta.loc[meta["dup_cluster_t1"] == cl, "basename"])
     if cl != ex["ct_expected_cluster"] or members != set(ct):
-        raise Stop(f"cluster {cl} has members {sorted(members)}; expected exactly {sorted(ct)} ({ex['ct_expected_cluster']})")
+        raise Stop(
+            f"cluster {cl} has members {sorted(members)}; expected exactly {sorted(ct)} ({ex['ct_expected_cluster']})"
+        )
     for b in ct:
         r = mi.loc[b]
-        rows.append(dict(basename=b, split=r["split"], class_code=r["class_code"], plane_code=r["plane_code"], reason="non_mri_ct",
-                         evidence=f"{ex['ct_evidence']}; cluster={cl}"))
+        rows.append(
+            dict(
+                basename=b,
+                split=r["split"],
+                class_code=r["class_code"],
+                plane_code=r["plane_code"],
+                reason="non_mri_ct",
+                evidence=f"{ex['ct_evidence']}; cluster={cl}",
+            )
+        )
     rows += ct_review_rows(meta, cfg, {r["basename"] for r in rows})
-    df = pd.DataFrame(rows, columns=EXCL_COLS).sort_values(["split", "reason", "basename"], ascending=[False, True, True]).reset_index(drop=True)
+    df = (
+        pd.DataFrame(rows, columns=EXCL_COLS)
+        .sort_values(["split", "reason", "basename"], ascending=[False, True, True])
+        .reset_index(drop=True)
+    )
     e = ex["expected"]
     got = {"total": len(df), "train": int((df.split == "train").sum()), "test": int((df.split == "test").sum())}
     for s in ("train", "test"):
@@ -94,7 +118,9 @@ def ct_review_rows(meta: pd.DataFrame, cfg: dict, already: set[str]) -> list[dic
     miss = set(ct["basename"]) - set(meta["basename"])
     both = set(ct["basename"]) & already
     if miss or both:
-        raise Stop(f"ct verdicts not in metadata: {sorted(miss)}; already excluded (c00260/label conflict): {sorted(both)}")
+        raise Stop(
+            f"ct verdicts not in metadata: {sorted(miss)}; already excluded (c00260/label conflict): {sorted(both)}"
+        )
     sc_path = repo_path(ex["ct_scores_parquet"])
     if not sc_path.exists():
         raise Stop(f"{ex['ct_scores_parquet']} missing: run `make ct-screen ct-screen-r3` first (evidence source)")
@@ -103,10 +129,17 @@ def ct_review_rows(meta: pd.DataFrame, cfg: dict, already: set[str]) -> list[dic
     rows = []
     for r in ct.itertuples():
         s = sc.loc[r.basename]
-        rows.append(dict(basename=r.basename, split=mi.at[r.basename, "split"], class_code=mi.at[r.basename, "class_code"], plane_code=mi.at[r.basename, "plane_code"],
-                         reason="non_mri_ct",
-                         evidence=f"{ex['ct_review_file']}; round={r.round}; tile={r.tile}; figure={review_figure(int(r.round), r.tile)}; "
-                                  f"ring={s['ring']:.2f}; cos_confirmed={s['max_cos_confirmed']:.2f}; nearest={s['nearest_confirmed']}"))
+        rows.append(
+            dict(
+                basename=r.basename,
+                split=mi.at[r.basename, "split"],
+                class_code=mi.at[r.basename, "class_code"],
+                plane_code=mi.at[r.basename, "plane_code"],
+                reason="non_mri_ct",
+                evidence=f"{ex['ct_review_file']}; round={r.round}; tile={r.tile}; figure={review_figure(int(r.round), r.tile)}; "
+                f"ring={s['ring']:.2f}; cos_confirmed={s['max_cos_confirmed']:.2f}; nearest={s['nearest_confirmed']}",
+            )
+        )
     return rows
 
 
@@ -119,10 +152,19 @@ def plane_noisy(meta: pd.DataFrame, pairs: pd.DataFrame, threshold: float, expec
         raise Stop(f"cross-plane pairs={len(cp)} images={len(names)}, expected {expected}")
     flag = meta["basename"].isin(names)
     sub = meta[flag]
-    rep = {"n_pairs": len(cp), "n_images": int(flag.sum()), "ncc_threshold": threshold,
-           "per_split": {k: int(v) for k, v in sub["split"].value_counts().items()},
-           "per_split_plane_class": {s: {p: {c: int(((sub.split == s) & (sub.plane_code == p) & (sub.class_code == c)).sum()) for c in CLASSES}
-                                         for p in PLANES} for s in ("train", "test")}}
+    rep = {
+        "n_pairs": len(cp),
+        "n_images": int(flag.sum()),
+        "ncc_threshold": threshold,
+        "per_split": {k: int(v) for k, v in sub["split"].value_counts().items()},
+        "per_split_plane_class": {
+            s: {
+                p: {c: int(((sub.split == s) & (sub.plane_code == p) & (sub.class_code == c)).sum()) for c in CLASSES}
+                for p in PLANES
+            }
+            for s in ("train", "test")
+        },
+    }
     return flag, rep
 
 
@@ -152,6 +194,7 @@ def union_groups(n: int, *group_lists: list[list[int]]) -> list[list[int]]:
             parent[x] = parent[parent[x]]
             x = parent[x]
         return x
+
     for gl in group_lists:
         for g in gl:
             for m in g[1:]:
@@ -173,8 +216,14 @@ def dedup_flags(meta: pd.DataFrame, pix: list[str], excluded: pd.Series, cfg: di
     # P1 comparison: same pixel definition over ALL 6,000 images
     g_pix_all = groups_of(m["pixel_hash"])
     g_sha_all = groups_of(m["sha256"])
-    out = pd.DataFrame({"dedup_group": pd.array([pd.NA] * len(m), dtype="string"), "dedup_drop": False,
-                        "dedup_kept_basename": pd.array([pd.NA] * len(m), dtype="string")}, index=m.index)
+    out = pd.DataFrame(
+        {
+            "dedup_group": pd.array([pd.NA] * len(m), dtype="string"),
+            "dedup_drop": False,
+            "dedup_kept_basename": pd.array([pd.NA] * len(m), dtype="string"),
+        },
+        index=m.index,
+    )
     clusters, records = [], []
     mask_cmp = {"n_identical": 0, "n_different": 0, "n_not_applicable_no_tumor": 0}
     raw = repo_path(cfg["paths"]["raw_dir"])
@@ -202,8 +251,17 @@ def dedup_flags(meta: pd.DataFrame, pix: list[str], excluded: pd.Series, cfg: di
                     mask_cmp["n_identical" if ident else "n_different"] += 1
                 else:
                     mask_cmp["n_not_applicable_no_tumor"] += 1
-                records.append({"dropped": r.basename, "kept": keep["basename"], "group": gid, "class": r.class_code, "plane": r.plane_code,
-                                "definition": "sha256_file" if in_sha else "pixel_only", "mask_identical": ident})
+                records.append(
+                    {
+                        "dropped": r.basename,
+                        "kept": keep["basename"],
+                        "group": gid,
+                        "class": r.class_code,
+                        "plane": r.plane_code,
+                        "definition": "sha256_file" if in_sha else "pixel_only",
+                        "mask_identical": ident,
+                    }
+                )
     if out["dedup_drop"][m["_ex"].to_numpy()].any() or out["dedup_group"][m["_ex"].to_numpy()].notna().any():
         raise Stop("an excluded image is in an exact group")
     if out["dedup_drop"][m["split"].to_numpy() == "test"].any():
@@ -215,16 +273,27 @@ def dedup_flags(meta: pd.DataFrame, pix: list[str], excluded: pd.Series, cfg: di
     test_only = [g for g in all_groups if set(sp[g]) == {"test"}]
     cross = [g for g in all_groups if set(sp[g]) == {"train", "test"}]
     info = {
-        "pool_size": len(p), "n_groups_sha256": len(g_sha), "n_groups_pixel": len(g_pix), "n_groups_union": len(g_all),
+        "pool_size": len(p),
+        "n_groups_sha256": len(g_sha),
+        "n_groups_pixel": len(g_pix),
+        "n_groups_union": len(g_all),
         "n_pixel_groups_beyond_sha256": len(g_all) - len(g_sha),
-        "pixel_groups_all_6000": len(g_pix_all), "p1_pixel_hash_groups": d["p1_pixel_hash_groups"],
+        "pixel_groups_all_6000": len(g_pix_all),
+        "p1_pixel_hash_groups": d["p1_pixel_hash_groups"],
         "n_pixel_groups_beyond_p1_pixel_hash": len(g_pix_all) - d["p1_pixel_hash_groups"],
         "n_clusters_involved": len(set(clusters)),
-        "n_redundant_copies_sha256": sum(len(g) - 1 for g in g_sha), "n_redundant_copies_union": sum(len(g) - 1 for g in g_all),
+        "n_redundant_copies_sha256": sum(len(g) - 1 for g in g_sha),
+        "n_redundant_copies_union": sum(len(g) - 1 for g in g_all),
         "mask_comparison_dropped_vs_kept": mask_cmp,
-        "official_test_exact_groups_kept": {"n_groups": len(test_only), "groups": [m["basename"].iloc[g].tolist() for g in test_only]},
-        "train_test_exact": {"n_groups": len(cross), "n_test_images": int(sum((sp[g] == "test").sum() for g in cross)),
-                             "note": "counted over all images incl. excluded; handled by clean lists in P2.4, not by dropping"},
+        "official_test_exact_groups_kept": {
+            "n_groups": len(test_only),
+            "groups": [m["basename"].iloc[g].tolist() for g in test_only],
+        },
+        "train_test_exact": {
+            "n_groups": len(cross),
+            "n_test_images": int(sum((sp[g] == "test").sum() for g in cross)),
+            "note": "counted over all images incl. excluded; handled by clean lists in P2.4, not by dropping",
+        },
     }
     return pd.concat([m[["basename"]], out], axis=1).set_index("basename"), {"info": info, "dropped": dropped}
 
@@ -246,10 +315,20 @@ def dedup_resolution(old: pd.DataFrame, new: pd.DataFrame) -> list[dict]:
             continue
         rest = g[~g["basename"].isin(now_ex)]
         nw = new.set_index("basename").loc[rest["basename"]]
-        out.append({"old_group": gid, "members": g["basename"].tolist(), "newly_excluded": hit, "old_keeper": g.loc[~g["dedup_drop"], "basename"].tolist(),
-                    "remaining_members": rest["basename"].tolist(), "new_groups": sorted(set(nw["dedup_group"].dropna())),
-                    "new_keeper": nw.index[~nw["dedup_drop"] & nw["dedup_group"].notna()].tolist(),
-                    "resolution": "exclusion wins; group dissolved (single member left)" if len(rest) < 2 else "exclusion wins; remaining members regrouped, keeper = min index"})
+        out.append(
+            {
+                "old_group": gid,
+                "members": g["basename"].tolist(),
+                "newly_excluded": hit,
+                "old_keeper": g.loc[~g["dedup_drop"], "basename"].tolist(),
+                "remaining_members": rest["basename"].tolist(),
+                "new_groups": sorted(set(nw["dedup_group"].dropna())),
+                "new_keeper": nw.index[~nw["dedup_drop"] & nw["dedup_group"].notna()].tolist(),
+                "resolution": "exclusion wins; group dissolved (single member left)"
+                if len(rest) < 2
+                else "exclusion wins; remaining members regrouped, keeper = min index",
+            }
+        )
     return out
 
 
@@ -277,23 +356,51 @@ def missing_actions(cfg: dict, excl: pd.DataFrame, meta: pd.DataFrame) -> dict:
             cpop = int((meta["class_code"] == cls).sum())
             shares[cls] = {"n": tot, "class_population": cpop, "pct_of_class": 100 * tot / cpop}
         pct = 100 * n / pop
-        rows.append({"category": name, "n": n, "population": pop, "pct_of_population": pct, "per_class": shares, "action": action,
-                     "rule_lt_5pct": {"below_5pct": pct < 5.0, "deletion_applied": False,
-                                      "verdict": ("nothing to delete" if n == 0 else
-                                                  "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
-                                                  if pct < 5.0 else ">= 5%: rubric forbids deletion; action above")}})
+        rows.append(
+            {
+                "category": name,
+                "n": n,
+                "population": pop,
+                "pct_of_population": pct,
+                "per_class": shares,
+                "action": action,
+                "rule_lt_5pct": {
+                    "below_5pct": pct < 5.0,
+                    "deletion_applied": False,
+                    "verdict": (
+                        "nothing to delete"
+                        if n == 0
+                        else "< 5%: deletion would be allowed by the rubric, but the decision record prescribes the action above"
+                        if pct < 5.0
+                        else ">= 5%: rubric forbids deletion; action above"
+                    ),
+                },
+            }
+        )
     n_removed = len(excl)
     ct = excl[excl["reason"] == "non_mri_ct"]
-    return {"categories": rows,
-            "exclusion_categories": {"label_conflict": {f"{s}/{c}": int(v) for (s, c), v in excl[excl["reason"] == "label_conflict"].groupby(["split", "class_code"]).size().items()},
-                                     "non_mri_ct": {f"{s}/{c}": int(v) for (s, c), v in ct.groupby(["split", "class_code"]).size().items()}}, "rows_removed_by_missing_value_handling_beyond_exclusions": 0,
-            "statement": f"Nothing is dropped for missing or corrupt data beyond the {n_removed} D-019 exclusions ({len(excl) - len(ct)} label conflicts, {len(ct)} non-MRI CT incl. A10/A11); "
-                         "unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json).",
-            "total_true_missing_cells_p1": p1["total_true_missing_cells"]}
+    return {
+        "categories": rows,
+        "exclusion_categories": {
+            "label_conflict": {
+                f"{s}/{c}": int(v)
+                for (s, c), v in excl[excl["reason"] == "label_conflict"]
+                .groupby(["split", "class_code"])
+                .size()
+                .items()
+            },
+            "non_mri_ct": {f"{s}/{c}": int(v) for (s, c), v in ct.groupby(["split", "class_code"]).size().items()},
+        },
+        "rows_removed_by_missing_value_handling_beyond_exclusions": 0,
+        "statement": f"Nothing is dropped for missing or corrupt data beyond the {n_removed} D-019 exclusions ({len(excl) - len(ct)} label conflicts, {len(ct)} non-MRI CT incl. A10/A11); "
+        "unreadable, mask-less, empty-mask, ambiguous-mask and size-mismatch categories are all 0. Exact duplicates are a separate action (p2_dedup_actions.json).",
+        "total_true_missing_cells_p1": p1["total_true_missing_cells"],
+    }
 
 
 def load_json(p: Path) -> dict:
     import json
+
     with open(p) as fh:
         return json.load(fh)
 
@@ -302,9 +409,13 @@ def load_json(p: Path) -> dict:
 def run(cfg: dict) -> dict:
     meta_path = repo_path(cfg["paths"]["metadata_parquet"])
     meta = pd.read_parquet(meta_path)
-    old_meta = meta[["basename", "dedup_group", "dedup_drop"]].copy() if "dedup_group" in meta.columns else pd.DataFrame()
-    later = meta[[c for c in meta.columns[N_P1_COLS:] if c not in NEW_COLS]]   # columns added by later P2 tasks stay in place after ours
-    meta = meta.iloc[:, :N_P1_COLS]                                          # idempotent: our six columns are rebuilt below
+    old_meta = (
+        meta[["basename", "dedup_group", "dedup_drop"]].copy() if "dedup_group" in meta.columns else pd.DataFrame()
+    )
+    later = meta[
+        [c for c in meta.columns[N_P1_COLS:] if c not in NEW_COLS]
+    ]  # columns added by later P2 tasks stay in place after ours
+    meta = meta.iloc[:, :N_P1_COLS]  # idempotent: our six columns are rebuilt below
     if meta.shape != (6000, N_P1_COLS) or any(c in NEW_COLS for c in meta.columns):
         raise Stop(f"metadata shape {meta.shape} != (6000, {N_P1_COLS}) or P2.1 columns inside the P1 block")
     ex = cfg["exclusions"]
@@ -317,19 +428,37 @@ def run(cfg: dict) -> dict:
     reason = meta["basename"].map(excl.set_index("basename")["reason"])
     pix = pixel_hashes(meta, repo_path(cfg["paths"]["raw_dir"]))
     dd, dres = dedup_flags(meta, pix, is_ex, cfg)
-    new = pd.DataFrame({"is_excluded": is_ex.to_numpy(), "exclusion_reason": reason.astype("string").to_numpy(),
-                        "plane_label_noisy": noisy.to_numpy()}, index=meta.index)
+    new = pd.DataFrame(
+        {
+            "is_excluded": is_ex.to_numpy(),
+            "exclusion_reason": reason.astype("string").to_numpy(),
+            "plane_label_noisy": noisy.to_numpy(),
+        },
+        index=meta.index,
+    )
     new["dedup_group"] = dd["dedup_group"].to_numpy()
     new["dedup_drop"] = dd["dedup_drop"].to_numpy().astype(bool)
     new["dedup_kept_basename"] = dd["dedup_kept_basename"].to_numpy()
     out = pd.concat([meta, new, later], axis=1)
     out.to_parquet(meta_path, index=False)
     chk = pd.read_parquet(meta_path)
-    assert len(chk) == 6000 and list(chk.columns[N_P1_COLS:N_P1_COLS + len(NEW_COLS)]) == NEW_COLS
+    assert len(chk) == 6000 and list(chk.columns[N_P1_COLS : N_P1_COLS + len(NEW_COLS)]) == NEW_COLS
     res = dedup_resolution(old_meta, chk) if len(old_meta) else []
     pool_hash = chk.assign(_p=pix).groupby("_p")["basename"].apply(list)
-    twins = [{"excluded": b, "same_pixels_as": [o for o in pool_hash[pix[i]] if o != b]} for i, b in enumerate(chk["basename"]) if chk["is_excluded"].iat[i] and len(pool_hash[pix[i]]) > 1]
-    return {"meta": chk, "excl": excl, "noisy": noisy_rep, "dedup": dres, "pix_n_unique": len(set(pix)), "dedup_resolution": res, "excluded_with_pixel_twin": twins}
+    twins = [
+        {"excluded": b, "same_pixels_as": [o for o in pool_hash[pix[i]] if o != b]}
+        for i, b in enumerate(chk["basename"])
+        if chk["is_excluded"].iat[i] and len(pool_hash[pix[i]]) > 1
+    ]
+    return {
+        "meta": chk,
+        "excl": excl,
+        "noisy": noisy_rep,
+        "dedup": dres,
+        "pix_n_unique": len(set(pix)),
+        "dedup_resolution": res,
+        "excluded_with_pixel_twin": twins,
+    }
 
 
 def arithmetic(meta: pd.DataFrame) -> dict:
@@ -338,10 +467,16 @@ def arithmetic(meta: pd.DataFrame) -> dict:
     n_rem = int((~tr["is_excluded"] & ~tr["dedup_drop"]).sum())
     te = meta[meta["split"] == "test"]
     assert len(tr) == n_ex + n_drop + n_rem == 5000
-    return {"official_train": len(tr), "excluded": n_ex, "dedup_dropped": n_drop, "remaining": n_rem,
-            "official_test": len(te), "official_test_excluded_rows_kept_as_released": int(te["is_excluded"].sum()),
-            "official_test_dropped": int(te["dedup_drop"].sum()),
-            "identity": "5000 = excluded + dedup_dropped + remaining (train side)"}
+    return {
+        "official_train": len(tr),
+        "excluded": n_ex,
+        "dedup_dropped": n_drop,
+        "remaining": n_rem,
+        "official_test": len(te),
+        "official_test_excluded_rows_kept_as_released": int(te["is_excluded"].sum()),
+        "official_test_dropped": int(te["dedup_drop"].sum()),
+        "identity": "5000 = excluded + dedup_dropped + remaining (train side)",
+    }
 
 
 def main() -> None:
@@ -356,28 +491,69 @@ def main() -> None:
     meta, dres = r["meta"], r["dedup"]
     ar = arithmetic(meta)
     d = dres["dropped"]
-    per = {c: {p: int(((d["class"] == c) & (d["plane"] == p)).sum()) for p in PLANES} for c in CLASSES} if len(d) else {}
+    per = (
+        {c: {p: int(((d["class"] == c) & (d["plane"] == p)).sum()) for p in PLANES} for c in CLASSES} if len(d) else {}
+    )
     mdir = repo_path(cfg["paths"]["metrics_dir"])
     arts = ["data/processed/exclusions.csv", "data/processed/metadata.parquet"]
-    write_metrics_json(mdir / "p2_dedup_actions.json", run_id="P2-PRE-001", phase=2, task="PRE", cfg=cfg, split="official_train", artifacts=arts, metrics={
-        "definitions": {"sha256_file": "sha256 of the file bytes (metadata.sha256)",
-                        "pixel_identical": "sha256 of the decoded single-channel uint8 (PIL convert('L')) array + shape",
-                        "exact_group": "union of both; keep the smallest `index`, flag the others dedup_drop=True",
-                        "pool": "official train, is_excluded == False (local interpretation C1: flag before the split on the train side; "
-                                "exact copies share a split group so never cross dev/internal-test)"},
-        **dres["info"], "n_dropped": len(d), "dropped_per_class_plane": per, "dropped_pairs": d.to_dict("records"), "arithmetic": ar,
-        "plane_label_noisy_overlap_with_dropped": int(meta.loc[meta["dedup_drop"], "plane_label_noisy"].sum()),
-        "exclusions": {"n": len(r["excl"]), "per_split_reason": {f"{s}/{k}": int(v) for (s, k), v in r["excl"].groupby(["split", "reason"]).size().items()}},
-        "plane_label_noisy": r["noisy"],
-        "p2_1b_exclusion_change": {"groups_touching_a_newly_excluded_image": r["dedup_resolution"], "n_groups_touching": len(r["dedup_resolution"]),
-                                   "excluded_images_with_an_exact_pixel_twin_anywhere": r["excluded_with_pixel_twin"],
-                                   "rule": "exclusion wins; remaining members regroup, keeper = smallest index"}})
-    write_metrics_json(mdir / "p2_missing_actions.json", run_id="P2-PRE-002", phase=2, task="PRE", cfg=cfg, split="all", artifacts=arts,
-                       metrics=missing_actions(cfg, r["excl"], meta))
+    write_metrics_json(
+        mdir / "p2_dedup_actions.json",
+        run_id="P2-PRE-001",
+        phase=2,
+        task="PRE",
+        cfg=cfg,
+        split="official_train",
+        artifacts=arts,
+        metrics={
+            "definitions": {
+                "sha256_file": "sha256 of the file bytes (metadata.sha256)",
+                "pixel_identical": "sha256 of the decoded single-channel uint8 (PIL convert('L')) array + shape",
+                "exact_group": "union of both; keep the smallest `index`, flag the others dedup_drop=True",
+                "pool": "official train, is_excluded == False (local interpretation C1: flag before the split on the train side; "
+                "exact copies share a split group so never cross dev/internal-test)",
+            },
+            **dres["info"],
+            "n_dropped": len(d),
+            "dropped_per_class_plane": per,
+            "dropped_pairs": d.to_dict("records"),
+            "arithmetic": ar,
+            "plane_label_noisy_overlap_with_dropped": int(meta.loc[meta["dedup_drop"], "plane_label_noisy"].sum()),
+            "exclusions": {
+                "n": len(r["excl"]),
+                "per_split_reason": {
+                    f"{s}/{k}": int(v) for (s, k), v in r["excl"].groupby(["split", "reason"]).size().items()
+                },
+            },
+            "plane_label_noisy": r["noisy"],
+            "p2_1b_exclusion_change": {
+                "groups_touching_a_newly_excluded_image": r["dedup_resolution"],
+                "n_groups_touching": len(r["dedup_resolution"]),
+                "excluded_images_with_an_exact_pixel_twin_anywhere": r["excluded_with_pixel_twin"],
+                "rule": "exclusion wins; remaining members regroup, keeper = smallest index",
+            },
+        },
+    )
+    write_metrics_json(
+        mdir / "p2_missing_actions.json",
+        run_id="P2-PRE-002",
+        phase=2,
+        task="PRE",
+        cfg=cfg,
+        split="all",
+        artifacts=arts,
+        metrics=missing_actions(cfg, r["excl"], meta),
+    )
     print("exclusions:", len(r["excl"]), "| plane_label_noisy:", int(meta["plane_label_noisy"].sum()))
     print("official train 5000 = excluded %(excluded)d + dropped %(dedup_dropped)d + remaining %(remaining)d" % ar)
     print("official test:", ar["official_test"], "dropped:", ar["official_test_dropped"])
-    print("groups: sha", dres["info"]["n_groups_sha256"], "pixel", dres["info"]["n_groups_pixel"], "union", dres["info"]["n_groups_union"])
+    print(
+        "groups: sha",
+        dres["info"]["n_groups_sha256"],
+        "pixel",
+        dres["info"]["n_groups_pixel"],
+        "union",
+        dres["info"]["n_groups_union"],
+    )
     print("mask comparison:", dres["info"]["mask_comparison_dropped_vs_kept"])
 
 

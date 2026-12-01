@@ -1,4 +1,5 @@
 """Cluster bootstrap (D-012 A9/A14)."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -19,11 +20,15 @@ def test_whole_clusters_are_resampled_together():
 
     def fn(d: pd.DataFrame) -> float:
         counts = d.groupby("g").size()
-        assert (counts % size.loc[counts.index] == 0).all()      # every drawn cluster arrives complete
+        assert (counts % size.loc[counts.index] == 0).all()  # every drawn cluster arrives complete
         return float(d["x"].mean())
 
     out = cluster_bootstrap(fn, df, "g", n=50)
-    assert out["lo"] <= out["point"] <= out["hi"] and out["point"] == pytest.approx(df["x"].mean()) and out["n_degenerate"] == 0
+    assert (
+        out["lo"] <= out["point"] <= out["hi"]
+        and out["point"] == pytest.approx(df["x"].mean())
+        and out["n_degenerate"] == 0
+    )
 
 
 def test_deterministic_with_seed_and_dict_results():

@@ -2,6 +2,7 @@
 
 Images are drawn from the DEV set only (the internal-test is not displayed). Caption lives in docs/04_DATA_AUDIT.md §9.2.
 """
+
 from __future__ import annotations
 
 import matplotlib
@@ -54,13 +55,24 @@ def make_figure(meta: pd.DataFrame, cfg: dict) -> None:
         a.set_title(f"{tail} {r.class_code}/{r.plane_code} ({notes[i]})", fontsize=5.5)
         b.set_title(f"zeroed: {100 * r.zeroed_px_frac:.0f}% of image", fontsize=5.5)
     for j in range(n, nr * ncp):
-        for ax in axs[j // ncp, 2 * (j % ncp):2 * (j % ncp) + 2]:
+        for ax in axs[j // ncp, 2 * (j % ncp) : 2 * (j % ncp) + 2]:
             ax.axis("off")
     for ax in axs.ravel():
         ax.axis("off")
     d = cfg["standardize"]["zero_background"]["dilation_px"]
-    fig.suptitle(f"P2.5b background zeroing (d = {d} px): processed image (left of each pair) vs zeroed image (right); blue = tumor mask contour", fontsize=9)
-    fig.legend(handles=[plt.Line2D([], [], color=MASK, label="tumor mask contour (unchanged, crops/masks)")], loc="lower center", ncol=1, fontsize=7, frameon=False)
+    fig.suptitle(
+        f"P2.5b background zeroing (d = {d} px): processed image (left of each pair) vs zeroed image (right); blue = tumor mask contour",
+        fontsize=9,
+    )
+    fig.legend(
+        handles=[plt.Line2D([], [], color=MASK, label="tumor mask contour (unchanged, crops/masks)")],
+        loc="lower center",
+        ncol=1,
+        fontsize=7,
+        frameon=False,
+    )
     fig.tight_layout(rect=(0, 0.03, 1, 0.97))
-    fig.savefig(repo_path(cfg["standardize"]["figures_dir"]) / "p2_zeroing_review.png", dpi=cfg["standardize"]["fig_dpi"])
+    fig.savefig(
+        repo_path(cfg["standardize"]["figures_dir"]) / "p2_zeroing_review.png", dpi=cfg["standardize"]["fig_dpi"]
+    )
     plt.close(fig)

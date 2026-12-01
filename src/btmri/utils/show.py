@@ -3,6 +3,7 @@
 Why: lets a reader (and the Director) look at any reported number without opening the JSON by hand.
 Each file is flattened to ``dotted.key = value`` lines; lists longer than 20 items are truncated with a count.
 """
+
 from __future__ import annotations
 
 import argparse

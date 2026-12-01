@@ -13,6 +13,7 @@ Train pipeline, in this order (all random ops train-only, L6):
 Why a wrapper instead of one ``A.Compose``: the photometric ops must not touch the mask, and step 4 needs the zero pattern from before
 step 3. Val/test: Normalize + ToTensorV2 only, no random op, no Downscale.
 """
+
 from __future__ import annotations
 
 import albumentations as A
@@ -20,7 +21,10 @@ import cv2
 import numpy as np
 from albumentations.pytorch import ToTensorV2
 
-EXTRA_OPS = {"Downscale": A.Downscale, "GaussianBlur": A.GaussianBlur}  # allow-list for config-declared photometric extras
+EXTRA_OPS = {
+    "Downscale": A.Downscale,
+    "GaussianBlur": A.GaussianBlur,
+}  # allow-list for config-declared photometric extras
 
 
 def _extra(spec: dict) -> A.BasicTransform:
@@ -35,13 +39,18 @@ def _extra(spec: dict) -> A.BasicTransform:
 
 def normalize_op(cfg: dict) -> A.Normalize:
     """ImageNet mean/std on a uint8 image (scaled by 255 inside the op)."""
-    return A.Normalize(mean=tuple(cfg["data"]["imagenet"]["mean"]), std=tuple(cfg["data"]["imagenet"]["std"]), max_pixel_value=255.0)
+    return A.Normalize(
+        mean=tuple(cfg["data"]["imagenet"]["mean"]), std=tuple(cfg["data"]["imagenet"]["std"]), max_pixel_value=255.0
+    )
 
 
 def downscale_op(d: dict) -> A.Downscale:
     """Resolution-randomizing op: shrink by a random factor in [scale_min, scale_max] with INTER_AREA, enlarge back with INTER_LINEAR."""
-    return A.Downscale(scale_range=(d["scale_min"], d["scale_max"]),
-                       interpolation_pair={"downscale": cv2.INTER_AREA, "upscale": cv2.INTER_LINEAR}, p=d["p"])
+    return A.Downscale(
+        scale_range=(d["scale_min"], d["scale_max"]),
+        interpolation_pair={"downscale": cv2.INTER_AREA, "upscale": cv2.INTER_LINEAR},
+        p=d["p"],
+    )
 
 
 class TrainTransform:
@@ -49,17 +58,32 @@ class TrainTransform:
 
     def __init__(self, cfg: dict):
         a = cfg["data"]["augmentation"]
-        self.geometric = A.Compose([
-            A.HorizontalFlip(p=a["hflip_p"]),
-            A.Affine(rotate=tuple(a["affine"]["rotate"]), scale=tuple(a["affine"]["scale"]), border_mode=cv2.BORDER_CONSTANT, fill=0, fill_mask=0,
-                     interpolation=cv2.INTER_LINEAR, mask_interpolation=cv2.INTER_NEAREST, p=a["affine"]["p"]),
-        ])
+        self.geometric = A.Compose(
+            [
+                A.HorizontalFlip(p=a["hflip_p"]),
+                A.Affine(
+                    rotate=tuple(a["affine"]["rotate"]),
+                    scale=tuple(a["affine"]["scale"]),
+                    border_mode=cv2.BORDER_CONSTANT,
+                    fill=0,
+                    fill_mask=0,
+                    interpolation=cv2.INTER_LINEAR,
+                    mask_interpolation=cv2.INTER_NEAREST,
+                    p=a["affine"]["p"],
+                ),
+            ]
+        )
         photo: list[A.BasicTransform] = []
         d = cfg["data"].get("augment", {}).get("downscale")
         if d:
             photo.append(downscale_op(d))
-        photo.append(A.RandomBrightnessContrast(brightness_limit=a["brightness_contrast"]["brightness"], contrast_limit=a["brightness_contrast"]["contrast"],
-                                                p=a["brightness_contrast"]["p"]))
+        photo.append(
+            A.RandomBrightnessContrast(
+                brightness_limit=a["brightness_contrast"]["brightness"],
+                contrast_limit=a["brightness_contrast"]["contrast"],
+                p=a["brightness_contrast"]["p"],
+            )
+        )
         photo += [_extra(s) for s in a.get("extra", [])]
         self.photometric = A.Compose(photo)
         self.finish = A.Compose([normalize_op(cfg), ToTensorV2()])
@@ -74,7 +98,9 @@ class TrainTransform:
         self.geometric.set_random_seed(seed)
         self.photometric.set_random_seed(seed + 1)
 
-    def augment(self, image: np.ndarray, mask: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
+    def augment(
+        self, image: np.ndarray, mask: np.ndarray | None = None
+    ) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
         """Steps 1-4 (everything before Normalize). Returns (uint8 image, mask or None, zero_mask recorded after the geometric step)."""
         g = self.geometric(image=image, mask=mask) if mask is not None else self.geometric(image=image)
         img, m = g["image"], g.get("mask")
@@ -106,6 +132,8 @@ def resolution_perturbation_processed(img256: np.ndarray, target_side: int) -> n
     if target_side >= img256.shape[0]:
         return img256
     small = cv2.resize(img256, (target_side, target_side), interpolation=cv2.INTER_AREA)
-    out = cv2.resize(small, img256.shape[1::-1] if img256.ndim == 3 else img256.shape[::-1], interpolation=cv2.INTER_LINEAR)
+    out = cv2.resize(
+        small, img256.shape[1::-1] if img256.ndim == 3 else img256.shape[::-1], interpolation=cv2.INTER_LINEAR
+    )
     out[img256 == 0] = 0
     return out

@@ -1,4 +1,5 @@
 """P2.3 tests: cropped NCC, grouping edges, ids, centering. Real-data tests skip until `make groups` has been run."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -38,7 +39,10 @@ def test_scipy_components_match_the_p1_union_find():
     ia, ib = rng.integers(0, 300, 200), rng.integers(0, 300, 200)
     lab = sg.components(300, ia, ib)
     ids = cluster_ids(300, list(zip(ia, ib)))
-    assert pd.Series(lab).groupby(pd.Series(ids)).nunique().eq(1).all() and pd.Series(ids).groupby(pd.Series(lab)).nunique().eq(1).all()
+    assert (
+        pd.Series(lab).groupby(pd.Series(ids)).nunique().eq(1).all()
+        and pd.Series(ids).groupby(pd.Series(lab)).nunique().eq(1).all()
+    )
 
 
 def test_canonical_ids_are_order_independent_and_ranked_by_min_key():
@@ -52,12 +56,14 @@ def test_canonical_ids_are_order_independent_and_ranked_by_min_key():
 
 
 def test_centering_mean_uses_official_train_non_excluded_rows_only():
-    meta = pd.DataFrame({"split": ["train"] * 5 + ["test"] * 3, "is_excluded": [False, False, True, False, False] + [False] * 3})
+    meta = pd.DataFrame(
+        {"split": ["train"] * 5 + ["test"] * 3, "is_excluded": [False, False, True, False, False] + [False] * 3}
+    )
     idx = t2.centering_index(meta)
     assert idx.tolist() == [0, 1, 3, 4]
     feats = np.arange(16, dtype=np.float32).reshape(8, 2) ** 2
     assert np.allclose(t2.fit_mean(feats, idx), feats[idx].mean(0))
-    assert not np.allclose(t2.fit_mean(feats, idx), feats.mean(0))     # a mean that includes test rows would differ
+    assert not np.allclose(t2.fit_mean(feats, idx), feats.mean(0))  # a mean that includes test rows would differ
 
 
 @pytest.mark.data
@@ -68,8 +74,8 @@ def test_centering_index_on_real_metadata():
     assert (m["split"].to_numpy()[idx] == "train").all() and len(idx) == 4994
     assert not (m["exclusion_reason"] == "label_conflict").to_numpy()[idx].any()
     later = m["is_excluded"] & (m["exclusion_reason"] == "non_mri_ct") & (m["dup_cluster_t1"] != "c00260")
-    assert later.sum() == 63 and (m.loc[later, "split"] == "train").sum() == 57      # 63 new CT, 57 on the train side
-    assert later.to_numpy()[idx].sum() == 57                                          # the frozen mean keeps them (official-train only)
+    assert later.sum() == 63 and (m.loc[later, "split"] == "train").sum() == 57  # 63 new CT, 57 on the train side
+    assert later.to_numpy()[idx].sum() == 57  # the frozen mean keeps them (official-train only)
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +99,7 @@ def test_tier1_and_split_pairs_share_a_split_group(ctx):
     assert len(sp) > len(t1) and _same(m, "split_group", sp["idx_a"].to_numpy(), sp["idx_b"].to_numpy())
     allp = pr[sg.edge_mask(pr, G["split_ncc_threshold"])]
     assert _same(m, "split_group_all", allp["idx_a"].to_numpy(), allp["idx_b"].to_numpy())
-    if G["tier2"]["use"]:                                               # final configuration: tier-2 edges must be grouped too
+    if G["tier2"]["use"]:  # final configuration: tier-2 edges must be grouped too
         mats = sg.cosine_mats(np.load(repo_path(G["tier2"]["feats_npy"])), ctx)
         ea, eb = sg.tier2_edges(ctx, mats, G["tier2"]["cosine"], "centered")
         assert _same(m, "split_group", ea, eb)
@@ -159,7 +165,9 @@ def test_every_pool_pool_link_shares_a_split_group(ctx):
     E = t2.center_and_normalise(feats, t2.fit_mean(feats, t2.centering_index(m)))
     rows = np.flatnonzero(ctx.pool)
     S = E[rows] @ E[rows].T
-    ii, jj = np.nonzero(np.triu(S >= G["tier2"]["cosine"] + 1e-4, k=1))      # +1e-4: CPU/GPU float32 rounding at the boundary
+    ii, jj = np.nonzero(
+        np.triu(S >= G["tier2"]["cosine"] + 1e-4, k=1)
+    )  # +1e-4: CPU/GPU float32 rounding at the boundary
     assert len(ii) > 300 and _same(m, "split_group", rows[ii], rows[jj])
 
 
@@ -167,7 +175,10 @@ def test_every_pool_pool_link_shares_a_split_group(ctx):
 @real
 def test_split_group_is_train_only_and_centering_mean_from_4994_rows(ctx):
     m = ctx.meta
-    assert m.loc[m["split"] == "train", "split_group"].notna().sum() == 5000 and m.loc[m["split"] == "test", "split_group"].isna().all()
+    assert (
+        m.loc[m["split"] == "train", "split_group"].notna().sum() == 5000
+        and m.loc[m["split"] == "test", "split_group"].isna().all()
+    )
     assert not (set(m.loc[m["split"] == "test", "basename"]) & set(m.loc[m["split_group"].notna(), "basename"]))
     assert len(t2.centering_index(m)) == 4994
 
@@ -176,9 +187,14 @@ def test_split_group_is_train_only_and_centering_mean_from_4994_rows(ctx):
 @real
 def test_final_json_records_the_limit_rule_branch():
     import json
+
     j = json.loads(repo_path("reports/metrics/p2_split_groups.json").read_text())["metrics"]
     fc = j["final_choice"]
-    assert j["provisional"] is False and fc["tier2_cosine"] == G["tier2"]["cosine"] and fc["limit_rule_branch_fired"] == "configured_cosine"
+    assert (
+        j["provisional"] is False
+        and fc["tier2_cosine"] == G["tier2"]["cosine"]
+        and fc["limit_rule_branch_fired"] == "configured_cosine"
+    )
     assert j["limit_check"]["within_limit"] and j["limit_check"]["largest_group_pool_images"] <= G["limit_expected"]
 
 
@@ -194,6 +210,9 @@ def _head(bright: int, ring: int, inner: int = 100) -> np.ndarray:
 
 def test_ring_score_high_for_bright_bone_ring_and_zero_for_dark_ring():
     from btmri.preprocessing.ct_candidates import ring_score
-    assert ring_score(_head(bright=250, ring=15)) > 0.9          # CT-like: bright closed ring
-    assert ring_score(_head(bright=60, ring=15)) == pytest.approx(0.0, abs=1e-6)   # same shape, dark rim (>20 so still in the mask)
-    assert ring_score(np.zeros((256, 256), np.uint8)) == 0.0     # empty image: no mask, no crash
+
+    assert ring_score(_head(bright=250, ring=15)) > 0.9  # CT-like: bright closed ring
+    assert ring_score(_head(bright=60, ring=15)) == pytest.approx(
+        0.0, abs=1e-6
+    )  # same shape, dark rim (>20 so still in the mask)
+    assert ring_score(np.zeros((256, 256), np.uint8)) == 0.0  # empty image: no mask, no crash

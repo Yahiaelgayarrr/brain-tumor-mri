@@ -7,6 +7,7 @@ for "no tumor". A *counterfactual* changes one thing and keeps the rest: here on
 probability a turned tumor image loses goes mainly to "no tumor", that is evidence of the cue; if it spreads over the other classes,
 the model is just confused by an unfamiliar input. Inference only, no label is used to choose anything, no test image is opened.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -57,8 +58,15 @@ class TransformedDataset(Dataset):
         return self.base.transform(image=img)["image"], int(self.base.labels[i]), self.basenames[i]
 
 
-def per_image_table(info: pd.DataFrame, order: list[str], transform: str, probs: np.ndarray, pred: np.ndarray,
-                    base_probs: np.ndarray, base_pred: np.ndarray) -> pd.DataFrame:
+def per_image_table(
+    info: pd.DataFrame,
+    order: list[str],
+    transform: str,
+    probs: np.ndarray,
+    pred: np.ndarray,
+    base_probs: np.ndarray,
+    base_pred: np.ndarray,
+) -> pd.DataFrame:
     """One row per image for one transform: probabilities, A15 decision and the changes against the untransformed image."""
     no_idx = order.index("no")
     truth = np.array([order.index(c) for c in info["class_code"]])
@@ -86,19 +94,27 @@ def tumor_stats(d: pd.DataFrame) -> dict[str, float]:
     now = d["pred"].to_numpy()
     n = int(was_tumor.sum())
     dp_no, loss = float(d["dp_no"].mean()), float(-d["dp_true"].mean())
-    return {"mean_dp_no": dp_no, "mean_dp_true": float(d["dp_true"].mean()), "mean_dp_other_tumor": float(d["dp_other_tumor"].mean()),
-            "mean_loss_true": loss,
-            "concentration_index": dp_no / loss if loss > 0 else float("nan"),
-            "flip_to_no": float((was_tumor & (now == "no")).sum() / n) if n else float("nan"),
-            "flip_to_other_tumor": float((was_tumor & (now != "no") & (now != d["pred_orig"].to_numpy())).sum() / n) if n else float("nan")}
+    return {
+        "mean_dp_no": dp_no,
+        "mean_dp_true": float(d["dp_true"].mean()),
+        "mean_dp_other_tumor": float(d["dp_other_tumor"].mean()),
+        "mean_loss_true": loss,
+        "concentration_index": dp_no / loss if loss > 0 else float("nan"),
+        "flip_to_no": float((was_tumor & (now == "no")).sum() / n) if n else float("nan"),
+        "flip_to_other_tumor": float((was_tumor & (now != "no") & (now != d["pred_orig"].to_numpy())).sum() / n)
+        if n
+        else float("nan"),
+    }
 
 
 def no_tumor_stats(d: pd.DataFrame) -> dict[str, float]:
     """Numbers of the no-tumor population on one sample. Flips are counted among images called "no" on the original."""
     was_no = (d["pred_orig"] == "no").to_numpy()
     n = int(was_no.sum())
-    return {"mean_dp_no": float(d["dp_no"].mean()),
-            "flip_to_tumor": float((was_no & (d["pred"] != "no").to_numpy()).sum() / n) if n else float("nan")}
+    return {
+        "mean_dp_no": float(d["dp_no"].mean()),
+        "flip_to_tumor": float((was_no & (d["pred"] != "no").to_numpy()).sum() / n) if n else float("nan"),
+    }
 
 
 def concentration_reading(loss_ci: dict, index_ci: dict, uniform_share: float) -> dict:
@@ -115,17 +131,23 @@ def concentration_reading(loss_ci: dict, index_ci: dict, uniform_share: float) -
 def summarize(table: pd.DataFrame, cluster_col: str, n_boot: int, seed: int, uniform_share: float) -> dict:
     """Both populations of one transform, each with cluster-bootstrap 95% intervals."""
     out = {}
-    for population, fn, called in (("tumor", tumor_stats, lambda d: d["pred_orig"] != "no"),
-                                   ("no_tumor", no_tumor_stats, lambda d: d["pred_orig"] == "no")):
+    for population, fn, called in (
+        ("tumor", tumor_stats, lambda d: d["pred_orig"] != "no"),
+        ("no_tumor", no_tumor_stats, lambda d: d["pred_orig"] == "no"),
+    ):
         d = table[table["population"] == population]
         ci = cluster_bootstrap(fn, d, cluster_col, n_boot, seed)
         was = d[called(d)]
         block = {"n": int(len(d)), "n_clusters": int(d[cluster_col].nunique()), "n_flip_denominator": int(len(was))}
         if population == "tumor":
             index = ci.pop("concentration_index")
-            block.update({"n_flip_to_no": int((was["pred"] == "no").sum()),
-                          "n_flip_to_other_tumor": int(((was["pred"] != "no") & (was["pred"] != was["pred_orig"])).sum()),
-                          "concentration": concentration_reading(ci["mean_loss_true"], index, uniform_share)})
+            block.update(
+                {
+                    "n_flip_to_no": int((was["pred"] == "no").sum()),
+                    "n_flip_to_other_tumor": int(((was["pred"] != "no") & (was["pred"] != was["pred_orig"])).sum()),
+                    "concentration": concentration_reading(ci["mean_loss_true"], index, uniform_share),
+                }
+            )
         else:
             block["n_flip_to_tumor"] = int((was["pred"] != "no").sum())
         out[population] = {**block, **ci}
@@ -140,13 +162,30 @@ def _bars(ax, names: list[str], series: list[tuple], ylabel: str, title: str) ->
         point = np.array([r["point"] for r in recs])
         err = np.clip([[r["point"] - r["lo"] for r in recs], [r["hi"] - r["point"] for r in recs]], 0, None)
         pos = x + (i - (len(series) - 1) / 2) * width
-        ax.bar(pos, point, width * 0.92, yerr=err, capsize=3, color=colour, hatch=hatch, edgecolor="white", label=label,
-               error_kw={"elinewidth": 1, "ecolor": "#222222"})
+        ax.bar(
+            pos,
+            point,
+            width * 0.92,
+            yerr=err,
+            capsize=3,
+            color=colour,
+            hatch=hatch,
+            edgecolor="white",
+            label=label,
+            error_kw={"elinewidth": 1, "ecolor": "#222222"},
+        )
         for xi, v, hi, lo in zip(pos, point, err[1], err[0]):
             up = v >= 0
-            ax.annotate(f"{v:+.2f}" if ylabel.startswith("mean") else f"{v:.2f}", (xi, v + hi if up else v - lo),
-                        textcoords="offset points", xytext=(0, 3 if up else -3), ha="center", va="bottom" if up else "top",
-                        fontsize=7, color="#222222")
+            ax.annotate(
+                f"{v:+.2f}" if ylabel.startswith("mean") else f"{v:.2f}",
+                (xi, v + hi if up else v - lo),
+                textcoords="offset points",
+                xytext=(0, 3 if up else -3),
+                ha="center",
+                va="bottom" if up else "top",
+                fontsize=7,
+                color="#222222",
+            )
     ax.axhline(0, color="#555555", linewidth=0.8)
     ax.set_xticks(x, names)
     ax.set_xlabel("transform of the input image")
@@ -165,19 +204,46 @@ def make_figure(m: dict, path: Path) -> None:
     h = [m["transforms"][n]["no_tumor"] for n in names]
     orange, blue, green, purple = "#E69F00", "#0072B2", "#009E73", "#CC79A7"
     fig, axes = plt.subplots(2, 2, figsize=(16, 10), gridspec_kw={"width_ratios": [1.5, 1]})
-    _bars(axes[0, 0], names, [("no tumor", orange, "", [r["mean_dp_no"] for r in t]),
-                              ("true class", blue, "//", [r["mean_dp_true"] for r in t]),
-                              ("other two tumor classes (sum)", green, "..", [r["mean_dp_other_tumor"] for r in t])],
-          "mean change in calibrated probability", f"Tumor images (n = {t[0]['n']}): where the probability goes")
-    _bars(axes[0, 1], names, [("to no tumor", orange, "", [r["flip_to_no"] for r in t]),
-                              ("to another tumor type", green, "..", [r["flip_to_other_tumor"] for r in t])],
-          "share of images (0 to 1)", f"Tumor images: decisions that flip (A15, of {t[0]['n_flip_denominator']})")
-    _bars(axes[1, 0], names, [("no tumor", orange, "", [r["mean_dp_no"] for r in h])],
-          "mean change in calibrated probability", f"No-tumor images (n = {h[0]['n']})")
-    _bars(axes[1, 1], names, [("to a tumor class", purple, "xx", [r["flip_to_tumor"] for r in h])],
-          "share of images (0 to 1)", f"No-tumor images: decisions that flip (A15, of {h[0]['n_flip_denominator']})")
-    fig.suptitle(f"Orientation counterfactual, {m['model_run_id']}, fold-0 val, inference only, A19  "
-                 "(bars: mean; whiskers: 95% cluster bootstrap; hflip = control seen in training)", fontsize=13)
+    _bars(
+        axes[0, 0],
+        names,
+        [
+            ("no tumor", orange, "", [r["mean_dp_no"] for r in t]),
+            ("true class", blue, "//", [r["mean_dp_true"] for r in t]),
+            ("other two tumor classes (sum)", green, "..", [r["mean_dp_other_tumor"] for r in t]),
+        ],
+        "mean change in calibrated probability",
+        f"Tumor images (n = {t[0]['n']}): where the probability goes",
+    )
+    _bars(
+        axes[0, 1],
+        names,
+        [
+            ("to no tumor", orange, "", [r["flip_to_no"] for r in t]),
+            ("to another tumor type", green, "..", [r["flip_to_other_tumor"] for r in t]),
+        ],
+        "share of images (0 to 1)",
+        f"Tumor images: decisions that flip (A15, of {t[0]['n_flip_denominator']})",
+    )
+    _bars(
+        axes[1, 0],
+        names,
+        [("no tumor", orange, "", [r["mean_dp_no"] for r in h])],
+        "mean change in calibrated probability",
+        f"No-tumor images (n = {h[0]['n']})",
+    )
+    _bars(
+        axes[1, 1],
+        names,
+        [("to a tumor class", purple, "xx", [r["flip_to_tumor"] for r in h])],
+        "share of images (0 to 1)",
+        f"No-tumor images: decisions that flip (A15, of {h[0]['n_flip_denominator']})",
+    )
+    fig.suptitle(
+        f"Orientation counterfactual, {m['model_run_id']}, fold-0 val, inference only, A19  "
+        "(bars: mean; whiskers: 95% cluster bootstrap; hflip = control seen in training)",
+        fontsize=13,
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=160)
@@ -201,16 +267,26 @@ def run(cfg: dict) -> dict:
         saved_a15 = pd.read_parquet(model_io.PREDICTIONS / f"{clf.run_id}_val_a15.parquet")
         base = model_io.val_dataset(rows, clf)
         base_logits, names = model_io.infer(clf, base)
-        identity = model_io.identity_check(names, base_logits, saved, saved_a15, clf.temperature, clf.threshold, order,
-                                           float(cfg["identity_tolerance"]))
+        identity = model_io.identity_check(
+            names,
+            base_logits,
+            saved,
+            saved_a15,
+            clf.temperature,
+            clf.threshold,
+            order,
+            float(cfg["identity_tolerance"]),
+        )
         base_probs = model_io.calibrated(base_logits, clf)
         base_pred = model_io.decide(base_probs, clf)
 
         fp32_logits, fp32_names = model_io.infer(clf, base, fp32=True)
         assert fp32_names == names, "order changed"
         fp32_probs = model_io.calibrated(fp32_logits, clf)
-        identity["fp32_without_autocast"] = {"max_abs_dp": float(np.abs(fp32_probs - base_probs).max()),
-                                             "n_decisions_differ": int((model_io.decide(fp32_probs, clf) != base_pred).sum())}
+        identity["fp32_without_autocast"] = {
+            "max_abs_dp": float(np.abs(fp32_probs - base_probs).max()),
+            "n_decisions_differ": int((model_io.decide(fp32_probs, clf) != base_pred).sum()),
+        }
 
         info = saved.set_index("image_id").loc[names, ["true_label", "plane", cluster]].reset_index()
         info = info.rename(columns={"true_label": "class_code"})
@@ -229,26 +305,44 @@ def run(cfg: dict) -> dict:
                     raise RuntimeError(f"identity transform changes the output: {check}")
             table = per_image_table(info, order, name, probs, model_io.decide(probs, clf), base_probs, base_pred)
             tables.append(table)
-            results[name] = summarize(table, cluster, int(boot["n_resamples"]), int(boot["seed"]), float(rc["uniform_share"]))
+            results[name] = summarize(
+                table, cluster, int(boot["n_resamples"]), int(boot["seed"]), float(rc["uniform_share"])
+            )
             print(name, "done", flush=True)
 
     out_path = model_io.PREDICTIONS / PARQUET_NAME.format(run_id=rc["run_id"])
     pd.concat(tables, ignore_index=True).to_parquet(out_path, index=False)
-    return {"model_run_id": clf.run_id, "checkpoint_sha256": clf.checkpoint_sha256, "fold": int(cfg["fold"]),
-            "inference_only": True, "decision": "D-015 amendment A19 item 4", "temperature": clf.temperature,
-            "threshold": clf.threshold, "n": n, "val_only_assert": "passed (guarded reads: fold-0 val images and val predictions only)",
-            "identity_check": identity, "identity_transform_check": check,
-            "bootstrap": {"n_resamples": int(boot["n_resamples"]), "seed": int(boot["seed"]), "cluster_col": cluster, "level": 0.95},
-            "definitions": {
-                "delta": "calibrated probability on the transformed image minus on the original, mean over images",
-                "mean_dp_other_tumor": "the two tumor classes other than the true one, summed (tumor images)",
-                "flip_to_no": "share of images called tumor (A15) on the original that are called no tumor after the transform",
-                "flip_to_other_tumor": "same denominator; called tumor after the transform but a different type than on the original",
-                "flip_to_tumor": "share of images called no tumor (A15) on the original that are called tumor after the transform",
-                "concentration_index": "mean dP(no tumor) / mean(-dP(true class)), tumor images",
-                "reading_rule": f"concentrated if the index CI lower bound > {rc['uniform_share']:.4f}; undefined if the CI of "
-                                "mean(-dP(true class)) includes 0 or lies below it"},
-            "transforms": results, "per_image": str(out_path.relative_to(repo_path(".")))}
+    return {
+        "model_run_id": clf.run_id,
+        "checkpoint_sha256": clf.checkpoint_sha256,
+        "fold": int(cfg["fold"]),
+        "inference_only": True,
+        "decision": "D-015 amendment A19 item 4",
+        "temperature": clf.temperature,
+        "threshold": clf.threshold,
+        "n": n,
+        "val_only_assert": "passed (guarded reads: fold-0 val images and val predictions only)",
+        "identity_check": identity,
+        "identity_transform_check": check,
+        "bootstrap": {
+            "n_resamples": int(boot["n_resamples"]),
+            "seed": int(boot["seed"]),
+            "cluster_col": cluster,
+            "level": 0.95,
+        },
+        "definitions": {
+            "delta": "calibrated probability on the transformed image minus on the original, mean over images",
+            "mean_dp_other_tumor": "the two tumor classes other than the true one, summed (tumor images)",
+            "flip_to_no": "share of images called tumor (A15) on the original that are called no tumor after the transform",
+            "flip_to_other_tumor": "same denominator; called tumor after the transform but a different type than on the original",
+            "flip_to_tumor": "share of images called no tumor (A15) on the original that are called tumor after the transform",
+            "concentration_index": "mean dP(no tumor) / mean(-dP(true class)), tumor images",
+            "reading_rule": f"concentrated if the index CI lower bound > {rc['uniform_share']:.4f}; undefined if the CI of "
+            "mean(-dP(true class)) includes 0 or lies below it",
+        },
+        "transforms": results,
+        "per_image": str(out_path.relative_to(repo_path("."))),
+    }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -258,18 +352,27 @@ def main(argv: list[str] | None = None) -> None:
     metrics = run(cfg)
     out = METRICS / "p5_rotation_counterfactual_val.json"
     figure = FIGURES / "p5_rotation_counterfactual_val.png"
-    write_metrics_json(out, run_id=cfg["rotation_cf"]["run_id"], phase=5, task="XAI", cfg=cfg, metrics=metrics,
-                       artifacts=[str(out.relative_to(repo_path("."))), metrics["per_image"], str(figure.relative_to(repo_path(".")))],
-                       split="dev fold-0 validation")
+    write_metrics_json(
+        out,
+        run_id=cfg["rotation_cf"]["run_id"],
+        phase=5,
+        task="XAI",
+        cfg=cfg,
+        metrics=metrics,
+        artifacts=[str(out.relative_to(repo_path("."))), metrics["per_image"], str(figure.relative_to(repo_path(".")))],
+        split="dev fold-0 validation",
+    )
     make_figure(json_safe(metrics), figure)
     print("identity:", metrics["identity_check"])
     for name, r in metrics["transforms"].items():
         t, h = r["tumor"], r["no_tumor"]
         idx = t["concentration"]["index"]
-        print(f"{name:9s} tumor dP(no) {t['mean_dp_no']['point']:+.4f} dP(true) {t['mean_dp_true']['point']:+.4f} "
-              f"flip->no {t['flip_to_no']['point']:.4f} flip->type {t['flip_to_other_tumor']['point']:.4f} "
-              f"index {'-' if idx is None else format(idx['point'], '.3f')} [{t['concentration']['reading']}] | "
-              f"no-tumor dP(no) {h['mean_dp_no']['point']:+.4f} flip->tumor {h['flip_to_tumor']['point']:.4f}")
+        print(
+            f"{name:9s} tumor dP(no) {t['mean_dp_no']['point']:+.4f} dP(true) {t['mean_dp_true']['point']:+.4f} "
+            f"flip->no {t['flip_to_no']['point']:.4f} flip->type {t['flip_to_other_tumor']['point']:.4f} "
+            f"index {'-' if idx is None else format(idx['point'], '.3f')} [{t['concentration']['reading']}] | "
+            f"no-tumor dP(no) {h['mean_dp_no']['point']:+.4f} flip->tumor {h['flip_to_tumor']['point']:.4f}"
+        )
     print("->", out)
 
 

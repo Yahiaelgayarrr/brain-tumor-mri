@@ -1,11 +1,18 @@
 """P6 coordinate mapping on synthetic images: odd and even sizes, off-centre crops. No model, no data file."""
+
 from __future__ import annotations
 
 import cv2
 import numpy as np
 import pytest
 
-from btmri.inference.mapping import (bbox_of, heatmap_to_original, mask_to_original, points_to_original, points_to_processed)
+from btmri.inference.mapping import (
+    bbox_of,
+    heatmap_to_original,
+    mask_to_original,
+    points_to_original,
+    points_to_processed,
+)
 from btmri.inference.preprocess import load_upload, preprocess_gray
 from btmri.preprocessing.standardize import standardize_one
 from btmri.utils.metrics_io import load_config, repo_path
@@ -52,7 +59,7 @@ def test_point_round_trip_within_one_pixel(shape):
 def test_mask_round_trip_centroid_within_one_pixel(shape):
     gray, mask = synthetic(*shape)
     geom = processed_of(gray)
-    forward = standardize_one(gray, mask, PARAMS)                       # the P2 forward transform of a mask
+    forward = standardize_one(gray, mask, PARAMS)  # the P2 forward transform of a mask
     assert (forward["crop_x0"], forward["crop_y0"], forward["crop_x1"], forward["crop_y1"]) == geom.crop_box
     back = mask_to_original(forward["mask"] > 0, geom)
     assert back.shape == mask.shape and back.dtype == bool
@@ -78,10 +85,10 @@ def test_heatmap_peak_lands_where_the_point_mapping_says():
     gray, _ = synthetic(513, 401)
     geom = processed_of(gray)
     heat = np.zeros((256, 256), np.float32)
-    heat[98:103, 148:153] = 1.0                                          # centre of pixel (x=150, y=100)
+    heat[98:103, 148:153] = 1.0  # centre of pixel (x=150, y=100)
     back = heatmap_to_original(heat, geom)
     rows, cols = np.nonzero(back >= back.max() - 1e-6)
-    expected = points_to_original(np.array([[150.5, 100.5]]), geom)[0]   # continuous coordinates
+    expected = points_to_original(np.array([[150.5, 100.5]]), geom)[0]  # continuous coordinates
     assert abs(cols.mean() + 0.5 - expected[0]) <= 1.0 and abs(rows.mean() + 0.5 - expected[1]) <= 1.0
 
 
@@ -89,7 +96,7 @@ def test_bbox_and_shape_check():
     mask = np.zeros((10, 20), bool)
     assert bbox_of(mask) is None
     mask[2:5, 7:12] = True
-    assert bbox_of(mask) == [7, 2, 11, 4]                               # inclusive corners
+    assert bbox_of(mask) == [7, 2, 11, 4]  # inclusive corners
     gray, _ = synthetic(300, 256)
     with pytest.raises(ValueError):
         mask_to_original(np.zeros((128, 128), bool), processed_of(gray))

@@ -1,4 +1,5 @@
 """U-Net training pieces: loss, paired augmentation, configs, dev-only loaders, run IDs and the counterfactual image hook."""
+
 import albumentations as A
 import cv2
 import numpy as np
@@ -17,7 +18,10 @@ from btmri.train.segment import SegTrainDirs, _claim_run_id, batch_dice, build_s
 from btmri.utils.config import load_seg_config, seg_out_of_range
 from btmri.utils.metrics_io import load_config, repo_path
 
-built = all(repo_path(f"data/processed/{f}").exists() for f in ("folds.csv", "metadata.parquet", "internal_test.csv", "exclusions.csv"))
+built = all(
+    repo_path(f"data/processed/{f}").exists()
+    for f in ("folds.csv", "metadata.parquet", "internal_test.csv", "exclusions.csv")
+)
 needs_data = pytest.mark.skipif(not built, reason="processed data not built")
 
 
@@ -27,7 +31,7 @@ def _batch(empty_all: bool):
     logits = torch.randn(4, 1, 32, 32, requires_grad=True)
     y = torch.zeros(4, 1, 32, 32)
     if not empty_all:
-        y[:2, :, 5:15, 5:15] = 1                       # two tumor images, two empty-mask images in the same batch
+        y[:2, :, 5:15, 5:15] = 1  # two tumor images, two empty-mask images in the same batch
     return logits, y
 
 
@@ -42,14 +46,18 @@ def test_dice_bce_is_finite_with_empty_targets(empty_all):
 def test_dice_bce_formula_by_hand():
     logits, y = _batch(False)
     p = torch.sigmoid(logits)
-    dice_term = 1 - 2 * (p * y).sum() / (p + y).sum()            # over the whole batch
+    dice_term = 1 - 2 * (p * y).sum() / (p + y).sum()  # over the whole batch
     bce = nn.functional.binary_cross_entropy_with_logits(logits, y)
-    assert float(SegLoss("dice_bce", 0.3)(logits, y).detach()) == pytest.approx(float((0.7 * dice_term + 0.3 * bce).detach()), rel=1e-5)
+    assert float(SegLoss("dice_bce", 0.3)(logits, y).detach()) == pytest.approx(
+        float((0.7 * dice_term + 0.3 * bce).detach()), rel=1e-5
+    )
 
 
 def test_bce_is_selectable_and_unknown_losses_are_refused():
     logits, y = _batch(False)
-    assert float(SegLoss("bce")(logits, y)) == pytest.approx(float(nn.functional.binary_cross_entropy_with_logits(logits, y)))
+    assert float(SegLoss("bce")(logits, y)) == pytest.approx(
+        float(nn.functional.binary_cross_entropy_with_logits(logits, y))
+    )
     assert SegLoss("bce").formula == "BCEWithLogits"
     with pytest.raises(ValueError):
         SegLoss("focal")
@@ -68,7 +76,7 @@ def test_image_and_mask_stay_aligned():
     tf = build_transform(cfg, train=True)
     tf.set_random_seed(0)
     img = np.zeros((256, 256, 3), np.uint8)
-    img[40:120, 150:220] = 180                          # off-centre bright block: a flip or rotation must move the mask with it
+    img[40:120, 150:220] = 180  # off-centre bright block: a flip or rotation must move the mask with it
     mask = (img[:, :, 0] > 0).astype(np.uint8)
     moved = 0
     for _ in range(40):
@@ -77,7 +85,7 @@ def test_image_and_mask_stay_aligned():
         assert (blob & (out_mask > 0)).sum() / (blob | (out_mask > 0)).sum() > 0.95
         assert set(np.unique(out_mask)) <= {0, 1}
         moved += int(not np.array_equal(out_mask, mask))
-    assert moved > 20                                   # the geometric step really ran
+    assert moved > 20  # the geometric step really ran
 
 
 def test_augmentation_list_has_no_vertical_flip():
@@ -99,7 +107,9 @@ def test_configs():
     assert seg_out_of_range(base) == [] and base["train"]["max_epochs"] == 60 and base["train"]["batch_size"] == 16
     assert smoke["train"]["max_epochs"] == 1 and "not used for selection" in smoke["label"]
     assert base["data"]["image_variant"] == "zeroed" and base["data"]["variants"]["zeroed"] == "processed_z_path"
-    assert base["eval"]["threshold"] == 0.5 and base["eval"]["min_area"] == 0 and base["train"]["include_empty"] is False
+    assert (
+        base["eval"]["threshold"] == 0.5 and base["eval"]["min_area"] == 0 and base["train"]["include_empty"] is False
+    )
     arm_b = load_seg_config("configs/seg_base.yaml", ["train.include_empty=true", "loss.name=bce"])
     assert arm_b["train"]["include_empty"] is True and arm_b["loss"]["name"] == "bce"
     with pytest.raises(ValueError):
@@ -109,17 +119,24 @@ def test_configs():
 
 def test_run_id_is_not_silently_reused(tmp_path):
     log = tmp_path / "exp.md"
-    log.write_text("## Test-set evaluation log\n| date-time | run ID | model run evaluated | test set |\n|---|---|---|---|\n"
-                   "| t | P4-SEG-007 | x | internal_test (headline) |\n")
-    dirs = SegTrainDirs(models=tmp_path / "models", metrics=tmp_path / "metrics", predictions=tmp_path / "pred",
-                        logs=tmp_path / "logs", experiments_md=log)
+    log.write_text(
+        "## Test-set evaluation log\n| date-time | run ID | model run evaluated | test set |\n|---|---|---|---|\n"
+        "| t | P4-SEG-007 | x | internal_test (headline) |\n"
+    )
+    dirs = SegTrainDirs(
+        models=tmp_path / "models",
+        metrics=tmp_path / "metrics",
+        predictions=tmp_path / "pred",
+        logs=tmp_path / "logs",
+        experiments_md=log,
+    )
     assert _claim_run_id("P4-SEG-001", dirs, False) == "P4-SEG-001"
     (dirs.models / "P4-SEG-001" / "best.pt").write_text("x")
     with pytest.raises(FileExistsError):
         _claim_run_id("P4-SEG-001", dirs, False)
     assert _claim_run_id("P4-SEG-001", dirs, True) == "P4-SEG-001"
     with pytest.raises(PermissionError):
-        _claim_run_id("P4-SEG-007", dirs, True)              # evaluated on a test set: never retrained
+        _claim_run_id("P4-SEG-007", dirs, True)  # evaluated on a test set: never retrained
     with pytest.raises(ValueError):
         _claim_run_id("P3-CLS-001", dirs, True)
     assert _claim_run_id(None, dirs, False) == "P4-SEG-008"
@@ -130,9 +147,13 @@ def test_run_id_is_not_silently_reused(tmp_path):
 @needs_data
 @pytest.mark.parametrize("include_empty", [False, True])
 def test_loaders_hold_only_dev_rows_and_val_is_the_same_for_both_arms(include_empty):
-    cfg = load_seg_config("configs/seg_base.yaml", ["train.num_workers=0", f"train.include_empty={str(include_empty).lower()}"])
+    cfg = load_seg_config(
+        "configs/seg_base.yaml", ["train.num_workers=0", f"train.include_empty={str(include_empty).lower()}"]
+    )
     d = build_seg_data(cfg, 0)
-    meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]), columns=["basename", "role", "split"]).set_index("basename")
+    meta = pd.read_parquet(
+        repo_path(cfg["paths"]["metadata_parquet"]), columns=["basename", "role", "split"]
+    ).set_index("basename")
     for ds in (d.train_ds, d.val_ds):
         assert (meta.loc[ds.basenames, "role"] == "dev").all() and (meta.loc[ds.basenames, "split"] == "train").all()
     forbidden = set(pd.read_csv(repo_path("data/processed/internal_test.csv"))["basename"])

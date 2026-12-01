@@ -1,4 +1,5 @@
 """P7.7: ``make archive`` zips the tracked files of one commit under one folder, with no data, weights or logs."""
+
 import shutil
 import subprocess
 import zipfile
@@ -9,10 +10,14 @@ from btmri.utils.paths import REPO_ROOT
 
 
 def make(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["make", "--no-print-directory", "archive", *args], cwd=REPO_ROOT, capture_output=True, text=True)
+    return subprocess.run(
+        ["make", "--no-print-directory", "archive", *args], cwd=REPO_ROOT, capture_output=True, text=True
+    )
 
 
-@pytest.mark.skipif(not (REPO_ROOT / ".git").exists() or shutil.which("make") is None, reason="needs a git clone and make")
+@pytest.mark.skipif(
+    not (REPO_ROOT / ".git").exists() or shutil.which("make") is None, reason="needs a git clone and make"
+)
 def test_archive_of_head(tmp_path):
     assert make("REF=HEAD", f"DIST={tmp_path}").returncode == 0
     with zipfile.ZipFile(tmp_path / "brain-tumor-mri-HEAD.zip") as zf:

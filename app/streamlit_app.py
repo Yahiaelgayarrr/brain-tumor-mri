@@ -3,6 +3,7 @@
 Run with ``make app``. Why this layout: the disclaimer comes first on every render and the warnings sit above the answer they
 qualify, so nobody reads a result without its limits (D-020).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -14,22 +15,32 @@ import streamlit as st
 from PIL import Image
 
 from btmri.inference import DISCLAIMER, InputError, load_models, predict
-from btmri.inference.app_support import (about_facts, app_config, available_samples, class_location_fact, leakage_fact,
-                                         sample_path)
+from btmri.inference.app_support import (
+    about_facts,
+    app_config,
+    available_samples,
+    class_location_fact,
+    leakage_fact,
+    sample_path,
+)
 from btmri.inference.preprocess import ROTATIONS, load_upload
 from btmri.inference.render import cam_overlay, mask_overlay
 
 GUIDANCE = "Upload guidance: upright slice in standard radiological orientation; T1 contrast-enhanced MRI; PNG/JPG."
 CAM_CAPTION = "Model attention, not a diagnosis."
-SIDE_CAVEAT = ("Side words describe the image: image left is the patient's right only if the image follows the radiological "
-               "display convention. This cannot be checked from the pixels.")
-ORIENTATION_CAVEAT = ("Vertical words assume an upright slice (orientation was reviewed on development tumor images). "
-                      "Rotated or inverted inputs give wrong vertical words.")
+SIDE_CAVEAT = (
+    "Side words describe the image: image left is the patient's right only if the image follows the radiological "
+    "display convention. This cannot be checked from the pixels."
+)
+ORIENTATION_CAVEAT = (
+    "Vertical words assume an upright slice (orientation was reviewed on development tumor images). "
+    "Rotated or inverted inputs give wrong vertical words."
+)
 PLANE_NAMES = {"ax": "axial", "co": "coronal", "sa": "sagittal"}
 CLASS_LABELS = {"gl": "glioma", "me": "meningioma", "pi": "pituitary", "no": "no tumor"}
 NONE_OPTION = "(none)"
 AUTO_PLANE = "auto"
-PLANE_OPTIONS = [AUTO_PLANE, *PLANE_NAMES.values()]               # stable values; only the "auto" label depends on the image
+PLANE_OPTIONS = [AUTO_PLANE, *PLANE_NAMES.values()]  # stable values; only the "auto" label depends on the image
 
 
 @st.cache_resource(show_spinner="Loading the three models…")
@@ -72,8 +83,9 @@ def sidebar_inputs(cfg: dict) -> tuple[bytes | None, int]:
         picked = st.sidebar.selectbox("Or pick a sample", [NONE_OPTION, *samples], key="sample")
     else:
         st.sidebar.info("Sample images are not available (data/raw is not on this machine). Upload an image instead.")
-    rotate = st.sidebar.selectbox("rotate the image clockwise by", list(ROTATIONS), format_func=lambda d: f"{d}°",
-                                  key="rotate")
+    rotate = st.sidebar.selectbox(
+        "rotate the image clockwise by", list(ROTATIONS), format_func=lambda d: f"{d}°", key="rotate"
+    )
     data = None
     if uploaded is not None:
         data = uploaded.getvalue()
@@ -95,30 +107,37 @@ def plane_choice(predicted: str) -> str | None:
     current = st.session_state.get("plane")
     st.session_state["plane"] = current if current in PLANE_OPTIONS else AUTO_PLANE
     auto = f"Auto (predicted: {PLANE_NAMES[predicted]})"
-    choice = st.sidebar.selectbox("Slice plane", PLANE_OPTIONS, format_func=lambda v: auto if v == AUTO_PLANE else v,
-                                  key="plane")
+    choice = st.sidebar.selectbox(
+        "Slice plane", PLANE_OPTIONS, format_func=lambda v: auto if v == AUTO_PLANE else v, key="plane"
+    )
     return {name: code for code, name in PLANE_NAMES.items()}.get(choice)
 
 
 def show_results(out: dict, gray: np.ndarray, cfg: dict) -> None:
     style = cfg["overlay"]
-    for warning in out["warnings"]:                                                   # ① above everything they qualify
+    for warning in out["warnings"]:  # ① above everything they qualify
         st.warning(warning["message"], icon="⚠️")
 
     detection, classification = out["detection"], out["classification"]
-    st.subheader("Detection")                                                         # ②
+    st.subheader("Detection")  # ②
     st.markdown(f"**Tumor: {'yes' if detection['tumor'] else 'no'}** · P(tumor) = {detection['p_tumor']:.3f}")
 
-    st.subheader("Tumor type")                                                        # ③
+    st.subheader("Tumor type")  # ③
     if detection["tumor"]:
         st.markdown(f"**{classification['type_name']}**")
     else:
         st.markdown("Not applicable (no tumor detected).")
-    st.dataframe(pd.DataFrame({"class": [CLASS_LABELS[c] for c in classification["probabilities"]],
-                               "calibrated probability": [f"{p:.3f}" for p in classification["probabilities"].values()]}),
-                 hide_index=True)
+    st.dataframe(
+        pd.DataFrame(
+            {
+                "class": [CLASS_LABELS[c] for c in classification["probabilities"]],
+                "calibrated probability": [f"{p:.3f}" for p in classification["probabilities"].values()],
+            }
+        ),
+        hide_index=True,
+    )
 
-    st.subheader("Tumor region")                                                      # ④
+    st.subheader("Tumor region")  # ④
     segmentation = out["segmentation"]
     if segmentation["bbox"] is None:
         st.markdown(out["location"]["sentence"] if not detection["tumor"] else "No tumor region found.")
@@ -126,10 +145,20 @@ def show_results(out: dict, gray: np.ndarray, cfg: dict) -> None:
     else:
         left, right = st.columns(2)
         left.image(gray, caption="Image as analysed", width="stretch")
-        right.image(mask_overlay(gray, segmentation["mask"], segmentation["bbox"], style["mask_color"], style["mask_alpha"],
-                                 style["box_color"]), caption="Predicted mask and bounding box", width="stretch")
+        right.image(
+            mask_overlay(
+                gray,
+                segmentation["mask"],
+                segmentation["bbox"],
+                style["mask_color"],
+                style["mask_alpha"],
+                style["box_color"],
+            ),
+            caption="Predicted mask and bounding box",
+            width="stretch",
+        )
 
-    st.subheader("Location")                                                          # ⑤
+    st.subheader("Location")  # ⑤
     location = out["location"]
     if segmentation["bbox"] is None:
         st.markdown("Not applicable: there is no tumor region to describe.")
@@ -139,37 +168,53 @@ def show_results(out: dict, gray: np.ndarray, cfg: dict) -> None:
         st.caption(ORIENTATION_CAVEAT)
         if classification["type"] == "gl" and location["available"]:
             fact = class_location_fact(cfg, "gl")
-            st.caption(f"For glioma, the location words (side, centrality, vertical) matched those from the radiologist's "
-                       f"mask in {fact.value} of internal-test images. Source: {fact.source}")
+            st.caption(
+                f"For glioma, the location words (side, centrality, vertical) matched those from the radiologist's "
+                f"mask in {fact.value} of internal-test images. Source: {fact.source}"
+            )
 
-    st.subheader("Grad-CAM")                                                          # ⑥
+    st.subheader("Grad-CAM")  # ⑥
     cam = out["gradcam"]
     st.image(cam_overlay(gray, cam["map"], style["cam_colormap"], style["cam_alpha"]), caption=CAM_CAPTION, width=450)
     if cam["all_zero"]:
         st.caption("The attention map is empty for this image.")
-    st.caption(f"Explains the class '{CLASS_LABELS[cam['target_class']]}'. Coarse {cam['map_size']}×{cam['map_size']} map: "
-               "for pituitary and small tumors it often does no better than pointing at the brain centre.")
+    st.caption(
+        f"Explains the class '{CLASS_LABELS[cam['target_class']]}'. Coarse {cam['map_size']}×{cam['map_size']} map: "
+        "for pituitary and small tumors it often does no better than pointing at the brain centre."
+    )
 
-    for note in out["notes"]:                                                         # ⑦ quiet, below the results
+    for note in out["notes"]:  # ⑦ quiet, below the results
         st.info(note["message"])
 
-    with st.expander("Model details"):                                                # ⑧
-        st.dataframe(pd.DataFrame([{"model": name, "run ID": m["run_id"], "sha256 (short)": m["sha256"][:12]}
-                                   for name, m in out["models"].items()]), hide_index=True)
+    with st.expander("Model details"):  # ⑧
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {"model": name, "run ID": m["run_id"], "sha256 (short)": m["sha256"][:12]}
+                    for name, m in out["models"].items()
+                ]
+            ),
+            hide_index=True,
+        )
         device = out["device"]
         batch = ", ".join(f"{k} {v}" for k, v in device["batch"].items())
         st.markdown(f"Device: {device['type']} · precision: {device['precision']} · batch mode: {batch}")
         st.markdown("Latency of this result (ms; model loading excluded):")
-        st.dataframe(pd.DataFrame({"stage": list(out["latency_ms"]),
-                                   "ms": [f"{v:.0f}" for v in out["latency_ms"].values()]}), hide_index=True)
+        st.dataframe(
+            pd.DataFrame({"stage": list(out["latency_ms"]), "ms": [f"{v:.0f}" for v in out["latency_ms"].values()]}),
+            hide_index=True,
+        )
 
 
 def about(cfg: dict) -> None:
     with st.expander("About the model"):
         facts = about_facts(cfg)
         st.markdown("Point estimates with 95% confidence intervals where available. Each row names its source file.")
-        st.table(pd.DataFrame([{"group": f.group, "measure": f.label, "value": f.value, "source": f.source} for f in facts])
-                 .set_index("group"))
+        st.table(
+            pd.DataFrame(
+                [{"group": f.group, "measure": f.label, "value": f.value, "source": f.source} for f in facts]
+            ).set_index("group")
+        )
         leak = leakage_fact(cfg)
         st.markdown(f"""**Limitations**
 - Official split leakage: {leak.value} of the official test images have a near-duplicate in the official train set, so the

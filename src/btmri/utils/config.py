@@ -4,6 +4,7 @@ Why: the data / transform / augmentation settings were fixed in P2 (``configs/pr
 (two copies drift apart), so a run config is *merged*: ``base:`` (another run config) + ``data_config:`` (the P2 sections) + overrides.
 The merged dict is what gets saved next to the weights and inside every JSON, so a run is fully described by one file.
 """
+
 from __future__ import annotations
 
 from copy import deepcopy
@@ -14,12 +15,17 @@ import yaml
 
 from btmri.utils.metrics_io import load_config, repo_path
 
-DATA_SECTIONS = ("seed", "paths", "standardize", "data")   # taken from the data config; everything else there is P2-only
+DATA_SECTIONS = ("seed", "paths", "standardize", "data")  # taken from the data config; everything else there is P2-only
 TASKS = ("tumor4", "plane")
 IMBALANCE = ("none", "class_weighted_ce", "weighted_sampler")
 # D-010 / PHASE_3_BRIEF allowed ranges: values outside are reported (they need the Director), not silently accepted
-RANGES = {"train.lr": (1e-4, 3e-4), "train.weight_decay": (1e-4, 1e-2), "model.dropout": (0.2, 0.4),
-          "train.label_smoothing": (0.0, 0.1), "train.epochs": (1, 30)}
+RANGES = {
+    "train.lr": (1e-4, 3e-4),
+    "train.weight_decay": (1e-4, 1e-2),
+    "model.dropout": (0.2, 0.4),
+    "train.label_smoothing": (0.0, 0.1),
+    "train.epochs": (1, 30),
+}
 
 
 def deep_merge(base: dict, top: dict) -> dict:
@@ -53,7 +59,7 @@ def apply_override(cfg: dict, item: str) -> None:
     if isinstance(old, bool) and not isinstance(new, bool):
         raise ValueError(f"{key} expects true/false, got {raw!r}")
     if isinstance(old, float) and not isinstance(new, bool):
-        new = float(new)                       # YAML reads "1e-4" as a string
+        new = float(new)  # YAML reads "1e-4" as a string
     node[leaf] = new
 
 
@@ -84,8 +90,14 @@ def validate(cfg: dict) -> None:
 
 SEG_LOSSES = ("dice_bce", "bce")
 # D-013 / PHASE_4_BRIEF / D-010 (weight decay) allowed ranges for the U-Net recipe
-SEG_RANGES = {"train.batch_size": (8, 16), "train.lr": (1e-4, 5e-4), "train.weight_decay": (1e-4, 1e-2), "train.max_epochs": (1, 60),
-              "loss.bce_weight": (0.3, 0.7), "data.augment.downscale.p": (0.3, 0.5)}
+SEG_RANGES = {
+    "train.batch_size": (8, 16),
+    "train.lr": (1e-4, 5e-4),
+    "train.weight_decay": (1e-4, 1e-2),
+    "train.max_epochs": (1, 60),
+    "loss.bce_weight": (0.3, 0.7),
+    "data.augment.downscale.p": (0.3, 0.5),
+}
 
 
 def seg_out_of_range(cfg: dict) -> list[str]:

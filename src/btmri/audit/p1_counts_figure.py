@@ -2,6 +2,7 @@
 ``python -m btmri.audit.p1_counts_figure`` -> reports/figures/p1_counts_vs_paper.png
 Caption: grouped bars per class x plane; blue = paper (arXiv 2506.14318v5), orange = this release; numbers above = observed - paper.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,7 +33,14 @@ def main() -> None:
         ax.bar(x + 0.2, [c["observed"] for c in sub], 0.4, color=OBS, label="Release (filename plane codes)")
         for xi, c in zip(x, sub):
             if c["diff"]:
-                ax.text(xi, max(c["observed"], c["expected"]) * 1.02, f"{c['diff']:+d}", ha="center", fontsize=9, fontweight="bold")
+                ax.text(
+                    xi,
+                    max(c["observed"], c["expected"]) * 1.02,
+                    f"{c['diff']:+d}",
+                    ha="center",
+                    fontsize=9,
+                    fontweight="bold",
+                )
         ax.set_xticks(x, [f"{c['class']}\n{c['plane']}" for c in sub], fontsize=8)
         ax.set_title(f"{split.capitalize()} split: images per class × plane")
         ax.set_xlabel("class (gl/me/pi/no) and plane (ax/co/sa)")

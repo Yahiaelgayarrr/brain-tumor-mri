@@ -1,12 +1,21 @@
 """Tests for the NCC / dihedral near-duplicate machinery (Brief: transformed copy >= 0.999, unrelated < 0.9)."""
+
 import cv2
 import numpy as np
 import pytest
 import torch
 from scipy.ndimage import gaussian_filter
 
-from btmri.audit.ncc import (INVERSE, TRANSFORMS, all_pairs, apply_np, apply_torch, best_transform, pair_scores,
-                             vectorise)
+from btmri.audit.ncc import (
+    INVERSE,
+    TRANSFORMS,
+    all_pairs,
+    apply_np,
+    apply_torch,
+    best_transform,
+    pair_scores,
+    vectorise,
+)
 
 
 def synth(seed: int, size: int = 256) -> np.ndarray:
@@ -27,7 +36,7 @@ def test_transformed_copy_scores_high_and_transform_is_recovered(name):
     xb, okb = vectorise(b)
     score, rec = best_transform(xa, xb)
     assert oka and okb and score >= 0.999
-    assert rec == INVERSE[name]            # T(b) must give back a
+    assert rec == INVERSE[name]  # T(b) must give back a
     assert best_transform(xa, vectorise(a)[0]) == (pytest.approx(1.0, abs=1e-4), "id")
 
 
@@ -43,15 +52,17 @@ def test_constant_image_flagged_no_nan():
     valid = np.array([True, False, True])
     r = all_pairs(X, valid, np.array([True, True, False]), 0.9, chunk_rows=2, device=torch.device("cpu"))
     assert not np.isnan(r.nn_any).any()
-    assert list(zip(r.pairs["idx_a"], r.pairs["idx_b"])) == [(0, 2)]      # constant image never pairs
-    assert r.nn_any[1] < -1                                                # excluded image has no neighbour
+    assert list(zip(r.pairs["idx_a"], r.pairs["idx_b"])) == [(0, 2)]  # constant image never pairs
+    assert r.nn_any[1] < -1  # excluded image has no neighbour
 
 
 def test_max_over_d4_is_symmetric():
     rng = np.random.default_rng(0)
     imgs = [vectorise(synth(int(s)))[0] for s in rng.integers(0, 1000, 20)]
-    A = torch.from_numpy(np.stack(imgs[:10])); B = torch.from_numpy(np.stack(imgs[10:]))
-    ab, _ = pair_scores(A, B); ba, _ = pair_scores(B, A)
+    A = torch.from_numpy(np.stack(imgs[:10]))
+    B = torch.from_numpy(np.stack(imgs[10:]))
+    ab, _ = pair_scores(A, B)
+    ba, _ = pair_scores(B, A)
     assert torch.allclose(ab, ba, atol=1e-5)
 
 
@@ -69,7 +80,9 @@ def test_torch_and_numpy_transforms_agree():
 
 
 def test_all_pairs_finds_flipped_copy_and_excludes_self():
-    a = synth(1); b = apply_np(a, "flipH_rot90"); c = synth(5)
+    a = synth(1)
+    b = apply_np(a, "flipH_rot90")
+    c = synth(5)
     X = np.stack([vectorise(i)[0] for i in (a, c, b)])
     r = all_pairs(X, np.ones(3, bool), np.array([True, True, False]), 0.9, chunk_rows=2, device=torch.device("cpu"))
     assert list(zip(r.pairs["idx_a"], r.pairs["idx_b"])) == [(0, 2)] and r.pairs["ncc"][0] > 0.999

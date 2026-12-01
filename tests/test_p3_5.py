@@ -1,4 +1,5 @@
 """P3.5: threshold candidates, cross-fitted temperature, plane breakdowns, CV summary. All on tiny hand-made data."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -29,15 +30,17 @@ LABELS = np.array([0] * 5 + [3] * 3)
 
 
 def test_threshold_candidates_toy_t_rule_t_keep_and_inclusive_tie():
-    probs = _probs(TUMOR + [(0.5, False), (0.8, False), (0.9, False)])      # no-tumor P(tumor) 0.5, 0.2, 0.1
+    probs = _probs(TUMOR + [(0.5, False), (0.8, False), (0.9, False)])  # no-tumor P(tumor) 0.5, 0.2, 0.1
     r = C.threshold_candidates(probs, LABELS, ORDER, target=0.98)
     c = r["candidates"]
     # argmax: images 4 (spread) and 5 are called "no" -> sensitivity 3/5
     assert c["argmax"]["threshold"] is None and c["argmax"]["sensitivity"] == pytest.approx(0.6)
-    assert (c["argmax"]["fn"], c["argmax"]["fp"]) == (2, 1)     # the FP: P(gl) = P(no) = 0.5, argmax takes the first class
+    assert (c["argmax"]["fn"], c["argmax"]["fp"]) == (2, 1)  # the FP: P(gl) = P(no) = 0.5, argmax takes the first class
     # t_rule needs all five tumors -> the lowest tumor score
     assert c["t_rule"]["threshold"] == pytest.approx(0.3) and c["t_rule"]["sensitivity"] == 1.0
-    assert c["t_rule"]["specificity"] == pytest.approx(2 / 3) and c["t_rule"]["fp"] == 1     # only P(tumor) = 0.5 is above 0.3
+    assert (
+        c["t_rule"]["specificity"] == pytest.approx(2 / 3) and c["t_rule"]["fp"] == 1
+    )  # only P(tumor) = 0.5 is above 0.3
     # t_keep needs 3/5: the two tied images at 0.8 are both counted (>=), so t = 0.8 and not lower
     assert c["t_keep"]["threshold"] == pytest.approx(0.8) and c["t_keep"]["sensitivity"] == pytest.approx(0.6)
     assert (c["t_keep"]["fn"], c["t_keep"]["fp"]) == (2, 0)
@@ -45,7 +48,9 @@ def test_threshold_candidates_toy_t_rule_t_keep_and_inclusive_tie():
     # t = 0.5: four tumors (scores 0.9, 0.8, 0.8, 0.6) and the no-tumor image exactly at 0.5 (inclusive)
     assert c["t_0.5"]["sensitivity"] == pytest.approx(0.8) and c["t_0.5"]["fp"] == 1
     # specificity at t_rule is below 0.85 -> escalate, for that reason only
-    assert r["status"] == C.STATUS_ESCALATE and len(r["status_reasons"]) == 1 and "specificity" in r["status_reasons"][0]
+    assert (
+        r["status"] == C.STATUS_ESCALATE and len(r["status_reasons"]) == 1 and "specificity" in r["status_reasons"][0]
+    )
     sweep = {round(s["t"], 6): (s["sensitivity"], s["specificity"]) for s in r["sweep"]}
     assert sweep[0.8] == pytest.approx((0.6, 1.0)) and sweep[0.5] == pytest.approx((0.8, 2 / 3))
     expected = classification_panel(LABELS, probs, np.array([0, 0, 0, 3, 3, 3, 3, 3]), ORDER)
@@ -53,11 +58,22 @@ def test_threshold_candidates_toy_t_rule_t_keep_and_inclusive_tie():
 
 
 def test_threshold_status_final_and_sensitivity_escalation():
-    probs = _probs(TUMOR + [(0.75, False), (0.8, False), (0.9, False)])      # every no-tumor score below 0.3
+    probs = _probs(TUMOR + [(0.75, False), (0.8, False), (0.9, False)])  # every no-tumor score below 0.3
     r = C.threshold_candidates(probs, LABELS, ORDER, target=0.98)
     assert r["status"] == C.STATUS_FINAL and r["status_reasons"] == []
     # all tumors on gl -> argmax finds 4/5; a 0.6 target gives lower sensitivity than argmax
-    probs = _probs([(0.1, False), (0.2, False), (0.2, False), (0.4, False), (0.7, False), (0.75, False), (0.8, False), (0.9, False)])
+    probs = _probs(
+        [
+            (0.1, False),
+            (0.2, False),
+            (0.2, False),
+            (0.4, False),
+            (0.7, False),
+            (0.75, False),
+            (0.8, False),
+            (0.9, False),
+        ]
+    )
     r = C.threshold_candidates(probs, LABELS, ORDER, target=0.6)
     assert r["candidates"]["argmax"]["sensitivity"] == pytest.approx(0.8)
     assert r["status"] == C.STATUS_ESCALATE and "argmax" in r["status_reasons"][0]
@@ -86,20 +102,37 @@ def test_plane_panel_on_a_toy_example():
     true = np.array([0, 0, 0, 1, 1, 2, 2, 2])
     pred = np.array([0, 0, 1, 1, 1, 2, 2, 0])
     probs = np.eye(3)[pred]
-    df = pd.DataFrame({"true_idx": true, **{f"prob_{c}": probs[:, i] for i, c in enumerate(order)},
-                       "tumor_class": ["gl", "gl", "me", "me", "pi", "pi", "no", "no"], "split_group": [f"g{i}" for i in range(8)]})
+    df = pd.DataFrame(
+        {
+            "true_idx": true,
+            **{f"prob_{c}": probs[:, i] for i, c in enumerate(order)},
+            "tumor_class": ["gl", "gl", "me", "me", "pi", "pi", "no", "no"],
+            "split_group": [f"g{i}" for i in range(8)],
+        }
+    )
     res = evaluate_rule(df, pred, order, "split_group", "plane", n_boot=50, seed=1)
     panel = res["overall"]["panel"]
     assert set(res) == {"overall"} and "binary_tumor" not in panel
     assert panel["accuracy"] == pytest.approx(6 / 8)
     assert panel["confusion_matrix"] == [[2, 1, 0], [0, 2, 0], [1, 0, 2]]
-    assert panel["per_class"]["ax"] == pytest.approx({"precision": 2 / 3, "recall": 2 / 3, "f1": 2 / 3, "support": 3,
-                                                      "roc_auc_ovr": panel["per_class"]["ax"]["roc_auc_ovr"]})
+    assert panel["per_class"]["ax"] == pytest.approx(
+        {
+            "precision": 2 / 3,
+            "recall": 2 / 3,
+            "f1": 2 / 3,
+            "support": 3,
+            "roc_auc_ovr": panel["per_class"]["ax"]["roc_auc_ovr"],
+        }
+    )
     assert panel["macro_f1"] == pytest.approx((2 / 3 + 0.8 + 0.8) / 3)
     assert {"accuracy", "macro_f1", "precision_co", "recall_co", "f1_co"} <= set(res["overall"]["ci95"])
     blocks = plane_blocks(df, pred, order, "split_group", n_boot=50, seed=1)
-    assert {k: v["accuracy"] for k, v in blocks["per_plane"].items()} == pytest.approx({"ax": 2 / 3, "co": 1.0, "sa": 2 / 3})
-    assert {k: v["accuracy"] for k, v in blocks["per_tumor_class"].items()} == pytest.approx({"gl": 1.0, "me": 0.5, "pi": 1.0, "no": 0.5})
+    assert {k: v["accuracy"] for k, v in blocks["per_plane"].items()} == pytest.approx(
+        {"ax": 2 / 3, "co": 1.0, "sa": 2 / 3}
+    )
+    assert {k: v["accuracy"] for k, v in blocks["per_tumor_class"].items()} == pytest.approx(
+        {"gl": 1.0, "me": 0.5, "pi": 1.0, "no": 0.5}
+    )
     assert blocks["per_tumor_class"]["gl"]["ci95"]["lo"] <= 1.0 <= blocks["per_tumor_class"]["gl"]["ci95"]["hi"] + 1e-12
 
 
@@ -108,7 +141,9 @@ def test_cv_mean_and_sample_std():
     assert out["mean"] == pytest.approx(7 / 3) and out["std"] == pytest.approx(np.sqrt(7 / 3)) and out["n"] == 3
 
 
-@pytest.mark.parametrize("overrides, expected", [([], True), (["aug.downscale=false"], False), (["aug.enabled=false"], False)])
+@pytest.mark.parametrize(
+    "overrides, expected", [([], True), (["aug.downscale=false"], False), (["aug.enabled=false"], False)]
+)
 def test_effective_downscale_matches_the_built_transform(overrides, expected):
     assert effective_downscale(load_run_config("configs/cls_base.yaml", overrides)) is expected
 

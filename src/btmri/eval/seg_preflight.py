@@ -13,6 +13,7 @@ e. the report and figure code run end to end on copies of the val rehearsal outp
 
 Writes ``reports/metrics/p4_preflight.json``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,15 +39,31 @@ TAG = "rehearsal"
 EXPECTED_MIN_AREA = 42
 EXPECTED_COUNTS = {"internal_test": (779, 200), "official": (860, 140), "clean_t1": (290, 134), "clean_t2": (189, 105)}
 SMALL_AREAS = (13, 27, 42)
-COMPARE = ("mean_dice", "median_dice", "mean_iou", "n_tumor", "n_fp", "n_no_tumor", "n_tumor_empty", "mean_false_area_px_all")
+COMPARE = (
+    "mean_dice",
+    "median_dice",
+    "mean_iou",
+    "n_tumor",
+    "n_fp",
+    "n_no_tumor",
+    "n_tumor_empty",
+    "mean_false_area_px_all",
+)
 
 
 def rehearsal_values(metrics: dict, row: str) -> dict:
     """The run's numbers under the names p4_postprocess.json uses."""
     t, h = metrics[row]["tumor"]["overall"], metrics[row]["no_tumor"]["overall"]
-    return {"mean_dice": t["dice"]["mean"], "median_dice": t["dice"]["median"], "mean_iou": t["iou"]["mean"], "n_tumor": t["n"],
-            "n_fp": h["n_fp"], "n_no_tumor": h["n"], "n_tumor_empty": t["n_empty_prediction"],
-            "mean_false_area_px_all": h["mean_false_area_px_all"]}
+    return {
+        "mean_dice": t["dice"]["mean"],
+        "median_dice": t["dice"]["median"],
+        "mean_iou": t["iou"]["mean"],
+        "n_tumor": t["n"],
+        "n_fp": h["n_fp"],
+        "n_no_tumor": h["n"],
+        "n_tumor_empty": t["n_empty_prediction"],
+        "mean_false_area_px_all": h["mean_false_area_px_all"],
+    }
 
 
 def rehearse() -> dict:
@@ -71,8 +88,12 @@ def list_rows() -> dict[str, pd.DataFrame]:
     proc = repo_path("data/processed")
     meta = pd.read_parquet(proc / "metadata.parquet", columns=["basename", "class_code", "split"])
     excluded = set(pd.read_csv(proc / "exclusions.csv")["basename"])
-    out = {"official": meta.loc[meta["split"] == "test", ["basename", "class_code"]]}      # as released, exclusions kept
-    for name, file in (("internal_test", "internal_test.csv"), ("clean_t1", "clean_test_t1.csv"), ("clean_t2", "clean_test_t2.csv")):
+    out = {"official": meta.loc[meta["split"] == "test", ["basename", "class_code"]]}  # as released, exclusions kept
+    for name, file in (
+        ("internal_test", "internal_test.csv"),
+        ("clean_t1", "clean_test_t1.csv"),
+        ("clean_t2", "clean_test_t2.csv"),
+    ):
         d = pd.read_csv(proc / file, usecols=["basename", "class_code"])
         out[name] = d[~d["basename"].isin(excluded)]
     return out
@@ -101,8 +122,18 @@ def readiness(rows: dict[str, pd.DataFrame]) -> dict:
             raise RuntimeError(f"STOP: {name} has missing metadata in {need}")
         files = [repo_path(p) for p in m["processed_z_path"]]
         files += [repo_path(p) for p in m.loc[m["class_code"] != "no", "mask_path"]]
-        if name == "internal_test":                                       # the counterfactual renders from the raw files
-            need_cf = ["rel_path", "crop_x0", "crop_y0", "crop_x1", "crop_y1", "pad_top", "pad_bottom", "pad_left", "pad_right"]
+        if name == "internal_test":  # the counterfactual renders from the raw files
+            need_cf = [
+                "rel_path",
+                "crop_x0",
+                "crop_y0",
+                "crop_x1",
+                "crop_y1",
+                "pad_top",
+                "pad_bottom",
+                "pad_left",
+                "pad_right",
+            ]
             if m[need_cf].isna().any().any():
                 raise RuntimeError("STOP: missing crop metadata for the counterfactual")
             files += [raw / p for p in m["rel_path"]]
@@ -115,19 +146,26 @@ def readiness(rows: dict[str, pd.DataFrame]) -> dict:
 
 def small_mask_share(areas: np.ndarray) -> dict:
     a = np.asarray(areas)
-    return {"n_tumor_masks": int(len(a)), "min_area_px": int(a.min()),
-            **{f"below_{t}px": {"n": int((a < t).sum()), "share": float((a < t).mean())} for t in SMALL_AREAS}}
+    return {
+        "n_tumor_masks": int(len(a)),
+        "min_area_px": int(a.min()),
+        **{f"below_{t}px": {"n": int((a < t).sum()), "share": float((a < t).mean())} for t in SMALL_AREAS},
+    }
 
 
 def dev_small_mask_share() -> dict:
     """Dev only (fold-0 train and val): how many true tumors are smaller than the filter, so a correct mask could be deleted."""
     folds = load_folds()
-    meta = pd.read_parquet(repo_path("data/processed/metadata.parquet"), columns=["basename", "mask_path"]).set_index("basename")
+    meta = pd.read_parquet(repo_path("data/processed/metadata.parquet"), columns=["basename", "mask_path"]).set_index(
+        "basename"
+    )
     tumor = folds[folds["class_code"] != "no"]
     out = {"definition": "processed 256x256 mask area (pixels > 127), dev tumor images only"}
     for name, sub in (("fold0_train", tumor[tumor["fold"] != 0]), ("fold0_val", tumor[tumor["fold"] == 0])):
-        areas = [int((cv2.imread(str(repo_path(meta.at[n, "mask_path"])), cv2.IMREAD_GRAYSCALE) > MASK_THRESHOLD).sum())
-                 for n in sub["basename"]]
+        areas = [
+            int((cv2.imread(str(repo_path(meta.at[n, "mask_path"])), cv2.IMREAD_GRAYSCALE) > MASK_THRESHOLD).sum())
+            for n in sub["basename"]
+        ]
         out[name] = small_mask_share(np.array(areas))
     return out
 
@@ -135,7 +173,9 @@ def dev_small_mask_share() -> dict:
 def rehearse_reports(cfg: dict, hashes: dict, dev_share: dict) -> dict:
     """Run the whole report + figure code on the val rehearsal outputs, copied under the four set names in a temporary folder."""
     with tempfile.TemporaryDirectory() as tmp:
-        paths = seg_final.Paths(metrics=Path(tmp) / "metrics", predictions=Path(tmp) / "pred", models=MODELS, figures=Path(tmp) / "fig")
+        paths = seg_final.Paths(
+            metrics=Path(tmp) / "metrics", predictions=Path(tmp) / "pred", models=MODELS, figures=Path(tmp) / "fig"
+        )
         for d in (paths.metrics, paths.predictions, paths.figures):
             d.mkdir()
         rec = json.loads((METRICS / f"{RUN}_val_{TAG}_seg.json").read_text())
@@ -145,7 +185,7 @@ def rehearse_reports(cfg: dict, hashes: dict, dev_share: dict) -> dict:
             copy, table = json.loads(json.dumps(rec)), df.copy()
             copy["metrics"]["split_label"] = f"REHEARSAL on fold-0 val ({split} code path)"
             if split == "official":
-                table["is_excluded"] = [i % 97 == 0 for i in range(len(table))]        # invented flags: code path only
+                table["is_excluded"] = [i % 97 == 0 for i in range(len(table))]  # invented flags: code path only
             if split != "internal_test":
                 copy["metrics"].pop("counterfactual")
                 table = table.drop(columns=[c for c in table.columns if c.startswith("cf_")])
@@ -157,8 +197,13 @@ def rehearse_reports(cfg: dict, hashes: dict, dev_share: dict) -> dict:
         written = sorted(p.name for p in paths.metrics.iterdir())
         n_lines = len((paths.metrics / seg_final.TABLE_NAME).read_text().splitlines())
         assert set(total["sets"]) == set(seg_final.SETS)
-        return {"ok": True, "files_written": written, "figures": [Path(f).name for f in figures], "table_lines": n_lines,
-                "note": "same code and 1,000 resamples as the real report; outputs discarded"}
+        return {
+            "ok": True,
+            "files_written": written,
+            "figures": [Path(f).name for f in figures],
+            "table_lines": n_lines,
+            "note": "same code and 1,000 resamples as the real report; outputs discarded",
+        }
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -177,11 +222,25 @@ def main(argv: list[str] | None = None) -> None:
     print("dev small-mask share:", share)
     reports = rehearse_reports(cfg, hashes, share)
     print("report/figure rehearsal:", reports["figures"], reports["table_lines"], "table lines")
-    write_metrics_json(METRICS / seg_final.PREFLIGHT, run_id="P4-REP-008", phase=4, task="REP", cfg=cfg, split="dev fold 0 validation",
-                       metrics={"model_run_id": RUN, "model_sha256": hashes, "code_commit": git_hash, "rehearsal": rehearsal,
-                                "test_list_counts": counts, "files_present": ready, "dev_small_mask_share": share,
-                                "report_code_rehearsal": reports},
-                       artifacts=[f"reports/metrics/{seg_final.PREFLIGHT}", rehearsal["json"]])
+    write_metrics_json(
+        METRICS / seg_final.PREFLIGHT,
+        run_id="P4-REP-008",
+        phase=4,
+        task="REP",
+        cfg=cfg,
+        split="dev fold 0 validation",
+        metrics={
+            "model_run_id": RUN,
+            "model_sha256": hashes,
+            "code_commit": git_hash,
+            "rehearsal": rehearsal,
+            "test_list_counts": counts,
+            "files_present": ready,
+            "dev_small_mask_share": share,
+            "report_code_rehearsal": reports,
+        },
+        artifacts=[f"reports/metrics/{seg_final.PREFLIGHT}", rehearsal["json"]],
+    )
     print("pre-flight passed ->", f"reports/metrics/{seg_final.PREFLIGHT}")
 
 

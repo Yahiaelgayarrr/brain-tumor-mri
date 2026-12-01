@@ -5,6 +5,7 @@ The images come from the P2 raw-space implementation (``btmri.data.counterfactua
 dev median side (from configs/preprocess.yaml) and resizes back; A2 adds a JPEG q90 round trip. Images whose crop is already at or
 below that side are unchanged ("identity") and carry no information, so the primary numbers are over the non-identity images.
 """
+
 from __future__ import annotations
 
 from typing import Sequence
@@ -33,8 +34,14 @@ def settings(pre_cfg: dict | None = None) -> tuple[int, dict[str, int | None]]:
 class CounterfactualDataset(Dataset):
     """(val-transformed counterfactual image, identity flag, basename) for the given rows; the same L1/L5 guard as the loaders."""
 
-    def __init__(self, basenames: Sequence[str], target_side: int, jpeg_quality: int | None, final: bool = False,
-                 pre_cfg: dict | None = None):
+    def __init__(
+        self,
+        basenames: Sequence[str],
+        target_side: int,
+        jpeg_quality: int | None,
+        final: bool = False,
+        pre_cfg: dict | None = None,
+    ):
         _check_rows(pd.DataFrame({"basename": list(basenames)}), final)
         self.cfg = load_config(PREPROCESS_CONFIG) if pre_cfg is None else pre_cfg
         meta = pd.read_parquet(repo_path(self.cfg["paths"]["metadata_parquet"]))
@@ -58,18 +65,26 @@ def _stats(d: pd.DataFrame) -> dict[str, float]:
     tumor_orig = ~d["orig_is_no"].to_numpy(bool)
     n_tumor = int(tumor_orig.sum())
     flips = int((tumor_orig & d["cf_is_no"].to_numpy(bool)).sum())
-    return {"flip_rate": flips / n_tumor if n_tumor else float("nan"),
-            "delta_p_no": float(np.mean(d["p_no_cf"].to_numpy() - d["p_no_orig"].to_numpy())) if len(d) else float("nan")}
+    return {
+        "flip_rate": flips / n_tumor if n_tumor else float("nan"),
+        "delta_p_no": float(np.mean(d["p_no_cf"].to_numpy() - d["p_no_orig"].to_numpy())) if len(d) else float("nan"),
+    }
 
 
 def _block(d: pd.DataFrame, cluster_col: str, n_boot: int, seed: int) -> dict:
     if not len(d):
         return {"n": 0}
     ci = cluster_bootstrap(_stats, d, cluster_col, n_boot, seed)
-    return {"n": int(len(d)), "n_predicted_tumor_original": int((~d["orig_is_no"]).sum()),
-            "mean_p_no_original": float(d["p_no_orig"].mean()), "mean_p_no_counterfactual": float(d["p_no_cf"].mean()),
-            "pred_no_share_original": float(d["orig_is_no"].mean()), "pred_no_share_counterfactual": float(d["cf_is_no"].mean()),
-            "flip_rate": ci["flip_rate"], "delta_p_no": ci["delta_p_no"]}
+    return {
+        "n": int(len(d)),
+        "n_predicted_tumor_original": int((~d["orig_is_no"]).sum()),
+        "mean_p_no_original": float(d["p_no_orig"].mean()),
+        "mean_p_no_counterfactual": float(d["p_no_cf"].mean()),
+        "pred_no_share_original": float(d["orig_is_no"].mean()),
+        "pred_no_share_counterfactual": float(d["cf_is_no"].mean()),
+        "flip_rate": ci["flip_rate"],
+        "delta_p_no": ci["delta_p_no"],
+    }
 
 
 def summarize(d: pd.DataFrame, cluster_col: str, n_boot: int = 1000, seed: int = 42) -> dict:
@@ -80,10 +95,16 @@ def summarize(d: pd.DataFrame, cluster_col: str, n_boot: int = 1000, seed: int =
     """
     out = {"n_tumor": int(len(d)), "n_identity": int(d["identity"].sum())}
     for name, sub in (("non_identity", d[~d["identity"]]), ("all", d)):
-        out[name] = {"overall": _block(sub, cluster_col, n_boot, seed),
-                     "per_class": {c: _block(sub[sub["class_code"] == c], cluster_col, n_boot, seed)
-                                   for c in sorted(d["class_code"].unique())}}
+        out[name] = {
+            "overall": _block(sub, cluster_col, n_boot, seed),
+            "per_class": {
+                c: _block(sub[sub["class_code"] == c], cluster_col, n_boot, seed)
+                for c in sorted(d["class_code"].unique())
+            },
+        }
         if "scale_bin" in d:
-            out[name]["per_scale_bin"] = {str(b): _block(sub[sub["scale_bin"] == b], cluster_col, n_boot, seed)
-                                          for b in sorted(d["scale_bin"].unique())}
+            out[name]["per_scale_bin"] = {
+                str(b): _block(sub[sub["scale_bin"] == b], cluster_col, n_boot, seed)
+                for b in sorted(d["scale_bin"].unique())
+            }
     return out

@@ -1,4 +1,5 @@
 """Environment check: ``python -m btmri.utils.env_check`` -> reports/metrics/env_check.json (run P0-ENV-001; other runs: --run-id/--out)."""
+
 from __future__ import annotations
 
 import argparse
@@ -18,9 +19,29 @@ from btmri.utils.paths import METRICS, REPO_ROOT
 from btmri.utils.run_meta import build_run_record, save_run_record
 from btmri.utils.seed import set_seed
 
-LIBS = ["torch", "torchvision", "timm", "segmentation-models-pytorch", "albumentations", "grad-cam",
-        "opencv-python-headless", "scikit-learn", "imbalanced-learn", "numpy", "pandas", "pyarrow",
-        "matplotlib", "seaborn", "scipy", "pyyaml", "tqdm", "pytest", "streamlit", "pillow", "kaggle"]
+LIBS = [
+    "torch",
+    "torchvision",
+    "timm",
+    "segmentation-models-pytorch",
+    "albumentations",
+    "grad-cam",
+    "opencv-python-headless",
+    "scikit-learn",
+    "imbalanced-learn",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "matplotlib",
+    "seaborn",
+    "scipy",
+    "pyyaml",
+    "tqdm",
+    "pytest",
+    "streamlit",
+    "pillow",
+    "kaggle",
+]
 
 
 def _amp_dtype() -> torch.dtype:
@@ -71,8 +92,12 @@ def _fwd_bwd(model: torch.nn.Module, batch: int, out_check: Callable | None = No
     torch.cuda.synchronize()
     peak = torch.cuda.max_memory_allocated() / 2**20
     assert torch.isfinite(loss).item()
-    res = {"batch": batch, "output_shape": list(y.shape), "peak_vram_mib": round(peak, 1),
-           "step_s": round(time.perf_counter() - t, 3)}
+    res = {
+        "batch": batch,
+        "output_shape": list(y.shape),
+        "peak_vram_mib": round(peak, 1),
+        "step_s": round(time.perf_counter() - t, 3),
+    }
     del model, x, y, loss
     torch.cuda.empty_cache()
     return res
@@ -80,17 +105,20 @@ def _fwd_bwd(model: torch.nn.Module, batch: int, out_check: Callable | None = No
 
 def check_timm(name: str) -> dict:
     import timm
+
     return _fwd_bwd(timm.create_model(name, pretrained=True, num_classes=4), 32)
 
 
 def check_smp() -> dict:
     import segmentation_models_pytorch as smp
+
     return _fwd_bwd(smp.Unet("resnet34", encoder_weights="imagenet", classes=1), 8)
 
 
 def check_albu() -> dict:
     import albumentations as A
     import numpy as np
+
     img = np.zeros((256, 256, 3), np.uint8)
     mask = np.zeros((256, 256), np.uint8)
     img[50:100, 60:120] = 200
@@ -109,6 +137,7 @@ def check_albu() -> dict:
 def check_gradcam() -> dict:
     import timm
     from pytorch_grad_cam import GradCAM
+
     model = timm.create_model("resnet50", pretrained=False, num_classes=4).cuda().eval()
     cam = GradCAM(model=model, target_layers=[model.layer4[-1]])
     out = cam(input_tensor=torch.randn(1, 3, 256, 256, device="cuda"), targets=None)
@@ -130,6 +159,7 @@ def check_git_gh() -> dict:
     def out(cmd: list[str]) -> str:
         r = subprocess.run(cmd, capture_output=True, text=True)
         return r.stdout.strip() if r.returncode == 0 else ""
+
     name, email = out(["git", "config", "user.name"]), out(["git", "config", "user.email"])
     gh = subprocess.run(["gh", "auth", "status"], capture_output=True, text=True).returncode == 0
     assert name and email, "git user.name/user.email not set"
@@ -138,17 +168,26 @@ def check_git_gh() -> dict:
 
 
 def system_info() -> dict:
-    mem = {k: int(v.split()[0]) for k, v in (l.split(":", 1) for l in open("/proc/meminfo"))
-           if k in ("MemTotal", "MemAvailable")}
+    mem = {
+        k: int(v.split()[0])
+        for k, v in (l.split(":", 1) for l in open("/proc/meminfo"))
+        if k in ("MemTotal", "MemAvailable")
+    }
     prop = torch.cuda.get_device_properties(0)
     return {
-        "os": platform.platform(), "kernel": platform.release(), "python": platform.python_version(),
-        "torch": torch.__version__, "cuda": torch.version.cuda, "cudnn": torch.backends.cudnn.version(),
-        "gpu": prop.name, "compute_capability": f"{prop.major}.{prop.minor}",
+        "os": platform.platform(),
+        "kernel": platform.release(),
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "cuda": torch.version.cuda,
+        "cudnn": torch.backends.cudnn.version(),
+        "gpu": prop.name,
+        "compute_capability": f"{prop.major}.{prop.minor}",
         "vram_total_gib": round(prop.total_memory / 2**30, 2),
         "bf16_supported": torch.cuda.is_bf16_supported(),
         "cpu_count": os.cpu_count(),
-        "ram_total_gib": round(mem["MemTotal"] / 2**20, 1), "ram_available_gib": round(mem["MemAvailable"] / 2**20, 1),
+        "ram_total_gib": round(mem["MemTotal"] / 2**20, 1),
+        "ram_available_gib": round(mem["MemAvailable"] / 2**20, 1),
         "disk_free_gib": round(shutil.disk_usage(REPO_ROOT).free / 2**30, 1),
         "library_versions": {l: (metadata.version(l) if _has(l) else None) for l in LIBS},
     }
@@ -165,8 +204,12 @@ def _has(dist: str) -> bool:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-id", default="P0-ENV-001")
-    ap.add_argument("--out", type=Path, default=METRICS / "env_check.json",
-                    help="record path; a later re-check (P7) writes elsewhere so the P0 evidence is not overwritten")
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=METRICS / "env_check.json",
+        help="record path; a later re-check (P7) writes elsewhere so the P0 evidence is not overwritten",
+    )
     args = ap.parse_args(argv)
     set_seed(42)
     checks = {
@@ -179,11 +222,17 @@ def main(argv: list[str] | None = None) -> None:
         "g_kaggle_json_mode_600": _run("g", check_kaggle_file),
         "h_git_identity_and_gh_auth": _run("h", check_git_gh),
     }
-    metrics = {"system": system_info(), "checks": checks,
-               "all_passed": all(c["pass"] for c in checks.values())}
+    metrics = {"system": system_info(), "checks": checks, "all_passed": all(c["pass"] for c in checks.values())}
     out = args.out.resolve()
-    rec = build_run_record(args.run_id, int(args.run_id[1]), "ENV", {"amp_dtype": str(_amp_dtype())}, 42, metrics,
-                           [str(out.relative_to(REPO_ROOT))])
+    rec = build_run_record(
+        args.run_id,
+        int(args.run_id[1]),
+        "ENV",
+        {"amp_dtype": str(_amp_dtype())},
+        42,
+        metrics,
+        [str(out.relative_to(REPO_ROOT))],
+    )
     save_run_record(rec, out)
     for k, c in checks.items():
         print(("PASS" if c["pass"] else "FAIL"), k, "" if c["pass"] else c["message"])

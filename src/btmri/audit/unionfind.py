@@ -4,6 +4,7 @@ Why: duplicate pairs are edges; a *cluster* is a connected component (A~B and B~
 Clusters become the grouping variable of the cross-validation folds (D-006), so ids must not depend on the
 order of the edges: the id is "c" + the zero-padded SMALLEST member index of the component.
 """
+
 from __future__ import annotations
 
 from collections import defaultdict

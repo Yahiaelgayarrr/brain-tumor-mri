@@ -1,4 +1,5 @@
 """P7: the ``make reproduce`` chain and the fresh-clone comparison helpers."""
+
 import shlex
 import subprocess
 import sys

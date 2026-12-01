@@ -5,6 +5,7 @@
 Nothing is scored here: sections are copied from ``<run>_<split>.json`` written by ``btmri.eval``. A section that already exists in
 the JSON must come out identical when it is regenerated.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -14,18 +15,18 @@ import math
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt                                     # noqa: E402
-import numpy as np                                                  # noqa: E402
-import pandas as pd                                                 # noqa: E402
-import yaml                                                         # noqa: E402
-from sklearn.metrics import f1_score                                # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
+from sklearn.metrics import f1_score  # noqa: E402
 
-from btmri.data.splits import load_folds                            # noqa: E402
-from btmri.eval import comparison_report as cr                      # noqa: E402
-from btmri.eval.gate import SPLITS                                  # noqa: E402
-from btmri.train.data import build_data                             # noqa: E402
-from btmri.utils.metrics_io import json_safe, write_metrics_json    # noqa: E402
-from btmri.utils.paths import FIGURES, METRICS, MODELS, REPORTS     # noqa: E402
+from btmri.data.splits import load_folds  # noqa: E402
+from btmri.eval import comparison_report as cr  # noqa: E402
+from btmri.eval.gate import SPLITS  # noqa: E402
+from btmri.train.data import build_data  # noqa: E402
+from btmri.utils.metrics_io import json_safe, write_metrics_json  # noqa: E402
+from btmri.utils.paths import FIGURES, METRICS, MODELS, REPORTS  # noqa: E402
 
 REP_ID = "P3-REP-011"
 NAME = "p3_plane_eval.json"
@@ -56,11 +57,21 @@ def training_summary(run_id: str) -> dict:
     finite = all(math.isfinite(v) for h in hist for v in h.values() if isinstance(v, float))
     if fit["git_dirty"] or not finite:
         raise ValueError(f"{run_id}: dirty tree or non-finite history")
-    return {"model": m["model"]["name"], "n_train": m["n_train"], "n_train_dropped_plane_noisy": m["n_train_dropped_plane_noisy"],
-            "train_class_counts": m["train_class_counts"], "best_epoch": m["best_epoch"], "early_stop_epoch": m["early_stop_epoch"],
-            "epochs_run": m["epochs_run"], "max_epochs": m["max_epochs"], "train_eval_no_aug_macro_f1": m["train_eval_no_augmentation"]["macro_f1"],
-            "train_minus_val_macro_f1": m["train_minus_val_macro_f1"], "git_hash": fit["git_hash"], "git_dirty": fit["git_dirty"],
-            "history_finite": finite}
+    return {
+        "model": m["model"]["name"],
+        "n_train": m["n_train"],
+        "n_train_dropped_plane_noisy": m["n_train_dropped_plane_noisy"],
+        "train_class_counts": m["train_class_counts"],
+        "best_epoch": m["best_epoch"],
+        "early_stop_epoch": m["early_stop_epoch"],
+        "epochs_run": m["epochs_run"],
+        "max_epochs": m["max_epochs"],
+        "train_eval_no_aug_macro_f1": m["train_eval_no_augmentation"]["macro_f1"],
+        "train_minus_val_macro_f1": m["train_minus_val_macro_f1"],
+        "git_hash": fit["git_hash"],
+        "git_dirty": fit["git_dirty"],
+        "history_finite": finite,
+    }
 
 
 def section(run_id: str, split: str) -> dict:
@@ -73,12 +84,26 @@ def section(run_id: str, split: str) -> dict:
     diff = abs(recomputed - res["panel"]["macro_f1"])
     if ev["git_dirty"] or diff > 1e-9 or m["task"] != "plane":
         raise ValueError(f"{run_id} {split}: failed a check (dirty={ev['git_dirty']}, macro-F1 diff {diff})")
-    return {"source_json": f"reports/metrics/{run_id}_{split}.json", "split_label": m["split_label"], "class_order": m["class_order"],
-            "cluster_col": m["cluster_col"], "n": res["n"], "n_clusters": res["n_clusters"], "overall": res["panel"], "ci95": res["ci95"],
-            "per_plane": m["plane"]["per_plane"], "per_tumor_class": m["plane"]["per_tumor_class"], "label_noisy": m["plane"]["label_noisy"],
-            "n_errors": int((pred["true_label"] != pred["pred_argmax"]).sum()),
-            "checks": {"parquet_rows": int(len(pred)), "macro_f1_recomputed_abs_diff": diff, "git_dirty": ev["git_dirty"],
-                       "reproduces_saved_val": m.get("reproduces_saved_val")}}
+    return {
+        "source_json": f"reports/metrics/{run_id}_{split}.json",
+        "split_label": m["split_label"],
+        "class_order": m["class_order"],
+        "cluster_col": m["cluster_col"],
+        "n": res["n"],
+        "n_clusters": res["n_clusters"],
+        "overall": res["panel"],
+        "ci95": res["ci95"],
+        "per_plane": m["plane"]["per_plane"],
+        "per_tumor_class": m["plane"]["per_tumor_class"],
+        "label_noisy": m["plane"]["label_noisy"],
+        "n_errors": int((pred["true_label"] != pred["pred_argmax"]).sum()),
+        "checks": {
+            "parquet_rows": int(len(pred)),
+            "macro_f1_recomputed_abs_diff": diff,
+            "git_dirty": ev["git_dirty"],
+            "reproduces_saved_val": m.get("reproduces_saved_val"),
+        },
+    }
 
 
 def cm_figure(split: str, sec: dict) -> str:
@@ -87,12 +112,21 @@ def cm_figure(split: str, sec: dict) -> str:
     counts = np.array(sec["overall"]["confusion_matrix"], float)
     share = np.array(sec["overall"]["confusion_matrix_row_normalized"], float)
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.8))
-    for ax, values, title, fmt, vmax, unit in ((axes[0], counts, "counts", "{:.0f}", counts.max(), "images (count)"),
-                                               (axes[1], share, "row-normalized", "{:.3f}", 1.0, "share of the true plane (0–1)")):
+    for ax, values, title, fmt, vmax, unit in (
+        (axes[0], counts, "counts", "{:.0f}", counts.max(), "images (count)"),
+        (axes[1], share, "row-normalized", "{:.3f}", 1.0, "share of the true plane (0–1)"),
+    ):
         im = ax.imshow(values, cmap="Blues", vmin=0, vmax=vmax)
         for i in range(len(order)):
             for j in range(len(order)):
-                ax.text(j, i, fmt.format(values[i, j]), ha="center", va="center", color="white" if values[i, j] > vmax / 2 else "#222222")
+                ax.text(
+                    j,
+                    i,
+                    fmt.format(values[i, j]),
+                    ha="center",
+                    va="center",
+                    color="white" if values[i, j] > vmax / 2 else "#222222",
+                )
         ticks = [PLANE_NAMES[c] for c in order]
         ax.set_xticks(range(len(order)), ticks)
         ax.set_yticks(range(len(order)), ticks)
@@ -117,10 +151,15 @@ def report(run_id: str, splits: list[str]) -> dict:
     old = json.loads(path.read_text())["metrics"] if path.exists() else {}
     if old and old["model_run_id"] != run_id:
         raise ValueError(f"{NAME} belongs to {old['model_run_id']}, not {run_id}")
-    out = {"model_run_id": run_id, "task": "plane", "decision_rule": "argmax", "training": training_summary(run_id),
-           "loader_checks": loader_checks(cfg),
-           "red_flag_note": "plane accuracy is exempt from the >= 99% rule (CLAUDE.md L8); per-class checks are in each section",
-           "sections": dict(old.get("sections", {}))}
+    out = {
+        "model_run_id": run_id,
+        "task": "plane",
+        "decision_rule": "argmax",
+        "training": training_summary(run_id),
+        "loader_checks": loader_checks(cfg),
+        "red_flag_note": "plane accuracy is exempt from the >= 99% rule (CLAUDE.md L8); per-class checks are in each section",
+        "sections": dict(old.get("sections", {})),
+    }
     artifacts = [f"reports/metrics/{NAME}"]
     for split in splits:
         sec = json.loads(json.dumps(json_safe(section(run_id, split))))
@@ -128,9 +167,16 @@ def report(run_id: str, splits: list[str]) -> dict:
             raise AssertionError(f"{NAME}: regenerated {split} section differs from the existing one; nothing written")
         out["sections"][split] = sec
         artifacts += [sec["source_json"], cm_figure(split, sec)]
-    write_metrics_json(path, run_id=REP_ID, phase=3, task="REP",
-                       cfg=cr.comparison_config({"report": "plane_eval", "run_id_model": run_id, "splits": list(out["sections"])}),
-                       metrics=out, artifacts=artifacts, split=", ".join(out["sections"]))
+    write_metrics_json(
+        path,
+        run_id=REP_ID,
+        phase=3,
+        task="REP",
+        cfg=cr.comparison_config({"report": "plane_eval", "run_id_model": run_id, "splits": list(out["sections"])}),
+        metrics=out,
+        artifacts=artifacts,
+        split=", ".join(out["sections"]),
+    )
     return out
 
 
@@ -142,8 +188,10 @@ def main(argv: list[str] | None = None) -> None:
     out = report(a.run_id, a.splits)
     for split in a.splits:
         s = out["sections"][split]
-        print(f"{split}: n={s['n']} accuracy {s['overall']['accuracy']:.4f} macro-F1 {s['overall']['macro_f1']:.4f} errors {s['n_errors']} "
-              f"noisy {s['label_noisy']['n']}")
+        print(
+            f"{split}: n={s['n']} accuracy {s['overall']['accuracy']:.4f} macro-F1 {s['overall']['macro_f1']:.4f} errors {s['n_errors']} "
+            f"noisy {s['label_noisy']['n']}"
+        )
         print("  per plane:", {k: round(v["accuracy"], 4) for k, v in s["per_plane"].items()})
         print("  per tumor class:", {k: round(v["accuracy"], 4) for k, v in s["per_tumor_class"].items()})
 

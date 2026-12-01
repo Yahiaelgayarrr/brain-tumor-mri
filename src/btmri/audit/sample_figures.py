@@ -9,6 +9,7 @@ Captions
 - p1_sample_masks_overlay.png: 3 tumor classes x 3 planes x 2 train images; vermillion contour = mask (binarised at 127),
   blue cross = mask centroid; tile title = mask area as % of image.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -46,13 +47,28 @@ def grid_figure(df: pd.DataFrame, raw: Path, seed: int, out: Path) -> None:
             for k, r in enumerate(pick(df, cls, plane, 3, seed).itertuples()):
                 ax = fig.add_subplot(inner[ci, k])
                 ax.imshow(Image.open(raw / r.rel_path).convert("L"), cmap="gray", vmin=0, vmax=255)
-                ax.set_xticks([]); ax.set_yticks([])
-                ax.set_title(f"{r.basename.replace('brisc2025_', '').replace('.jpg', '')}\n{r.width}×{r.height} {r.pil_mode}", fontsize=6.5)
+                ax.set_xticks([])
+                ax.set_yticks([])
+                ax.set_title(
+                    f"{r.basename.replace('brisc2025_', '').replace('.jpg', '')}\n{r.width}×{r.height} {r.pil_mode}",
+                    fontsize=6.5,
+                )
                 if pi == 0 and k == 0:
                     ax.set_ylabel(CLASS_CODES[cls], fontsize=12)
                 if ci == 0 and k == 1:
-                    ax.annotate(f"{PLANE_CODES[plane]} ({plane})", xy=(0.5, 1.5), xycoords="axes fraction", ha="center", fontsize=13, fontweight="bold")
-    fig.suptitle("BRISC 2025 train: 3 random images per class (rows) × plane (column groups); tile = name, width×height, PIL mode", fontsize=13, y=0.99)
+                    ax.annotate(
+                        f"{PLANE_CODES[plane]} ({plane})",
+                        xy=(0.5, 1.5),
+                        xycoords="axes fraction",
+                        ha="center",
+                        fontsize=13,
+                        fontweight="bold",
+                    )
+    fig.suptitle(
+        "BRISC 2025 train: 3 random images per class (rows) × plane (column groups); tile = name, width×height, PIL mode",
+        fontsize=13,
+        y=0.99,
+    )
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=170, bbox_inches="tight")
     plt.close(fig)
@@ -70,12 +86,29 @@ def overlay_figure(df: pd.DataFrame, raw: Path, seed: int, binarize: int, out: P
                 for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
                     c = c[:, 0, :]
                     ax.plot(c[:, 0], c[:, 1], color=CONTOUR, lw=1.4)
-                ax.plot(r.mask_centroid_x_norm * m.shape[1], r.mask_centroid_y_norm * m.shape[0], "x", color=CENTROID, ms=9, mew=2)
-                ax.set_xticks([]); ax.set_yticks([])
-                ax.set_title(f"{CLASS_CODES[cls]} · {plane} · {r.index:05d}\nmask area {r.mask_area_pct:.2f}% of image", fontsize=8)
-    fig.legend(handles=[Line2D([0], [0], color=CONTOUR, lw=2, label="mask contour (>127)"),
-                        Line2D([0], [0], marker="x", color=CENTROID, lw=0, ms=9, mew=2, label="mask centroid")],
-               loc="lower center", ncol=2, fontsize=11)
+                ax.plot(
+                    r.mask_centroid_x_norm * m.shape[1],
+                    r.mask_centroid_y_norm * m.shape[0],
+                    "x",
+                    color=CENTROID,
+                    ms=9,
+                    mew=2,
+                )
+                ax.set_xticks([])
+                ax.set_yticks([])
+                ax.set_title(
+                    f"{CLASS_CODES[cls]} · {plane} · {r.index:05d}\nmask area {r.mask_area_pct:.2f}% of image",
+                    fontsize=8,
+                )
+    fig.legend(
+        handles=[
+            Line2D([0], [0], color=CONTOUR, lw=2, label="mask contour (>127)"),
+            Line2D([0], [0], marker="x", color=CENTROID, lw=0, ms=9, mew=2, label="mask centroid"),
+        ],
+        loc="lower center",
+        ncol=2,
+        fontsize=11,
+    )
     fig.suptitle("BRISC 2025 train: mask overlays, 2 random images per tumor class × plane", fontsize=14)
     fig.tight_layout(rect=(0, 0.04, 1, 0.96))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +123,9 @@ def main() -> None:
     df = pd.read_parquet(repo_path(cfg["metadata"]["parquet"]))
     raw, seed = repo_path(cfg["paths"]["raw_dir"]), cfg["metadata"]["sample_seed"]
     grid_figure(df, raw, seed, repo_path("reports/figures/p1_sample_grid_class_plane.png"))
-    overlay_figure(df, raw, seed, cfg["metadata"]["mask_binarize"], repo_path("reports/figures/p1_sample_masks_overlay.png"))
+    overlay_figure(
+        df, raw, seed, cfg["metadata"]["mask_binarize"], repo_path("reports/figures/p1_sample_masks_overlay.png")
+    )
     print("wrote figures")
 
 

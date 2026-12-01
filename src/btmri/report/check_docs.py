@@ -7,6 +7,7 @@ DEFENSE.md has a non-empty section per phase P0–P7 and GLOSSARY.md is a table 
 writes ``reports/metrics/p7_check_docs.json`` and exits non-zero on any missing item. P0 and P7 of DEFENSE.md are written in
 P7.8: they are listed as pending, which passes by default and fails with ``--strict`` (``make check-docs STRICT=1``).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -83,7 +84,7 @@ def split_top(text: str, sep: str = ";") -> list[str]:
 
 
 def status_ok(status: str) -> bool:
-    """"Done…", "N/A (reason)", or several "<part>: Done…" entries that are all done."""
+    """ "Done…", "N/A (reason)", or several "<part>: Done…" entries that are all done."""
     status = status.strip()
     if status.startswith("Done"):
         return True
@@ -156,8 +157,8 @@ def phase_sections(text: str) -> dict[str, bool]:
     for i, head in enumerate(headings):
         name = re.match(r"(P\d)\b", head[2])
         if name:
-            end = next((h.start() for h in headings[i + 1:] if len(h[1]) <= len(head[1])), len(text))
-            out[name[1]] = has_content(re.sub(r"^#.*$", "", text[head.end():end], flags=re.M))
+            end = next((h.start() for h in headings[i + 1 :] if len(h[1]) <= len(head[1])), len(text))
+            out[name[1]] = has_content(re.sub(r"^#.*$", "", text[head.end() : end], flags=re.M))
     return out
 
 
@@ -208,12 +209,30 @@ def check(root: Path = REPO_ROOT, strict: bool = False) -> dict:
     ids, n_ids = missing_run_ids(root)
     sections, pending = defense_coverage(root)
     glossary, n_terms = glossary_problems(root)
-    missing = {"paths": paths, "rubric_status": statuses, "run_ids": ids, "defense_sections": sections, "glossary": glossary}
+    missing = {
+        "paths": paths,
+        "rubric_status": statuses,
+        "run_ids": ids,
+        "defense_sections": sections,
+        "glossary": glossary,
+    }
     n_missing = sum(len(v) for v in missing.values())
-    return {"strict": strict, "checked": {"paths": n_paths, "rubric_rows": n_rows, "run_ids": n_ids, "phases": list(PHASES),
-                                          "glossary_entries": n_terms},
-            "missing": missing, "n_missing_by_check": {k: len(v) for k, v in missing.items()}, "n_missing": n_missing,
-            "pending": pending, "n_pending": len(pending), "pass": n_missing == 0 and not (strict and pending)}
+    return {
+        "strict": strict,
+        "checked": {
+            "paths": n_paths,
+            "rubric_rows": n_rows,
+            "run_ids": n_ids,
+            "phases": list(PHASES),
+            "glossary_entries": n_terms,
+        },
+        "missing": missing,
+        "n_missing_by_check": {k: len(v) for k, v in missing.items()},
+        "n_missing": n_missing,
+        "pending": pending,
+        "n_pending": len(pending),
+        "pass": n_missing == 0 and not (strict and pending),
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -221,8 +240,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--strict", action="store_true", help="pending items fail too")
     args = ap.parse_args(argv)
     result = check(strict=args.strict)
-    write_metrics_json(OUT, run_id="p7_check_docs", phase=7, task="REP", cfg=load_config(repo_path("configs/audit.yaml")),
-                       metrics=result, artifacts=[str(OUT.relative_to(REPO_ROOT))])
+    write_metrics_json(
+        OUT,
+        run_id="p7_check_docs",
+        phase=7,
+        task="REP",
+        cfg=load_config(repo_path("configs/audit.yaml")),
+        metrics=result,
+        artifacts=[str(OUT.relative_to(REPO_ROOT))],
+    )
     for name, items in result["missing"].items():
         print(f"{name}: {len(items)} missing")
         for item in items:
@@ -230,8 +256,10 @@ def main(argv: list[str] | None = None) -> int:
     for item in result["pending"]:
         print(f"pending: {item}")
     mode = "strict" if args.strict else "default"
-    print(f"checked {result['checked']}; mode {mode}; missing {result['n_missing']}, pending {result['n_pending']} -> "
-          f"{'PASS' if result['pass'] else 'FAIL'}")
+    print(
+        f"checked {result['checked']}; mode {mode}; missing {result['n_missing']}, pending {result['n_pending']} -> "
+        f"{'PASS' if result['pass'] else 'FAIL'}"
+    )
     return 0 if result["pass"] else 1
 
 

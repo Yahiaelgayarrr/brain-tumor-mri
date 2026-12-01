@@ -1,4 +1,5 @@
 """P6.5: the generated Phase 6 documents agree with the JSON / YAML they are built from, and cite only files that exist."""
+
 import json
 import re
 
@@ -14,7 +15,7 @@ APP = DOCS / "APP.md"
 PLACEHOLDERS = re.compile(r"\{\{[^{}]+\}\}")
 # measurements typed by hand would look like 0.8611, 7/157 or 16.8%
 HAND_TYPED = re.compile(r"(?<![\w.])\d+\.\d{3,}|(?<![\w./])\d+/\d{2,}|\d+\.\d+%")
-NOT_MEASURED = ("0/90/180/270", "0/255")             # rotation angles and mask pixel values, not fractions
+NOT_MEASURED = ("0/90/180/270", "0/255")  # rotation angles and mask pixel values, not fractions
 # every other decimal in a template must be a rule constant fixed before the results
 RULE_CONSTANTS = {"0.20", "0.25", "0.5", "0.50", "0.6", "1.0"}
 NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?:e-?\d+)?")
@@ -27,7 +28,12 @@ def text_of(name: str) -> str:
         return P.REPORT.read_text(encoding="utf-8")
     if name == "app":
         return APP.read_text(encoding="utf-8")
-    return (DOCS / "DEFENSE.md").read_text(encoding="utf-8").split("<!-- p6-defense:begin -->")[1].split("<!-- p6-defense:end -->")[0]
+    return (
+        (DOCS / "DEFENSE.md")
+        .read_text(encoding="utf-8")
+        .split("<!-- p6-defense:begin -->")[1]
+        .split("<!-- p6-defense:end -->")[0]
+    )
 
 
 def m(stem: str) -> dict:
@@ -38,7 +44,9 @@ def m(stem: str) -> dict:
 def test_document_equals_a_fresh_rendering(template, document, marker):
     current = document.read_text(encoding="utf-8")
     body = P.render(template.read_text(encoding="utf-8"))
-    assert merged(current, body, marker) == current, f"{document.name} is stale or hand-edited: run python -m btmri.inference.p6_report"
+    assert merged(current, body, marker) == current, (
+        f"{document.name} is stale or hand-edited: run python -m btmri.inference.p6_report"
+    )
     assert "{{" not in current
 
 
@@ -48,7 +56,7 @@ def test_templates_hold_no_hand_typed_measurements(template):
     for words in NOT_MEASURED:
         text = text.replace(words, "")
     assert not HAND_TYPED.findall(text)
-    text = re.sub(r"(?m)^#+ \d+\.\d+|§\d+(?:\.\d+)?|\bP\d\.\d+", "", text)      # section and task numbers
+    text = re.sub(r"(?m)^#+ \d+\.\d+|§\d+(?:\.\d+)?|\bP\d\.\d+", "", text)  # section and task numbers
     assert set(re.findall(r"(?<![\w.])\d+\.\d+", text)) <= RULE_CONSTANTS
 
 
@@ -92,7 +100,7 @@ def cited_rows(text: str):
         nodes = []
         for source, first, more in CITE.findall(cells[-1]):
             nodes += [node(source, key) for key in [first, *re.findall(r"`([\w./-]+)`", more)]]
-        if nodes:                                                   # prose tables carry no source in their last cell
+        if nodes:  # prose tables carry no source in their last cell
             yield cells[:-1], nodes
 
 
@@ -102,7 +110,9 @@ def test_every_number_in_a_sourced_table_row_is_in_the_cited_node(name):
     assert len(rows) >= (60 if name == "report" else 14)
     for cells, nodes in rows:
         allowed = set().union(*(renderings(v) for n in nodes for v in leaves(n)))
-        allowed |= {str(n["n"] - n["n_decision_agree"]) for n in nodes if isinstance(n, dict) and "n_decision_agree" in n}
+        allowed |= {
+            str(n["n"] - n["n_decision_agree"]) for n in nodes if isinstance(n, dict) and "n_decision_agree" in n
+        }
         # the first cell is the row label; backticked text is a name or a checksum (checked separately)
         shown = NUMBER.findall(re.sub(r"`[^`]*`", "", " ".join(cells[1:])))
         assert set(shown) <= allowed, (cells, sorted(set(shown) - allowed))
@@ -120,9 +130,11 @@ def test_headline_values_equal_the_json():
     report, app = text_of("report"), text_of("app")
     guard = m("p6_guard_threshold")
     chosen = guard["selection"]["chosen_t"]
-    assert chosen == 0.30                                           # the templates name this row of the table
+    assert chosen == 0.30  # the templates name this row of the table
     row = guard["false_warning"]["table"]["0.30"]
-    shown = f"{row['count']}/{row['n']} = {100 * row['rate']:.1f}% [{100 * row['ci_lo']:.1f}%, {100 * row['ci_hi']:.1f}%]"
+    shown = (
+        f"{row['count']}/{row['n']} = {100 * row['rate']:.1f}% [{100 * row['ci_lo']:.1f}%, {100 * row['ci_hi']:.1f}%]"
+    )
     assert shown in report and shown in app and shown in text_of("defense")
     axial = row["by_plane"]["ax"]
     assert f"{axial['count']}/{axial['n']} axial" in report
@@ -157,7 +169,9 @@ def test_required_wording():
 @pytest.mark.parametrize("name", ["report", "app", "defense"])
 def test_cited_files_exist_and_none_is_held_out(name):
     text = text_of(name)
-    cited = FILE.findall(text) + [f"reports/figures/{f}" for f in re.findall(r"\(\.\./\.\./reports/figures/([\w.]+)\)", text)]
+    cited = FILE.findall(text) + [
+        f"reports/figures/{f}" for f in re.findall(r"\(\.\./\.\./reports/figures/([\w.]+)\)", text)
+    ]
     missing = sorted({c for c in cited if not (REPO_ROOT / c).exists()})
     assert not missing
     assert not re.search(r"reports/predictions|data/(raw|processed)/\S*test|brisc2025_test", text)

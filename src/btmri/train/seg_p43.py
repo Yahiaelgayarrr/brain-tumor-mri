@@ -9,6 +9,7 @@ pre-registered. Validation only; nothing here can pass ``--final``.
 Before the first run, every planned config is compared with the saved config of its original: the only keys that may differ are
 ``seed`` and ``run_id``. Any failure stops the driver; nothing is retried.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -39,9 +40,14 @@ class SeedRun:
     seed: int
 
 
-PLAN = (SeedRun("P4-SEG-007", "P4-SEG-003", 0), SeedRun("P4-SEG-008", "P4-SEG-003", 1),
-        SeedRun("P4-SEG-009", "P4-SEG-004", 0), SeedRun("P4-SEG-010", "P4-SEG-004", 1),
-        SeedRun("P4-SEG-011", "P4-SEG-005", 0), SeedRun("P4-SEG-012", "P4-SEG-005", 1))
+PLAN = (
+    SeedRun("P4-SEG-007", "P4-SEG-003", 0),
+    SeedRun("P4-SEG-008", "P4-SEG-003", 1),
+    SeedRun("P4-SEG-009", "P4-SEG-004", 0),
+    SeedRun("P4-SEG-010", "P4-SEG-004", 1),
+    SeedRun("P4-SEG-011", "P4-SEG-005", 0),
+    SeedRun("P4-SEG-012", "P4-SEG-005", 1),
+)
 
 
 def config_differences(a: dict, b: dict, prefix: str = "") -> set[str]:
@@ -60,9 +66,12 @@ def config_differences(a: dict, b: dict, prefix: str = "") -> set[str]:
 
 def overrides(original_cfg: dict, seed: int) -> list[str]:
     """The original's loss, training set and label, plus the new seed."""
-    return [f"loss.name={original_cfg['loss']['name']}",
-            f"train.include_empty={'true' if original_cfg['train']['include_empty'] else 'false'}",
-            f"label={original_cfg['label']}", f"seed={seed}"]
+    return [
+        f"loss.name={original_cfg['loss']['name']}",
+        f"train.include_empty={'true' if original_cfg['train']['include_empty'] else 'false'}",
+        f"label={original_cfg['label']}",
+        f"seed={seed}",
+    ]
 
 
 def planned_config(run: SeedRun, original_cfg: dict) -> dict:
@@ -77,12 +86,25 @@ def saved_config(run_id: str) -> dict:
 def check_only_seed_differs(run: SeedRun, cfg: dict, original_cfg: dict) -> None:
     diff = config_differences(cfg, original_cfg)
     if diff != ALLOWED_DIFFERENCES:
-        raise SystemExit(f"BLOCKED: {run.run_id} differs from {run.original} in {sorted(diff)}, expected only {sorted(ALLOWED_DIFFERENCES)}")
+        raise SystemExit(
+            f"BLOCKED: {run.run_id} differs from {run.original} in {sorted(diff)}, expected only {sorted(ALLOWED_DIFFERENCES)}"
+        )
 
 
 def train_command(run: SeedRun, original_cfg: dict) -> list[str]:
-    return [sys.executable, "-m", "btmri.train.segment", "--config", CONFIG, "--fold", str(FOLD), "--run-id", run.run_id,
-            "--override", *overrides(original_cfg, run.seed)]
+    return [
+        sys.executable,
+        "-m",
+        "btmri.train.segment",
+        "--config",
+        CONFIG,
+        "--fold",
+        str(FOLD),
+        "--run-id",
+        run.run_id,
+        "--override",
+        *overrides(original_cfg, run.seed),
+    ]
 
 
 def _now() -> str:
@@ -91,28 +113,41 @@ def _now() -> str:
 
 def main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args(argv)
-    used = [p.run_id for p in PLAN if (METRICS / f"{p.run_id}.json").exists() or (MODELS / p.run_id).exists()
-            or (REPORTS / "predictions" / f"{p.run_id}_val_seg.parquet").exists()]
+    used = [
+        p.run_id
+        for p in PLAN
+        if (METRICS / f"{p.run_id}.json").exists()
+        or (MODELS / p.run_id).exists()
+        or (REPORTS / "predictions" / f"{p.run_id}_val_seg.parquet").exists()
+    ]
     if used:
         raise SystemExit(f"BLOCKED: outputs already exist for {used}; nothing is overwritten")
     originals = {p.original: saved_config(p.original) for p in PLAN}
-    for p in PLAN:                                                              # every config is checked before any GPU time is spent
+    for p in PLAN:  # every config is checked before any GPU time is spent
         check_only_seed_differs(p, planned_config(p, originals[p.original]), originals[p.original])
     seconds = sum(json.loads((MODELS / p.original / WALL_CLOCK).read_text())["seconds"] for p in PLAN)
-    print(f"PID {os.getpid()} | start {_now()} | ETA about {seconds / 60:.0f} min if each run stops where its seed-42 original did "
-          f"(early stopping can move this either way) | configs differ from the originals only in {sorted(ALLOWED_DIFFERENCES)}", flush=True)
+    print(
+        f"PID {os.getpid()} | start {_now()} | ETA about {seconds / 60:.0f} min if each run stops where its seed-42 original did "
+        f"(early stopping can move this either way) | configs differ from the originals only in {sorted(ALLOWED_DIFFERENCES)}",
+        flush=True,
+    )
     for p in PLAN:
         print(f"\n===== {p.run_id}: {p.original} with seed {p.seed}, start {_now()} =====", flush=True)
         start, t0 = _now(), time.time()
         code = subprocess.run(train_command(p, originals[p.original]), cwd=REPO_ROOT).returncode
         took, end = time.time() - t0, _now()
         if code != 0:
-            raise SystemExit(f"BLOCKED: {p.run_id} exited with code {code} after {took:.0f} s; no retry, no further runs")
+            raise SystemExit(
+                f"BLOCKED: {p.run_id} exited with code {code} after {took:.0f} s; no retry, no further runs"
+            )
         (MODELS / p.run_id / WALL_CLOCK).write_text(json.dumps({"start": start, "end": end, "seconds": took}) + "\n")
         check_only_seed_differs(p, saved_config(p.run_id), originals[p.original])
         m = json.loads((METRICS / f"{p.run_id}.json").read_text())["metrics"]
-        print(f"===== {p.run_id} done in {took / 60:.1f} min: val mean Dice {m['best_val']['val_dice']:.4f}, best/stop epoch "
-              f"{m['best_epoch']}/{m['stop_epoch']} =====", flush=True)
+        print(
+            f"===== {p.run_id} done in {took / 60:.1f} min: val mean Dice {m['best_val']['val_dice']:.4f}, best/stop epoch "
+            f"{m['best_epoch']}/{m['stop_epoch']} =====",
+            flush=True,
+        )
     print(f"\nDRIVER DONE {_now()}", flush=True)
 
 

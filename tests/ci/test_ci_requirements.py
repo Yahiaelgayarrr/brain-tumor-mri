@@ -2,6 +2,7 @@
 
 Each check has a failing case here: a check that cannot fail proves nothing. No network, no installation.
 """
+
 from __future__ import annotations
 
 import sys
@@ -52,22 +53,28 @@ def test_generator_drops_the_cuda_family_and_adds_the_cpu_pins():
     assert "torchaudio: not added" in text and "# Excluded local entries (1)" in text
 
 
-@pytest.mark.parametrize("freeze, message", [
-    (FREEZE.replace("torch==2.15.0+cu132", "torch==2.16.0+cu132"), "A26"),
-    (FREEZE.replace("torchvision==0.29.2+cu132\n", ""), "A26"),
-    (FREEZE + "torchaudio==2.15.0\n", "torchaudio"),
-    (FREEZE + "numpy>=2\n", "not an exact"),
-])
+@pytest.mark.parametrize(
+    "freeze, message",
+    [
+        (FREEZE.replace("torch==2.15.0+cu132", "torch==2.16.0+cu132"), "A26"),
+        (FREEZE.replace("torchvision==0.29.2+cu132\n", ""), "A26"),
+        (FREEZE + "torchaudio==2.15.0\n", "torchaudio"),
+        (FREEZE + "numpy>=2\n", "not an exact"),
+    ],
+)
 def test_generator_refuses_a_snapshot_outside_the_rules(freeze, message):
     with pytest.raises(gen.RequirementsError, match=message):
         gen.generate(freeze, resolver=resolved)
 
 
-@pytest.mark.parametrize("resolver, message", [
-    (lambda pins: resolved({**pins, "nvidia-cublas": "1.0"}), "extra in the resolution"),
-    (lambda pins: resolved(pins, hashes=False), "no sha256 hash"),
-    (lambda pins: resolved(pins, index={"numpy": gen.TORCH_INDEX}), "numpy: resolved from"),
-])
+@pytest.mark.parametrize(
+    "resolver, message",
+    [
+        (lambda pins: resolved({**pins, "nvidia-cublas": "1.0"}), "extra in the resolution"),
+        (lambda pins: resolved(pins, hashes=False), "no sha256 hash"),
+        (lambda pins: resolved(pins, index={"numpy": gen.TORCH_INDEX}), "numpy: resolved from"),
+    ],
+)
 def test_generator_refuses_a_bad_resolution(resolver, message):
     with pytest.raises(gen.RequirementsError, match=message):
         gen.generate(FREEZE, resolver=resolver)
@@ -83,8 +90,16 @@ def test_requirement_files_with_options_or_ranges_are_refused():
 def run_drift(tmp_path, ci_pins: dict[str, str]) -> int:
     (tmp_path / "freeze.txt").write_text(FREEZE)
     (tmp_path / "ci.txt").write_text(resolved(ci_pins))
-    return drift.main(["--freeze", str(tmp_path / "freeze.txt"), "--ci", str(tmp_path / "ci.txt"),
-                       "--venv-python", str(tmp_path / "no-venv" / "python")])
+    return drift.main(
+        [
+            "--freeze",
+            str(tmp_path / "freeze.txt"),
+            "--ci",
+            str(tmp_path / "ci.txt"),
+            "--venv-python",
+            str(tmp_path / "no-venv" / "python"),
+        ]
+    )
 
 
 def test_drift_check_passes_on_a_match_and_says_when_there_is_no_venv(tmp_path, capsys):
@@ -92,21 +107,29 @@ def test_drift_check_passes_on_a_match_and_says_when_there_is_no_venv(tmp_path, 
     assert "live-venv comparison: not applicable (CI)" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("ci_pins, message", [
-    ({**CPU_SET, "numpy": "2.5.0"}, "version differs: numpy is 2.4.6"),
-    ({**CPU_SET, "requests": "2.34.2"}, "extra in ci-cpu.txt: requests==2.34.2"),
-    ({k: v for k, v in CPU_SET.items() if k != "pydantic-core"}, "missing from ci-cpu.txt: pydantic-core==2.50.5"),
-])
+@pytest.mark.parametrize(
+    "ci_pins, message",
+    [
+        ({**CPU_SET, "numpy": "2.5.0"}, "version differs: numpy is 2.4.6"),
+        ({**CPU_SET, "requests": "2.34.2"}, "extra in ci-cpu.txt: requests==2.34.2"),
+        ({k: v for k, v in CPU_SET.items() if k != "pydantic-core"}, "missing from ci-cpu.txt: pydantic-core==2.50.5"),
+    ],
+)
 def test_drift_check_fails_with_a_readable_message(tmp_path, capsys, ci_pins, message):
     assert run_drift(tmp_path, ci_pins) == 1
     assert message in capsys.readouterr().out
 
 
 def test_live_venv_drift_is_found():
-    assert drift.check_live(FREEZE, FREEZE.replace("/somewhere/", "/elsewhere/")) == []  # only the checkout path differs
+    assert (
+        drift.check_live(FREEZE, FREEZE.replace("/somewhere/", "/elsewhere/")) == []
+    )  # only the checkout path differs
     assert drift.check_live(FREEZE, FREEZE.replace("numpy==2.4.6", "numpy==2.5.0")) == [
-        "version differs: numpy is 2.4.6 in venv-freeze.txt but 2.5.0 in the live .venv"]
-    assert "extra in the live .venv: ruff==1.0 (not in venv-freeze.txt)" in drift.check_live(FREEZE, FREEZE + "ruff==1.0\n")
+        "version differs: numpy is 2.4.6 in venv-freeze.txt but 2.5.0 in the live .venv"
+    ]
+    assert "extra in the live .venv: ruff==1.0 (not in venv-freeze.txt)" in drift.check_live(
+        FREEZE, FREEZE + "ruff==1.0\n"
+    )
     assert any("local" in line for line in drift.check_live(FREEZE, FREEZE + "-e file:///other/project\n"))
 
 
@@ -150,8 +173,10 @@ def test_unit_combined_with_another_tier_is_a_collection_error(tiered):
 
 
 def test_unmarked_tests_are_unit_and_resource_tiers_may_combine(tiered):
-    tiered.makepyfile(test_ok="import pytest\ndef test_plain():\n    pass\n"
-                              "@pytest.mark.data\n@pytest.mark.gpu\ndef test_both():\n    pass\n")
+    tiered.makepyfile(
+        test_ok="import pytest\ndef test_plain():\n    pass\n"
+        "@pytest.mark.data\n@pytest.mark.gpu\ndef test_both():\n    pass\n"
+    )
     tiered.runpytest_subprocess("test_ok.py", "-m", "unit").assert_outcomes(passed=1, deselected=1)
     tiered.runpytest_subprocess("test_ok.py", "-m", "gpu").assert_outcomes(passed=1, deselected=1)
     tiered.runpytest_subprocess("test_ok.py").assert_outcomes(passed=2)

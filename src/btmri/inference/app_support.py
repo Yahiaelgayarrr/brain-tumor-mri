@@ -3,6 +3,7 @@
 Why here and not in app/: the app stays a thin screen, and these two things can be tested without a browser. No number is
 typed by hand: every value is looked up by path in a JSON file, and the path is shown next to it.
 """
+
 from __future__ import annotations
 
 import json
@@ -58,11 +59,17 @@ def select_samples(cfg: dict) -> dict[str, str]:
     upright = table[(table["transform"] == "identity") & (table["class_code"] == "no") & (table["pred"] == "no")]
     quiet = []
     for row in upright.itertuples():
-        warnings, _ = evaluate_guards(list(row.p_tumor_rot), list(row.decision_rot), list(row.type_rot), row.max_prob,
-                                      inf["guard"]["threshold"], inf["guard"]["uncertainty"])
+        warnings, _ = evaluate_guards(
+            list(row.p_tumor_rot),
+            list(row.decision_rot),
+            list(row.type_rot),
+            row.max_prob,
+            inf["guard"]["threshold"],
+            inf["guard"]["uncertainty"],
+        )
         if not warnings and not row.small_input and not row.no_brain_region:
             quiet.append((float(row.p_tumor_rot[0]), row.image_id))
-    from_median = sorted(quiet)[(len(quiet) - 1) // 2:]
+    from_median = sorted(quiet)[(len(quiet) - 1) // 2 :]
     picks["no_tumor"] = next(name for _, name in from_median if name not in cfg["no_tumor_rejected"])
     flipped = table[(table["transform"] == "rot90cw") & (table["class_code"] != "no") & (table["pred"] == "no")]
     picks["rotated_demo"] = sorted(flipped["image_id"])[0]
@@ -73,6 +80,7 @@ def select_samples(cfg: dict) -> dict[str, str]:
 @dataclass(frozen=True)
 class Fact:
     """One quoted number: the text shown, the file and the dotted path inside it."""
+
     group: str
     label: str
     value: str
@@ -101,7 +109,7 @@ class _Reader:
         self.docs = {k: json.loads(repo_path(v).read_text()) for k, v in self.files.items()}
 
     def fact(self, name: str, group: str, label: str, path: str, fmt) -> Fact:
-        keys = tuple(path.split("/"))                          # "/" because some keys contain a dot (leakage_at_0.98)
+        keys = tuple(path.split("/"))  # "/" because some keys contain a dot (leakage_at_0.98)
         return Fact(group, label, fmt(_get(self.docs[name], keys)), f"{self.files[name]} → {'.'.join(keys)}")
 
 
@@ -116,32 +124,69 @@ def about_facts(cfg: dict) -> list[Fact]:
     chosen = r.docs["guard"]["metrics"]["selection"]["chosen_t"]
     return [
         r.fact("classification", "Classification (internal test)", "Macro-F1, 4 classes", f"{cls}/macro_f1", _ci),
-        r.fact("classification", "Classification (internal test)", "Tumor sensitivity", f"{cls}/tumor_sensitivity", _ci),
-        r.fact("classification", "Classification (internal test)", "Tumor specificity", f"{cls}/tumor_specificity", _ci),
+        r.fact(
+            "classification", "Classification (internal test)", "Tumor sensitivity", f"{cls}/tumor_sensitivity", _ci
+        ),
+        r.fact(
+            "classification", "Classification (internal test)", "Tumor specificity", f"{cls}/tumor_specificity", _ci
+        ),
         r.fact("segmentation", "Segmentation (internal test, tumor images)", "Mean Dice", f"{seg}/mean_dice", _ci),
         r.fact("location", "Location text (internal test)", "Side, centrality and vertical all agree", loc, share),
-        r.fact("gradcam", "Grad-CAM pointing, strict (internal test)", "Grad-CAM peak inside the tumor",
-               f"{cam}/cam/pointing_strict", lambda d: _ci(d, percent=True)),
-        r.fact("gradcam", "Grad-CAM pointing, strict (internal test)", "Brain-centre point inside the tumor (baseline)",
-               f"{cam}/baselines/centre_point/pointing_strict", lambda d: _ci(d, percent=True)),
-        r.fact("guard", "Guards (fold-0 validation)", "Chosen missed-tumor threshold t", "metrics/selection/chosen_t",
-               lambda v: f"{v:.2f}"),
-        r.fact("guard", "Guards (fold-0 validation)", "False warnings on healthy images answered 'no tumor'",
-               f"metrics/false_warning/table/{chosen:.2f}", _rate),
-        r.fact("guard", "Guards (fold-0 validation)", "Orientation note shown on upright images",
-               "metrics/upright_rates_by_true_class/orientation_sensitivity_note/overall", _rate),
+        r.fact(
+            "gradcam",
+            "Grad-CAM pointing, strict (internal test)",
+            "Grad-CAM peak inside the tumor",
+            f"{cam}/cam/pointing_strict",
+            lambda d: _ci(d, percent=True),
+        ),
+        r.fact(
+            "gradcam",
+            "Grad-CAM pointing, strict (internal test)",
+            "Brain-centre point inside the tumor (baseline)",
+            f"{cam}/baselines/centre_point/pointing_strict",
+            lambda d: _ci(d, percent=True),
+        ),
+        r.fact(
+            "guard",
+            "Guards (fold-0 validation)",
+            "Chosen missed-tumor threshold t",
+            "metrics/selection/chosen_t",
+            lambda v: f"{v:.2f}",
+        ),
+        r.fact(
+            "guard",
+            "Guards (fold-0 validation)",
+            "False warnings on healthy images answered 'no tumor'",
+            f"metrics/false_warning/table/{chosen:.2f}",
+            _rate,
+        ),
+        r.fact(
+            "guard",
+            "Guards (fold-0 validation)",
+            "Orientation note shown on upright images",
+            "metrics/upright_rates_by_true_class/orientation_sensitivity_note/overall",
+            _rate,
+        ),
     ]
 
 
 def leakage_fact(cfg: dict) -> Fact:
     """P1: share of official test images with a near-duplicate in the official train set."""
-    return _Reader(cfg).fact("leakage", "Limitations", "Official test images with a near-duplicate in train",
-                             "metrics/leakage_at_0.98/overall/nn_rule_train_match",
-                             lambda d: f"{d['pct']:.1f}% ({d['n']}/{d['denominator']})")
+    return _Reader(cfg).fact(
+        "leakage",
+        "Limitations",
+        "Official test images with a near-duplicate in train",
+        "metrics/leakage_at_0.98/overall/nn_rule_train_match",
+        lambda d: f"{d['pct']:.1f}% ({d['n']}/{d['denominator']})",
+    )
 
 
 def class_location_fact(cfg: dict, code: str) -> Fact:
     """Location agreement ("all three") of one tumor class, shown under the location sentence."""
-    return _Reader(cfg).fact("location", "Location text (internal test)", f"{code} location agreement",
-                             f"metrics/rows/primary/per_class/{code}/agreement/joint",
-                             lambda d: f"{d['k_agree']}/{d['n']} = {_ci(d['share'], percent=True)}")
+    return _Reader(cfg).fact(
+        "location",
+        "Location text (internal test)",
+        f"{code} location agreement",
+        f"metrics/rows/primary/per_class/{code}/agreement/joint",
+        lambda d: f"{d['k_agree']}/{d['n']} = {_ci(d['share'], percent=True)}",
+    )

@@ -1,4 +1,5 @@
 """Tests for data/processed/label_conflicts.csv (D-018). Skipped if the data has not been built."""
+
 import pandas as pd
 import pytest
 
@@ -16,9 +17,9 @@ def test_six_rows_with_partners_and_different_classes():
     assert len(df) == 6 and df["basename"].is_unique
     idx = df.set_index("basename")
     for r in df.itertuples():
-        assert r.partner_basename in idx.index                       # each partner appears as a row
+        assert r.partner_basename in idx.index  # each partner appears as a row
         assert idx.at[r.partner_basename, "partner_basename"] == r.basename
-        assert r.class_code != r.partner_class_code                  # class codes differ within the pair
+        assert r.class_code != r.partner_class_code  # class codes differ within the pair
         assert idx.at[r.partner_basename, "class_code"] == r.partner_class_code
 
 

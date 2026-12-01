@@ -7,6 +7,7 @@ Rotations are clockwise rotations of the processed 256x256 model input (``np.rot
 Every item is {code, severity, message}. Severity "warning" goes in ``warnings``; "note" and "notice" go in ``notes``.
 Nothing here reads a model or a file, so the sweep and the app cannot drift apart.
 """
+
 from __future__ import annotations
 
 from typing import Sequence
@@ -15,10 +16,14 @@ import numpy as np
 
 from btmri.eval.metrics import decide_threshold
 
-MISSED_TUMOR_TEXT = ("No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and in "
-                     "standard orientation; treat this result with caution.")                              # A21, verbatim
-ORIENTATION_TEXT = ("The result depends on the image orientation: some rotations give no tumor or a different tumor type. Check that "
-                    "the slice is upright and in standard orientation.")
+MISSED_TUMOR_TEXT = (
+    "No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and in "
+    "standard orientation; treat this result with caution."
+)  # A21, verbatim
+ORIENTATION_TEXT = (
+    "The result depends on the image orientation: some rotations give no tumor or a different tumor type. Check that "
+    "the slice is upright and in standard orientation."
+)
 UNCERTAIN_TEXT = "Uncertain prediction: the highest class probability is below {limit:.2f}."
 NO_BRAIN_TEXT = "No brain region was found, so the whole image was used. Check that this is a brain MRI slice."
 SMALL_INPUT_TEXT = "The image is small (short side {side} px, below {limit} px); the results may be unreliable."
@@ -28,8 +33,14 @@ def _item(code: str, severity: str, message: str) -> dict:
     return {"code": code, "severity": severity, "message": message}
 
 
-def evaluate_guards(p_tumor_rot: Sequence[float], decision_rot: Sequence[bool], type_rot: Sequence[str | None], max_prob: float,
-                    t: float, uncertainty: float = 0.6) -> tuple[list[dict], list[dict]]:
+def evaluate_guards(
+    p_tumor_rot: Sequence[float],
+    decision_rot: Sequence[bool],
+    type_rot: Sequence[str | None],
+    max_prob: float,
+    t: float,
+    uncertainty: float = 0.6,
+) -> tuple[list[dict], list[dict]]:
     """(warnings, notes) from the four rotations; index 0 is the image as uploaded.
 
     ``decision_rot[r]`` is True for "tumor" (A15), ``type_rot[r]`` the tumor type then (ignored otherwise), ``max_prob`` the
@@ -62,10 +73,12 @@ def rotation_inputs(probs_rot: np.ndarray, class_order: Sequence[str], threshold
     probs = np.asarray(probs_rot, float)
     no_idx = list(class_order).index("no")
     decision = decide_threshold(probs, threshold, no_idx)
-    return {"p_tumor_rot": [float(v) for v in 1.0 - probs[:, no_idx]],
-            "decision_rot": [bool(d != no_idx) for d in decision],
-            "type_rot": [None if d == no_idx else list(class_order)[int(d)] for d in decision],
-            "max_prob": float(probs[0].max())}
+    return {
+        "p_tumor_rot": [float(v) for v in 1.0 - probs[:, no_idx]],
+        "decision_rot": [bool(d != no_idx) for d in decision],
+        "type_rot": [None if d == no_idx else list(class_order)[int(d)] for d in decision],
+        "max_prob": float(probs[0].max()),
+    }
 
 
 def input_warnings(shape: tuple[int, int], fallback: bool, min_short_side: int) -> list[dict]:

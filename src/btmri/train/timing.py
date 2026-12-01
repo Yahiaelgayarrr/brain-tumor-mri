@@ -4,6 +4,7 @@ Times real training steps (fold-0 train rows, train augmentation, batch from the
 eval-mode validation batches for efficientnet_b0, resnet50 and small_cnn. No model is saved and no metric is computed: these are
 planning numbers. The first model is also timed with deterministic algorithms off (CLAUDE.md §10: report if they cost > 20%).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -74,12 +75,21 @@ def time_model(name: str, cfg: dict, deterministic: bool = True) -> dict:
         s_val = (time.time() - t0) / TIMED_VAL_BATCHES
     n_val_batches = len(data.val_loader)
     epoch_s = s_step * len(data.train_loader) + s_val * n_val_batches
-    rec = {"model": name, "deterministic_algorithms": deterministic, "parameters": count_parameters(model)["total"],
-           "batch_size": cfg["train"]["batch_size"], "num_workers": cfg["train"]["num_workers"],
-           "train_steps_per_epoch": len(data.train_loader), "val_batches": n_val_batches, "seconds_per_train_step": s_step,
-           "seconds_per_val_batch": s_val, "estimated_epoch_seconds": epoch_s,
-           "estimated_minutes_30_epochs": math.ceil(epoch_s * cfg["train"]["epochs"] / 6) / 10,
-           "peak_vram_allocated_gb": peak, "peak_vram_reserved_gb": reserved}
+    rec = {
+        "model": name,
+        "deterministic_algorithms": deterministic,
+        "parameters": count_parameters(model)["total"],
+        "batch_size": cfg["train"]["batch_size"],
+        "num_workers": cfg["train"]["num_workers"],
+        "train_steps_per_epoch": len(data.train_loader),
+        "val_batches": n_val_batches,
+        "seconds_per_train_step": s_step,
+        "seconds_per_val_batch": s_val,
+        "estimated_epoch_seconds": epoch_s,
+        "estimated_minutes_30_epochs": math.ceil(epoch_s * cfg["train"]["epochs"] / 6) / 10,
+        "peak_vram_allocated_gb": peak,
+        "peak_vram_reserved_gb": reserved,
+    }
     del model, opt, data, stream
     torch.cuda.empty_cache()
     return rec
@@ -95,15 +105,34 @@ def main() -> None:
     first = MODELS_TIMED[0]
     off = time_model(first, cfg, deterministic=False)
     cost = results[first]["seconds_per_train_step"] / off["seconds_per_train_step"] - 1.0
-    metrics = {"warmup_steps": WARMUP_STEPS, "timed_train_steps": TIMED_STEPS, "timed_val_batches": TIMED_VAL_BATCHES,
-               "epochs_assumed": cfg["train"]["epochs"], "models": results,
-               "deterministic_check": {"model": first, "non_deterministic": off, "deterministic_cost_fraction": cost,
-                                       "exceeds_20_percent": cost > 0.20}}
-    out = write_metrics_json(METRICS / "p3_step_timing.json", run_id=a.run_id, phase=3, task="ENV", cfg=cfg, metrics=metrics,
-                             artifacts=["reports/metrics/p3_step_timing.json"], split="dev fold 0 (timing only, nothing evaluated)")
+    metrics = {
+        "warmup_steps": WARMUP_STEPS,
+        "timed_train_steps": TIMED_STEPS,
+        "timed_val_batches": TIMED_VAL_BATCHES,
+        "epochs_assumed": cfg["train"]["epochs"],
+        "models": results,
+        "deterministic_check": {
+            "model": first,
+            "non_deterministic": off,
+            "deterministic_cost_fraction": cost,
+            "exceeds_20_percent": cost > 0.20,
+        },
+    }
+    out = write_metrics_json(
+        METRICS / "p3_step_timing.json",
+        run_id=a.run_id,
+        phase=3,
+        task="ENV",
+        cfg=cfg,
+        metrics=metrics,
+        artifacts=["reports/metrics/p3_step_timing.json"],
+        split="dev fold 0 (timing only, nothing evaluated)",
+    )
     for r in [*results.values(), off]:
-        print(f"{r['model']:16s} det={r['deterministic_algorithms']!s:5s} {r['seconds_per_train_step'] * 1000:6.1f} ms/step "
-              f"epoch ~{r['estimated_epoch_seconds']:5.1f} s  peak {r['peak_vram_allocated_gb']:.2f} GB")
+        print(
+            f"{r['model']:16s} det={r['deterministic_algorithms']!s:5s} {r['seconds_per_train_step'] * 1000:6.1f} ms/step "
+            f"epoch ~{r['estimated_epoch_seconds']:5.1f} s  peak {r['peak_vram_allocated_gb']:.2f} GB"
+        )
     print(f"deterministic cost {cost:+.1%} -> {out}")
 
 

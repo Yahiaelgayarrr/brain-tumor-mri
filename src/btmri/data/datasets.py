@@ -10,6 +10,7 @@ Design rules:
 * Masks are binarized at 127 (CLAUDE.md §5). Empty masks for no-tumor images (D-013) are generated here in memory: our addition,
   never written to ``data/raw``.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -40,7 +41,9 @@ def _check_rows(rows: pd.DataFrame, final: bool) -> None:
         return
     stray = set(rows["basename"]) - set(load_folds()["basename"])
     if stray:
-        raise PermissionError(f"{len(stray)} rows are not dev rows (e.g. {sorted(stray)[0]}); test sets need final=True via btmri.eval (L1/L5)")
+        raise PermissionError(
+            f"{len(stray)} rows are not dev rows (e.g. {sorted(stray)[0]}); test sets need final=True via btmri.eval (L1/L5)"
+        )
 
 
 def _paths(rows: pd.DataFrame, cfg: dict) -> pd.DataFrame:
@@ -88,6 +91,7 @@ class _Base(Dataset):
 
 class ClassificationDataset(_Base):
     """(image 3x256x256 float, class index in ``data.class_order`` [gl, me, pi, no], basename)."""
+
     label_col = "class_code"
 
     def __init__(self, rows: pd.DataFrame, cfg: dict, transform, final: bool = False):
@@ -102,6 +106,7 @@ class ClassificationDataset(_Base):
 class PlaneDataset(_Base):
     """(image, plane index in ``data.plane_order`` [ax, co, sa], basename). Rows with ``plane_label_noisy`` are excluded (D-019):
     their duplicates carry different plane codes, so the label is unreliable."""
+
     label_col = "plane_code"
 
     def __init__(self, rows: pd.DataFrame, cfg: dict, transform, final: bool = False):
@@ -120,6 +125,7 @@ class SegmentationDataset(_Base):
     """(image, mask 1x256x256 float in {0,1}, basename). Tumor images with their processed masks; with ``include_empty`` the
     no-tumor images are added with an all-zero mask generated on the fly (D-013, our addition, not a BRISC label).
     ``labels`` holds the class index (so a sampler can balance tumor / no-tumor)."""
+
     label_col = "class_code"
 
     def __init__(self, rows: pd.DataFrame, cfg: dict, transform, include_empty: bool = False, final: bool = False):

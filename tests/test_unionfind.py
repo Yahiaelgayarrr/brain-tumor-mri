@@ -1,4 +1,5 @@
 """Tests for union-find and deterministic cluster ids."""
+
 import random
 
 from btmri.audit.unionfind import UnionFind, cluster_ids, cluster_sizes
@@ -25,7 +26,7 @@ def test_ids_independent_of_edge_order_and_use_smallest_index():
     assert base[7] == base[3] == base[9] == base[1] == "c00001" and base[5] == base[6] == "c00005"
     rng = random.Random(0)
     for _ in range(10):
-        e = [(b, a) if rng.random() < .5 else (a, b) for a, b in edges]
+        e = [(b, a) if rng.random() < 0.5 else (a, b) for a, b in edges]
         rng.shuffle(e)
         assert cluster_ids(12, e) == base
 

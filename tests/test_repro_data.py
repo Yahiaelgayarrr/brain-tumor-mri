@@ -1,4 +1,5 @@
 """P7.2: the processed-data comparison and the rebuild guard, on tiny temporary folders."""
+
 import json
 
 import pandas as pd
@@ -6,7 +7,15 @@ import pytest
 
 from btmri.data.resolution_reference import RESOLUTION_COLS, place_resolution_columns
 from btmri.utils.metrics_io import repo_path, sha256_file
-from btmri.report.repro_data import classify, column_order_diagnostic, compare_hashes, guard_processed, hash_tree, strip_volatile, summarize_comparison
+from btmri.report.repro_data import (
+    classify,
+    column_order_diagnostic,
+    compare_hashes,
+    guard_processed,
+    hash_tree,
+    strip_volatile,
+    summarize_comparison,
+)
 
 
 @pytest.fixture()
@@ -30,7 +39,11 @@ def test_changed_byte_is_flagged(tree):
     (tree / "crops" / "x.png").write_bytes(b"\x00\x02")
     assert compare_hashes(ref, hash_tree(tree))["different"] == ["crops/x.png"]
     got = summarize_comparison(ref, hash_tree(tree))
-    assert not got["class_a_identical"] and not got["folders"]["crops"]["manifest_equal"] and got["folders"]["crops"]["n_equal"] == 1
+    assert (
+        not got["class_a_identical"]
+        and not got["folders"]["crops"]["manifest_equal"]
+        and got["folders"]["crops"]["n_equal"] == 1
+    )
 
 
 def test_missing_file_is_flagged(tree):
@@ -50,7 +63,12 @@ def test_extra_file_is_flagged_and_unlisted_names_are_class_a(tree):
 
 def test_classes():
     assert classify("metadata.parquet") == classify("crops_z/images/a.png") == "A"
-    assert classify("dup_pairs_t1.parquet") == classify("tier2_feats_resnet50.names.txt") == classify("ct_scores.parquet") == "B"
+    assert (
+        classify("dup_pairs_t1.parquet")
+        == classify("tier2_feats_resnet50.names.txt")
+        == classify("ct_scores.parquet")
+        == "B"
+    )
     assert classify("download_info.json") == classify(".gitkeep") == "C"
 
 
@@ -83,7 +101,11 @@ def test_column_order_only_difference_is_recognised(tmp_path):
     a.to_parquet(tmp_path / "a.parquet", index=False)
     a[["y", "x"]].to_parquet(tmp_path / "b.parquet", index=False)
     got = column_order_diagnostic(tmp_path / "a.parquet", tmp_path / "b.parquet")
-    assert got["frames_equal_after_reorder"] and got["reordered_copy_equals_reference"] and got["n_positions_differing"] == 2
+    assert (
+        got["frames_equal_after_reorder"]
+        and got["reordered_copy_equals_reference"]
+        and got["n_positions_differing"] == 2
+    )
     a.assign(x=[1, 3])[["y", "x"]].to_parquet(tmp_path / "c.parquet", index=False)
     assert not column_order_diagnostic(tmp_path / "a.parquet", tmp_path / "c.parquet")["frames_equal_after_reorder"]
 
@@ -101,12 +123,15 @@ def _written(meta, path):
 def test_resolution_columns_land_in_the_canonical_order_from_any_start(tmp_path, start):
     canonical = REFERENCE["metadata_columns"]
     others = [c for c in canonical if c not in RESOLUTION_COLS]
-    order = {"canonical": canonical, "appended_last": [*others, *RESOLUTION_COLS],
-             "reversed_at_front": [*RESOLUTION_COLS[::-1], *others]}[start]
+    order = {
+        "canonical": canonical,
+        "appended_last": [*others, *RESOLUTION_COLS],
+        "reversed_at_front": [*RESOLUTION_COLS[::-1], *others],
+    }[start]
     meta = pd.DataFrame({c: [i, i + 1] for i, c in enumerate(canonical)})[order]
     first = pd.read_parquet(_written(meta, tmp_path / "1.parquet"))
     assert list(first.columns) == canonical
-    pd.testing.assert_frame_equal(first[order], meta)                      # no value or dtype changes
+    pd.testing.assert_frame_equal(first[order], meta)  # no value or dtype changes
     assert _written(first, tmp_path / "2.parquet").read_bytes() == (tmp_path / "1.parquet").read_bytes()
 
 

@@ -4,6 +4,7 @@ Why: some audit and report runs wrote a metrics JSON but never got a registry ro
 (run_id, timestamp, phase, task, file path, git_hash), so no metric value is typed or copied. Idempotent: only run IDs that
 ``check_docs`` still reports as missing are added.
 """
+
 from __future__ import annotations
 
 import json
@@ -34,7 +35,7 @@ def insert(text: str, phase: int, rows: list[str]) -> str:
     start = next(i for i, ln in enumerate(lines) if ln.startswith(f"## P{phase} "))
     end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
     last = max(i for i in range(start, end) if lines[i].startswith("|"))
-    return "\n".join(lines[: last + 1] + rows + lines[last + 1:])
+    return "\n".join(lines[: last + 1] + rows + lines[last + 1 :])
 
 
 def main() -> int:

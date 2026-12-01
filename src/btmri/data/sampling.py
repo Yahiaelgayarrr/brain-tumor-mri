@@ -3,6 +3,7 @@
 Why: P3 compares none / class-weighted CE / weighted sampling. Both options need class counts; taking them from the training rows
 alone keeps validation (and test) out of anything that is "fitted".
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -33,10 +34,14 @@ def sample_weights(train_rows: pd.DataFrame, order: list[str], col: str = "class
     return torch.tensor([1.0 / n[c] for c in train_rows[col]], dtype=torch.double)
 
 
-def weighted_sampler(train_rows: pd.DataFrame, order: list[str], seed: int = 42, col: str = "class_code") -> WeightedRandomSampler:
+def weighted_sampler(
+    train_rows: pd.DataFrame, order: list[str], seed: int = 42, col: str = "class_code"
+) -> WeightedRandomSampler:
     """WeightedRandomSampler with replacement, one epoch = len(train_rows) draws, seeded generator (reproducible)."""
     g = torch.Generator().manual_seed(seed)
-    return WeightedRandomSampler(sample_weights(train_rows, order, col), num_samples=len(train_rows), replacement=True, generator=g)
+    return WeightedRandomSampler(
+        sample_weights(train_rows, order, col), num_samples=len(train_rows), replacement=True, generator=g
+    )
 
 
 def samples_seen_per_class(loader: DataLoader, n_epochs: int, n_classes: int) -> np.ndarray:

@@ -7,6 +7,7 @@ inside it (a JSON pointer, RFC 6901), the value is read from there, and ``tests/
 compares each cell with its source. Nothing is recomputed from data: a quantity that no JSON holds is listed in the JSON
 under ``not_available`` and left out of RESULTS.md. The only computed cells are two kinds of count, labelled "derived".
 """
+
 from __future__ import annotations
 
 import json
@@ -24,18 +25,26 @@ RESULTS_JSON = METRICS / "p7_final_results.json"
 DECISIONS = DOCS / "02_DECISIONS.md"
 TEST_SETS = ("internal_test", "official", "clean_t1", "clean_t2")
 CLASSES = ("gl", "me", "pi")
-HEADER = ("<!-- generated — do not edit: `make results` (btmri.report.consolidate) rewrites this file -->\n"
-          "# Results (generated — do not edit)\n")
-LEGEND = ("Each row gives the value, the file under `reports/metrics/` it was read from, and the key(s) inside that file "
-          "(JSON pointers). `a [b, c]` = estimate and 95% cluster-bootstrap interval; `a ± b` = mean ± std; "
-          "`a / b` = count of total. Values are fractions unless the row says otherwise. Test and validation rows are in "
-          "separate tables and are never averaged. A row marked \"derived\" is a count computed by code from the cited values.")
+HEADER = (
+    "<!-- generated — do not edit: `make results` (btmri.report.consolidate) rewrites this file -->\n"
+    "# Results (generated — do not edit)\n"
+)
+LEGEND = (
+    "Each row gives the value, the file under `reports/metrics/` it was read from, and the key(s) inside that file "
+    "(JSON pointers). `a [b, c]` = estimate and 95% cluster-bootstrap interval; `a ± b` = mean ± std; "
+    "`a / b` = count of total. Values are fractions unless the row says otherwise. Test and validation rows are in "
+    'separate tables and are never averaged. A row marked "derived" is a count computed by code from the cited values.'
+)
 
 NOT_AVAILABLE = [
-    {"item": "5-fold CV mean ± std for the baselines (majority, scale-only, 8x8 thumbnail, logistic regression 32x32, small CNN)",
-     "reason": "the baselines were fitted on fold 0 only; the only 5-fold CV is ResNet50 (p3_cv5_resnet50.json)"},
-    {"item": "plane classifier: number of noisy-label images whose prediction agrees with the filename plane",
-     "reason": "p3_plane_eval.json records one entry per noisy-label image but no agreement count"},
+    {
+        "item": "5-fold CV mean ± std for the baselines (majority, scale-only, 8x8 thumbnail, logistic regression 32x32, small CNN)",
+        "reason": "the baselines were fitted on fold 0 only; the only 5-fold CV is ResNet50 (p3_cv5_resnet50.json)",
+    },
+    {
+        "item": "plane classifier: number of noisy-label images whose prediction agrees with the filename plane",
+        "reason": "p3_plane_eval.json records one entry per noisy-label image but no agreement count",
+    },
 ]
 
 
@@ -136,8 +145,10 @@ def class_mix_caveat(groups: dict) -> str:
     """
     a, e = groups["in_model_training_rows"], groups["no_partner"]
     share = lambda g, c: f"{g['n_per_class'][c]} / {g['n_tumor']}"
-    return (f"Caveat: the two groups differ in class mix (glioma {share(a, 'gl')} with a copy vs {share(e, 'gl')} without; "
-            f"meningioma {share(a, 'me')} vs {share(e, 'me')}), so the gap is not an exact measure of memorization.")
+    return (
+        f"Caveat: the two groups differ in class mix (glioma {share(a, 'gl')} with a copy vs {share(e, 'gl')} without; "
+        f"meningioma {share(a, 'me')} vs {share(e, 'me')}), so the gap is not an exact measure of memorization."
+    )
 
 
 # ------------------------------------------------------------------ table building
@@ -160,14 +171,26 @@ class Builder:
         assert "(derived" in label
         values = [self.src.get(name, p) for p in pointers]
         self.sections[-1]["blocks"][-1]["rows"].append(
-            {"label": label, "value": DERIVATIONS[how](values), "derived": how, "json": f"reports/metrics/{name}",
-             "pointers": list(pointers)})
+            {
+                "label": label,
+                "value": DERIVATIONS[how](values),
+                "derived": how,
+                "json": f"reports/metrics/{name}",
+                "pointers": list(pointers),
+            }
+        )
 
     def row(self, label: str, name: str, *pointers: str, style: str = "auto") -> None:
         values = [self.src.get(name, p) for p in pointers]
         self.sections[-1]["blocks"][-1]["rows"].append(
-            {"label": label, "value": format_value(values, style), "raw": values, "json": f"reports/metrics/{name}",
-             "pointers": list(pointers)})
+            {
+                "label": label,
+                "value": format_value(values, style),
+                "raw": values,
+                "json": f"reports/metrics/{name}",
+                "pointers": list(pointers),
+            }
+        )
 
 
 def quote_a20(decisions: str) -> str:
@@ -197,10 +220,18 @@ def quoted_phrase(decisions: str, phrase: str) -> str:
 
 
 M = "/metrics"
-HEAD_METRICS = (("macro-F1 (4-class)", "macro_f1"), ("balanced accuracy", "balanced_accuracy"), ("accuracy", "accuracy"),
-                ("tumor sensitivity", "tumor_sensitivity"), ("tumor specificity", "tumor_specificity"))
-RULES = (("threshold", "primary (A15 rule)"), ("argmax", "secondary: plain argmax"),
-         ("t_rule", "secondary: pre-registered threshold"))
+HEAD_METRICS = (
+    ("macro-F1 (4-class)", "macro_f1"),
+    ("balanced accuracy", "balanced_accuracy"),
+    ("accuracy", "accuracy"),
+    ("tumor sensitivity", "tumor_sensitivity"),
+    ("tumor specificity", "tumor_specificity"),
+)
+RULES = (
+    ("threshold", "primary (A15 rule)"),
+    ("argmax", "secondary: plain argmax"),
+    ("t_rule", "secondary: pre-registered threshold"),
+)
 
 
 def _headline(b: Builder) -> None:
@@ -208,14 +239,22 @@ def _headline(b: Builder) -> None:
     for s in TEST_SETS:
         f = f"p3_eval_{s}.json"
         label = b.src.get(f, f"{M}/set_label")
-        b.block(f"{label}", "test", "Headline set (D-018)." if s == "internal_test" else
-                ("Comparable with the paper only." if s == "official" else "Sensitivity analysis."))
+        b.block(
+            f"{label}",
+            "test",
+            "Headline set (D-018)."
+            if s == "internal_test"
+            else ("Comparable with the paper only." if s == "official" else "Sensitivity analysis."),
+        )
         b.row("set label", f, f"{M}/set_label")
         b.row("images", f, f"{M}/n")
         if s == "official":
-            b.row("official test images with a near-duplicate in official train (%)", "p1_dup_threshold_decision.json",
-                  f"{M}/leakage_at_0.98/overall/nn_rule_train_match/pct")
-        for rule, rule_label in (RULES if s == "internal_test" else RULES[:1]):
+            b.row(
+                "official test images with a near-duplicate in official train (%)",
+                "p1_dup_threshold_decision.json",
+                f"{M}/leakage_at_0.98/overall/nn_rule_train_match/pct",
+            )
+        for rule, rule_label in RULES if s == "internal_test" else RULES[:1]:
             for text, key in HEAD_METRICS:
                 b.row(f"{rule_label}: {text}", f, f"{M}/rules/{rule}/overall/ci95/{key}")
         if s == "internal_test":
@@ -234,15 +273,23 @@ def _ladder(b: Builder) -> None:
     b.section("ladder", "b. Baseline ladder")
     f = "p3_baseline_vs_final.json"
     rows = b.src.get(f, f"{M}/rows")
-    b.block("internal_test (headline, D-018)", "test", "Order: majority → scale-only → thumbnail → logistic regression → "
-            "small CNN → ResNet50 (baselines use argmax).")
+    b.block(
+        "internal_test (headline, D-018)",
+        "test",
+        "Order: majority → scale-only → thumbnail → logistic regression → small CNN → ResNet50 (baselines use argmax).",
+    )
     for i, r in enumerate(rows):
         for text, key in (("macro-F1", "macro_f1"), ("balanced accuracy", "balanced_accuracy")):
             b.row(f"{r['rung']} ({r['run_id']}): {text}", f, f"{M}/rows/{i}/sets/internal_test/{key}")
     b.block("5-fold grouped CV on dev, ResNet50 recipe, argmax (mean ± std)", "dev")
     f = "p3_cv5_resnet50.json"
-    for text, key in (("macro-F1", "val_macro_f1"), ("balanced accuracy", "val_balanced_accuracy"), ("accuracy", "val_accuracy"),
-                      ("tumor sensitivity", "tumor_sensitivity"), ("tumor specificity", "tumor_specificity")):
+    for text, key in (
+        ("macro-F1", "val_macro_f1"),
+        ("balanced accuracy", "val_balanced_accuracy"),
+        ("accuracy", "val_accuracy"),
+        ("tumor sensitivity", "tumor_sensitivity"),
+        ("tumor specificity", "tumor_specificity"),
+    ):
         base = f"{M}/summary_all_5_folds/{key}"
         b.row(text, f, f"{base}/mean", f"{base}/std", style="pm")
 
@@ -266,24 +313,45 @@ def _segmentation(b: Builder, decisions: str) -> None:
         b.block(b.src.get(f, f"{M}/set_label"), "test", "Dice and IoU are per image, foreground only, on tumor images.")
         primary, zero = f"{M}/rows/primary", f"{M}/rows/min_area_0"
         b.row("tumor images", f, f"{primary}/tumor/overall/n")
-        for text, key in (("Dice mean", "mean_dice"), ("Dice median", "median_dice"), ("IoU mean", "mean_iou"),
-                          ("IoU median", "median_iou")):
+        for text, key in (
+            ("Dice mean", "mean_dice"),
+            ("Dice median", "median_dice"),
+            ("IoU mean", "mean_iou"),
+            ("IoU median", "median_iou"),
+        ):
             b.row(text, f, f"{primary}/ci95/tumor/overall/{key}")
         for c in CLASSES:
-            for text, key in (("Dice mean", "mean_dice"), ("Dice median", "median_dice"), ("IoU mean", "mean_iou"),
-                              ("IoU median", "median_iou")):
+            for text, key in (
+                ("Dice mean", "mean_dice"),
+                ("Dice median", "median_dice"),
+                ("IoU mean", "mean_iou"),
+                ("IoU median", "median_iou"),
+            ):
                 b.row(f"{c}: {text}", f, f"{primary}/ci95/tumor/per_class/{c}/{key}")
-        b.row("no-tumor images with a false mask", f, f"{primary}/no_tumor/overall/n_fp", f"{primary}/no_tumor/overall/n",
-              style="of")
+        b.row(
+            "no-tumor images with a false mask",
+            f,
+            f"{primary}/no_tumor/overall/n_fp",
+            f"{primary}/no_tumor/overall/n",
+            style="of",
+        )
         b.row("no-tumor false-mask rate", f, f"{primary}/ci95/no_tumor/overall/fp_rate")
         b.row("transparency, min-area 0: Dice mean", f, f"{zero}/ci95/tumor/overall/mean_dice")
         b.row("transparency, min-area 0: IoU mean", f, f"{zero}/ci95/tumor/overall/mean_iou")
-        b.row("transparency, min-area 0: no-tumor images with a false mask", f, f"{zero}/no_tumor/overall/n_fp",
-              f"{zero}/no_tumor/overall/n", style="of")
+        b.row(
+            "transparency, min-area 0: no-tumor images with a false mask",
+            f,
+            f"{zero}/no_tumor/overall/n_fp",
+            f"{zero}/no_tumor/overall/n",
+            style="of",
+        )
     wording = quoted_phrase(decisions, "comparable or slightly above, not like-for-like")
     f = "p4_brisc_comparison.json"
-    b.block("BRISC-style weighted mIoU on the official test (× 100), against the BRISC U-Net", "test",
-            f"official — paper-comparable, leakage-affected. Reading (D-013/A17): \"{wording}\".")
+    b.block(
+        "BRISC-style weighted mIoU on the official test (× 100), against the BRISC U-Net",
+        "test",
+        f'official — paper-comparable, leakage-affected. Reading (D-013/A17): "{wording}".',
+    )
     b.row("BRISC U-Net weighted mIoU (paper)", f, f"{M}/official_vs_brisc/brisc_unet")
     for text, key in (("per image", "per_image"), ("pooled pixels", "pooled_pixel")):
         b.row(f"ours, {text}", f, f"{M}/official_vs_brisc/primary/{key}/ours")
@@ -317,8 +385,12 @@ def _location(b: Builder) -> None:
     b.block("internal_test (headline, D-018): text from predicted mask vs text from ground-truth mask", "test")
     for group, base in (("all tumors", f"{M}/rows/primary/overall"), ("glioma", f"{M}/rows/primary/per_class/gl")):
         b.row(f"{group}: images compared", f, f"{base}/n_compared", f"{base}/n_images", style="of")
-        for text, key in (("side", "side"), ("central vs peripheral", "centrality"), ("vertical", "vertical"),
-                          ("all three", "joint")):
+        for text, key in (
+            ("side", "side"),
+            ("central vs peripheral", "centrality"),
+            ("vertical", "vertical"),
+            ("all three", "joint"),
+        ):
             b.row(f"{group}: {text} agreement", f, f"{base}/agreement/{key}/share")
 
 
@@ -326,8 +398,11 @@ def _gradcam(b: Builder) -> None:
     b.section("gradcam", "g. Grad-CAM vs masks (P5-XAI-003, layer4, bf16)")
     f = "p5_gradcam_eval.json"
     base = f"{M}/rows/layer4_bf16"
-    b.block("internal_test (headline, D-018), tumor images", "test", "\"Centre\" = brain-centre point; Gaussian sigma = 0.5 "
-            "brain radius; uniform = flat map over the brain.")
+    b.block(
+        "internal_test (headline, D-018), tumor images",
+        "test",
+        '"Centre" = brain-centre point; Gaussian sigma = 0.5 brain radius; uniform = flat map over the brain.',
+    )
     groups = [("all", f"{base}/overall")] + [(c, f"{base}/per_class/{c}") for c in CLASSES]
     for group, g in groups:
         b.row(f"{group}: images", f, f"{g}/n")
@@ -338,8 +413,11 @@ def _gradcam(b: Builder) -> None:
         b.row(f"{group}: energy in mask, Grad-CAM", f, f"{g}/cam/energy")
         b.row(f"{group}: energy in mask, Gaussian baseline", f, f"{g}/baselines/gaussian_0.5r/energy")
         b.row(f"{group}: energy in mask, uniform baseline", f, f"{g}/baselines/uniform_brain/energy")
-        b.row(f"{group}: pointing strict, Grad-CAM minus centre", f,
-              f"{g}/paired_difference_cam_minus/centre_point/pointing_strict")
+        b.row(
+            f"{group}: pointing strict, Grad-CAM minus centre",
+            f,
+            f"{g}/paired_difference_cam_minus/centre_point/pointing_strict",
+        )
     f = "p5_notumor_attention.json"
     base = f"{M}/headline/no_tumor"
     b.block("internal_test, no-tumor images: where the attention goes", "test")
@@ -360,16 +438,25 @@ def _shortcuts(b: Builder) -> None:
     b.block("internal_test: resolution counterfactual on tumor images the downscale changes", "test")
     b.row("classifier: images", f, f"{base}/n")
     b.row("classifier: flip rate to no-tumor", f, f"{base}/flip_rate")
-    b.derived("classifier: images flipped to no-tumor (derived: flip rate × n)", f, "flip_count", f"{base}/flip_rate",
-              f"{base}/n", f"{base}/n_predicted_tumor_original")
+    b.derived(
+        "classifier: images flipped to no-tumor (derived: flip rate × n)",
+        f,
+        "flip_count",
+        f"{base}/flip_rate",
+        f"{base}/n",
+        f"{base}/n_predicted_tumor_original",
+    )
     b.row("classifier: mean change in P(no tumor)", f, f"{base}/delta_p_no")
     f = "p4_seg_eval_internal_test.json"
     base = f"{M}/counterfactual/primary/overall"
     b.row("segmenter: masks lost", f, f"{base}/n_became_empty", f"{base}/n", style="of")
     b.row("segmenter: change in mean Dice", f, f"{base}/delta_mean_dice")
     f = "p5_rotation_counterfactual_val.json"
-    b.block("Validation (dev fold 0): orientation counterfactual on tumor images (A19/A20)", "val",
-            "Concentration = mean rise of P(no tumor) / mean loss of the true class; 0.33 would be an even spread.")
+    b.block(
+        "Validation (dev fold 0): orientation counterfactual on tumor images (A19/A20)",
+        "val",
+        "Concentration = mean rise of P(no tumor) / mean loss of the true class; 0.33 would be an even spread.",
+    )
     for tr in ("rot90cw", "rot90ccw", "rot180", "vflip", "hflip"):
         t = f"{M}/transforms/{tr}/tumor"
         label = f"{tr} (control)" if tr == "hflip" else tr
@@ -377,13 +464,20 @@ def _shortcuts(b: Builder) -> None:
         b.row(f"{label}: flips to no-tumor", f, f"{t}/n_flip_to_no", f"{t}/n_flip_denominator", style="of")
     f = "p3_eval_official.json"
     base = f"{M}/leakage_by_partner_location/groups"
-    b.block("official, exploratory: by where the near-copy of a test image lives (split defined after the overall score "
-            "was known)", "test", "official — paper-comparable, leakage-affected. Exploratory, not a pre-registered test.")
+    b.block(
+        "official, exploratory: by where the near-copy of a test image lives (split defined after the overall score "
+        "was known)",
+        "test",
+        "official — paper-comparable, leakage-affected. Exploratory, not a pre-registered test.",
+    )
     for key, group in b.src.get(f, base).items():
         b.row(f"{group['label']}: images", f, ptr("metrics", "leakage_by_partner_location", "groups", key, "n"))
         if "rules" in group:
-            b.row(f"{group['label']}: accuracy (A15 rule)", f,
-                  ptr("metrics", "leakage_by_partner_location", "groups", key, "rules", "threshold", "accuracy"))
+            b.row(
+                f"{group['label']}: accuracy (A15 rule)",
+                f,
+                ptr("metrics", "leakage_by_partner_location", "groups", key, "rules", "threshold", "accuracy"),
+            )
     b.sections[-1]["blocks"][-1]["after"] = class_mix_caveat(b.src.get(f, base))
 
 
@@ -398,8 +492,11 @@ def _data_quality(b: Builder, decisions: str) -> None:
         b.row(f"{group}: percent", f, f"{base}/pct")
     f = "p1_dup_pairs_random.json"
     for cause in b.src.get(f, f"{M}/leaked_test_images_cause_of_best_train_match/all_566"):
-        b.row(f"cause of the best train match: {cause}", f,
-              f"{M}/leaked_test_images_cause_of_best_train_match/all_566/{cause}")
+        b.row(
+            f"cause of the best train match: {cause}",
+            f,
+            f"{M}/leaked_test_images_cause_of_best_train_match/all_566/{cause}",
+        )
     f = "p2_ct_candidates.json"
     base = f"{M}/closure"
     b.block("CT images in a dataset described as MRI (visually confirmed, D-019 A10/A11)", "other")
@@ -410,14 +507,21 @@ def _data_quality(b: Builder, decisions: str) -> None:
     b.block("Label conflicts, duplicates and outliers", "other")
     for key in b.src.get(f, f"{M}/exclusions/per_split_reason"):
         if key.endswith("label_conflict"):
-            b.row(f"label-conflict images excluded, {key.split('/')[0]}", f, ptr("metrics", "exclusions", "per_split_reason", key))
+            b.row(
+                f"label-conflict images excluded, {key.split('/')[0]}",
+                f,
+                ptr("metrics", "exclusions", "per_split_reason", key),
+            )
     b.row("exact duplicates dropped from the training pool", f, f"{M}/n_dropped")
     f = "p2_outliers_after.json"
     b.row("images flagged by ≥ 2 outlier methods after preprocessing (%, dev)", f, f"{M}/verdict/overall_ge2_pct")
     b.row("rubric limit for retained outliers (%)", f, f"{M}/verdict/threshold_pct")
     f = "p5_orientation_review.json"
-    b.block("Orientation of dev images: rotated or inverted (visual review, image-level sample)", "other",
-            f"Approved wording (D-015 A20), cue named: \"{name_cue(quote_a20(decisions))}\"")
+    b.block(
+        "Orientation of dev images: rotated or inverted (visual review, image-level sample)",
+        "other",
+        f'Approved wording (D-015 A20), cue named: "{name_cue(quote_a20(decisions))}"',
+    )
     for plane in ("axial", "coronal", "sagittal"):
         for group in ("tumor", "notumor"):
             base = f"{M}/summary/planes/{plane}/{group}"
@@ -434,7 +538,13 @@ def _app(b: Builder) -> None:
     b.row("false warnings (upright no-tumor images)", f, f"{base}/count", f"{base}/n", style="of")
     b.row("false-warning rate with 95% CI", f, f"{base}/rate", f"{base}/ci_lo", f"{base}/ci_hi", style="ci")
     c = f"{M}/catch/rotation_to_tumor_trigger_alone_pooled"
-    b.row("rotated tumors predicted no-tumor that the warning catches (by construction)", f, f"{c}/count", f"{c}/n", style="of")
+    b.row(
+        "rotated tumors predicted no-tumor that the warning catches (by construction)",
+        f,
+        f"{c}/count",
+        f"{c}/n",
+        style="of",
+    )
     f = "p6_latency.json"
     b.block("Latency per image, whole pipeline (ms)", "other")
     for dev, text in (("gpu", "GPU (bf16)"), ("cpu", "CPU (fp32)")):
@@ -448,24 +558,41 @@ def _reproducibility(b: Builder) -> None:
     b.block("R1: fresh clone and environment", "other")
     b.row("all environment checks passed", f, f"{M}/all_passed")
     b.row("package differences from the original freeze", f, f"{M}/freeze_diff/n_package_differences")
-    b.row("released files verified by sha256", f, f"{M}/weights_download/n_verified", f"{M}/weights_download/n_expected",
-          style="of")
+    b.row(
+        "released files verified by sha256",
+        f,
+        f"{M}/weights_download/n_verified",
+        f"{M}/weights_download/n_expected",
+        style="of",
+    )
     f = "p7_repro_data.json"
     b.block("R2: data pipeline rebuilt from raw", "other")
     b.row("raw files matching the P1 manifest", f, f"{M}/raw/n_match", f"{M}/raw/n_files", style="of")
-    b.row("must-be-identical processed files that differ", f, f"{M}/processed/n_class_a_not_identical",
-          f"{M}/processed/n_class_a_files", style="of")
+    b.row(
+        "must-be-identical processed files that differ",
+        f,
+        f"{M}/processed/n_class_a_not_identical",
+        f"{M}/processed/n_class_a_files",
+        style="of",
+    )
     b.row("R2 passed", f, f"{M}/pass")
     f = "p7_repro_retrain.json"
     b.block("R3: retrained from scratch, compared on validation only", "val")
-    for text, key in (("checks within tolerance", "n_pass"), ("checks outside tolerance", "n_outside"),
-                      ("checks far outside tolerance", "n_far_outside")):
+    for text, key in (
+        ("checks within tolerance", "n_pass"),
+        ("checks outside tolerance", "n_outside"),
+        ("checks far outside tolerance", "n_far_outside"),
+    ):
         b.row(text, f, f"{M}/{key}")
     f = "p7_repro_weights.json"
     b.block("R4: released weights reproduce the saved predictions (equality only, nothing scored)", "other")
     b.row("overall status", f, f"{M}/status")
-    b.derived("comparisons with verdict EXACT (derived: count of verdicts)", f, "exact_count",
-              *(f"{M}/{model}" for model in ("classifier", "plane", "segmenter", "gradcam")))
+    b.derived(
+        "comparisons with verdict EXACT (derived: count of verdicts)",
+        f,
+        "exact_count",
+        *(f"{M}/{model}" for model in ("classifier", "plane", "segmenter", "gradcam")),
+    )
     for model in ("classifier", "plane", "segmenter", "gradcam"):
         for s in b.src.get(f, f"{M}/{model}"):
             b.row(f"{model}, {s}", f, f"{M}/{model}/{s}/verdict")
@@ -517,12 +644,20 @@ def main() -> int:
     cfg = load_config(repo_path("configs/audit.yaml"))
     RESULTS_MD.write_text(render(results), encoding="utf-8")
     sources = sorted({r["json"] for s in results["sections"] for k in s["blocks"] for r in k["rows"]})
-    write_metrics_json(RESULTS_JSON, run_id="p7_final_results", phase=7, task="REP", cfg=cfg,
-                       metrics={**results, "source_files": sources},
-                       artifacts=[str(RESULTS_MD.relative_to(REPO_ROOT)), str(RESULTS_JSON.relative_to(REPO_ROOT))])
+    write_metrics_json(
+        RESULTS_JSON,
+        run_id="p7_final_results",
+        phase=7,
+        task="REP",
+        cfg=cfg,
+        metrics={**results, "source_files": sources},
+        artifacts=[str(RESULTS_MD.relative_to(REPO_ROOT)), str(RESULTS_JSON.relative_to(REPO_ROOT))],
+    )
     n_rows = sum(len(k["rows"]) for s in results["sections"] for k in s["blocks"])
-    print(f"wrote {RESULTS_MD.relative_to(REPO_ROOT)} and {RESULTS_JSON.relative_to(REPO_ROOT)}: {n_rows} rows from "
-          f"{len(sources)} files; {len(results['not_available'])} items not available")
+    print(
+        f"wrote {RESULTS_MD.relative_to(REPO_ROOT)} and {RESULTS_JSON.relative_to(REPO_ROOT)}: {n_rows} rows from "
+        f"{len(sources)} files; {len(results['not_available'])} items not available"
+    )
     return 0
 
 

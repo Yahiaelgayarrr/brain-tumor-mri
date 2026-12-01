@@ -5,6 +5,7 @@ Why (rubric step 1, "shape / types / summary stats"): one place that states how 
 type is, how many values are missing, and the distribution of every numeric column overall, per split and per
 split x class (so class-dependent differences in e.g. file size or brain area are visible early).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -14,18 +15,29 @@ import pandas as pd
 from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 RUN_ID = "P1-AUD-003"
-CATEGORICAL = ["split", "class_code", "plane_code", "pil_mode", "pil_format", "n_channels", "ext",
-               "jpeg_subsampling", "jpeg_n_qtables"]
+CATEGORICAL = [
+    "split",
+    "class_code",
+    "plane_code",
+    "pil_mode",
+    "pil_format",
+    "n_channels",
+    "ext",
+    "jpeg_subsampling",
+    "jpeg_n_qtables",
+]
 
 
 def content_hash(df: pd.DataFrame) -> str:
     """sha256 over per-column value hashes of the P1.2 columns (``dup_*`` columns added later by assign_clusters are
     excluded), so the hash stays valid after the cluster columns are appended to the parquet."""
     import hashlib
+
     cols = [c for c in df.columns if not c.startswith("dup_") and c != "test_has_train_match_t1"]
     h = hashlib.sha256()
     for c in cols:
-        h.update(c.encode()); h.update(pd.util.hash_pandas_object(df[c], index=False).values.tobytes())
+        h.update(c.encode())
+        h.update(pd.util.hash_pandas_object(df[c], index=False).values.tobytes())
     return h.hexdigest()
 
 
@@ -41,7 +53,9 @@ def main() -> None:
     cfg = load_config(ap.parse_args().config)
     pq = repo_path(cfg["metadata"]["parquet"])
     df = pd.read_parquet(pq)
-    df = df[[c for c in df.columns if not c.startswith('dup_') and c != 'test_has_train_match_t1']]  # describe the P1.2 table only
+    df = df[
+        [c for c in df.columns if not c.startswith("dup_") and c != "test_has_train_match_t1"]
+    ]  # describe the P1.2 table only
     num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_bool_dtype(df[c])]
     metrics = {
         "shape": {"rows": len(df), "columns": df.shape[1]},
@@ -51,15 +65,21 @@ def main() -> None:
         "numeric_columns": num,
         "describe_overall": describe_dict(df, num),
         "describe_by_split": {s: describe_dict(g, num) for s, g in df.groupby("split")},
-        "describe_by_split_class": {f"{s}/{c}": describe_dict(g, num) for (s, c), g in df.groupby(["split", "class_code"])},
+        "describe_by_split_class": {
+            f"{s}/{c}": describe_dict(g, num) for (s, c), g in df.groupby(["split", "class_code"])
+        },
         "value_counts": {c: {str(k): int(v) for k, v in df[c].value_counts(dropna=False).items()} for c in CATEGORICAL},
         "jpeg_qt_hash_top10": {str(k): int(v) for k, v in df["jpeg_qt_hash"].value_counts().head(10).items()},
         "jpeg_qt_hash_n_distinct": int(df["jpeg_qt_hash"].nunique()),
         "brain_frac_below_0.20": int((df["brain_frac"] < 0.20).sum()),
-        "rows_per_split_class": {f"{s}/{c}": int(n) for (s, c), n in df.groupby(["split", "class_code"]).size().items()},
+        "rows_per_split_class": {
+            f"{s}/{c}": int(n) for (s, c), n in df.groupby(["split", "class_code"]).size().items()
+        },
     }
     out = repo_path(cfg["paths"]["metrics_dir"]) / "p1_metadata_describe.json"
-    write_metrics_json(out, run_id=RUN_ID, phase=1, task="AUD", cfg=cfg, metrics=metrics, artifacts=[cfg["metadata"]["parquet"]])
+    write_metrics_json(
+        out, run_id=RUN_ID, phase=1, task="AUD", cfg=cfg, metrics=metrics, artifacts=[cfg["metadata"]["parquet"]]
+    )
     print("wrote", out)
 
 

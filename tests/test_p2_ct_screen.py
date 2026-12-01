@@ -1,4 +1,5 @@
 """P2.3c tests: CT review file, 6,000-row score table, split_group unchanged, tier-2 pairs share split_group_all."""
+
 import json
 
 import numpy as np
@@ -23,7 +24,13 @@ def test_review_file_unique_and_counts():
     assert r1["verdict"].value_counts().to_dict() == CFG["ct_screen"]["r1_expected"]
     assert len(r2) == 105 and r2["verdict"].value_counts().to_dict() == {"not_ct": 87, "ct": 18}
     r3 = rev[rev["round"] == 3]
-    assert len(r3) == 160 and (r3["verdict"] == "not_ct").all() and set(rev["round"]) == {1, 2, 3} and r2["tile"].is_unique and r3["tile"].is_unique
+    assert (
+        len(r3) == 160
+        and (r3["verdict"] == "not_ct").all()
+        and set(rev["round"]) == {1, 2, 3}
+        and r2["tile"].is_unique
+        and r3["tile"].is_unique
+    )
 
 
 @pytest.mark.data
@@ -51,8 +58,17 @@ def test_review_basenames_in_metadata():
 @real
 def test_all_images_table_has_6000_rows():
     m = json.loads(JCT.read_text())
-    assert len(m["metrics"]["all_images"]) == 6000 and m["run_id"] == "P2-AUD-003" and "history_P2-AUD-002" in m["metrics"] and m["metrics"]["closure"]["run_id"] == "P2-AUD-004"
-    assert m["metrics"]["closure"]["closed"] and [t["n_new_ct"] for t in m["metrics"]["closure"]["yield_table"]] == [45, 18, 0]
+    assert (
+        len(m["metrics"]["all_images"]) == 6000
+        and m["run_id"] == "P2-AUD-003"
+        and "history_P2-AUD-002" in m["metrics"]
+        and m["metrics"]["closure"]["run_id"] == "P2-AUD-004"
+    )
+    assert m["metrics"]["closure"]["closed"] and [t["n_new_ct"] for t in m["metrics"]["closure"]["yield_table"]] == [
+        45,
+        18,
+        0,
+    ]
     assert len(pd.read_parquet(repo_path(CFG["ct_screen"]["scores_parquet"]))) == 6000
     assert len(pd.read_csv(repo_path("data/processed/exclusions.csv"))) == 73
 
@@ -71,4 +87,4 @@ def test_split_group_unchanged_and_tier2_pairs_share_split_group_all():
     v = ctx.meta["split_group_all"].to_numpy()
     assert (v[ia] == v[ib]).all()
     cross = ctx.is_train[ia] != ctx.is_train[ib]
-    assert cross.any()                                                  # pool-test pairs exist and are all linked
+    assert cross.any()  # pool-test pairs exist and are all linked

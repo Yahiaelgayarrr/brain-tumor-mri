@@ -3,6 +3,7 @@
 Rows: one tumor image per class gl / me / pi plus one more. Columns: standard | A1 (raw-space counterfactual at the no-tumor dev median
 side) | A2 (A1 + JPEG q90) | |A1 - standard| x 10 (difference, amplified). Titles carry the source side and the target. No model, no test image.
 """
+
 from __future__ import annotations
 
 import matplotlib
@@ -39,14 +40,24 @@ def main() -> None:
         diff = np.clip(np.abs(a1.image.astype(int) - std.astype(int)) * 10, 0, 255).astype(np.uint8)
         side = padded_side(row)
         cls = row["class_code"]
-        panels = [(std, f"{cls}: standard\nsource side {side} px"), (a1.image, f"A1 at {target} px" + (" (identity)" if a1.identity else "")),
-                  (a2.image, f"A2 (A1 + JPEG q{cf['variants']['A2']['jpeg_quality']})" + (" (identity)" if a2.identity else "")), (diff, f"|A1 - standard| x 10\nmean {np.abs(a1.image.astype(int) - std).mean():.2f} gray levels")]
+        panels = [
+            (std, f"{cls}: standard\nsource side {side} px"),
+            (a1.image, f"A1 at {target} px" + (" (identity)" if a1.identity else "")),
+            (
+                a2.image,
+                f"A2 (A1 + JPEG q{cf['variants']['A2']['jpeg_quality']})" + (" (identity)" if a2.identity else ""),
+            ),
+            (diff, f"|A1 - standard| x 10\nmean {np.abs(a1.image.astype(int) - std).mean():.2f} gray levels"),
+        ]
         for j, (im, title) in enumerate(panels):
             axes[i, j].imshow(im, cmap="gray", vmin=0, vmax=255)
             axes[i, j].set_title(title, fontsize=8)
             axes[i, j].set_xticks([]), axes[i, j].set_yticks([])
-    fig.suptitle(f"Raw-space resolution counterfactual (D-004 A12 item 3), dev tumor images, illustration only\ntarget = no-tumor dev median original crop side {target} px; "
-                 "grayscale panels: 256x256 network input", fontsize=10)
+    fig.suptitle(
+        f"Raw-space resolution counterfactual (D-004 A12 item 3), dev tumor images, illustration only\ntarget = no-tumor dev median original crop side {target} px; "
+        "grayscale panels: 256x256 network input",
+        fontsize=10,
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.95), h_pad=2.0)
     out = repo_path("reports/figures/p2_resolution_counterfactual_examples.png")
     fig.savefig(out, dpi=cfg["standardize"]["fig_dpi"])

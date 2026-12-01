@@ -13,6 +13,7 @@ P2 will union these clusters with cropped-image clusters and the wider split gro
 Idempotent: any previous dup_* columns are dropped first; ``make audit`` runs this right after ``metadata`` so a metadata
 rebuild never loses them. The pre-existing columns are asserted unchanged.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,15 +23,23 @@ import pandas as pd
 from btmri.audit.duplicates import name
 from btmri.utils.metrics_io import load_config, repo_path
 
-NEW = ["dup_cluster_t1", "dup_cluster_t1_size", "dup_cluster_t1_has_train", "dup_cluster_t1_has_test",
-       "dup_cluster_t1_spans_splits", "test_has_train_match_t1"]
+NEW = [
+    "dup_cluster_t1",
+    "dup_cluster_t1_size",
+    "dup_cluster_t1_has_train",
+    "dup_cluster_t1_has_test",
+    "dup_cluster_t1_spans_splits",
+    "test_has_train_match_t1",
+]
 
 
 def assign(meta: pd.DataFrame, cand: pd.DataFrame, nn: pd.DataFrame, t: float) -> pd.DataFrame:
     """Return ``meta`` (previous dup columns removed) with the six tier-1 cluster columns appended."""
     base = meta.drop(columns=[c for c in NEW if c in meta.columns])
     col = f"cluster_{name(t)}"
-    assert (cand["basename"].to_numpy() == base["basename"].to_numpy()).all(), "candidate table must align with metadata"
+    assert (cand["basename"].to_numpy() == base["basename"].to_numpy()).all(), (
+        "candidate table must align with metadata"
+    )
     assert (nn["basename"].to_numpy() == base["basename"].to_numpy()).all()
     cid = cand[col].reset_index(drop=True)
     sp = base["split"].reset_index(drop=True)
@@ -63,8 +72,10 @@ def main() -> None:
     assert len(out) == 6000 and out["dup_cluster_t1"].notna().all()
     out.to_parquet(pq, index=False, engine="pyarrow")
     ns = out[out["dup_cluster_t1_size"] > 1]
-    print(f"wrote {pq}: {out.shape}; non-singleton train images {int((ns['split'] == 'train').sum())}, test {int((ns['split'] == 'test').sum())}; "
-          f"clusters spanning splits {out.loc[out['dup_cluster_t1_spans_splits'], 'dup_cluster_t1'].nunique()}")
+    print(
+        f"wrote {pq}: {out.shape}; non-singleton train images {int((ns['split'] == 'train').sum())}, test {int((ns['split'] == 'test').sum())}; "
+        f"clusters spanning splits {out.loc[out['dup_cluster_t1_spans_splits'], 'dup_cluster_t1'].nunique()}"
+    )
 
 
 if __name__ == "__main__":

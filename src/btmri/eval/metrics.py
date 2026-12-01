@@ -7,6 +7,7 @@ Conventions:
 * A class with true samples that is never predicted has precision 0 and F1 0.
 * Binary metrics are derived from the 4-class output: positive = tumor = every class except ``no``; score = 1 - P(no).
 """
+
 from __future__ import annotations
 
 from typing import Sequence
@@ -68,7 +69,7 @@ def roc_auc(positive: np.ndarray, score: np.ndarray) -> float:
     if not n_pos or not n_neg:
         return NAN
     _, inverse, counts = np.unique(score, return_inverse=True, return_counts=True)
-    rank = np.cumsum(counts) - (counts - 1) / 2.0            # 1-based average rank of each tied block
+    rank = np.cumsum(counts) - (counts - 1) / 2.0  # 1-based average rank of each tied block
     return float((rank[inverse][positive].sum() - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
 
 
@@ -80,7 +81,7 @@ def pr_auc(positive: np.ndarray, score: np.ndarray) -> float:
         return NAN
     order = np.argsort(-score, kind="mergesort")
     s, p = score[order], positive[order]
-    last = np.r_[np.flatnonzero(np.diff(s)), len(s) - 1]     # last index of each tied block
+    last = np.r_[np.flatnonzero(np.diff(s)), len(s) - 1]  # last index of each tied block
     tp = np.cumsum(p)[last]
     precision, recall = tp / (last + 1), tp / n_pos
     return float(np.sum(np.diff(recall, prepend=0.0) * precision))
@@ -117,8 +118,17 @@ def binary_metrics(positive: np.ndarray, pred_positive: np.ndarray, score: np.nd
     positive, pred = np.asarray(positive, bool), np.asarray(pred_positive, bool)
     tp, fn = int((positive & pred).sum()), int((positive & ~pred).sum())
     fp, tn = int((~positive & pred).sum()), int((~positive & ~pred).sum())
-    out = {"sensitivity": _div(tp, tp + fn), "specificity": _div(tn, tn + fp), "ppv": _div(tp, tp + fp), "npv": _div(tn, tn + fn),
-           "f1": _div(2 * tp, 2 * tp + fp + fn), "tp": tp, "fn": fn, "fp": fp, "tn": tn}
+    out = {
+        "sensitivity": _div(tp, tp + fn),
+        "specificity": _div(tn, tn + fp),
+        "ppv": _div(tp, tp + fp),
+        "npv": _div(tn, tn + fn),
+        "f1": _div(2 * tp, 2 * tp + fp + fn),
+        "tp": tp,
+        "fn": fn,
+        "fp": fp,
+        "tn": tn,
+    }
     if score is not None:
         out["roc_auc"] = roc_auc(positive, score)
         out["pr_auc"] = pr_auc(positive, score)
@@ -143,8 +153,9 @@ def ece(probs: np.ndarray, y_true: np.ndarray, n_bins: int = ECE_BINS) -> tuple[
 
 
 # ------------------------------------------------------------------ panel
-def classification_panel(y_true: np.ndarray, probs: np.ndarray, y_pred: np.ndarray, class_order: Sequence[str],
-                         no_code: str | None = "no") -> dict:
+def classification_panel(
+    y_true: np.ndarray, probs: np.ndarray, y_pred: np.ndarray, class_order: Sequence[str], no_code: str | None = "no"
+) -> dict:
     """The full D-012 point-metric panel for one decision rule.
 
     ``y_pred`` carries the decision rule; AUCs use ``probs`` only. If ``no_code`` is in ``class_order`` (tumor task) the derived
@@ -154,12 +165,28 @@ def classification_panel(y_true: np.ndarray, probs: np.ndarray, y_pred: np.ndarr
     y_true, y_pred, probs = np.asarray(y_true, int), np.asarray(y_pred, int), np.asarray(probs, float)
     cm = confusion_matrix(y_true, y_pred, k)
     prf, auc = per_class_prf(cm), per_class_auc(y_true, probs)
-    out = {"class_order": list(class_order), "n": int(len(y_true)), "accuracy": accuracy(y_true, y_pred),
-           "balanced_accuracy": float(prf["recall"].mean()), "macro_precision": float(prf["precision"].mean()),
-           "macro_recall": float(prf["recall"].mean()), "macro_f1": float(prf["f1"].mean()), "macro_roc_auc_ovr": float(auc.mean()),
-           "per_class": {c: {"precision": float(prf["precision"][i]), "recall": float(prf["recall"][i]), "f1": float(prf["f1"][i]),
-                             "support": int(prf["support"][i]), "roc_auc_ovr": float(auc[i])} for i, c in enumerate(class_order)},
-           "confusion_matrix": cm.tolist(), "confusion_matrix_row_normalized": normalize_rows(cm).tolist()}
+    out = {
+        "class_order": list(class_order),
+        "n": int(len(y_true)),
+        "accuracy": accuracy(y_true, y_pred),
+        "balanced_accuracy": float(prf["recall"].mean()),
+        "macro_precision": float(prf["precision"].mean()),
+        "macro_recall": float(prf["recall"].mean()),
+        "macro_f1": float(prf["f1"].mean()),
+        "macro_roc_auc_ovr": float(auc.mean()),
+        "per_class": {
+            c: {
+                "precision": float(prf["precision"][i]),
+                "recall": float(prf["recall"][i]),
+                "f1": float(prf["f1"][i]),
+                "support": int(prf["support"][i]),
+                "roc_auc_ovr": float(auc[i]),
+            }
+            for i, c in enumerate(class_order)
+        },
+        "confusion_matrix": cm.tolist(),
+        "confusion_matrix_row_normalized": normalize_rows(cm).tolist(),
+    }
     if no_code in class_order:
         no_idx = list(class_order).index(no_code)
         out["binary_tumor"] = binary_metrics(y_true != no_idx, y_pred != no_idx, p_tumor(probs, no_idx))

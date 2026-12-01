@@ -9,6 +9,7 @@ result is "this image as if it had been acquired at ``target_side`` px", as the 
 The processed-space helper of P2.6b (``transforms.resolution_perturbation_processed``) is NOT this: with target 344 >= 256 it is an identity.
 Works for any metadata row (dev, internal-test, official); the caller is responsible for the L1/L5 gate (P3 calls it under ``--final``).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -25,6 +26,7 @@ from btmri.utils.metrics_io import load_config, repo_path
 
 class Counterfactual(NamedTuple):
     """``image``: uint8 256x256 (zeroed); ``identity``: True when the crop was already <= target and the standard zeroed image is returned."""
+
     image: np.ndarray
     identity: bool
 
@@ -34,7 +36,9 @@ def padded_side(row: pd.Series | dict) -> int:
     return int(row["crop_x1"] - row["crop_x0"] + row["pad_left"] + row["pad_right"])
 
 
-def render_from_raw(row: pd.Series | dict, target_side: int, jpeg_quality: int | None = None, cfg: dict | None = None) -> np.ndarray:
+def render_from_raw(
+    row: pd.Series | dict, target_side: int, jpeg_quality: int | None = None, cfg: dict | None = None
+) -> np.ndarray:
     """Always-computing core (no identity shortcut): raw -> crop+pad -> [shrink to target if larger] -> [JPEG] -> 256 -> zeroing.
 
     Kept separate so the consistency test can run the full path with ``target_side`` = the image's own side (must equal the stored image).
@@ -42,12 +46,22 @@ def render_from_raw(row: pd.Series | dict, target_side: int, jpeg_quality: int |
     """
     cfg = load_config("configs/preprocess.yaml") if cfg is None else cfg
     s = cfg["standardize"]
-    gray = load_gray(Path(repo_path(cfg["paths"]["raw_dir"])) / row["rel_path"])        # same grayscale conversion as the pipeline
+    gray = load_gray(
+        Path(repo_path(cfg["paths"]["raw_dir"])) / row["rel_path"]
+    )  # same grayscale conversion as the pipeline
     box = (int(row["crop_x0"]), int(row["crop_y0"]), int(row["crop_x1"]), int(row["crop_y1"]))
     pad = {k: int(row[k]) for k in ("pad_top", "pad_bottom", "pad_left", "pad_right")}
     side = box[2] - box[0] + pad["pad_left"] + pad["pad_right"]
     pad["side"] = side
-    c = cv2.copyMakeBorder(gray[box[1]:box[3], box[0]:box[2]], pad["pad_top"], pad["pad_bottom"], pad["pad_left"], pad["pad_right"], cv2.BORDER_CONSTANT, value=0)
+    c = cv2.copyMakeBorder(
+        gray[box[1] : box[3], box[0] : box[2]],
+        pad["pad_top"],
+        pad["pad_bottom"],
+        pad["pad_left"],
+        pad["pad_right"],
+        cv2.BORDER_CONSTANT,
+        value=0,
+    )
     if side > target_side:
         c = cv2.resize(c, (target_side, target_side), interpolation=cv2.INTER_AREA)
         if jpeg_quality is not None:
@@ -56,12 +70,14 @@ def render_from_raw(row: pd.Series | dict, target_side: int, jpeg_quality: int |
             c = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE)
     n = c.shape[0]
     out_size = int(s["out_size"])
-    if n != out_size:                                                                    # the pipeline's rule: AREA when shrinking, LINEAR when enlarging
+    if n != out_size:  # the pipeline's rule: AREA when shrinking, LINEAR when enlarging
         c = cv2.resize(c, (out_size, out_size), interpolation=cv2.INTER_AREA if n > out_size else cv2.INTER_LINEAR)
     return zero_background(c, int(s["zero_background"]["dilation_px"]), s["threshold"], s["morph_kernel"])
 
 
-def resolution_counterfactual_from_raw(row: pd.Series | dict, target_side: int, jpeg_quality: int | None = None, cfg: dict | None = None) -> Counterfactual:
+def resolution_counterfactual_from_raw(
+    row: pd.Series | dict, target_side: int, jpeg_quality: int | None = None, cfg: dict | None = None
+) -> Counterfactual:
     """The A12 counterfactual of one image (variant A1: ``jpeg_quality=None``; A2: e.g. 90). See the module docstring.
 
     If the padded crop side is <= ``target_side`` the image already is at or below the target: the standard processed zeroed image is

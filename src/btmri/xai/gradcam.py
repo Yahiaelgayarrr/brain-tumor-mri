@@ -6,6 +6,7 @@ gradient), add them up, and keep the positive part; the result is a coarse "wher
 The library is used as installed. We only (1) keep the low-resolution weighted sum it computes before its own ReLU, and (2) cast the
 captured activations and gradients to float32, because numpy has no bfloat16.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,13 +43,19 @@ def target_layer(model: nn.Module, name: str) -> nn.Module:
 
 @dataclass
 class CamBatch:
-    low: np.ndarray        # (N, h, w) float32, before ReLU
-    library: np.ndarray    # (N, size, size) float32, the library's own output
-    logits: np.ndarray     # (N, classes) float32, of the same forward pass the gradients came from
+    low: np.ndarray  # (N, h, w) float32, before ReLU
+    library: np.ndarray  # (N, size, size) float32, the library's own output
+    logits: np.ndarray  # (N, classes) float32, of the same forward pass the gradients came from
 
 
-def compute_cams(model: nn.Module, x: torch.Tensor, targets: list[int], layer: nn.Module, map_size: int,
-                 autocast_dtype: torch.dtype | None = None) -> CamBatch:
+def compute_cams(
+    model: nn.Module,
+    x: torch.Tensor,
+    targets: list[int],
+    layer: nn.Module,
+    map_size: int,
+    autocast_dtype: torch.dtype | None = None,
+) -> CamBatch:
     """One forward and backward pass of one batch for one layer.
 
     ``targets`` are the class indices explained (one per image). ``autocast_dtype`` None = full precision. The map size is asserted
@@ -112,13 +119,23 @@ def equivalence(low_a: np.ndarray, low_b: np.ndarray, tolerance_px: float, size:
     within = np.where(zero_a | zero_b, zero_a & zero_b, dist <= tolerance_px)
     defined = rho[~np.isnan(rho)]
     q = (lambda v: float(np.quantile(defined, v))) if len(defined) else (lambda v: float("nan"))
-    return {"n": int(len(rho)), "n_spearman_undefined": int(np.isnan(rho).sum()),
-            "median_spearman": q(0.5), "q05_spearman": q(0.05), "min_spearman": q(0.0),
-            "tolerance_px": float(tolerance_px), "n_argmax_within": int(within.sum()), "share_argmax_within": float(within.mean()),
-            "n_all_zero_either": int((zero_a | zero_b).sum()), "n_all_zero_both": int((zero_a & zero_b).sum())}
+    return {
+        "n": int(len(rho)),
+        "n_spearman_undefined": int(np.isnan(rho).sum()),
+        "median_spearman": q(0.5),
+        "q05_spearman": q(0.05),
+        "min_spearman": q(0.0),
+        "tolerance_px": float(tolerance_px),
+        "n_argmax_within": int(within.sum()),
+        "share_argmax_within": float(within.mean()),
+        "n_all_zero_either": int((zero_a | zero_b).sum()),
+        "n_all_zero_both": int((zero_a & zero_b).sum()),
+    }
 
 
-def disagreement_profile(low_a: np.ndarray, low_b: np.ndarray, groups: np.ndarray, tolerance_px: float, size: int = MAP_SIZE) -> dict:
+def disagreement_profile(
+    low_a: np.ndarray, low_b: np.ndarray, groups: np.ndarray, tolerance_px: float, size: int = MAP_SIZE
+) -> dict:
     """Descriptive only (added after the rule outcome was seen; no ground truth, changes nothing): where do the argmax points differ?
 
     * distance quantiles and the share within several radii (32 px = one cell of the 8x8 map);
@@ -132,15 +149,25 @@ def disagreement_profile(low_a: np.ndarray, low_b: np.ndarray, groups: np.ndarra
     far = (dist > tolerance_px) & ~is_all_zero(low_a) & ~is_all_zero(low_b)
     value = up_a[np.flatnonzero(far), at_b[far, 1], at_b[far, 0]]
     q = lambda v, levels: {f"q{int(p * 100):02d}": float(np.quantile(v, p)) for p in levels} if len(v) else {}
-    return {"distance_px": q(dist, (0.5, 0.75, 0.9, 0.95, 0.99)),
-            "share_within_px": {str(r): float((dist <= r).mean()) for r in (0, int(tolerance_px), 32, 64)},
-            "per_group": {str(g): equivalence(low_a[groups == g], low_b[groups == g], tolerance_px, size) for g in np.unique(groups)},
-            "n_farther_than_tolerance": int(far.sum()), "a_value_at_b_argmax": q(value, (0.1, 0.5, 0.9))}
+    return {
+        "distance_px": q(dist, (0.5, 0.75, 0.9, 0.95, 0.99)),
+        "share_within_px": {str(r): float((dist <= r).mean()) for r in (0, int(tolerance_px), 32, 64)},
+        "per_group": {
+            str(g): equivalence(low_a[groups == g], low_b[groups == g], tolerance_px, size) for g in np.unique(groups)
+        },
+        "n_farther_than_tolerance": int(far.sum()),
+        "a_value_at_b_argmax": q(value, (0.1, 0.5, 0.9)),
+    }
 
 
 def equivalence_rule(stats: dict, min_median_spearman: float, min_share_within: float) -> dict:
     """The pre-registered decision: both conditions -> the test run uses fp32 only; otherwise stop and ask."""
     ok = bool(stats["median_spearman"] >= min_median_spearman and stats["share_argmax_within"] >= min_share_within)
-    return {"min_median_spearman": min_median_spearman, "min_share_argmax_within": min_share_within,
-            "median_spearman": stats["median_spearman"], "share_argmax_within": stats["share_argmax_within"], "passed": ok,
-            "outcome": "test run uses fp32 only" if ok else "STOP and ask"}
+    return {
+        "min_median_spearman": min_median_spearman,
+        "min_share_argmax_within": min_share_within,
+        "median_spearman": stats["median_spearman"],
+        "share_argmax_within": stats["share_argmax_within"],
+        "passed": ok,
+        "outcome": "test run uses fp32 only" if ok else "STOP and ask",
+    }

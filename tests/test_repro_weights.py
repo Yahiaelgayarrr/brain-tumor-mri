@@ -1,4 +1,5 @@
 """R4 comparison functions: exact, within tolerance, beyond tolerance, misaligned IDs (tiny hand-made examples)."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -10,9 +11,17 @@ from btmri.report import repro_weights as rw
 
 
 def table(shift: float = 0.0, ids=("a", "b"), pred=("gl", "no")) -> pd.DataFrame:
-    return pd.DataFrame({"image_id": list(ids), "logit_gl": [2.0, 0.0], "prob_gl": [0.9 - shift, 0.1 + shift],
-                         "prob_no": [0.1 + shift, 0.9 - shift], "pred_argmax": list(pred), "pred_threshold": list(pred),
-                         "cf_identity": [np.nan, 1.0]})
+    return pd.DataFrame(
+        {
+            "image_id": list(ids),
+            "logit_gl": [2.0, 0.0],
+            "prob_gl": [0.9 - shift, 0.1 + shift],
+            "prob_no": [0.1 + shift, 0.9 - shift],
+            "pred_argmax": list(pred),
+            "pred_threshold": list(pred),
+            "cf_identity": [np.nan, 1.0],
+        }
+    )
 
 
 def judge(new: pd.DataFrame) -> tuple[str, dict]:

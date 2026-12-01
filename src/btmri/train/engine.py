@@ -1,4 +1,5 @@
 """Training-loop pieces (D-010): mixed precision, warm-up + cosine schedule, early stopping, one epoch, prediction."""
+
 from __future__ import annotations
 
 import math
@@ -49,8 +50,18 @@ class EarlyStopper:
         return self.bad_epochs >= self.patience
 
 
-def train_one_epoch(model: nn.Module, loader, criterion: nn.Module, optimizer, scheduler, scaler, device: torch.device,
-                    dtype: torch.dtype, n_classes: int, on_step=None) -> dict:
+def train_one_epoch(
+    model: nn.Module,
+    loader,
+    criterion: nn.Module,
+    optimizer,
+    scheduler,
+    scaler,
+    device: torch.device,
+    dtype: torch.dtype,
+    n_classes: int,
+    on_step=None,
+) -> dict:
     """One pass over the training loader. Returns loss, predictions on the augmented batches, and the class counts actually seen."""
     model.train()
     total_loss, n_seen = 0.0, 0
@@ -65,7 +76,7 @@ def train_one_epoch(model: nn.Module, loader, criterion: nn.Module, optimizer, s
         if not torch.isfinite(loss):
             raise RuntimeError(f"non-finite training loss at step {step}")
         lr = optimizer.param_groups[0]["lr"]
-        scaler.scale(loss).backward()            # the scaler is a pass-through unless float16 is used
+        scaler.scale(loss).backward()  # the scaler is a pass-through unless float16 is used
         scaler.step(optimizer)
         scaler.update()
         scheduler.step()
@@ -77,12 +88,20 @@ def train_one_epoch(model: nn.Module, loader, criterion: nn.Module, optimizer, s
         if on_step:
             on_step(step)
     preds, labels = torch.cat(preds).numpy(), torch.cat(labels).numpy()
-    return {"loss": total_loss / n_seen, "step_losses": step_losses, "preds": preds, "labels": labels,
-            "seen_per_class": np.bincount(labels, minlength=n_classes).tolist(), "lr": lr}
+    return {
+        "loss": total_loss / n_seen,
+        "step_losses": step_losses,
+        "preds": preds,
+        "labels": labels,
+        "seen_per_class": np.bincount(labels, minlength=n_classes).tolist(),
+        "lr": lr,
+    }
 
 
 @torch.no_grad()
-def predict(model: nn.Module, loader, device: torch.device, dtype: torch.dtype) -> tuple[np.ndarray, np.ndarray, list[str]]:
+def predict(
+    model: nn.Module, loader, device: torch.device, dtype: torch.dtype
+) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Eval-mode forward pass: (float32 logits, labels or flags, basenames) in loader order. The loader must not shuffle."""
     model.eval()
     logits, labels, names = [], [], []

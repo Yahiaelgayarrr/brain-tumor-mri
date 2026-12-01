@@ -12,6 +12,7 @@ read) and the guarded P2 loaders. One pass saves everything later steps need:
 ``--counterfactual`` (G6; val or internal_test): also predict on the resolution-degraded copy of each tumor image (P3's primary
 A1 counterfactual). On internal_test it must be passed in that same ``--final`` call; it cannot be added later without a re-run.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -42,12 +43,12 @@ from btmri.utils.paths import DOCS, METRICS, MODELS, REPO_ROOT, REPORTS
 from btmri.utils.run_meta import git_state
 from btmri.utils.seed import set_seed
 
-CF_SPLITS = ("val", "internal_test")          # G6: the hook is for internal-test (val = code-path dry run)
-CF_VARIANT = "A1"                             # P3's primary counterfactual (pure downscale, no JPEG)
-MAX_COMMITTED_BYTES = 10 * 1024 * 1024        # CLAUDE.md §9
-RED_FLAG_DICE = 0.95                          # CLAUDE.md L8 (A16)
-SEG_META = "seg_meta.json"                    # written by training: tertile cut-points (G8)
-POSTPROCESS = "postprocess.json"              # written after the min-area choice on val: {"min_area": N}
+CF_SPLITS = ("val", "internal_test")  # G6: the hook is for internal-test (val = code-path dry run)
+CF_VARIANT = "A1"  # P3's primary counterfactual (pure downscale, no JPEG)
+MAX_COMMITTED_BYTES = 10 * 1024 * 1024  # CLAUDE.md §9
+RED_FLAG_DICE = 0.95  # CLAUDE.md L8 (A16)
+SEG_META = "seg_meta.json"  # written by training: tertile cut-points (G8)
+POSTPROCESS = "postprocess.json"  # written after the min-area choice on val: {"min_area": N}
 BRAIN_SOURCES = ("nonzero", "zeroed_frac")
 PP = "pp_"
 
@@ -73,7 +74,16 @@ def brain_area(rows: pd.DataFrame, cfg: dict, source: str) -> np.ndarray:
 
 def seg_sample_info(basenames: list[str], cfg: dict) -> pd.DataFrame:
     """Per-image context for the prediction table, for exactly these images (index = basename, same order)."""
-    cols = ["basename", "class_code", "plane_code", "split_group", "split_group_all", "orig_crop_side_px", "processed_z_path", "zeroed_px_frac"]
+    cols = [
+        "basename",
+        "class_code",
+        "plane_code",
+        "split_group",
+        "split_group_all",
+        "orig_crop_side_px",
+        "processed_z_path",
+        "zeroed_px_frac",
+    ]
     meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]), columns=cols)
     meta = meta[meta["basename"].isin(set(basenames))].set_index("basename", drop=False).loc[list(basenames)]
     out = meta[["class_code", "split_group", "split_group_all", "orig_crop_side_px"]].copy()
@@ -94,6 +104,7 @@ def make_cf_dataset(basenames: list[str], target_side: int, jpeg_quality: int | 
 @dataclass
 class SegEvalEnv:
     """Locations and data sources. The CLI always uses the defaults: there is no flag that redirects the test-set log."""
+
     experiments_md: Path = DOCS / "03_EXPERIMENTS.md"
     models_dir: Path = MODELS
     metrics_dir: Path = METRICS
@@ -112,8 +123,13 @@ def _rel(path: Path) -> str:
 
 
 def _loader(ds, cfg: dict) -> DataLoader:
-    return DataLoader(ds, batch_size=int(cfg["train"]["batch_size"]), shuffle=False, num_workers=int(cfg["train"]["num_workers"]),
-                      pin_memory=torch.cuda.is_available())
+    return DataLoader(
+        ds,
+        batch_size=int(cfg["train"]["batch_size"]),
+        shuffle=False,
+        num_workers=int(cfg["train"]["num_workers"]),
+        pin_memory=torch.cuda.is_available(),
+    )
 
 
 def configured_min_area(model_dir: Path, cfg: dict) -> tuple[int, str]:
@@ -124,18 +140,36 @@ def configured_min_area(model_dir: Path, cfg: dict) -> tuple[int, str]:
     return int(cfg["eval"]["min_area"]), "config eval.min_area"
 
 
-def prediction_table(names: list[str], preds: np.ndarray, gts: np.ndarray, info: pd.DataFrame, min_area: int) -> pd.DataFrame:
+def prediction_table(
+    names: list[str], preds: np.ndarray, gts: np.ndarray, info: pd.DataFrame, min_area: int
+) -> pd.DataFrame:
     """One row per image: context, raw per-image record, and the same record after small-component removal (``pp_*``)."""
     info = info.loc[names]
     rows = []
     for i, (name, r) in enumerate(zip(names, info.itertuples())):
         is_tumor = r.class_code != "no"
         raw = seg_metrics.per_image_record(preds[i], gts[i], is_tumor, r.brain_area_px, 0)
-        pp = raw if min_area <= 1 else seg_metrics.per_image_record(preds[i], gts[i], is_tumor, r.brain_area_px, min_area)
-        rows.append({"image_id": name, "class_code": r.class_code, "plane": r.plane, "is_tumor": is_tumor, "split_group": r.split_group,
-                     "split_group_all": r.split_group_all, "orig_crop_side_px": r.orig_crop_side_px, "brain_area_px": float(r.brain_area_px),
-                     "gt_area": raw["gt_area"], **{k: raw[k] for k in seg_metrics.RECORD_FIELDS},
-                     **{PP + k: pp[k] for k in seg_metrics.RECORD_FIELDS}, "min_area": int(min_area)})
+        pp = (
+            raw
+            if min_area <= 1
+            else seg_metrics.per_image_record(preds[i], gts[i], is_tumor, r.brain_area_px, min_area)
+        )
+        rows.append(
+            {
+                "image_id": name,
+                "class_code": r.class_code,
+                "plane": r.plane,
+                "is_tumor": is_tumor,
+                "split_group": r.split_group,
+                "split_group_all": r.split_group_all,
+                "orig_crop_side_px": r.orig_crop_side_px,
+                "brain_area_px": float(r.brain_area_px),
+                "gt_area": raw["gt_area"],
+                **{k: raw[k] for k in seg_metrics.RECORD_FIELDS},
+                **{PP + k: pp[k] for k in seg_metrics.RECORD_FIELDS},
+                "min_area": int(min_area),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -143,43 +177,78 @@ def prediction_table(names: list[str], preds: np.ndarray, gts: np.ndarray, info:
 def _tumor_stats(prefix: str) -> Callable[[pd.DataFrame], dict[str, float]]:
     def fn(d: pd.DataFrame) -> dict[str, float]:
         di, io = d[prefix + "dice"].to_numpy(float), d[prefix + "iou"].to_numpy(float)
-        return {"mean_dice": float(di.mean()), "median_dice": float(np.median(di)), "mean_iou": float(io.mean()), "median_iou": float(np.median(io))}
+        return {
+            "mean_dice": float(di.mean()),
+            "median_dice": float(np.median(di)),
+            "mean_iou": float(io.mean()),
+            "median_iou": float(np.median(io)),
+        }
+
     return fn
 
 
 def _no_tumor_stats(prefix: str) -> Callable[[pd.DataFrame], dict[str, float]]:
     def fn(d: pd.DataFrame) -> dict[str, float]:
-        return {"fp_rate": float(d[prefix + "is_fp"].to_numpy(float).mean()), "mean_false_area_px_all": float(d[prefix + "false_area_px"].mean()),
-                "mean_false_area_pct_brain_all": float(d[prefix + "false_area_pct_brain"].mean())}
+        return {
+            "fp_rate": float(d[prefix + "is_fp"].to_numpy(float).mean()),
+            "mean_false_area_px_all": float(d[prefix + "false_area_px"].mean()),
+            "mean_false_area_pct_brain_all": float(d[prefix + "false_area_pct_brain"].mean()),
+        }
+
     return fn
 
 
-def confidence_intervals(df: pd.DataFrame, cluster_col: str, cutpoints: list[float], prefix: str, n_boot: int, seed: int) -> dict:
+def confidence_intervals(
+    df: pd.DataFrame, cluster_col: str, cutpoints: list[float], prefix: str, n_boot: int, seed: int
+) -> dict:
     """95% cluster-bootstrap CIs (whole split groups are resampled) for the headline numbers and every breakdown."""
     t, h = df[df["is_tumor"]], df[~df["is_tumor"]]
 
     def ci(sub: pd.DataFrame, fn: Callable) -> dict:
         if not len(sub):
             return {"n": 0}
-        return {"n": int(len(sub)), "n_clusters": int(sub[cluster_col].nunique()), **cluster_bootstrap(fn, sub, cluster_col, n_boot, seed)}
+        return {
+            "n": int(len(sub)),
+            "n_clusters": int(sub[cluster_col].nunique()),
+            **cluster_bootstrap(fn, sub, cluster_col, n_boot, seed),
+        }
 
     def miou(d: pd.DataFrame) -> dict[str, float]:
         m = seg_metrics.weighted_miou(d, prefix)
         return {k: m[k] for k in ("per_image_weighted_miou", "pooled_pixel_weighted_miou")}
 
     bins = t["gt_area"].map(lambda a: seg_metrics.size_tertile(a, cutpoints))
-    return {"cluster_col": cluster_col, "n_resamples": n_boot, "seed": seed, "level": 0.95,
-            "tumor": {"overall": ci(t, _tumor_stats(prefix)),
-                      "per_class": {str(c): ci(s, _tumor_stats(prefix)) for c, s in t.groupby("class_code")},
-                      "per_plane": {str(p): ci(s, _tumor_stats(prefix)) for p, s in t.groupby("plane")},
-                      "per_size_tertile": {b: ci(t[bins == b], _tumor_stats(prefix)) for b in seg_metrics.TERTILES}},
-            "no_tumor": {"overall": ci(h, _no_tumor_stats(prefix))},
-            "brisc_weighted_miou": ci(t, miou)}
+    return {
+        "cluster_col": cluster_col,
+        "n_resamples": n_boot,
+        "seed": seed,
+        "level": 0.95,
+        "tumor": {
+            "overall": ci(t, _tumor_stats(prefix)),
+            "per_class": {str(c): ci(s, _tumor_stats(prefix)) for c, s in t.groupby("class_code")},
+            "per_plane": {str(p): ci(s, _tumor_stats(prefix)) for p, s in t.groupby("plane")},
+            "per_size_tertile": {b: ci(t[bins == b], _tumor_stats(prefix)) for b in seg_metrics.TERTILES},
+        },
+        "no_tumor": {"overall": ci(h, _no_tumor_stats(prefix))},
+        "brisc_weighted_miou": ci(t, miou),
+    }
 
 
 # ------------------------------------------------------------------ G6 resolution counterfactual
-def counterfactual_columns(env: SegEvalEnv, model, df: pd.DataFrame, gts: dict[str, np.ndarray], cfg: dict, cluster_col: str,
-                           final: bool, min_area: int, n_boot: int, seed: int, device, dtype) -> tuple[pd.DataFrame, dict, dict]:
+def counterfactual_columns(
+    env: SegEvalEnv,
+    model,
+    df: pd.DataFrame,
+    gts: dict[str, np.ndarray],
+    cfg: dict,
+    cluster_col: str,
+    final: bool,
+    min_area: int,
+    n_boot: int,
+    seed: int,
+    device,
+    dtype,
+) -> tuple[pd.DataFrame, dict, dict]:
     """Re-predict each tumor image after degrading it to the no-tumor source's typical resolution.
 
     Same geometry as the processed image, so the ground-truth mask is unchanged. Images already at or below the target side are
@@ -194,8 +263,17 @@ def counterfactual_columns(env: SegEvalEnv, model, df: pd.DataFrame, gts: dict[s
     preds, _, got, _, identity = predict_masks(model, _loader(ds, cfg), device, dtype)
     assert got == names, "counterfactual order changed"
     df = df.copy()
-    for col in ("cf_identity", "cf_pred_area", "cf_dice", "cf_iou", "cf_empty",
-                "cf_pp_pred_area", "cf_pp_dice", "cf_pp_iou", "cf_pp_empty"):
+    for col in (
+        "cf_identity",
+        "cf_pred_area",
+        "cf_dice",
+        "cf_iou",
+        "cf_empty",
+        "cf_pp_pred_area",
+        "cf_pp_dice",
+        "cf_pp_iou",
+        "cf_pp_empty",
+    ):
         df[col] = np.nan
     masks: dict[str, np.ndarray] = {}
     for idx, name, pred, same in zip(tumor.index, names, preds, identity):
@@ -211,16 +289,26 @@ def counterfactual_columns(env: SegEvalEnv, model, df: pd.DataFrame, gts: dict[s
             df.at[idx, prefix + "empty"] = float(not p.any())
         masks[name] = pred
     sub = df[df["cf_identity"] == 0.0]
-    summary = {"variant": CF_VARIANT, "target_side_px": target, "n_tumor": int(len(tumor)), "n_identity": int(len(tumor) - len(sub)),
-               "n_non_identity": int(len(sub)), "primary": "non_identity"}
+    summary = {
+        "variant": CF_VARIANT,
+        "target_side_px": target,
+        "n_tumor": int(len(tumor)),
+        "n_identity": int(len(tumor) - len(sub)),
+        "n_non_identity": int(len(sub)),
+        "primary": "non_identity",
+    }
     for name, (orig, cf) in {"raw": ("", "cf_"), "post_processed": (PP, "cf_pp_")}.items():
         if not len(sub):
             continue
 
         def fn(d: pd.DataFrame, orig=orig, cf=cf) -> dict[str, float]:
-            return {"mean_dice_original": float(d[orig + "dice"].mean()), "mean_dice_counterfactual": float(d[cf + "dice"].mean()),
-                    "delta_mean_dice": float((d[cf + "dice"] - d[orig + "dice"]).mean()),
-                    "share_empty_original": float((d[orig + "pred_area"] == 0).mean()), "share_empty_counterfactual": float(d[cf + "empty"].mean())}
+            return {
+                "mean_dice_original": float(d[orig + "dice"].mean()),
+                "mean_dice_counterfactual": float(d[cf + "dice"].mean()),
+                "delta_mean_dice": float((d[cf + "dice"] - d[orig + "dice"]).mean()),
+                "share_empty_original": float((d[orig + "pred_area"] == 0).mean()),
+                "share_empty_counterfactual": float(d[cf + "empty"].mean()),
+            }
 
         summary[name] = cluster_bootstrap(fn, sub, cluster_col, n_boot, seed)
     return df, summary, masks
@@ -239,16 +327,32 @@ def _store_masks(env: SegEvalEnv, run_id: str, stem: str, masks: dict[str, np.nd
     return path, size
 
 
-def _evaluate(env: SegEvalEnv, run_id: str, split: str, final: bool, counterfactual: bool, cfg: dict, seg_meta: dict, model, ckpt_sha: str,
-              min_area: int, min_area_source: str, n_boot: int, device, json_path: Path, pred_path: Path, stem: str,
-              pp_sha: str | None) -> dict:
+def _evaluate(
+    env: SegEvalEnv,
+    run_id: str,
+    split: str,
+    final: bool,
+    counterfactual: bool,
+    cfg: dict,
+    seg_meta: dict,
+    model,
+    ckpt_sha: str,
+    min_area: int,
+    min_area_source: str,
+    n_boot: int,
+    device,
+    json_path: Path,
+    pred_path: Path,
+    stem: str,
+    pp_sha: str | None,
+) -> dict:
     seed, fold = int(cfg["seed"]), int(cfg["fold"])
     cluster_col = runner.CLUSTER_COL[split]
     rows = env.load_rows(split, fold, final).reset_index(drop=True)
     excluded = env.load_exclusions()
     n_listed, n_removed, n_flagged = len(rows), 0, 0
     flags: dict[str, bool] = {}
-    if split == "official":                      # all rows as released (paper-comparable); excluded ones are only flagged
+    if split == "official":  # all rows as released (paper-comparable); excluded ones are only flagged
         flags = dict(zip(rows["basename"], rows["is_excluded"].astype(bool)))
         n_flagged = sum(flags.values())
     else:
@@ -265,45 +369,97 @@ def _evaluate(env: SegEvalEnv, run_id: str, split: str, final: bool, counterfact
         df["is_excluded"] = [flags[n] for n in names]
     masks = dict(zip(names, preds))
     cutpoints = seg_meta["size_tertile_cutpoints_px"]
-    metrics = {"model_run_id": run_id, "task": "seg", "label": cfg.get("label"), "model": cfg["model"], "checkpoint_sha256": ckpt_sha, "postprocess_sha256": pp_sha, "fold": fold,
-               "split": split, "split_label": gate.SPLIT_LABELS.get(split, f"dev fold-{fold} validation"), "cluster_col": cluster_col,
-               "n_listed": n_listed, "n": int(len(df)), "n_tumor": int(df["is_tumor"].sum()), "n_no_tumor": int((~df["is_tumor"]).sum()),
-               "n_excluded_removed": n_removed, "n_excluded_flagged_kept": n_flagged,
-               "n_tumor_with_empty_gt": int((df["is_tumor"] & (df["gt_area"] == 0)).sum()),
-               "sigmoid_threshold": THRESHOLD, "min_area": min_area, "min_area_source": min_area_source,
-               "brain_area_source": cfg["eval"]["brain_area_source"], "size_tertiles": seg_meta,
-               "raw": seg_metrics.aggregate(df, cutpoints), "post_processed": seg_metrics.aggregate(df, cutpoints, PP),
-               "ci95_raw": confidence_intervals(df, cluster_col, cutpoints, "", n_boot, seed),
-               "ci95_post_processed": confidence_intervals(df, cluster_col, cutpoints, PP, n_boot, seed)}
-    metrics["red_flag_mean_dice_ge_95"] = bool(any(metrics[k]["tumor"]["overall"]["dice"]["mean"] >= RED_FLAG_DICE for k in ("raw", "post_processed")))
+    metrics = {
+        "model_run_id": run_id,
+        "task": "seg",
+        "label": cfg.get("label"),
+        "model": cfg["model"],
+        "checkpoint_sha256": ckpt_sha,
+        "postprocess_sha256": pp_sha,
+        "fold": fold,
+        "split": split,
+        "split_label": gate.SPLIT_LABELS.get(split, f"dev fold-{fold} validation"),
+        "cluster_col": cluster_col,
+        "n_listed": n_listed,
+        "n": int(len(df)),
+        "n_tumor": int(df["is_tumor"].sum()),
+        "n_no_tumor": int((~df["is_tumor"]).sum()),
+        "n_excluded_removed": n_removed,
+        "n_excluded_flagged_kept": n_flagged,
+        "n_tumor_with_empty_gt": int((df["is_tumor"] & (df["gt_area"] == 0)).sum()),
+        "sigmoid_threshold": THRESHOLD,
+        "min_area": min_area,
+        "min_area_source": min_area_source,
+        "brain_area_source": cfg["eval"]["brain_area_source"],
+        "size_tertiles": seg_meta,
+        "raw": seg_metrics.aggregate(df, cutpoints),
+        "post_processed": seg_metrics.aggregate(df, cutpoints, PP),
+        "ci95_raw": confidence_intervals(df, cluster_col, cutpoints, "", n_boot, seed),
+        "ci95_post_processed": confidence_intervals(df, cluster_col, cutpoints, PP, n_boot, seed),
+    }
+    metrics["red_flag_mean_dice_ge_95"] = bool(
+        any(metrics[k]["tumor"]["overall"]["dice"]["mean"] >= RED_FLAG_DICE for k in ("raw", "post_processed"))
+    )
     if counterfactual:
-        df, metrics["counterfactual"], cf_masks = counterfactual_columns(env, model, df, dict(zip(names, gts)), cfg, cluster_col, final,
-                                                                         min_area, n_boot, seed, device, dtype)
+        df, metrics["counterfactual"], cf_masks = counterfactual_columns(
+            env, model, df, dict(zip(names, gts)), cfg, cluster_col, final, min_area, n_boot, seed, device, dtype
+        )
         masks.update({CF_PREFIX + k: v for k, v in cf_masks.items()})
     env.predictions_dir.mkdir(parents=True, exist_ok=True)
     df.to_parquet(pred_path, index=False)
     masks_path, masks_bytes = _store_masks(env, run_id, stem, masks)
-    metrics["masks"] = {"path": _rel(masks_path), "bytes": masks_bytes, "n_masks": len(masks), "format": "np.packbits per image, savez_compressed"}
+    metrics["masks"] = {
+        "path": _rel(masks_path),
+        "bytes": masks_bytes,
+        "n_masks": len(masks),
+        "format": "np.packbits per image, savez_compressed",
+    }
     metrics["predictions_bytes"] = pred_path.stat().st_size
-    write_metrics_json(json_path, run_id=run_id, phase=phase_of(run_id, 4), task="SEG", cfg=cfg, metrics=metrics,
-                       artifacts=[_rel(json_path), _rel(pred_path), _rel(masks_path)], split=metrics["split_label"])
+    write_metrics_json(
+        json_path,
+        run_id=run_id,
+        phase=phase_of(run_id, 4),
+        task="SEG",
+        cfg=cfg,
+        metrics=metrics,
+        artifacts=[_rel(json_path), _rel(pred_path), _rel(masks_path)],
+        split=metrics["split_label"],
+    )
     return metrics
 
 
 def _log_row(run_id: str, split: str, cfg: dict, metrics: dict, json_path: Path) -> str:
     m = metrics["post_processed"]
     git_hash, dirty = git_state()
-    reason = (f"final evaluation (--final); n={metrics['n']} ({metrics['n_tumor']} tumor); git {git_hash}{'+dirty' if dirty else ''}; "
-              f"min_area {metrics['min_area']}: mean Dice {m['tumor']['overall']['dice']['mean']:.4f}, mean IoU {m['tumor']['overall']['iou']['mean']:.4f}, "
-              f"no-tumor FP rate {m['no_tumor']['overall']['fp_rate']:.4f}" + ("; with resolution counterfactual" if "counterfactual" in metrics else ""))
-    return gate.make_row(gate.now(), run_id, f"U-Net {cfg['model']['encoder']} (seg), trained on dev folds != {metrics['fold']}",
-                         gate.SPLIT_LABELS[split], reason, f"`{_rel(json_path)}`", "first evaluation (gate)")
+    reason = (
+        f"final evaluation (--final); n={metrics['n']} ({metrics['n_tumor']} tumor); git {git_hash}{'+dirty' if dirty else ''}; "
+        f"min_area {metrics['min_area']}: mean Dice {m['tumor']['overall']['dice']['mean']:.4f}, mean IoU {m['tumor']['overall']['iou']['mean']:.4f}, "
+        f"no-tumor FP rate {m['no_tumor']['overall']['fp_rate']:.4f}"
+        + ("; with resolution counterfactual" if "counterfactual" in metrics else "")
+    )
+    return gate.make_row(
+        gate.now(),
+        run_id,
+        f"U-Net {cfg['model']['encoder']} (seg), trained on dev folds != {metrics['fold']}",
+        gate.SPLIT_LABELS[split],
+        reason,
+        f"`{_rel(json_path)}`",
+        "first evaluation (gate)",
+    )
 
 
-def run_seg_eval(run_id: str, split: str, *, final: bool = False, counterfactual: bool = False, tag: str | None = None,
-                 n_boot: int = 1000, env: SegEvalEnv | None = None) -> tuple[Path, dict]:
+def run_seg_eval(
+    run_id: str,
+    split: str,
+    *,
+    final: bool = False,
+    counterfactual: bool = False,
+    tag: str | None = None,
+    n_boot: int = 1000,
+    env: SegEvalEnv | None = None,
+) -> tuple[Path, dict]:
     """Evaluate ``models/<run_id>/best.pt`` on ``split``; returns (metrics JSON path, metrics). Raises ``gate.GateError`` when refused."""
-    gate.check_request(split, final)                                   # lock 1, before anything is opened
+    gate.check_request(split, final)  # lock 1, before anything is opened
     if tag and split != "val":
         raise gate.GateError("--tag is for validation dry runs only: a test set has one fixed output name per model")
     if counterfactual and split not in CF_SPLITS:
@@ -327,7 +483,7 @@ def run_seg_eval(run_id: str, split: str, *, final: bool = False, counterfactual
     ckpt = model_dir / "best.pt"
     model = build_unet(cfg["model"], pretrained=False)
     model.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=True)["state_dict"])
-    model = model.to(device).eval()                                    # everything that can fail early fails before the claim
+    model = model.to(device).eval()  # everything that can fail early fails before the claim
     ckpt_sha = hashlib.sha256(ckpt.read_bytes()).hexdigest()
     pp_file = model_dir / POSTPROCESS
     pp_sha = hashlib.sha256(pp_file.read_bytes()).hexdigest() if pp_file.is_file() else None
@@ -336,16 +492,48 @@ def run_seg_eval(run_id: str, split: str, *, final: bool = False, counterfactual
 
     ticket = None
     if final:
-        outputs = [json_path, pred_path, env.predictions_dir / f"{stem}_masks.npz", model_dir / "preds" / f"{stem}_masks.npz"]
+        outputs = [
+            json_path,
+            pred_path,
+            env.predictions_dir / f"{stem}_masks.npz",
+            model_dir / "preds" / f"{stem}_masks.npz",
+        ]
         ticket = gate.claim(env.experiments_md, run_id, split, outputs)
     try:
-        metrics = _evaluate(env, run_id, split, final, counterfactual, cfg, seg_meta, model, ckpt_sha, min_area, min_area_source,
-                            n_boot, device, json_path, pred_path, stem, pp_sha)
+        metrics = _evaluate(
+            env,
+            run_id,
+            split,
+            final,
+            counterfactual,
+            cfg,
+            seg_meta,
+            model,
+            ckpt_sha,
+            min_area,
+            min_area_source,
+            n_boot,
+            device,
+            json_path,
+            pred_path,
+            stem,
+            pp_sha,
+        )
     except BaseException as e:
         if ticket:
-            gate.replace_row(env.experiments_md, ticket, gate.make_row(
-                gate.now(), run_id, "—", gate.SPLIT_LABELS[split],
-                f"ABORTED ({type(e).__name__}): test rows may have been read; a re-run needs approval", "—", "—"))
+            gate.replace_row(
+                env.experiments_md,
+                ticket,
+                gate.make_row(
+                    gate.now(),
+                    run_id,
+                    "—",
+                    gate.SPLIT_LABELS[split],
+                    f"ABORTED ({type(e).__name__}): test rows may have been read; a re-run needs approval",
+                    "—",
+                    "—",
+                ),
+            )
         raise
     if ticket:
         gate.replace_row(env.experiments_md, ticket, _log_row(run_id, split, cfg, metrics, json_path))

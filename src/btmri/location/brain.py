@@ -1,4 +1,5 @@
 """Brain (head) mask of a processed image."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -20,5 +21,5 @@ def brain_mask_from_processed(img: np.ndarray) -> np.ndarray:
     if n == 0:
         raise ValueError("empty brain: the image has no non-zero pixel")
     sizes = np.bincount(labels.ravel())
-    sizes[0] = 0                                    # label 0 is the background
+    sizes[0] = 0  # label 0 is the background
     return labels == sizes.argmax()

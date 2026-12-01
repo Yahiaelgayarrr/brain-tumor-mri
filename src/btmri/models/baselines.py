@@ -9,6 +9,7 @@ features and pipelines are the P2 probe code itself (not re-implemented).
 * ``thumb_probe``   : 8x8 grayscale thumbnail of the processed image.
 * ``logreg_pixels`` : the processed image shrunk to size x size grayscale, linear model on the pixels.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -27,7 +28,7 @@ from btmri.utils.metrics_io import repo_path
 
 KINDS = ("majority", "scale_probe", "thumb_probe", "logreg_pixels")
 MODEL_FILE = "model.joblib"
-PROB_FLOOR = 1e-12          # log(0) guard: "logits" are log-probabilities, so softmax returns the estimator's probabilities
+PROB_FLOOR = 1e-12  # log(0) guard: "logits" are log-probabilities, so softmax returns the estimator's probabilities
 
 
 def is_baseline(cfg: dict) -> bool:
@@ -63,7 +64,12 @@ def build_estimator(spec: dict, X: pd.DataFrame):
     if kind in ("scale_probe", "thumb_probe"):
         return make_probe(spec["estimator"], X)
     if kind == "logreg_pixels":
-        return Pipeline([("scale", StandardScaler()), ("clf", LogisticRegression(C=float(spec["C"]), max_iter=int(spec["max_iter"])))])
+        return Pipeline(
+            [
+                ("scale", StandardScaler()),
+                ("clf", LogisticRegression(C=float(spec["C"]), max_iter=int(spec["max_iter"]))),
+            ]
+        )
     raise ValueError(f"unknown baseline kind {kind!r}; allowed: {KINDS}")
 
 

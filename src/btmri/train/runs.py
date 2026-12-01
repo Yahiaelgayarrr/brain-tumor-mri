@@ -3,6 +3,7 @@
 An ID is "used" if it appears in a model folder, a report file name or docs/03_EXPERIMENTS.md (models/ is git-ignored and may be
 cleaned, the registry stays). The model folder is created with ``exist_ok=False``, which reserves the ID.
 """
+
 from __future__ import annotations
 
 import re
@@ -11,7 +12,9 @@ from pathlib import Path
 RUN_KINDS = ("CLS", "PLN", "BAS", "SEG")
 
 
-def used_numbers(kind: str, models_dir: Path, report_dirs: list[Path], experiments_md: Path, phase: int = 3) -> set[int]:
+def used_numbers(
+    kind: str, models_dir: Path, report_dirs: list[Path], experiments_md: Path, phase: int = 3
+) -> set[int]:
     """Every NNN already taken for this kind."""
     pat = re.compile(rf"P{phase}-{kind}-(\d{{3}})")
     names = [p.name for d in [models_dir, *report_dirs] if d.exists() for p in d.iterdir()]

@@ -5,6 +5,7 @@
                                                        SHA256SUMS.txt and the release notes, all generated from models.yaml
 Why generated: no sha256 or file name in the release is typed by hand.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -18,7 +19,7 @@ from download_models import CONFIG, REPO_ROOT, model_files, sha256_of
 
 TAG = "models-v1"
 REPO = "Yahiaelgayarrr/brain-tumor-mri"
-MAX_ASSET_BYTES = 2 * 1024**3                                    # GitHub limit per release asset
+MAX_ASSET_BYTES = 2 * 1024**3  # GitHub limit per release asset
 SUMS, NOTES = "SHA256SUMS.txt", "release_notes.md"
 # run ID, role, files predict() reads (config.yaml ships too: A22)
 MODELS = (
@@ -31,8 +32,15 @@ MODELS = (
 def build_manifest(models_dir: Path) -> dict:
     models = []
     for run_id, role, names in MODELS:
-        files = [{"name": name, "asset": f"{run_id}__{name}", "size": (models_dir / run_id / name).stat().st_size,
-                  "sha256": sha256_of(models_dir / run_id / name)} for name in names]
+        files = [
+            {
+                "name": name,
+                "asset": f"{run_id}__{name}",
+                "size": (models_dir / run_id / name).stat().st_size,
+                "sha256": sha256_of(models_dir / run_id / name),
+            }
+            for name in names
+        ]
         models.append({"run_id": run_id, "role": role, "files": files})
     return {"tag": TAG, "repo": REPO, "models": models}
 
@@ -42,8 +50,11 @@ def sums_text(manifest: dict) -> str:
 
 
 def notes_text(manifest: dict, commit: str) -> str:
-    rows = "\n".join(f"| {m['run_id']} | {m['role']} | `{f['asset']}` | {f['size']} | `{f['sha256']}` |"
-                     for m in manifest["models"] for f in m["files"])
+    rows = "\n".join(
+        f"| {m['run_id']} | {m['role']} | `{f['asset']}` | {f['size']} | `{f['sha256']}` |"
+        for m in manifest["models"]
+        for f in m["files"]
+    )
     return f"""Frozen model files of the brain tumor MRI project (decision D-021).
 
 **Research prototype for education. Not a medical device. Not for diagnosis or treatment decisions.**
@@ -82,12 +93,13 @@ def main() -> None:
     parser.add_argument("--stage", type=Path, metavar="DIR")
     args = parser.parse_args()
     if args.write_config:
-        header = ("# D-021 model release. Written by `python scripts/make_release.py --write-config` from models/; do not edit by hand.\n")
+        header = "# D-021 model release. Written by `python scripts/make_release.py --write-config` from models/; do not edit by hand.\n"
         CONFIG.write_text(header + yaml.safe_dump(build_manifest(args.models_dir), sort_keys=False, width=120))
         print(f"wrote {CONFIG}")
     if args.stage:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True,
-                                check=True).stdout.strip()
+        commit = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
         for path in stage(yaml.safe_load(CONFIG.read_text()), args.models_dir, args.stage, commit):
             print(f"{path.stat().st_size:>12}  {path}")
 

@@ -1,4 +1,5 @@
 """P5.6: the generated Phase 5 documents agree with the JSON files they are built from, and keep the required wording."""
+
 import json
 import re
 
@@ -12,7 +13,7 @@ from btmri.xai import p5_report as P
 HAND_TYPED = re.compile(r"(?<![\w.])\d+\.\d{3,}|(?<![\w./])\d+/\d{2,}|\d+(?:\.\d+)? pp\b|\d+\.\d+%")
 # every other decimal in a template must be a rule constant fixed before the results (0.33 is the one-third reference)
 RULE_CONSTANTS = {"0.05", "0.10", "0.15", "0.25", "0.33", "0.5", "1.0", "0.90", "0.95", "0.99"}
-GUARD_ANGLES = "0/90/180/270°"   # the recommended app check, not a measured fraction
+GUARD_ANGLES = "0/90/180/270°"  # the recommended app check, not a measured fraction
 VERBATIM = re.compile(r"<!-- verbatim:begin -->.*?<!-- verbatim:end -->", re.S)
 OPEN_QUESTIONS = """<!-- verbatim:begin -->
 Q1 The A2 fp32/bf16 equivalence rule failed on val (argmax-within-15-px 0.864 < 0.95); bf16 maps (which reproduce the evaluated decisions) were made primary before any test scoring, fp32 reported as secondary (layer4 results close). Accept?
@@ -20,12 +21,12 @@ Q2 Pituitary: Grad-CAM points worse than the brain-centre baseline (strict −0.
 Q3 Randomized-weights sanity check deferred to P8 (optional in the Brief). Accept?
 <!-- verbatim:end -->"""
 DIRECTOR = (
-    'Orientation is a measured source cue the classifier uses (concentration 0.69–0.91 vs 0.33 uniform; hflip 0.004; no-tumor '
-    'coronal/sagittal rotated 37/45 and 41/45, tumor 0/63). Tumor-only measures (sensitivity, '
-    'segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be '
+    "Orientation is a measured source cue the classifier uses (concentration 0.69–0.91 vs 0.33 uniform; hflip 0.004; no-tumor "
+    "coronal/sagittal rotated 37/45 and 41/45, tumor 0/63). Tumor-only measures (sensitivity, "
+    "segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall accuracy may be "
     'helped by it. The "no tumor" decision on coronal/sagittal no-tumor images is partly orientation-driven, and a rotated '
-    'tumor upload can be missed (rot90cw: 77/624 flipped to no-tumor on val). Grad-CAM cannot show a global cue such as orientation, '
-    'so the no-tumor attention result does not rule the confound out.'
+    "tumor upload can be missed (rot90cw: 77/624 flipped to no-tumor on val). Grad-CAM cannot show a global cue such as orientation, "
+    "so the no-tumor attention result does not rule the confound out."
 )
 
 
@@ -38,14 +39,21 @@ def report() -> str:
 
 
 def defense() -> str:
-    return (DOCS / "DEFENSE.md").read_text(encoding="utf-8").split("<!-- p5-defense:begin -->")[1].split("<!-- p5-defense:end -->")[0]
+    return (
+        (DOCS / "DEFENSE.md")
+        .read_text(encoding="utf-8")
+        .split("<!-- p5-defense:begin -->")[1]
+        .split("<!-- p5-defense:end -->")[0]
+    )
 
 
 @pytest.mark.parametrize("template,document,marker", P.TARGETS, ids=lambda v: getattr(v, "name", str(v)))
 def test_document_equals_a_fresh_rendering(template, document, marker):
     current = document.read_text(encoding="utf-8")
     body = P.render(template.read_text(encoding="utf-8"))
-    assert merged(current, body, marker) == current, f"{document.name} is stale or hand-edited: run python -m btmri.xai.p5_report"
+    assert merged(current, body, marker) == current, (
+        f"{document.name} is stale or hand-edited: run python -m btmri.xai.p5_report"
+    )
 
 
 @pytest.mark.parametrize("template", [t for t, _, _ in P.TARGETS], ids=lambda t: t.name)
@@ -53,7 +61,7 @@ def test_templates_hold_no_hand_typed_measurements(template):
     text = VERBATIM.sub("", template.read_text(encoding="utf-8"))
     text = re.sub(r"\{\{[^{}]+\}\}", "", text).replace(GUARD_ANGLES, "")
     assert not HAND_TYPED.findall(text)
-    text = re.sub(r"(?m)^#+ \d+\.\d+|§\d+(?:\.\d+)?|\bP\d\.\d+", "", text)   # section and task numbers
+    text = re.sub(r"(?m)^#+ \d+\.\d+|§\d+(?:\.\d+)?|\bP\d\.\d+", "", text)  # section and task numbers
     assert set(re.findall(r"(?<![\w.])\d+\.\d+", text)) <= RULE_CONSTANTS
 
 
@@ -92,7 +100,10 @@ def test_claims_in_words_hold_in_the_json():
     assert row["per_class"]["me"]["paired_difference_cam_minus"]["centre_point"]["pointing_strict"]["lo"] > 0
     small = row["per_size_tertile"]["small"]["paired_difference_cam_minus"]["centre_point"]
     assert all(v["lo"] < 0 < v["hi"] for v in small.values() if "lo" in v)
-    assert g["rows"]["layer3_bf16"]["overall"]["cam"]["pointing_15px"]["point"] < row["overall"]["cam"]["pointing_15px"]["point"]
+    assert (
+        g["rows"]["layer3_bf16"]["overall"]["cam"]["pointing_15px"]["point"]
+        < row["overall"]["cam"]["pointing_15px"]["point"]
+    )
     assert m("p5_notumor_attention")["flags"]["notumor_outside_interior"]["raised"] is False
     assert m("P5-XAI-002")["equivalence"]["rule"]["passed"] is False
     planes = m("p5_orientation_review")["summary"]["planes"]

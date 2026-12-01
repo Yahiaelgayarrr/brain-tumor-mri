@@ -6,6 +6,7 @@
 Nothing is fitted or re-scored: numbers are copied from each run's JSONs. Checks (leakage, identical recipe, clean tree, finite
 history, recomputed macro-F1) are recomputed here and fail the script. Dev rows only (``load_folds``).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -23,8 +24,20 @@ from btmri.utils.paths import METRICS, MODELS, REPORTS
 REP_ID, REPLICATE_REP_ID = "P3-REP-008", "P3-REP-012"
 RED_FLAG_ACCURACY = 0.99
 FINAL_RECIPE = {"model": "resnet50", "imbalance": "none", "aug": {"enabled": True, "downscale": True}}
-SUMMARY_KEYS = ("val_macro_f1", "val_balanced_accuracy", "val_accuracy", "f1_gl", "f1_me", "f1_pi", "f1_no",
-                "tumor_sensitivity", "tumor_specificity", "ece", "train_eval_macro_f1", "train_minus_val_macro_f1")
+SUMMARY_KEYS = (
+    "val_macro_f1",
+    "val_balanced_accuracy",
+    "val_accuracy",
+    "f1_gl",
+    "f1_me",
+    "f1_pi",
+    "f1_no",
+    "tumor_sensitivity",
+    "tumor_specificity",
+    "ece",
+    "train_eval_macro_f1",
+    "train_minus_val_macro_f1",
+)
 
 
 def mean_std(rows: list[dict], keys: tuple[str, ...] = SUMMARY_KEYS) -> dict:
@@ -32,7 +45,13 @@ def mean_std(rows: list[dict], keys: tuple[str, ...] = SUMMARY_KEYS) -> dict:
     out = {}
     for k in keys:
         v = np.array([r[k] for r in rows], float)
-        out[k] = {"mean": float(v.mean()), "std": float(v.std(ddof=1)), "min": float(v.min()), "max": float(v.max()), "n": int(len(v))}
+        out[k] = {
+            "mean": float(v.mean()),
+            "std": float(v.std(ddof=1)),
+            "min": float(v.min()),
+            "max": float(v.max()),
+            "n": int(len(v)),
+        }
     return out
 
 
@@ -42,7 +61,9 @@ def leakage_checks(fold: int) -> dict:
     shared_ids = set(train["basename"]) & set(val["basename"])
     shared_groups = set(train["split_group"]) & set(val["split_group"])
     if shared_ids or shared_groups:
-        raise ValueError(f"fold {fold}: train and val share {len(shared_ids)} images and {len(shared_groups)} split groups")
+        raise ValueError(
+            f"fold {fold}: train and val share {len(shared_ids)} images and {len(shared_groups)} split groups"
+        )
     return {"train_val_shared_images": 0, "train_val_shared_split_groups": 0}
 
 
@@ -56,24 +77,50 @@ def fold_row(fold: int, run_id: str) -> dict:
     cfg = yaml.safe_load((MODELS / run_id / "config.yaml").read_text())
     train, val = fold_split(fold)
     pred = pd.read_parquet(REPORTS / "predictions" / f"{run_id}_val.parquet")
-    checks = {**s["checks"], **leakage_checks(fold),
-              "config_fold_matches": cfg["fold"] == fold and m["fold"] == fold and ev["fold"] == fold,
-              "recipe_is_final": cfg["model"]["name"] == FINAL_RECIPE["model"] and cfg["train"]["imbalance"] == FINAL_RECIPE["imbalance"]
-              and cfg["aug"] == FINAL_RECIPE["aug"] and float(cfg["train"]["train_fraction"]) == 1.0,
-              "val_rows_are_the_fold": pred["image_id"].tolist() == val["basename"].tolist(),
-              "counts_match_folds": m["n_train"] == len(train) and m["n_val"] == len(val),
-              "temperature_is_one": bool((pred["temperature"] == 1.0).all())}
-    for key in ("config_fold_matches", "recipe_is_final", "val_rows_are_the_fold", "counts_match_folds", "temperature_is_one"):
+    checks = {
+        **s["checks"],
+        **leakage_checks(fold),
+        "config_fold_matches": cfg["fold"] == fold and m["fold"] == fold and ev["fold"] == fold,
+        "recipe_is_final": cfg["model"]["name"] == FINAL_RECIPE["model"]
+        and cfg["train"]["imbalance"] == FINAL_RECIPE["imbalance"]
+        and cfg["aug"] == FINAL_RECIPE["aug"]
+        and float(cfg["train"]["train_fraction"]) == 1.0,
+        "val_rows_are_the_fold": pred["image_id"].tolist() == val["basename"].tolist(),
+        "counts_match_folds": m["n_train"] == len(train) and m["n_val"] == len(val),
+        "temperature_is_one": bool((pred["temperature"] == 1.0).all()),
+    }
+    for key in (
+        "config_fold_matches",
+        "recipe_is_final",
+        "val_rows_are_the_fold",
+        "counts_match_folds",
+        "temperature_is_one",
+    ):
         if not checks[key]:
             raise ValueError(f"{run_id} (fold {fold}): check failed: {key}")
-    return {"fold": fold, "run_id": run_id, "train_json": s["train_json"], "val_json": s["val_json"], "n_train": m["n_train"],
-            "n_val": m["n_val"], "val_macro_f1": s["macro_f1"], "val_macro_f1_ci95": s["macro_f1_ci95"],
-            "val_balanced_accuracy": s["balanced_accuracy"], "val_accuracy": s["accuracy"],
-            **{f"f1_{c}": panel["per_class"][c]["f1"] for c in s["class_order"]},
-            "tumor_sensitivity": s["tumor_sensitivity"], "tumor_specificity": s["tumor_specificity"], "ece": s["ece"],
-            "best_epoch": s["best_epoch"], "early_stop_epoch": s["early_stop_epoch"], "epochs_run": s["epochs_run"],
-            "train_eval_macro_f1": s["train_eval_no_aug_macro_f1"], "train_minus_val_macro_f1": s["train_minus_val_macro_f1"],
-            "red_flag_val_accuracy_ge_99": bool(s["accuracy"] >= RED_FLAG_ACCURACY), "checks": checks}
+    return {
+        "fold": fold,
+        "run_id": run_id,
+        "train_json": s["train_json"],
+        "val_json": s["val_json"],
+        "n_train": m["n_train"],
+        "n_val": m["n_val"],
+        "val_macro_f1": s["macro_f1"],
+        "val_macro_f1_ci95": s["macro_f1_ci95"],
+        "val_balanced_accuracy": s["balanced_accuracy"],
+        "val_accuracy": s["accuracy"],
+        **{f"f1_{c}": panel["per_class"][c]["f1"] for c in s["class_order"]},
+        "tumor_sensitivity": s["tumor_sensitivity"],
+        "tumor_specificity": s["tumor_specificity"],
+        "ece": s["ece"],
+        "best_epoch": s["best_epoch"],
+        "early_stop_epoch": s["early_stop_epoch"],
+        "epochs_run": s["epochs_run"],
+        "train_eval_macro_f1": s["train_eval_no_aug_macro_f1"],
+        "train_minus_val_macro_f1": s["train_minus_val_macro_f1"],
+        "red_flag_val_accuracy_ge_99": bool(s["accuracy"] >= RED_FLAG_ACCURACY),
+        "checks": checks,
+    }
 
 
 def report(runs: list[str]) -> dict:
@@ -90,16 +137,28 @@ def report(runs: list[str]) -> dict:
     if sorted(pd.concat(vals)) != sorted(folds["basename"]):
         raise ValueError("the five validation folds must cover every dev image exactly once")
     rows = [fold_row(k, run_id) for k, run_id in enumerate(runs)]
-    out = {"recipe": FINAL_RECIPE, "decision_rule": "argmax", "n_dev": int(len(folds)), "folds": rows,
-           "summary_all_5_folds": mean_std(rows), "summary_folds_1_to_4": mean_std(rows[1:]), "std_ddof": 1,
-           "note": "Fold 0 was also the selection fold (backbone, imbalance and Downscale choices), so its value is slightly "
-                   "optimistic; folds 1-4 took no part in those choices. In every fold the best epoch was chosen on that fold's "
-                   "own validation images (early stopping), so all five values carry that smaller optimism. The CV measures the "
-                   "stability of the recipe; it is not a test result.",
-           "config_diffs_vs_fold0": diffs,
-           "red_flag_folds": [r["fold"] for r in rows if r["red_flag_val_accuracy_ge_99"]]}
-    cr._write("p3_cv5_resnet50.json", REP_ID, out, [r["val_json"] for r in rows],
-              {"report": "cross_validation", "run_ids": runs, "decision_rule": "argmax", "folds": [0, 1, 2, 3, 4]})
+    out = {
+        "recipe": FINAL_RECIPE,
+        "decision_rule": "argmax",
+        "n_dev": int(len(folds)),
+        "folds": rows,
+        "summary_all_5_folds": mean_std(rows),
+        "summary_folds_1_to_4": mean_std(rows[1:]),
+        "std_ddof": 1,
+        "note": "Fold 0 was also the selection fold (backbone, imbalance and Downscale choices), so its value is slightly "
+        "optimistic; folds 1-4 took no part in those choices. In every fold the best epoch was chosen on that fold's "
+        "own validation images (early stopping), so all five values carry that smaller optimism. The CV measures the "
+        "stability of the recipe; it is not a test result.",
+        "config_diffs_vs_fold0": diffs,
+        "red_flag_folds": [r["fold"] for r in rows if r["red_flag_val_accuracy_ge_99"]],
+    }
+    cr._write(
+        "p3_cv5_resnet50.json",
+        REP_ID,
+        out,
+        [r["val_json"] for r in rows],
+        {"report": "cross_validation", "run_ids": runs, "decision_rule": "argmax", "folds": [0, 1, 2, 3, 4]},
+    )
     return out
 
 
@@ -113,19 +172,38 @@ def replicates(pairs: list[tuple[str, str]], aborted: list[str]) -> dict:
         a, b = (pd.read_parquet(REPORTS / "predictions" / f"{r}_val.parquet") for r in (orig, rep))
         cols = [c for c in a.columns if c.startswith("logit_")]
         ma, mb = (json.loads((METRICS / f"{r}.json").read_text()) for r in (orig, rep))
-        rows.append({"replicate": rep, "original": orig, "fold": mb["metrics"]["fold"], "config_diff": ["run_id"],
-                     "same_val_rows": a["image_id"].tolist() == b["image_id"].tolist(),
-                     "max_abs_logit_diff": float(np.abs(a[cols].to_numpy() - b[cols].to_numpy()).max()),
-                     "val_macro_f1_original": ma["metrics"]["val"]["macro_f1"], "val_macro_f1_replicate": mb["metrics"]["val"]["macro_f1"],
-                     "best_epoch_original": ma["metrics"]["best_epoch"], "best_epoch_replicate": mb["metrics"]["best_epoch"],
-                     "git_dirty": [ma["git_dirty"], mb["git_dirty"]], "git_hash": [ma["git_hash"], mb["git_hash"]]})
+        rows.append(
+            {
+                "replicate": rep,
+                "original": orig,
+                "fold": mb["metrics"]["fold"],
+                "config_diff": ["run_id"],
+                "same_val_rows": a["image_id"].tolist() == b["image_id"].tolist(),
+                "max_abs_logit_diff": float(np.abs(a[cols].to_numpy() - b[cols].to_numpy()).max()),
+                "val_macro_f1_original": ma["metrics"]["val"]["macro_f1"],
+                "val_macro_f1_replicate": mb["metrics"]["val"]["macro_f1"],
+                "best_epoch_original": ma["metrics"]["best_epoch"],
+                "best_epoch_replicate": mb["metrics"]["best_epoch"],
+                "git_dirty": [ma["git_dirty"], mb["git_dirty"]],
+                "git_hash": [ma["git_hash"], mb["git_hash"]],
+            }
+        )
     for run_id in aborted:
         if (METRICS / f"{run_id}.json").exists():
             raise ValueError(f"{run_id} has a metrics file, so it was not aborted")
-    out = {"why": "the P3.5 run script was started a second time while the first was running; these runs are duplicates and are not used",
-           "used_in_any_result": False, "replicates": rows, "aborted_without_metrics": aborted}
-    cr._write("p3_cv_replicates.json", REPLICATE_REP_ID, out, [f"reports/metrics/{r['replicate']}.json" for r in rows],
-              {"report": "cv_replicates", "pairs": [list(p) for p in pairs], "aborted": aborted})
+    out = {
+        "why": "the P3.5 run script was started a second time while the first was running; these runs are duplicates and are not used",
+        "used_in_any_result": False,
+        "replicates": rows,
+        "aborted_without_metrics": aborted,
+    }
+    cr._write(
+        "p3_cv_replicates.json",
+        REPLICATE_REP_ID,
+        out,
+        [f"reports/metrics/{r['replicate']}.json" for r in rows],
+        {"report": "cv_replicates", "pairs": [list(p) for p in pairs], "aborted": aborted},
+    )
     return out
 
 

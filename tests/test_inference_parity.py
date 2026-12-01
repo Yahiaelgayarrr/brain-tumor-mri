@@ -2,6 +2,7 @@
 
 Dev images only; the full run over all validation images is ``python -m btmri.inference.parity``.
 """
+
 from __future__ import annotations
 
 import cv2
@@ -18,15 +19,20 @@ from btmri.preprocessing.standardize import dice_iou
 from btmri.utils.metrics_io import load_config, repo_path
 
 CFG = load_config(repo_path("configs/p6_inference.yaml"))
-WEIGHTS = [repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"] for k in ("classifier", "plane", "segmenter")]
-pytestmark = pytest.mark.skipif(not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)")
+WEIGHTS = [
+    repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"]
+    for k in ("classifier", "plane", "segmenter")
+]
+pytestmark = pytest.mark.skipif(
+    not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)"
+)
 pytestmark = [pytestmark, pytest.mark.data, pytest.mark.models, pytest.mark.gpu]
 PARITY = CFG["parity"]
 
 
 @pytest.fixture(scope="module")
 def run():
-    meta = val_rows(CFG)                      # asserts: dev, fold 0, on neither held-out list
+    meta = val_rows(CFG)  # asserts: dev, fold 0, on neither held-out list
     names = fixed_names(meta, CFG)
     assert len(set(names)) == 4 * PER_CLASS
     m = load_models()

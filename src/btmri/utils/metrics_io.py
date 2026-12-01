@@ -4,6 +4,7 @@ Why: every reported number must carry run_id, git hash, config, seed, data_manif
 This wraps the P0 record builder (``run_meta``) and fills ``data_manifest_hash`` from the P1 manifest, so
 no script has to remember the required fields.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -64,8 +65,17 @@ def json_safe(obj: Any) -> Any:
     return obj
 
 
-def write_metrics_json(path: str | Path, *, run_id: str, phase: int | str, task: str, cfg: dict,
-                       metrics: dict[str, Any], artifacts: list[str] | dict, split: str | None = None) -> Path:
+def write_metrics_json(
+    path: str | Path,
+    *,
+    run_id: str,
+    phase: int | str,
+    task: str,
+    cfg: dict,
+    metrics: dict[str, Any],
+    artifacts: list[str] | dict,
+    split: str | None = None,
+) -> Path:
     """Write ``reports/metrics/<name>.json`` with all CLAUDE.md §7 required fields."""
     rec = build_run_record(run_id, phase, task, cfg, int(cfg.get("seed", 42)), json_safe(metrics), artifacts, split)
     rec["data_manifest_hash"] = manifest_hash(cfg)

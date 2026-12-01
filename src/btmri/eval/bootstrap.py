@@ -4,6 +4,7 @@ A bootstrap asks "how much would this number move with another sample of patient
 Images in one split group (copies, neighbouring slices) are not independent, so whole groups are drawn, never single images;
 drawing single images would make the interval too narrow.
 """
+
 from __future__ import annotations
 
 from typing import Callable
@@ -12,8 +13,13 @@ import numpy as np
 import pandas as pd
 
 
-def cluster_bootstrap(fn: Callable[[pd.DataFrame], float | dict[str, float]], df: pd.DataFrame, cluster_col: str,
-                      n: int = 1000, seed: int = 42) -> dict:
+def cluster_bootstrap(
+    fn: Callable[[pd.DataFrame], float | dict[str, float]],
+    df: pd.DataFrame,
+    cluster_col: str,
+    n: int = 1000,
+    seed: int = 42,
+) -> dict:
     """Point estimate and percentile interval of ``fn`` over ``n`` resamples of the clusters.
 
     ``fn`` returns a number, or a dict of numbers (all computed on the same resamples). A NaN result means "undefined on this
@@ -38,13 +44,20 @@ def cluster_bootstrap(fn: Callable[[pd.DataFrame], float | dict[str, float]], df
     out = {}
     for k, v in draws.items():
         ok = v[~np.isnan(v)]
-        lo, hi = (np.percentile(ok, [2.5, 97.5]) if len(ok) else (np.nan, np.nan))
+        lo, hi = np.percentile(ok, [2.5, 97.5]) if len(ok) else (np.nan, np.nan)
         out[k] = {"point": float(point[k]), "lo": float(lo), "hi": float(hi), "n_degenerate": int(n - len(ok))}
     return out["value"] if scalar else out
 
 
-def cluster_bootstrap_difference(fn: Callable[[pd.DataFrame], dict[str, float]], a: pd.DataFrame, cluster_a: str, b: pd.DataFrame,
-                                 cluster_b: str, n: int = 1000, seed: int = 42) -> dict:
+def cluster_bootstrap_difference(
+    fn: Callable[[pd.DataFrame], dict[str, float]],
+    a: pd.DataFrame,
+    cluster_a: str,
+    b: pd.DataFrame,
+    cluster_b: str,
+    n: int = 1000,
+    seed: int = 42,
+) -> dict:
     """``fn(a) - fn(b)`` for two separate samples, with a percentile interval.
 
     Each resample draws the clusters of ``a`` and of ``b`` independently: the two sets share no image, so there is no pairing to keep.
@@ -66,6 +79,6 @@ def cluster_bootstrap_difference(fn: Callable[[pd.DataFrame], dict[str, float]],
     out = {}
     for k, v in draws.items():
         ok = v[~np.isnan(v)]
-        lo, hi = (np.percentile(ok, [2.5, 97.5]) if len(ok) else (np.nan, np.nan))
+        lo, hi = np.percentile(ok, [2.5, 97.5]) if len(ok) else (np.nan, np.nan)
         out[k] = {"point": float(point[k]), "lo": float(lo), "hi": float(hi), "n_degenerate": int(n - len(ok))}
     return out

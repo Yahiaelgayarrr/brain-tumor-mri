@@ -1,4 +1,5 @@
 """Grad-CAM wrapper, precision statistics and the XAI test-set gate. Tiny random CNNs on CPU; no project data or model."""
+
 import json
 from importlib.metadata import version
 from types import SimpleNamespace
@@ -64,7 +65,7 @@ def test_a1_upsampling_equals_the_library_output():
     np.testing.assert_allclose(gradcam.upsample(out.low), out.library, atol=1e-6)
     with pytest.raises(AssertionError, match="low-resolution map"):
         gradcam.compute_cams(model, x, [0, 1, 2, 3], model.b, 16)
-    assert not model.b._forward_hooks                       # the library's hooks are released, also after a failure
+    assert not model.b._forward_hooks  # the library's hooks are released, also after a failure
 
 
 def test_min_max_before_a_resize_changes_nothing_after_a_final_min_max():
@@ -74,13 +75,13 @@ def test_min_max_before_a_resize_changes_nothing_after_a_final_min_max():
     m = np.random.default_rng(0).random((8, 8)).astype(np.float32) * 0.03 + 0.5
     resize = lambda a: cv2.resize(a.astype(np.float32), (256, 256))
     np.testing.assert_allclose(minmax(resize(minmax(m))), minmax(resize(m)), atol=1e-5)
-    np.testing.assert_allclose(resize(3 * m - 2), 3 * resize(m) - 2, atol=1e-5)          # affine-equivariance itself
+    np.testing.assert_allclose(resize(3 * m - 2), 3 * resize(m) - 2, atol=1e-5)  # affine-equivariance itself
 
 
 def test_bf16_pass_returns_float32_maps():
     model, x = _tiny_batch()
     assert gradcam.to_float32(torch.ones(2, dtype=torch.bfloat16)).dtype == torch.float32
-    with torch.backends.mkldnn.flags(enabled=False):       # oneDNN has no bf16 backward on this CPU; the real run is on CUDA
+    with torch.backends.mkldnn.flags(enabled=False):  # oneDNN has no bf16 backward on this CPU; the real run is on CUDA
         out = gradcam.compute_cams(model, x, [0, 1, 2, 3], model.b, 8, autocast_dtype=torch.bfloat16)
     assert out.low.dtype == out.library.dtype == out.logits.dtype == np.float32
     np.testing.assert_allclose(gradcam.upsample(out.low), out.library, atol=1e-5)
@@ -88,7 +89,7 @@ def test_bf16_pass_returns_float32_maps():
 
 def test_spearman_of_positive_parts_on_a_hand_example():
     a = np.array([1, 2, 3, 4, 5], float)
-    b = np.array([1, 3, 2, 5, 4], float)                    # rank differences 0, -1, 1, -1, 1 -> 1 - 6*4/(5*24) = 0.8
+    b = np.array([1, 3, 2, 5, 4], float)  # rank differences 0, -1, 1, -1, 1 -> 1 - 6*4/(5*24) = 0.8
     assert gradcam.spearman_positive(a, b) == pytest.approx(0.8)
     # negative values are clipped to 0 first, so their order does not count
     assert gradcam.spearman_positive(np.array([-5.0, -1, 2, 3]), np.array([-1.0, -9, 4, 6])) == pytest.approx(1.0)
@@ -102,7 +103,12 @@ def test_equivalence_counts_all_zero_maps_and_applies_the_rule():
     far[6, 6], far[2, 2] = 2.0, 1.0
     zero = np.full((8, 8), -1.0, np.float32)
     s = gradcam.equivalence(np.stack([peak, peak, zero, zero]), np.stack([peak, far, zero, peak]), tolerance_px=15)
-    assert (s["n_argmax_within"], s["n_spearman_undefined"], s["n_all_zero_either"], s["n_all_zero_both"]) == (2, 2, 2, 1)
+    assert (s["n_argmax_within"], s["n_spearman_undefined"], s["n_all_zero_either"], s["n_all_zero_both"]) == (
+        2,
+        2,
+        2,
+        1,
+    )
     assert not gradcam.equivalence_rule(s, 0.90, 0.95)["passed"]
     same = gradcam.equivalence(np.stack([peak, far]), np.stack([peak, far]), tolerance_px=15)
     assert gradcam.equivalence_rule(same, 0.90, 0.95)["outcome"] == "test run uses fp32 only"
@@ -112,7 +118,7 @@ def test_disagreement_profile_tells_a_swapped_peak_from_a_real_disagreement():
     a = np.zeros((1, 8, 8), np.float32)
     a[0, 1, 1], a[0, 6, 6] = 1.0, 0.99
     b = a.copy()
-    b[0, 6, 6] = 1.01                                        # the second peak wins by a hair
+    b[0, 6, 6] = 1.01  # the second peak wins by a hair
     out = gradcam.disagreement_profile(a, b, np.array(["tumor"]), tolerance_px=15)
     assert out["n_farther_than_tolerance"] == 1 and out["a_value_at_b_argmax"]["q50"] > 0.95
     assert out["share_within_px"]["15"] == 0.0 and out["per_group"]["tumor"]["n"] == 1
@@ -158,28 +164,56 @@ class _Fake(torch.utils.data.Dataset):
 def _fake_run(tmp_path):
     names, order = ["a", "b", "c"], ["gl", "me", "pi", "no"]
     torch.manual_seed(0)
-    clf = model_io.Classifier("M", _Stages().eval(), {"fold": 0, "train": {"num_workers": 0}, "model": {"name": "fake"}},
-                              SimpleNamespace(order=order), 1.0, 0.5, "sha", torch.device("cpu"))
+    clf = model_io.Classifier(
+        "M",
+        _Stages().eval(),
+        {"fold": 0, "train": {"num_workers": 0}, "model": {"name": "fake"}},
+        SimpleNamespace(order=order),
+        1.0,
+        0.5,
+        "sha",
+        torch.device("cpu"),
+    )
     probs = np.array([[0.7, 0.1, 0.1, 0.1], [0.1, 0.1, 0.1, 0.7], [0.1, 0.7, 0.1, 0.1]])
-    saved = pd.DataFrame({"image_id": names, **{f"prob_{c}": probs[:, i] for i, c in enumerate(order)},
-                          "pred_threshold": ["gl", "no", "me"]})
+    saved = pd.DataFrame(
+        {
+            "image_id": names,
+            **{f"prob_{c}": probs[:, i] for i, c in enumerate(order)},
+            "pred_threshold": ["gl", "no", "me"],
+        }
+    )
     log = tmp_path / "log.md"
-    log.write_text(f"{gate.HEADING}\n\n| date | run | model | split | reason | json | note |\n|---|---|---|---|---|---|---|\n")
+    log.write_text(
+        f"{gate.HEADING}\n\n| date | run | model | split | reason | json | note |\n|---|---|---|---|---|---|---|\n"
+    )
     loaded = []
 
     def load_split(split, _clf):
         loaded.append(split)
-        return xai_run.SplitData(pd.DataFrame({"basename": names, "class_code": ["gl", "no", "me"]}), _Fake(names), saved)
+        return xai_run.SplitData(
+            pd.DataFrame({"basename": names, "class_code": ["gl", "no", "me"]}), _Fake(names), saved
+        )
 
-    env = xai_run.Env(experiments_md=log, metrics_dir=tmp_path, predictions_dir=tmp_path, figures_dir=tmp_path,
-                      load_classifier=lambda run_id: clf, expected_sha=lambda run_id: "sha", load_split=load_split)
+    env = xai_run.Env(
+        experiments_md=log,
+        metrics_dir=tmp_path,
+        predictions_dir=tmp_path,
+        figures_dir=tmp_path,
+        load_classifier=lambda run_id: clf,
+        expected_sha=lambda run_id: "sha",
+        load_split=load_split,
+    )
     cfg = load_config(repo_path("configs/xai.yaml"))
     cfg["gradcam"]["expected_n"] = {"val": 3, "internal_test": 3}
     return cfg, env, log, loaded
 
 
 def _write_preflight(tmp_path, cfg, passed):
-    metrics = {"equivalence": {"rule": {"passed": passed}}, "checkpoint_sha256": "sha", "library_version": version("grad-cam")}
+    metrics = {
+        "equivalence": {"rule": {"passed": passed}},
+        "checkpoint_sha256": "sha",
+        "library_version": version("grad-cam"),
+    }
     (tmp_path / f"{cfg['gradcam']['run_id']}.json").write_text(json.dumps({"metrics": metrics}))
 
 
@@ -195,11 +229,18 @@ def test_internal_test_needs_final_decision_and_preflight_before_anything_is_rea
     with pytest.raises(gate.GateError, match="no validation pre-flight"):
         xai_run.run_split(cfg, "internal_test", final=True, env=env)
     _write_preflight(tmp_path, cfg, passed=False)
-    for broken in (None, {"primary": "fp32", "secondary": "bf16", "text": "x", "recorded_at": "x"},
-                   {"primary": "bf16", "secondary": "fp32", "text": " ", "recorded_at": "x"}):
+    for broken in (
+        None,
+        {"primary": "fp32", "secondary": "bf16", "text": "x", "recorded_at": "x"},
+        {"primary": "bf16", "secondary": "fp32", "text": " ", "recorded_at": "x"},
+    ):
         with pytest.raises(gate.GateError, match="precision decision"):
-            xai_run.run_split({**cfg, "gradcam": {**cfg["gradcam"], "precision_decision": broken}}, "internal_test", final=True,
-                              env=env)
+            xai_run.run_split(
+                {**cfg, "gradcam": {**cfg["gradcam"], "precision_decision": broken}},
+                "internal_test",
+                final=True,
+                env=env,
+            )
     for key, value in (("checkpoint_sha256", "other"), ("library_version", "0.0")):
         path = tmp_path / f"{cfg['gradcam']['run_id']}.json"
         _write_preflight(tmp_path, cfg, passed=False)
@@ -213,17 +254,22 @@ def test_internal_test_needs_final_decision_and_preflight_before_anything_is_rea
 
 def test_internal_test_run_is_logged_once_and_saves_both_precisions(tmp_path):
     cfg, env, log, loaded = _fake_run(tmp_path)
-    _write_preflight(tmp_path, cfg, passed=False)        # the rule failed on val; the recorded decision opens the run
-    with torch.backends.mkldnn.flags(enabled=False):     # oneDNN has no bf16 backward on this CPU
+    _write_preflight(tmp_path, cfg, passed=False)  # the rule failed on val; the recorded decision opens the run
+    with torch.backends.mkldnn.flags(enabled=False):  # oneDNN has no bf16 backward on this CPU
         m = xai_run.run_split(cfg, "internal_test", final=True, env=env)
     assert m["primary_precision"] == "bf16" and m["bf16_vs_saved_decision"]["n_differ"] == len(
-        m["bf16_vs_saved_decision"]["images"])
+        m["bf16_vs_saved_decision"]["images"]
+    )
     assert m["scoring_allowed"] == (m["bf16_vs_saved_decision"]["n_differ"] == 0)
     assert set(m["library_equality"]["per_variant"]) == {"fp32_layer4", "fp32_layer3", "bf16_layer4", "bf16_layer3"}
     assert set(m["n_all_zero"]) == set(m["library_equality"]["per_variant"])
     assert gate.logged_pairs(log)[-1] == ("M · gradcam", "internal_test") and "INCOMPLETE" not in log.read_text()
     z = np.load(tmp_path / "P5-XAI-003_internal_test_cam.npz")
-    assert z["layer4_low"].shape == (3, 8, 8) and z["layer3_low"].shape == (3, 16, 16) and z["layer4_low"].dtype == np.float32
+    assert (
+        z["layer4_low"].shape == (3, 8, 8)
+        and z["layer3_low"].shape == (3, 16, 16)
+        and z["layer4_low"].dtype == np.float32
+    )
     assert z["layer4_low_bf16"].shape == (3, 8, 8) and z["layer3_low_bf16"].shape == (3, 16, 16)
     assert list(z["class_target"]) == ["gl", "no", "me"]
     with pytest.raises(gate.GateError, match="already evaluated"):
@@ -232,11 +278,19 @@ def test_internal_test_run_is_logged_once_and_saves_both_precisions(tmp_path):
 
 
 def test_targets_come_from_the_saved_a15_decision():
-    saved = pd.DataFrame({"image_id": ["b", "a"], "prob_gl": [0.1, 0.3], "prob_me": [0.1, 0.15], "prob_pi": [0.1, 0.15],
-                          "prob_no": [0.7, 0.4], "pred_threshold": ["no", "gl"]})
+    saved = pd.DataFrame(
+        {
+            "image_id": ["b", "a"],
+            "prob_gl": [0.1, 0.3],
+            "prob_me": [0.1, 0.15],
+            "prob_pi": [0.1, 0.15],
+            "prob_no": [0.7, 0.4],
+            "pred_threshold": ["no", "gl"],
+        }
+    )
     order = ["gl", "me", "pi", "no"]
     target, p_tumor = xai_run.targets_from_saved(saved, ["a", "b"], order, 0.5)
-    assert list(target) == [0, 3]                       # "a": tumor by A15 although "no" is the largest probability
+    assert list(target) == [0, 3]  # "a": tumor by A15 although "no" is the largest probability
     np.testing.assert_allclose(p_tumor, [0.6, 0.3])
     with pytest.raises(RuntimeError, match="not the A15 decision"):
         xai_run.targets_from_saved(saved.assign(pred_threshold=["no", "no"]), ["a", "b"], order, 0.5)

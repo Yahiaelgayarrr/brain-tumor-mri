@@ -1,4 +1,5 @@
 """D-020/A21 guards: the pure function, the selection rule, and (with models) the cases the guard exists for."""
+
 from __future__ import annotations
 
 import json
@@ -14,11 +15,18 @@ from btmri.inference.parity import val_rows
 from btmri.utils.metrics_io import load_config, repo_path
 
 CFG = load_config(repo_path("configs/p6_inference.yaml"))
-WEIGHTS = [repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"] for k in ("classifier", "plane", "segmenter")]
-needs_models = pytest.mark.skipif(not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)")
+WEIGHTS = [
+    repo_path(CFG["paths"]["models_dir"]) / CFG[k]["run_id"] / CFG[k]["weights"]
+    for k in ("classifier", "plane", "segmenter")
+]
+needs_models = pytest.mark.skipif(
+    not all(p.is_file() for p in WEIGHTS), reason="models/ checkpoints are absent (git-ignored)"
+)
 
-A21_TEXT = ("No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and in standard "
-            "orientation; treat this result with caution.")
+A21_TEXT = (
+    "No tumor was found, but the result changes when the image is rotated. Check that the slice is upright and in standard "
+    "orientation; treat this result with caution."
+)
 
 
 def run(p, tumor, types=None, max_prob=0.99, t=0.25, **kw):
@@ -44,7 +52,7 @@ def test_missed_tumor_fires_on_a_rise_of_p_tumor_with_an_inclusive_boundary():
     assert run([0.125, 0.125, 0.375, 0.125], NO, t=0.25) == (["missed_tumor"], [])
     assert run([0.125, 0.125, 0.3749, 0.125], NO, t=0.25) == ([], [])
     assert run([0.125, 0.125, 0.375, 0.125], NO, t=0.2500001) == ([], [])
-    assert run([0.4, 0.01, 0.01, 0.01], NO, t=0.2) == ([], [])                  # a FALL of P(tumor) is not a rise
+    assert run([0.4, 0.01, 0.01, 0.01], NO, t=0.2) == ([], [])  # a FALL of P(tumor) is not a rise
 
 
 def test_upright_tumor_never_gets_missed_tumor():
@@ -58,7 +66,9 @@ def test_orientation_sensitivity_note():
     assert run(p, [True, True, False, True], ["gl", "gl", None, "gl"]) == ([], ["orientation_sensitivity"])
     assert run(p, [True] * 4, ["gl", "gl", "me", "gl"]) == ([], ["orientation_sensitivity"])
     assert run(p, [True] * 4, ["pi"] * 4) == ([], [])
-    assert "orientation_sensitivity" not in run(p, [False, True, True, True])[1]           # upright "no tumor": a warning instead
+    assert (
+        "orientation_sensitivity" not in run(p, [False, True, True, True])[1]
+    )  # upright "no tumor": a warning instead
 
 
 def test_uncertain_notice_is_strictly_below_the_limit():
@@ -93,7 +103,7 @@ def test_input_warnings():
 def test_selection_rule_takes_the_smallest_qualifying_t():
     grid = [0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
     pick = lambda rates: choose_threshold(dict(zip(grid, rates)), 0.05, 0.10)
-    assert pick([0.09, 0.05, 0.04, 0.03, 0.03, 0.02, 0.02])["chosen_t"] == 0.25          # <= 5% is inclusive, smallest wins
+    assert pick([0.09, 0.05, 0.04, 0.03, 0.03, 0.02, 0.02])["chosen_t"] == 0.25  # <= 5% is inclusive, smallest wins
     assert pick([0.0] * 7)["chosen_t"] == 0.20
     none = pick([0.09, 0.08, 0.08, 0.07, 0.07, 0.06, 0.06])
     assert none["chosen_t"] == 0.50 and not none["any_t_qualifies"] and not none["d020_revisit"]
@@ -122,7 +132,7 @@ def test_small_input_warning():
     image[20:85, 25:75] = 120
     out = predict(image)
     assert [w["code"] for w in out["warnings"] if w["code"] == "small_input"] == ["small_input"]
-    assert all(w["code"] != "small_input" for w in predict(np.pad(image, 14))["warnings"])       # 128 px is not small
+    assert all(w["code"] != "small_input" for w in predict(np.pad(image, 14))["warnings"])  # 128 px is not small
 
 
 @pytest.mark.data
@@ -133,7 +143,7 @@ def test_rotated_tumor_that_is_missed_gets_the_warning():
     """A real fold-0 val tumor image that P5 found flipping to "no tumor" when rotated 90 degrees clockwise (the surest flip)."""
     if load_models().device.type != "cuda":
         pytest.skip("the flip was established on the GPU (bf16)")
-    meta = val_rows(CFG)                                    # asserts: dev, fold 0, on neither held-out list
+    meta = val_rows(CFG)  # asserts: dev, fold 0, on neither held-out list
     table = pd.read_parquet(repo_path(CFG["guard_sweep"]["p5_table"]))
     flips = table[(table["transform"] == "rot90cw") & (table["class_code"] != "no") & (table["pred"] == "no")]
     name = flips.sort_values(["p_no", "image_id"], ascending=[False, True])["image_id"].iat[0]

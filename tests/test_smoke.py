@@ -1,4 +1,5 @@
 """P0 smoke tests: package imports, seeding, run-record schema."""
+
 import torch
 
 from btmri.utils.run_meta import REQUIRED_FIELDS, build_run_record
@@ -7,6 +8,7 @@ from btmri.utils.seed import set_seed
 
 def test_package_imports():
     import btmri
+
     for sub in ("audit", "data", "preprocessing", "models", "train", "eval", "xai", "location", "inference", "utils"):
         __import__(f"btmri.{sub}")
     assert btmri

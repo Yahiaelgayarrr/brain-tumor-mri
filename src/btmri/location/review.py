@@ -7,6 +7,7 @@
 Why: "top = anterior/superior" is an assumption about how the slices are stored. It is checked by eye on dev images
 before any location text relies on it. The verdict fields are written empty and filled in P5.3.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -39,7 +40,9 @@ def sample_dev(meta: pd.DataFrame, per_class: int, seed: int) -> dict[str, pd.Da
     for plane, code in PLANES.items():
         picks = []
         for cls in CLASSES:
-            names = np.sort(pool.loc[(pool["plane_code"] == code) & (pool["class_code"] == cls), "basename"].to_numpy(str))
+            names = np.sort(
+                pool.loc[(pool["plane_code"] == code) & (pool["class_code"] == cls), "basename"].to_numpy(str)
+            )
             picks += sorted(rng.choice(names, per_class, replace=False).tolist())
         out[plane] = pool.set_index("basename", drop=False).loc[picks]
     return out
@@ -64,21 +67,30 @@ def brain_mask_check(dev: pd.DataFrame) -> dict:
     a, b = np.asarray(mask_area, float), np.asarray(nonzero, float)
     diff = np.abs(a - b)
     rel = diff / b
-    return {"role": "dev", "n_images": len(a),
-            "mask_area_px": {"mean": a.mean(), "median": np.median(a)},
-            "nonzero_area_px": {"mean": b.mean(), "median": np.median(b)},
-            "abs_diff_px": {"mean": diff.mean(), "median": np.median(diff), "max": diff.max()},
-            "abs_diff_pct": {"mean": 100 * rel.mean(), "median": 100 * np.median(rel), "max": 100 * rel.max()},
-            "n_over_1pct": int((rel > 0.01).sum())}
+    return {
+        "role": "dev",
+        "n_images": len(a),
+        "mask_area_px": {"mean": a.mean(), "median": np.median(a)},
+        "nonzero_area_px": {"mean": b.mean(), "median": np.median(b)},
+        "abs_diff_px": {"mean": diff.mean(), "median": np.median(diff), "max": diff.max()},
+        "abs_diff_pct": {"mean": 100 * rel.mean(), "median": 100 * np.median(rel), "max": 100 * rel.max()},
+        "n_over_1pct": int((rel > 0.01).sum()),
+    }
 
 
-def sample_supplementary(meta: pd.DataFrame, used: set[str], per_class: int, seed: int) -> dict[str, dict[str, pd.DataFrame]]:
+def sample_supplementary(
+    meta: pd.DataFrame, used: set[str], per_class: int, seed: int
+) -> dict[str, dict[str, pd.DataFrame]]:
     """Extra coronal and sagittal dev tiles, tumor and no-tumor apart (A19), never repeating a primary-sample image.
 
     ``per_class`` tumor images per tumor class and the same total of no-tumor images, per plane.
     """
-    pool = meta[(meta["role"] == "dev") & ~meta["is_excluded"].astype(bool) & ~meta["plane_label_noisy"].astype(bool)
-                & ~meta["basename"].isin(used)]
+    pool = meta[
+        (meta["role"] == "dev")
+        & ~meta["is_excluded"].astype(bool)
+        & ~meta["plane_label_noisy"].astype(bool)
+        & ~meta["basename"].isin(used)
+    ]
     tumor_classes = [c for c in CLASSES if c != "no"]
     groups = {"tumor": [(c, per_class) for c in tumor_classes], "notumor": [("no", per_class * len(tumor_classes))]}
     rng = np.random.default_rng(seed)
@@ -96,8 +108,10 @@ def sample_supplementary(meta: pd.DataFrame, used: set[str], per_class: int, see
 
 
 def tile_list(rows: pd.DataFrame) -> list[dict]:
-    return [{"tile": i, "basename": r.basename, "class_code": r.class_code, "fold": int(r.fold)}
-            for i, r in enumerate(rows.itertuples(), start=1)]
+    return [
+        {"tile": i, "basename": r.basename, "class_code": r.class_code, "fold": int(r.fold)}
+        for i, r in enumerate(rows.itertuples(), start=1)
+    ]
 
 
 def draw_grid(plane: str, rows: pd.DataFrame, tile_in: float, dpi: int, path, label: str = "") -> None:
@@ -110,14 +124,27 @@ def draw_grid(plane: str, rows: pd.DataFrame, tile_in: float, dpi: int, path, la
         ax.imshow(img, cmap="gray", vmin=0, vmax=255)
         ax.set_xticks([])
         ax.set_yticks([])
-        ax.text(0.02, 0.98, str(number), transform=ax.transAxes, ha="left", va="top", fontsize=18, fontweight="bold",
-                color="#F0E442", bbox={"facecolor": "black", "edgecolor": "none", "alpha": 0.6, "pad": 1})
+        ax.text(
+            0.02,
+            0.98,
+            str(number),
+            transform=ax.transAxes,
+            ha="left",
+            va="top",
+            fontsize=18,
+            fontweight="bold",
+            color="#F0E442",
+            bbox={"facecolor": "black", "edgecolor": "none", "alpha": 0.6, "pad": 1},
+        )
         ax.set_title(f"↑ assumed {TOP[plane]}", fontsize=9, pad=3)
         ax.set_ylabel("image L", fontsize=9, labelpad=2)
         ax.text(1.02, 0.5, "image R", transform=ax.transAxes, rotation=270, ha="left", va="center", fontsize=9)
         ax.set_xlabel(f"{number}. {r.basename.removesuffix('.jpg')}\n{CLASSES[r.class_code]}", fontsize=7)
-    fig.suptitle(f"Orientation review, {plane} plane{label}, dev images only (processed 256×256 px)\n"
-                 f"Assumption under review: image top = {TOP[plane]}", fontsize=15)
+    fig.suptitle(
+        f"Orientation review, {plane} plane{label}, dev images only (processed 256×256 px)\n"
+        f"Assumption under review: image top = {TOP[plane]}",
+        fontsize=15,
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     fig.savefig(path, dpi=dpi)
     plt.close(fig)
@@ -126,8 +153,10 @@ def draw_grid(plane: str, rows: pd.DataFrame, tile_in: float, dpi: int, path, la
 def apply_verdict(metrics: dict, verdict: dict) -> dict:
     """Copy of ``metrics`` with the written verdict per plane and the escalation note. Tile lists are untouched."""
     out = {**metrics, "escalation": verdict["escalation"]}
-    out["planes"] = {plane: {**rec, **verdict["planes"][plane], "reviewer": verdict["reviewer"], "date": verdict["date"]}
-                     for plane, rec in metrics["planes"].items()}
+    out["planes"] = {
+        plane: {**rec, **verdict["planes"][plane], "reviewer": verdict["reviewer"], "date": verdict["date"]}
+        for plane, rec in metrics["planes"].items()
+    }
     return out
 
 
@@ -142,9 +171,13 @@ def apply_supplementary_verdict(metrics: dict, verdict: dict) -> dict:
             for kind in ("inconsistent", "unjudgeable"):
                 tiles = v.get(f"{kind}_tiles", [])
                 if len(set(tiles)) != v.get(f"n_{kind}", 0) or not set(tiles) <= set(names):
-                    raise ValueError(f"{plane}/{group}: {kind} tile list does not match its count or the reviewed tiles")
+                    raise ValueError(
+                        f"{plane}/{group}: {kind} tile list does not match its count or the reviewed tiles"
+                    )
             if any(names[t].removesuffix(".jpg") not in v["verdict"] for t in v.get("unjudgeable_tiles", [])):
-                raise ValueError(f"{plane}/{group}: the verdict text does not name the unjudgeable tile that was reviewed")
+                raise ValueError(
+                    f"{plane}/{group}: the verdict text does not name the unjudgeable tile that was reviewed"
+                )
             out["supplementary"][plane][group] = {**rec, **v, "reviewer": verdict["reviewer"], "date": verdict["date"]}
     return out
 
@@ -197,20 +230,39 @@ def record(cfg: dict, out) -> None:
         metrics["summary"] = orientation_summary(metrics)
     else:
         draw_supplementary(cfg, metrics, artifacts)
-    write_metrics_json(out, run_id="P5-LOC-002", phase=5, task="LOC", cfg={**cfg, "orientation_verdict": verdict}, metrics=metrics,
-                       artifacts=artifacts, split="dev")
+    write_metrics_json(
+        out,
+        run_id="P5-LOC-002",
+        phase=5,
+        task="LOC",
+        cfg={**cfg, "orientation_verdict": verdict},
+        metrics=metrics,
+        artifacts=artifacts,
+        split="dev",
+    )
     print("wrote", out.name)
 
 
 def draw_supplementary(cfg: dict, metrics: dict, artifacts: list[str]) -> None:
     """Sample and draw the A19 supplementary grids, adding them (verdicts empty) to ``metrics`` and ``artifacts``."""
-    meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]),
-                           columns=["basename", "split", "role", "fold", "plane_code", "class_code", "processed_z_path",
-                                    "is_excluded", "plane_label_noisy"])
+    meta = pd.read_parquet(
+        repo_path(cfg["paths"]["metadata_parquet"]),
+        columns=[
+            "basename",
+            "split",
+            "role",
+            "fold",
+            "plane_code",
+            "class_code",
+            "processed_z_path",
+            "is_excluded",
+            "plane_label_noisy",
+        ],
+    )
     internal_test = set(pd.read_csv(repo_path(cfg["paths"]["internal_test_csv"]))["basename"])
     used = {t["basename"] for p in metrics["planes"].values() for t in p["tiles"]}
     rc = cfg["review"]
-    per_class = 12                                  # A19 / P5.3: 12 per tumor class and 36 no-tumor per plane
+    per_class = 12  # A19 / P5.3: 12 per tumor class and 36 no-tumor per plane
     supplementary = {}
     for plane, groups in sample_supplementary(meta, used, per_class, cfg["seed"]).items():
         supplementary[plane] = {}
@@ -221,13 +273,18 @@ def draw_supplementary(cfg: dict, metrics: dict, artifacts: list[str]) -> None:
             label = f", supplementary {'tumor' if group == 'tumor' else 'no-tumor'} sample"
             draw_grid(plane, rows, rc["tile_inches"], rc["dpi"], path, label)
             artifacts += [a for a in [f"reports/figures/{path.name}"] if a not in artifacts]
-            supplementary[plane][group] = {"n_tiles": len(rows), "assumed_top": TOP[plane], "tiles": tile_list(rows),
-                                           **{f: None for f in VERDICT_FIELDS}}
+            supplementary[plane][group] = {
+                "n_tiles": len(rows),
+                "assumed_top": TOP[plane],
+                "tiles": tile_list(rows),
+                **{f: None for f in VERDICT_FIELDS},
+            }
     metrics["supplementary"] = supplementary
     metrics["supplementary_sample_rule"] = (
         f"same pool as the primary sample minus every basename already in it; coronal and sagittal; {per_class} per tumor class "
         f"and {3 * per_class} no-tumor per plane, drawn without replacement from the name-sorted pool, seed {cfg['seed']}; "
-        "dev-only assert passed")
+        "dev-only assert passed"
+    )
 
 
 def main() -> None:
@@ -245,16 +302,29 @@ def main() -> None:
         if any(p[f] is not None for p in old.values() for f in VERDICT_FIELDS):
             raise SystemExit(f"{out.name} already holds a review verdict; refusing to overwrite it")
 
-    meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]),
-                           columns=["basename", "split", "role", "fold", "plane_code", "class_code", "processed_z_path",
-                                    "is_excluded", "plane_label_noisy"])
+    meta = pd.read_parquet(
+        repo_path(cfg["paths"]["metadata_parquet"]),
+        columns=[
+            "basename",
+            "split",
+            "role",
+            "fold",
+            "plane_code",
+            "class_code",
+            "processed_z_path",
+            "is_excluded",
+            "plane_label_noisy",
+        ],
+    )
     internal_test = set(pd.read_csv(repo_path(cfg["paths"]["internal_test_csv"]))["basename"])
     dev = meta[meta["role"] == "dev"]
     assert_dev_only(dev, internal_test)
 
     check = brain_mask_check(dev)
-    print(f"brain mask vs non-zero count on {check['n_images']} dev images: mean abs diff "
-          f"{check['abs_diff_px']['mean']:.1f} px = {check['abs_diff_pct']['mean']:.3f}%")
+    print(
+        f"brain mask vs non-zero count on {check['n_images']} dev images: mean abs diff "
+        f"{check['abs_diff_px']['mean']:.1f} px = {check['abs_diff_pct']['mean']:.3f}%"
+    )
     if check["abs_diff_pct"]["mean"] > 100 * cfg["brain_check_max_mean_rel_diff"]:
         raise SystemExit("mean brain-area difference above the limit: stop and ask")
 
@@ -265,14 +335,22 @@ def main() -> None:
         path = FIGURES / f"p5_orientation_review_{plane}.png"
         draw_grid(plane, rows, rc["tile_inches"], rc["dpi"], path)
         artifacts.append(f"reports/figures/{path.name}")
-        planes[plane] = {"n_tiles": len(rows), "assumed_top": TOP[plane],
-                         "tiles": tile_list(rows),
-                         **{f: None for f in VERDICT_FIELDS}}
-    metrics = {"sample_rule": f"role == dev, not excluded, plane_label_noisy False; {rc['per_class']} per class per plane, "
-                              f"drawn without replacement from the name-sorted pool, seed {cfg['seed']}",
-               "dev_only_assert": "passed (no basename in internal_test.csv, none with split == test)",
-               "planes": planes, "brain_mask_check": check}
-    write_metrics_json(out, run_id="P5-LOC-002", phase=5, task="LOC", cfg=cfg, metrics=metrics, artifacts=artifacts, split="dev")
+        planes[plane] = {
+            "n_tiles": len(rows),
+            "assumed_top": TOP[plane],
+            "tiles": tile_list(rows),
+            **{f: None for f in VERDICT_FIELDS},
+        }
+    metrics = {
+        "sample_rule": f"role == dev, not excluded, plane_label_noisy False; {rc['per_class']} per class per plane, "
+        f"drawn without replacement from the name-sorted pool, seed {cfg['seed']}",
+        "dev_only_assert": "passed (no basename in internal_test.csv, none with split == test)",
+        "planes": planes,
+        "brain_mask_check": check,
+    }
+    write_metrics_json(
+        out, run_id="P5-LOC-002", phase=5, task="LOC", cfg=cfg, metrics=metrics, artifacts=artifacts, split="dev"
+    )
     print("wrote", ", ".join(artifacts))
 
 

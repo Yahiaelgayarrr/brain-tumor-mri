@@ -1,6 +1,7 @@
 """Baseline ladder: fitting on training rows only, val reproduction and the test gate for scikit-learn models.
 
 Rows, features, models and the log are temporary fixtures; no test file of the project is opened."""
+
 import json
 from pathlib import Path
 
@@ -26,8 +27,13 @@ LOG = """# Experiments
 
 
 def _rows(prefix: str, codes: list[str], col: str = "split_group") -> pd.DataFrame:
-    return pd.DataFrame({"basename": [f"{prefix}_{i:03d}" for i in range(len(codes))], "class_code": codes,
-                         col: [f"{prefix}g{i // 2}" for i in range(len(codes))]})
+    return pd.DataFrame(
+        {
+            "basename": [f"{prefix}_{i:03d}" for i in range(len(codes))],
+            "class_code": codes,
+            col: [f"{prefix}g{i // 2}" for i in range(len(codes))],
+        }
+    )
 
 
 TRAIN = _rows("tr", ["pi"] * 14 + ["gl"] * 8 + ["me"] * 10 + ["no"] * 8)
@@ -46,15 +52,22 @@ def fake_features(cfg: dict, rows: pd.DataFrame, final: bool = False) -> pd.Data
 
 
 def fake_info(names, cfg) -> pd.DataFrame:
-    return pd.DataFrame({"plane": "ax", "orig_crop_side_px": 400, "orig_side_bin": "Q2"}, index=pd.Index(list(names), name="basename"))
+    return pd.DataFrame(
+        {"plane": "ax", "orig_crop_side_px": 400, "orig_side_bin": "Q2"}, index=pd.Index(list(names), name="basename")
+    )
 
 
 @pytest.fixture()
 def dirs(tmp_path: Path) -> TrainDirs:
     log = tmp_path / "exp.md"
     log.write_text(LOG)
-    return TrainDirs(models=tmp_path / "models", metrics=tmp_path / "metrics", predictions=tmp_path / "pred", logs=tmp_path / "logs",
-                     experiments_md=log)
+    return TrainDirs(
+        models=tmp_path / "models",
+        metrics=tmp_path / "metrics",
+        predictions=tmp_path / "pred",
+        logs=tmp_path / "logs",
+        experiments_md=log,
+    )
 
 
 @pytest.fixture()
@@ -75,8 +88,16 @@ def _test_env(dirs: TrainDirs, seen: list) -> EvalEnv:
         seen.append((final, "INCOMPLETE" in dirs.experiments_md.read_text()))
         return fake_features(cfg, rows)
 
-    return EvalEnv(experiments_md=dirs.experiments_md, models_dir=dirs.models, metrics_dir=dirs.metrics, predictions_dir=dirs.predictions,
-                   load_rows=load_rows, load_exclusions=lambda: set(), baseline_features=features, sample_info=fake_info)
+    return EvalEnv(
+        experiments_md=dirs.experiments_md,
+        models_dir=dirs.models,
+        metrics_dir=dirs.metrics,
+        predictions_dir=dirs.predictions,
+        load_rows=load_rows,
+        load_exclusions=lambda: set(),
+        baseline_features=features,
+        sample_info=fake_info,
+    )
 
 
 @pytest.mark.data
@@ -119,7 +140,7 @@ def test_baseline_gate_needs_final_logs_one_row_and_refuses_a_second(split, cfg,
     if split.startswith("clean"):
         env.load_rows = lambda s, k, final: _rows("te", ORDER * 4, "split_group_all")
     run_eval(run_id, split, final=True, env=env, n_boot=20)
-    assert seen == [(True, True)]                                    # features computed with final, after the row was claimed
+    assert seen == [(True, True)]  # features computed with final, after the row was claimed
     rows = [ln for ln in dirs.experiments_md.read_text().splitlines() if f"| {run_id} |" in ln]
     assert len(rows) == 1 and "macro-F1" in rows[0] and "scale_lr" in rows[0] and "INCOMPLETE" not in rows[0]
     after = dirs.experiments_md.read_text()
@@ -162,8 +183,22 @@ def test_real_features_of_dev_rows(cfg):
 
 
 def test_ladder_row_is_the_better_variant():
-    f1 = {"majority": 0.1, "scale_lr": 0.4, "scale_hgb": 0.5, "thumb8_lr": 0.7, "thumb8_hgb": 0.6, "logreg32": 0.8, "small_cnn": 0.9}
+    f1 = {
+        "majority": 0.1,
+        "scale_lr": 0.4,
+        "scale_hgb": 0.5,
+        "thumb8_lr": 0.7,
+        "thumb8_hgb": 0.6,
+        "logreg32": 0.8,
+        "small_cnn": 0.9,
+    }
     out = mark_ladder_rows([{"model": m, "macro_f1": {"point": v}} for m, v in f1.items()])
-    assert [e["model"] for e in out if e["ladder_row"]] == ["majority", "scale_hgb", "thumb8_lr", "logreg32", "small_cnn"]
+    assert [e["model"] for e in out if e["ladder_row"]] == [
+        "majority",
+        "scale_hgb",
+        "thumb8_lr",
+        "logreg32",
+        "small_cnn",
+    ]
     with pytest.raises(ValueError):
         mark_ladder_rows([{"model": "majority", "macro_f1": {"point": 0.1}}])

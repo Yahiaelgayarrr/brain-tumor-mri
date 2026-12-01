@@ -12,6 +12,7 @@ CPU only, from the saved val masks and the processed ground-truth masks; no mode
 Writes ``reports/metrics/p4_postprocess.json``, ``models/<run>/postprocess.json`` (read by later evaluations) and
 ``reports/figures/p4_postprocess_sweep.png``.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,8 +41,10 @@ MIN_AREAS = tuple(range(0, 51))
 TIE_DECIMALS = 4
 OUT = "p4_postprocess.json"
 FIGURE = "p4_postprocess_sweep.png"
-RULE_TEXT = ("choose the min_area in 0..50 px that maximizes val mean Dice over tumor images; values equal at the 4th decimal tie and "
-             "the larger min_area wins; the no-tumor FP rate must not rise (non-increasing in min_area by construction, verified)")
+RULE_TEXT = (
+    "choose the min_area in 0..50 px that maximizes val mean Dice over tumor images; values equal at the 4th decimal tie and "
+    "the larger min_area wins; the no-tumor FP rate must not rise (non-increasing in min_area by construction, verified)"
+)
 
 
 def choose_min_area(sweep: list[dict]) -> int:
@@ -58,27 +61,49 @@ def fp_is_non_increasing(sweep: list[dict]) -> bool:
     return all(b <= a for a, b in zip(counts, counts[1:]))
 
 
-def sweep_masks(preds: list[np.ndarray], gts: list[np.ndarray], is_tumor: np.ndarray, brain_area_px: np.ndarray,
-                min_areas: tuple[int, ...] = MIN_AREAS) -> list[dict]:
+def sweep_masks(
+    preds: list[np.ndarray],
+    gts: list[np.ndarray],
+    is_tumor: np.ndarray,
+    brain_area_px: np.ndarray,
+    min_areas: tuple[int, ...] = MIN_AREAS,
+) -> list[dict]:
     """One row per min_area, computed with the same filter and per-image record as ``btmri.eval``."""
     raw_nonempty = np.array([bool(p.any()) for p in preds])
     out = []
     for area in min_areas:
-        rec = pd.DataFrame([seg_metrics.per_image_record(p, g, bool(t), b, area) for p, g, t, b in zip(preds, gts, is_tumor, brain_area_px)])
+        rec = pd.DataFrame(
+            [
+                seg_metrics.per_image_record(p, g, bool(t), b, area)
+                for p, g, t, b in zip(preds, gts, is_tumor, brain_area_px)
+            ]
+        )
         rec["is_tumor"] = is_tumor
         tumor, healthy = seg_metrics.tumor_summary(rec), seg_metrics.no_tumor_summary(rec)
         empty = (rec["pred_area"] == 0).to_numpy()
-        out.append({"min_area": int(area), "mean_dice": tumor["dice"]["mean"], "median_dice": tumor["dice"]["median"],
-                    "mean_iou": tumor["iou"]["mean"], "n_tumor": tumor["n"], "n_tumor_empty": int((is_tumor & empty).sum()),
-                    "n_tumor_made_empty": int((is_tumor & empty & raw_nonempty).sum()),
-                    "n_fp": healthy["n_fp"], "n_no_tumor": healthy["n"], "fp_rate": healthy["fp_rate"],
-                    "mean_false_area_px_all": healthy["mean_false_area_px_all"],
-                    "mean_false_area_pct_brain_all": healthy["mean_false_area_pct_brain_all"],
-                    "mean_false_area_px_fp_only": healthy["mean_false_area_px_fp_only"]})
+        out.append(
+            {
+                "min_area": int(area),
+                "mean_dice": tumor["dice"]["mean"],
+                "median_dice": tumor["dice"]["median"],
+                "mean_iou": tumor["iou"]["mean"],
+                "n_tumor": tumor["n"],
+                "n_tumor_empty": int((is_tumor & empty).sum()),
+                "n_tumor_made_empty": int((is_tumor & empty & raw_nonempty).sum()),
+                "n_fp": healthy["n_fp"],
+                "n_no_tumor": healthy["n"],
+                "fp_rate": healthy["fp_rate"],
+                "mean_false_area_px_all": healthy["mean_false_area_px_all"],
+                "mean_false_area_pct_brain_all": healthy["mean_false_area_pct_brain_all"],
+                "mean_false_area_px_fp_only": healthy["mean_false_area_px_fp_only"],
+            }
+        )
     return out
 
 
-def load_val(run_id: str, cfg: dict, predictions_dir: Path = REPORTS / "predictions") -> tuple[pd.DataFrame, list[np.ndarray], list[np.ndarray]]:
+def load_val(
+    run_id: str, cfg: dict, predictions_dir: Path = REPORTS / "predictions"
+) -> tuple[pd.DataFrame, list[np.ndarray], list[np.ndarray]]:
     """(saved val table, predicted masks, ground-truth masks); refuses anything that is not a fold-0 dev image."""
     df = pd.read_parquet(predictions_dir / f"{run_id}_val_seg.parquet")
     folds = load_folds()
@@ -104,8 +129,15 @@ def made_empty_details(df: pd.DataFrame, preds: list[np.ndarray], gts: list[np.n
     out = []
     for row, p, g in zip(df.itertuples(), preds, gts):
         if row.is_tumor and p.any() and not seg_metrics.remove_small_components(p, min_area).any():
-            out.append({"image_id": row.image_id, "class_code": row.class_code, "gt_area_px": int(g.sum()), "raw_pred_area_px": int(p.sum()),
-                        "raw_dice": seg_metrics.dice(p, g)})
+            out.append(
+                {
+                    "image_id": row.image_id,
+                    "class_code": row.class_code,
+                    "gt_area_px": int(g.sum()),
+                    "raw_pred_area_px": int(p.sum()),
+                    "raw_dice": seg_metrics.dice(p, g),
+                }
+            )
     return out
 
 
@@ -121,8 +153,16 @@ def check_matches_saved(df: pd.DataFrame, preds: list[np.ndarray], gts: list[np.
 def plot_sweep(sweep: list[dict], chosen: int, run_id: str, path) -> None:
     x = [r["min_area"] for r in sweep]
     fig, axes = plt.subplots(2, 1, figsize=(8, 6.5), sharex=True)
-    panels = ((axes[0], "mean_dice", "val mean Dice, tumor images (0–1)", "#0072B2", f"Dice (n={sweep[0]['n_tumor']} tumor)"),
-              (axes[1], "fp_rate", "val no-tumor FP rate (share of images)", "#D55E00", f"FP rate (n={sweep[0]['n_no_tumor']} no-tumor)"))
+    panels = (
+        (axes[0], "mean_dice", "val mean Dice, tumor images (0–1)", "#0072B2", f"Dice (n={sweep[0]['n_tumor']} tumor)"),
+        (
+            axes[1],
+            "fp_rate",
+            "val no-tumor FP rate (share of images)",
+            "#D55E00",
+            f"FP rate (n={sweep[0]['n_no_tumor']} no-tumor)",
+        ),
+    )
     for ax, key, ylabel, color, label in panels:
         y = [r[key] for r in sweep]
         ax.plot(x, y, color=color, lw=2, label=label)
@@ -151,32 +191,58 @@ def main(argv: list[str] | None = None) -> None:
     chosen = choose_min_area(sweep)
     at = {r["min_area"]: r for r in sweep}
     best = round(at[chosen]["mean_dice"], TIE_DECIMALS)
-    metrics = {"model_run_id": RUN, "split": "dev fold 0 validation", "sigmoid_threshold": THRESHOLD, "connectivity": seg_metrics.CONNECTIVITY,
-               "rule": RULE_TEXT, "chosen_min_area": chosen,
-               "tied_min_areas_at_4dp": [r["min_area"] for r in sweep if round(r["mean_dice"], TIE_DECIMALS) == best],
-               "chosen_at_range_edge": chosen in (MIN_AREAS[0], MIN_AREAS[-1]),
-               "fp_non_increasing_verified": True, "at_min_area_0": at[0], "at_chosen": at[chosen],
-               "delta_mean_dice_chosen_minus_0": at[chosen]["mean_dice"] - at[0]["mean_dice"],
-               "delta_n_fp_chosen_minus_0": at[chosen]["n_fp"] - at[0]["n_fp"],
-               "dice_range_over_sweep": max(r["mean_dice"] for r in sweep) - min(r["mean_dice"] for r in sweep),
-               "tumor_images_made_empty_at_chosen": made_empty_details(df, preds, gts, chosen),
-               "min_val_tumor_gt_area_px": int(min(g.sum() for g, t in zip(gts, df["is_tumor"]) if t)),
-               "n_val_tumor_gt_area_below_chosen": int(sum(g.sum() < chosen for g, t in zip(gts, df["is_tumor"]) if t)),
-               "note": "min_area is fitted on these val images, so the val Dice at the chosen value is slightly optimistic",
-               "sweep": sweep}
+    metrics = {
+        "model_run_id": RUN,
+        "split": "dev fold 0 validation",
+        "sigmoid_threshold": THRESHOLD,
+        "connectivity": seg_metrics.CONNECTIVITY,
+        "rule": RULE_TEXT,
+        "chosen_min_area": chosen,
+        "tied_min_areas_at_4dp": [r["min_area"] for r in sweep if round(r["mean_dice"], TIE_DECIMALS) == best],
+        "chosen_at_range_edge": chosen in (MIN_AREAS[0], MIN_AREAS[-1]),
+        "fp_non_increasing_verified": True,
+        "at_min_area_0": at[0],
+        "at_chosen": at[chosen],
+        "delta_mean_dice_chosen_minus_0": at[chosen]["mean_dice"] - at[0]["mean_dice"],
+        "delta_n_fp_chosen_minus_0": at[chosen]["n_fp"] - at[0]["n_fp"],
+        "dice_range_over_sweep": max(r["mean_dice"] for r in sweep) - min(r["mean_dice"] for r in sweep),
+        "tumor_images_made_empty_at_chosen": made_empty_details(df, preds, gts, chosen),
+        "min_val_tumor_gt_area_px": int(min(g.sum() for g, t in zip(gts, df["is_tumor"]) if t)),
+        "n_val_tumor_gt_area_below_chosen": int(sum(g.sum() < chosen for g, t in zip(gts, df["is_tumor"]) if t)),
+        "note": "min_area is fitted on these val images, so the val Dice at the chosen value is slightly optimistic",
+        "sweep": sweep,
+    }
     source = f"reports/metrics/{OUT}"
-    write_metrics_json(METRICS / OUT, run_id="P4-REP-005", phase=4, task="REP", cfg=cfg, metrics=metrics, split="dev fold 0 validation",
-                       artifacts=[source, f"reports/figures/{FIGURE}", f"reports/predictions/{RUN}_val_seg.parquet",
-                                  f"reports/predictions/{RUN}_val_seg_masks.npz", f"models/{RUN}/{POSTPROCESS}"])
-    (MODELS / RUN / POSTPROCESS).write_text(json.dumps({"min_area": chosen, "threshold": THRESHOLD, "rule": RULE_TEXT, "source": source},
-                                                       indent=2) + "\n")
+    write_metrics_json(
+        METRICS / OUT,
+        run_id="P4-REP-005",
+        phase=4,
+        task="REP",
+        cfg=cfg,
+        metrics=metrics,
+        split="dev fold 0 validation",
+        artifacts=[
+            source,
+            f"reports/figures/{FIGURE}",
+            f"reports/predictions/{RUN}_val_seg.parquet",
+            f"reports/predictions/{RUN}_val_seg_masks.npz",
+            f"models/{RUN}/{POSTPROCESS}",
+        ],
+    )
+    (MODELS / RUN / POSTPROCESS).write_text(
+        json.dumps({"min_area": chosen, "threshold": THRESHOLD, "rule": RULE_TEXT, "source": source}, indent=2) + "\n"
+    )
     plot_sweep(sweep, chosen, RUN, REPORTS / "figures" / FIGURE)
-    print(f"chosen min_area {chosen} px | Dice {at[0]['mean_dice']:.6f} -> {at[chosen]['mean_dice']:.6f} | "
-          f"FP {at[0]['n_fp']}/{at[0]['n_no_tumor']} -> {at[chosen]['n_fp']}/{at[chosen]['n_no_tumor']} | "
-          f"tumor images made empty {at[chosen]['n_tumor_made_empty']} | ties {metrics['tied_min_areas_at_4dp']}")
+    print(
+        f"chosen min_area {chosen} px | Dice {at[0]['mean_dice']:.6f} -> {at[chosen]['mean_dice']:.6f} | "
+        f"FP {at[0]['n_fp']}/{at[0]['n_no_tumor']} -> {at[chosen]['n_fp']}/{at[chosen]['n_no_tumor']} | "
+        f"tumor images made empty {at[chosen]['n_tumor_made_empty']} | ties {metrics['tied_min_areas_at_4dp']}"
+    )
     for r in sweep:
-        print(f"  {r['min_area']:2d} dice {r['mean_dice']:.6f} FP {r['n_fp']:3d} made-empty {r['n_tumor_made_empty']} "
-              f"false px {r['mean_false_area_px_all']:.3f}")
+        print(
+            f"  {r['min_area']:2d} dice {r['mean_dice']:.6f} FP {r['n_fp']:3d} made-empty {r['n_tumor_made_empty']} "
+            f"false px {r['mean_false_area_px_all']:.3f}"
+        )
 
 
 if __name__ == "__main__":

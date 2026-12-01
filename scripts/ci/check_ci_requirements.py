@@ -6,6 +6,7 @@ lists, so a wheel uploaded upstream later cannot make CI fail on its own.
 
 Run: ``make ci-env``. Exit status 0 = no drift, 1 = drift or an unreadable file.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -21,8 +22,12 @@ VENV_PYTHON = gen.REPO_ROOT / ".venv" / "bin" / "python"
 def check_generated(freeze_text: str, ci_text: str) -> list[str]:
     """(a) The committed CPU file against what the snapshot requires."""
     pins = gen.parse_requirements(ci_text)
-    problems = gen.diff_pins(gen.expected_pins(freeze_text), {n: p.version for n, p in pins.items()},
-                             "venv-freeze.txt (CPU rules)", "ci-cpu.txt")
+    problems = gen.diff_pins(
+        gen.expected_pins(freeze_text),
+        {n: p.version for n, p in pins.items()},
+        "venv-freeze.txt (CPU rules)",
+        "ci-cpu.txt",
+    )
     return problems + gen.file_problems(pins)
 
 
@@ -32,14 +37,18 @@ def check_live(freeze_text: str, live_text: str) -> list[str]:
     live_pins, live_local = gen.parse_freeze(live_text)
     problems = gen.diff_pins(pins, live_pins, "venv-freeze.txt", "the live .venv")
     if len(local) != len(live_local):
-        problems.append(f"local (editable/file) entries: {len(local)} in venv-freeze.txt, {len(live_local)} in the live .venv")
+        problems.append(
+            f"local (editable/file) entries: {len(local)} in venv-freeze.txt, {len(live_local)} in the live .venv"
+        )
     return problems
 
 
 def live_freeze(python: Path) -> str:
     """``uv pip freeze`` of one interpreter."""
     try:
-        done = subprocess.run(["uv", "pip", "freeze", "--python", str(python)], check=True, capture_output=True, text=True)
+        done = subprocess.run(
+            ["uv", "pip", "freeze", "--python", str(python)], check=True, capture_output=True, text=True
+        )
     except (FileNotFoundError, subprocess.CalledProcessError) as exc:
         raise gen.RequirementsError(f"cannot read the live environment with uv: {exc}") from exc
     return done.stdout
@@ -71,8 +80,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     if generated or live:
-        print("DRIFT: run `make freeze` (if .venv changed on purpose), then `python scripts/ci/gen_ci_requirements.py`.",
-              file=sys.stderr)
+        print(
+            "DRIFT: run `make freeze` (if .venv changed on purpose), then `python scripts/ci/gen_ci_requirements.py`.",
+            file=sys.stderr,
+        )
         return 1
     return 0
 

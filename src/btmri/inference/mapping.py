@@ -10,6 +10,7 @@ masks made that way. Resizing back with plain nearest neighbour applies the same
 right by about 2 px. Giving each original pixel j the processed pixel whose sample point is closest, i = round(j / f), undoes that;
 ``p6_parity.json`` reports both errors on the validation masks.
 """
+
 from __future__ import annotations
 
 import cv2
@@ -24,8 +25,14 @@ OUT_SIZE = 256
 def geometry_row(geom: Processed) -> dict:
     """The geometry under the P2 metadata column names (the form ``to_original_coords`` takes)."""
     x0, y0, x1, y1 = geom.crop_box
-    return {"crop_x0": x0, "crop_y0": y0, "crop_x1": x1, "crop_y1": y1, "scale": geom.scale,
-            **{f"pad_{k}": v for k, v in geom.pad.items()}}
+    return {
+        "crop_x0": x0,
+        "crop_y0": y0,
+        "crop_x1": x1,
+        "crop_y1": y1,
+        "scale": geom.scale,
+        **{f"pad_{k}": v for k, v in geom.pad.items()},
+    }
 
 
 def points_to_original(xy: np.ndarray, geom: Processed) -> np.ndarray:
@@ -37,7 +44,9 @@ def points_to_processed(xy: np.ndarray, geom: Processed) -> np.ndarray:
     """(N, 2) original (x, y) -> (N, 2) processed (x, y): the exact algebraic inverse of :func:`points_to_original`."""
     a = np.asarray(xy, float).reshape(-1, 2)
     x0, y0 = geom.crop_box[0], geom.crop_box[1]
-    return np.stack([(a[:, 0] - x0 + geom.pad["left"]) * geom.scale, (a[:, 1] - y0 + geom.pad["top"]) * geom.scale], axis=1)
+    return np.stack(
+        [(a[:, 0] - x0 + geom.pad["left"]) * geom.scale, (a[:, 1] - y0 + geom.pad["top"]) * geom.scale], axis=1
+    )
 
 
 def _paste(square: np.ndarray, geom: Processed) -> np.ndarray:
@@ -45,7 +54,7 @@ def _paste(square: np.ndarray, geom: Processed) -> np.ndarray:
     x0, y0, x1, y1 = geom.crop_box
     top, left = geom.pad["top"], geom.pad["left"]
     full = np.zeros(geom.original_shape, dtype=square.dtype)
-    full[y0:y1, x0:x1] = square[top:top + (y1 - y0), left:left + (x1 - x0)]
+    full[y0:y1, x0:x1] = square[top : top + (y1 - y0), left : left + (x1 - x0)]
     return full
 
 
@@ -68,7 +77,9 @@ def heatmap_to_original(heat: np.ndarray, geom: Processed) -> np.ndarray:
     Bilinear with pixel centres aligned, the same convention as the image resize: a heat map is smooth and has no label sampling.
     """
     _check(heat)
-    square = cv2.resize(np.asarray(heat, np.float32), (geom.square_side, geom.square_side), interpolation=cv2.INTER_LINEAR)
+    square = cv2.resize(
+        np.asarray(heat, np.float32), (geom.square_side, geom.square_side), interpolation=cv2.INTER_LINEAR
+    )
     return _paste(square, geom)
 
 

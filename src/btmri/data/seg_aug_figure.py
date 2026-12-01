@@ -5,6 +5,7 @@
 4 fold-0 TRAIN tumor images (dev; 2 glioma, 1 meningioma, 1 pituitary, seed 42), original next to one augmented copy made by the
 exact transform the U-Net trains with (``TrainTransform.augment``, image + mask together), mask outline on both.
 """
+
 from __future__ import annotations
 
 import cv2
@@ -20,7 +21,7 @@ from btmri.data.transforms import build_transform
 from btmri.utils.config import load_seg_config
 from btmri.utils.metrics_io import repo_path
 
-OUTLINE = "#E69F00"                      # Okabe-Ito orange (colour-blind safe on grey)
+OUTLINE = "#E69F00"  # Okabe-Ito orange (colour-blind safe on grey)
 PER_CLASS = {"gl": 2, "me": 1, "pi": 1}
 
 
@@ -28,7 +29,9 @@ def pick(train: pd.DataFrame, seed: int) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     names: list[str] = []
     for c, n in PER_CLASS.items():
-        names += rng.choice(np.sort(train.loc[train["class_code"] == c, "basename"].to_numpy()), n, replace=False).tolist()
+        names += rng.choice(
+            np.sort(train.loc[train["class_code"] == c, "basename"].to_numpy()), n, replace=False
+        ).tolist()
     return train.set_index("basename").loc[names].reset_index()
 
 
@@ -47,11 +50,15 @@ def main() -> None:
     rows = pick(fold_split(0)[0], seed)
     tf = build_transform(cfg, train=True)
     tf.set_random_seed(seed)
-    meta = pd.read_parquet(repo_path(cfg["paths"]["metadata_parquet"]), columns=["basename", "processed_z_path", "mask_path"]).set_index("basename")
+    meta = pd.read_parquet(
+        repo_path(cfg["paths"]["metadata_parquet"]), columns=["basename", "processed_z_path", "mask_path"]
+    ).set_index("basename")
     fig, axes = plt.subplots(len(rows), 2, figsize=(6.4, 3.0 * len(rows)))
     for r, row in enumerate(rows.itertuples()):
         img = read_gray3(repo_path(meta.at[row.basename, "processed_z_path"]))
-        mask = (cv2.imread(str(repo_path(meta.at[row.basename, "mask_path"])), cv2.IMREAD_GRAYSCALE) > MASK_THRESHOLD).astype(np.uint8)
+        mask = (
+            cv2.imread(str(repo_path(meta.at[row.basename, "mask_path"])), cv2.IMREAD_GRAYSCALE) > MASK_THRESHOLD
+        ).astype(np.uint8)
         aug_img, aug_mask, _ = tf.augment(img, mask)
         _panel(axes[r, 0], img[:, :, 0], mask)
         _panel(axes[r, 1], aug_img[:, :, 0], aug_mask)
@@ -61,7 +68,9 @@ def main() -> None:
         ax.set_xlabel("x (px)", fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles[:1], labels[:1], loc="lower center", frameon=False, fontsize=9)
-    fig.suptitle("Segmentation augmentation check: mask follows the image\nfold-0 train tumor images, seed 42", fontsize=11)
+    fig.suptitle(
+        "Segmentation augmentation check: mask follows the image\nfold-0 train tumor images, seed 42", fontsize=11
+    )
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
     out = repo_path("reports/figures/p4_seg_aug_check.png")
     fig.savefig(out, dpi=cfg["standardize"]["fig_dpi"])

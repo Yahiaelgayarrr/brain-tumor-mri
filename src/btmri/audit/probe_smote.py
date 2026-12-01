@@ -11,6 +11,7 @@ Caveat (stated, not fixed): SMOTE interpolates the one-hot column of jpeg_subsam
 would respect categoricals but is outside the brief. For HGB the demo uses the same imputed+scaled input as LR so that
 the four methods differ only in the resampling step.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -36,8 +37,18 @@ from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 RUN_ID = "P1-PRB-014"
 METHODS = ("none", "class_weight", "smote", "adasyn")
-METHOD_LABEL = {"none": "none", "class_weight": 'class_weight="balanced"', "smote": "SMOTE (k=5)", "adasyn": "ADASYN (n=5)"}
-COLORS = {"none": "#000000", "class_weight": "#0072B2", "smote": "#E69F00", "adasyn": "#009E73"}   # Okabe-Ito, fixed order
+METHOD_LABEL = {
+    "none": "none",
+    "class_weight": 'class_weight="balanced"',
+    "smote": "SMOTE (k=5)",
+    "adasyn": "ADASYN (n=5)",
+}
+COLORS = {
+    "none": "#000000",
+    "class_weight": "#0072B2",
+    "smote": "#E69F00",
+    "adasyn": "#009E73",
+}  # Okabe-Ito, fixed order
 TITLE = "SMOTE / ADASYN demo — valid use: tabular probe features, training folds only — never on images (D-008)"
 
 
@@ -52,14 +63,22 @@ def make_prep(X: pd.DataFrame) -> ColumnTransformer:
 
 def make_sampler(method: str):
     """Sampler object (or 'passthrough') for a method name."""
-    return {"none": "passthrough", "class_weight": "passthrough",
-            "smote": SMOTE(k_neighbors=5, random_state=SEED), "adasyn": ADASYN(n_neighbors=5, random_state=SEED)}[method]
+    return {
+        "none": "passthrough",
+        "class_weight": "passthrough",
+        "smote": SMOTE(k_neighbors=5, random_state=SEED),
+        "adasyn": ADASYN(n_neighbors=5, random_state=SEED),
+    }[method]
 
 
 def make_demo_pipeline(model: str, method: str, X: pd.DataFrame) -> ImbPipeline:
     """imblearn Pipeline [prep -> sampler -> clf]; class_weight is 'balanced' only for the class_weight method."""
     cw = "balanced" if method == "class_weight" else None
-    clf = LogisticRegression(max_iter=5000, class_weight=cw) if model == "lr" else HistGradientBoostingClassifier(random_state=SEED, class_weight=cw)
+    clf = (
+        LogisticRegression(max_iter=5000, class_weight=cw)
+        if model == "lr"
+        else HistGradientBoostingClassifier(random_state=SEED, class_weight=cw)
+    )
     return ImbPipeline([("prep", make_prep(X)), ("sampler", make_sampler(method)), ("clf", clf)])
 
 
@@ -98,7 +117,13 @@ def run_demo(d: dict) -> dict:
                 assert_validation_untouched(pipe, X.iloc[va], y[va])
                 pf.append(task_metrics(y[va], pipe.predict_proba(X.iloc[va]), pipe.classes_, "binary"))
                 val_sizes.append({"n_val": int(len(va)), "val_counts": counts(y[va])})
-            res[f"{model}-{method}"] = {"model": model, "method": method, "per_fold": pf, "validation_folds_unchanged": val_sizes, **summarize(pf)}
+            res[f"{model}-{method}"] = {
+                "model": model,
+                "method": method,
+                "per_fold": pf,
+                "validation_folds_unchanged": val_sizes,
+                **summarize(pf),
+            }
     return {"results": res, "fold0_train_counts": fold0_before_after(X, y, d["folds"][0][0])}
 
 
@@ -106,7 +131,11 @@ def figure(demo: dict, out) -> None:
     """Left: fold-0 training class counts before/after SMOTE and ADASYN. Right: balanced accuracy by method and model."""
     fig, (a, b) = plt.subplots(1, 2, figsize=(14.5, 6), gridspec_kw={"width_ratios": [1, 1.25]})
     c0 = demo["fold0_train_counts"]
-    stages = [("before", "before (fold-0 train)", "#999999"), ("smote", "after SMOTE", COLORS["smote"]), ("adasyn", "after ADASYN", COLORS["adasyn"])]
+    stages = [
+        ("before", "before (fold-0 train)", "#999999"),
+        ("smote", "after SMOTE", COLORS["smote"]),
+        ("adasyn", "after ADASYN", COLORS["adasyn"]),
+    ]
     w, xs = 0.26, np.arange(2)
     for k, (key, lab, col) in enumerate(stages):
         v = [c0[key]["no_tumor"], c0[key]["tumor"]]
@@ -122,7 +151,7 @@ def figure(demo: dict, out) -> None:
     res = demo["results"]
     xs2 = np.arange(2)
     lo = min(res[k]["mean"]["balanced_accuracy"] - res[k]["std"]["balanced_accuracy"] for k in res)
-    lo_txt = lo - 0.0095          # value labels sit in a row below the dots, clear of the error bars
+    lo_txt = lo - 0.0095  # value labels sit in a row below the dots, clear of the error bars
     for k, method in enumerate(METHODS):
         m = [res[f"{mod}-{method}"]["mean"]["balanced_accuracy"] for mod in ("lr", "hgb")]
         s = [res[f"{mod}-{method}"]["std"]["balanced_accuracy"] for mod in ("lr", "hgb")]
@@ -153,18 +182,39 @@ def main() -> None:
     figure(demo, fig)
     res = demo["results"]
     # sensitivity = tumor recall, specificity = no-tumor recall
-    metrics = {"label": TITLE, "task": "binary (tumor vs no-tumor)", "feature_set": "a (file metadata)", "folds": "same E1 grouped folds as p1_probe_cv.json",
-               "methods": {m: METHOD_LABEL[m] for m in METHODS}, "smote_k_neighbors": 5, "adasyn_n_neighbors": 5, "random_state": SEED,
-               "fold0_train_counts": demo["fold0_train_counts"], "results": res,
-               "validation_untouched_assertion": "passed for every fold, model and method (transform/predict row counts == validation size; validation_folds_unchanged lists sizes and class counts)",
-               "caveats": ["SMOTE/ADASYN interpolate the one-hot jpeg_subsampling columns (fractional values); SMOTE-NC not used",
-                           "HGB in this demo receives the imputed+standardized matrix so the four methods differ only in resampling (its main-probe NaN-native numbers can differ slightly)",
-                           "binary balanced accuracy is ~0.997 for every method: the probe is near-saturated, so the demo shows the mechanics, not a performance gain"]}
-    write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p1_probe_smote.json", run_id=RUN_ID, phase=1, task="PRB", cfg=cfg, metrics=metrics,
-                       split="official train (grouped 5-fold CV, E1)", artifacts=["reports/figures/p1_probe_smote_before_after.png"])
+    metrics = {
+        "label": TITLE,
+        "task": "binary (tumor vs no-tumor)",
+        "feature_set": "a (file metadata)",
+        "folds": "same E1 grouped folds as p1_probe_cv.json",
+        "methods": {m: METHOD_LABEL[m] for m in METHODS},
+        "smote_k_neighbors": 5,
+        "adasyn_n_neighbors": 5,
+        "random_state": SEED,
+        "fold0_train_counts": demo["fold0_train_counts"],
+        "results": res,
+        "validation_untouched_assertion": "passed for every fold, model and method (transform/predict row counts == validation size; validation_folds_unchanged lists sizes and class counts)",
+        "caveats": [
+            "SMOTE/ADASYN interpolate the one-hot jpeg_subsampling columns (fractional values); SMOTE-NC not used",
+            "HGB in this demo receives the imputed+standardized matrix so the four methods differ only in resampling (its main-probe NaN-native numbers can differ slightly)",
+            "binary balanced accuracy is ~0.997 for every method: the probe is near-saturated, so the demo shows the mechanics, not a performance gain",
+        ],
+    }
+    write_metrics_json(
+        repo_path(cfg["paths"]["metrics_dir"]) / "p1_probe_smote.json",
+        run_id=RUN_ID,
+        phase=1,
+        task="PRB",
+        cfg=cfg,
+        metrics=metrics,
+        split="official train (grouped 5-fold CV, E1)",
+        artifacts=["reports/figures/p1_probe_smote_before_after.png"],
+    )
     print("fold-0 train counts:", demo["fold0_train_counts"])
     for k, v in res.items():
-        print(f"{k:18s} bal-acc {v['mean']['balanced_accuracy']:.4f}+-{v['std']['balanced_accuracy']:.4f} sens {v['mean']['sensitivity']:.4f} spec {v['mean']['specificity']:.4f}")
+        print(
+            f"{k:18s} bal-acc {v['mean']['balanced_accuracy']:.4f}+-{v['std']['balanced_accuracy']:.4f} sens {v['mean']['sensitivity']:.4f} spec {v['mean']['specificity']:.4f}"
+        )
 
 
 if __name__ == "__main__":

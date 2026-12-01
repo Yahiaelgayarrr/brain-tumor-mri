@@ -6,6 +6,7 @@ The column is computed for every row from crop-box metadata only (no image is re
 no-tumor median target and the quartile bin edges, uses DEV rows (``load_folds()``) only (L1); the edges are then applied as fixed
 constants to all rows. Idempotent: re-running overwrites its own columns, JSON block and the marked YAML block.
 """
+
 from __future__ import annotations
 
 import re
@@ -29,7 +30,9 @@ def crop_side_px(meta: pd.DataFrame, out_size: int = 256) -> pd.Series:
     w = meta["crop_x1"] - meta["crop_x0"] + meta["pad_left"] + meta["pad_right"]
     h = meta["crop_y1"] - meta["crop_y0"] + meta["pad_top"] + meta["pad_bottom"]
     assert (w == h).all(), "padded crop is not square"
-    assert ((w - np.round(out_size / meta["scale"].astype(float))).abs() <= 1).all(), "crop side inconsistent with scale"
+    assert ((w - np.round(out_size / meta["scale"].astype(float))).abs() <= 1).all(), (
+        "crop side inconsistent with scale"
+    )
     return w.astype(int)
 
 
@@ -54,7 +57,13 @@ def place_resolution_columns(meta: pd.DataFrame, side: pd.Series, bins: pd.Serie
 
 def _stats(s: pd.Series) -> dict:
     q1, q3 = s.quantile([0.25, 0.75])
-    return {"n": int(len(s)), "median": float(s.median()), "iqr": [float(q1), float(q3)], "min": int(s.min()), "max": int(s.max())}
+    return {
+        "n": int(len(s)),
+        "median": float(s.median()),
+        "iqr": [float(q1), float(q3)],
+        "min": int(s.min()),
+        "max": int(s.max()),
+    }
 
 
 def build_reference(dev: pd.DataFrame) -> dict:
@@ -65,28 +74,37 @@ def build_reference(dev: pd.DataFrame) -> dict:
     q = [float(x) for x in side.quantile([0.25, 0.5, 0.75])]
     bins = assign_bin(side, q)
     counts = {c: {b: int(((dev["class_code"] == c) & (bins == b)).sum()) for b in BIN_LABELS} for c in CLASSES}
-    return {"per_class": {c: _stats(dev.loc[dev["class_code"] == c, "orig_crop_side_px"]) for c in CLASSES},
-            "all_dev": _stats(side),
-            "counterfactual_target_side_px": target,
-            "no_tumor_dev_median_unrounded": float(dev.loc[dev["class_code"] == "no", "orig_crop_side_px"].median()),
-            "share_dev_tumor_side_le_target": float((tum <= target).mean()), "n_dev_tumor": int(len(tum)),
-            "scale_bins": {"definition": "dev quartiles of orig_crop_side_px over all classes; Q1 <= e1 < Q2 <= e2 < Q3 <= e3 < Q4",
-                           "inner_edges_px": q, "labels": BIN_LABELS,
-                           "per_class_counts": counts, "bin_totals": {b: int((bins == b).sum()) for b in BIN_LABELS}}}
+    return {
+        "per_class": {c: _stats(dev.loc[dev["class_code"] == c, "orig_crop_side_px"]) for c in CLASSES},
+        "all_dev": _stats(side),
+        "counterfactual_target_side_px": target,
+        "no_tumor_dev_median_unrounded": float(dev.loc[dev["class_code"] == "no", "orig_crop_side_px"].median()),
+        "share_dev_tumor_side_le_target": float((tum <= target).mean()),
+        "n_dev_tumor": int(len(tum)),
+        "scale_bins": {
+            "definition": "dev quartiles of orig_crop_side_px over all classes; Q1 <= e1 < Q2 <= e2 < Q3 <= e3 < Q4",
+            "inner_edges_px": q,
+            "labels": BIN_LABELS,
+            "per_class_counts": counts,
+            "bin_totals": {b: int((bins == b).sum()) for b in BIN_LABELS},
+        },
+    }
 
 
 def write_yaml_block(ref: dict) -> None:
     """Replace the marked ``resolution_reference`` block of configs/preprocess.yaml (comments elsewhere are preserved)."""
     p = repo_path("configs/preprocess.yaml")
     e = ref["scale_bins"]["inner_edges_px"]
-    block = ("  # RESREF BEGIN\n  resolution_reference:\n"
-             f"    counterfactual_target_side_px: {ref['counterfactual_target_side_px']}   # no-tumor DEV median orig_crop_side_px (P3 counterfactual target)\n"
-             f"    scale_bin_inner_edges_px: [{', '.join(f'{x:g}' for x in e)}]   # dev quartiles; labels Q1..Q4\n"
-             "    counterfactual:                           # P2.6b-fix1: A12 item 3 in RAW space (btmri.data.counterfactual)\n"
-             "      space: raw\n"
-             f"      target_side: {ref['counterfactual_target_side_px']}                       # = counterfactual_target_side_px above (no-tumor dev median)\n"
-             "      variants: {A1: {jpeg_quality: null}, A2: {jpeg_quality: 90}}   # A2 adds a JPEG round trip at the target size\n"
-             f"    provenance: {JSON_PATH}\n  # RESREF END")
+    block = (
+        "  # RESREF BEGIN\n  resolution_reference:\n"
+        f"    counterfactual_target_side_px: {ref['counterfactual_target_side_px']}   # no-tumor DEV median orig_crop_side_px (P3 counterfactual target)\n"
+        f"    scale_bin_inner_edges_px: [{', '.join(f'{x:g}' for x in e)}]   # dev quartiles; labels Q1..Q4\n"
+        "    counterfactual:                           # P2.6b-fix1: A12 item 3 in RAW space (btmri.data.counterfactual)\n"
+        "      space: raw\n"
+        f"      target_side: {ref['counterfactual_target_side_px']}                       # = counterfactual_target_side_px above (no-tumor dev median)\n"
+        "      variants: {A1: {jpeg_quality: null}, A2: {jpeg_quality: 90}}   # A2 adds a JPEG round trip at the target size\n"
+        f"    provenance: {JSON_PATH}\n  # RESREF END"
+    )
     t = re.sub(r"  # RESREF BEGIN.*?  # RESREF END", lambda _: block, p.read_text(), flags=re.S)
     p.write_text(t)
 
@@ -102,11 +120,25 @@ def main() -> None:
     ref = build_reference(dev)
     bins = assign_bin(meta["orig_crop_side_px"], ref["scale_bins"]["inner_edges_px"])
     place_resolution_columns(meta, meta["orig_crop_side_px"], bins).to_parquet(mp, index=False)
-    write_metrics_json(repo_path(JSON_PATH), run_id=RUN_ID, phase=2, task="PRE", cfg=cfg,
-                       metrics={"rows_used": "dev only (load_folds())", "n_dev": int(len(dev)), **ref},
-                       artifacts=[JSON_PATH, cfg["paths"]["metadata_parquet"], "configs/preprocess.yaml"], split="dev (all folds)")
+    write_metrics_json(
+        repo_path(JSON_PATH),
+        run_id=RUN_ID,
+        phase=2,
+        task="PRE",
+        cfg=cfg,
+        metrics={"rows_used": "dev only (load_folds())", "n_dev": int(len(dev)), **ref},
+        artifacts=[JSON_PATH, cfg["paths"]["metadata_parquet"], "configs/preprocess.yaml"],
+        split="dev (all folds)",
+    )
     write_yaml_block(ref)
-    print("target", ref["counterfactual_target_side_px"], "edges", ref["scale_bins"]["inner_edges_px"], "share<=target", round(ref["share_dev_tumor_side_le_target"], 3))
+    print(
+        "target",
+        ref["counterfactual_target_side_px"],
+        "edges",
+        ref["scale_bins"]["inner_edges_px"],
+        "share<=target",
+        round(ref["share_dev_tumor_side_le_target"], 3),
+    )
     print(ref["scale_bins"]["per_class_counts"])
 
 

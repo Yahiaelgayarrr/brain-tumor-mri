@@ -1,4 +1,5 @@
 """P4.2: the pre-registered rule functions on synthetic values, the paired difference and the driver's commands."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -11,7 +12,9 @@ from btmri.utils.config import load_seg_config
 # ------------------------------------------------------------------ rules: switch only if the difference is STRICTLY above 0.010
 @pytest.mark.parametrize("base", [0.79, 0.80, 0.7, 0.123])
 def test_loss_rule_exactly_the_margin_keeps_dice_bce(base):
-    assert rep.loss_rule(base + 0.010, base) == "dice_bce"          # includes cases where float subtraction gives 0.010000000000000009
+    assert (
+        rep.loss_rule(base + 0.010, base) == "dice_bce"
+    )  # includes cases where float subtraction gives 0.010000000000000009
 
 
 @pytest.mark.parametrize("base", [0.79, 0.80, 0.7, 0.123])
@@ -20,7 +23,7 @@ def test_loss_rule_just_above_the_margin_switches_to_bce(base):
 
 
 def test_loss_rule_other_direction_never_switches():
-    assert rep.loss_rule(0.80, 0.8101) == "dice_bce"                # Dice+BCE better by more than the margin
+    assert rep.loss_rule(0.80, 0.8101) == "dice_bce"  # Dice+BCE better by more than the margin
     assert rep.loss_rule(0.80, 0.95) == "dice_bce"
     assert rep.loss_rule(0.80, 0.80) == "dice_bce"
 
@@ -53,8 +56,13 @@ def test_arm_a_is_the_tumor_only_run_with_the_winning_loss():
 
 # ------------------------------------------------------------------ differences
 def _table(dice):
-    return pd.DataFrame({"image_id": [f"i{k:02d}" for k in range(len(dice))], "split_group": [f"g{k // 2}" for k in range(len(dice))],
-                         "dice": dice})
+    return pd.DataFrame(
+        {
+            "image_id": [f"i{k:02d}" for k in range(len(dice))],
+            "split_group": [f"g{k // 2}" for k in range(len(dice))],
+            "dice": dice,
+        }
+    )
 
 
 def test_paired_difference_of_a_constant_shift_has_no_spread():
@@ -63,7 +71,7 @@ def test_paired_difference_of_a_constant_shift_has_no_spread():
     assert d["point"] == pytest.approx(0.05)
     assert d["paired_ci95"]["lo"] == pytest.approx(0.05) and d["paired_ci95"]["hi"] == pytest.approx(0.05)
     u = d["unpaired_ci95_cluster_bootstrap_difference"]
-    assert u["hi"] - u["lo"] > 0.05                                  # independent draws are much wider
+    assert u["hi"] - u["lo"] > 0.05  # independent draws are much wider
     assert d["n_clusters"] == 10
 
 
@@ -95,7 +103,7 @@ def test_driver_commands_change_only_loss_train_set_and_label():
     def cfg_of(loss, empty):
         cmd = seg_p42.train_command("P4-SEG-004", loss, empty, seg_p42.label_for(loss, empty))
         assert "--final" not in cmd and cmd[cmd.index("--fold") + 1] == "0"
-        return load_seg_config("configs/seg_base.yaml", cmd[cmd.index("--override") + 1:])
+        return load_seg_config("configs/seg_base.yaml", cmd[cmd.index("--override") + 1 :])
 
     base = load_seg_config("configs/seg_base.yaml")
     got = cfg_of("bce", True)

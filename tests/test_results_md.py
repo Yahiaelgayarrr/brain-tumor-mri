@@ -1,10 +1,21 @@
 """P7.6: every value in docs/RESULTS.md equals its cited source, and the file is exactly what the generator produces."""
+
 import json
 import re
 
 import pytest
 
-from btmri.report.consolidate import DERIVATIONS, RESULTS_MD, Sources, build, flatten, name_cue, quote_a20, render, resolve
+from btmri.report.consolidate import (
+    DERIVATIONS,
+    RESULTS_MD,
+    Sources,
+    build,
+    flatten,
+    name_cue,
+    quote_a20,
+    render,
+    resolve,
+)
 from btmri.utils.paths import DOCS, REPO_ROOT
 
 NUMBER = re.compile(r"-?\d+(?:\.\d+)?(?:e-?\d+)?")
@@ -119,8 +130,10 @@ def test_approved_wording_is_copied_from_the_decision_record():
     sentence = quote_a20((DOCS / "02_DECISIONS.md").read_text())
     assert sentence.startswith("Tumor-only measures")
     named = name_cue(sentence)
-    assert named == ("Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to "
-                     "depend on it; no-tumor specificity and overall accuracy may be helped by it")
+    assert named == (
+        "Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to "
+        "depend on it; no-tumor specificity and overall accuracy may be helped by it"
+    )
     assert named in RESULTS_MD.read_text()
     with pytest.raises(ValueError):
         name_cue("another sentence")

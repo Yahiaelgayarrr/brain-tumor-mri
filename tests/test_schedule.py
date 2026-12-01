@@ -1,4 +1,5 @@
 """The real schedule of a 30-epoch run (98 steps per epoch, fold 0), driven through the same LambdaLR the trainer builds."""
+
 import pytest
 import torch
 
@@ -21,11 +22,11 @@ def _lrs() -> list[float]:
 
 def test_lr_schedule_of_the_full_run():
     lrs = _lrs()
-    end_of_warmup = STEPS * WARMUP_EPOCHS - 1                       # last step of epoch 1 (0-based)
+    end_of_warmup = STEPS * WARMUP_EPOCHS - 1  # last step of epoch 1 (0-based)
     assert len(lrs) == 2940
-    assert lrs[0] == pytest.approx(LR / STEPS) and lrs[0] < 0.02 * LR      # ≈ 0 at step 0
-    assert all(a < b for a, b in zip(lrs[:end_of_warmup], lrs[1:end_of_warmup + 1]))
+    assert lrs[0] == pytest.approx(LR / STEPS) and lrs[0] < 0.02 * LR  # ≈ 0 at step 0
+    assert all(a < b for a, b in zip(lrs[:end_of_warmup], lrs[1 : end_of_warmup + 1]))
     assert lrs[end_of_warmup] == pytest.approx(LR) and max(lrs) == pytest.approx(LR)
     after = lrs[end_of_warmup:]
-    assert all(a >= b for a, b in zip(after, after[1:]))            # monotone non-increasing after warm-up
-    assert 0.0 <= lrs[-1] < 1e-3 * LR                               # ≈ 0 at the last step
+    assert all(a >= b for a, b in zip(after, after[1:]))  # monotone non-increasing after warm-up
+    assert 0.0 <= lrs[-1] < 1e-3 * LR  # ≈ 0 at the last step

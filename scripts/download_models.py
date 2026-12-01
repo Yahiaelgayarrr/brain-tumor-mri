@@ -14,6 +14,7 @@ Each file ends up at ``<dest>/<run_id>/<file>``. A file already there with the r
 sha256 is an error (move it away yourself if it should be replaced). Exit status: 0 = every file present and verified,
 1 = a missing file, a mismatch or a failed download.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -34,8 +35,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIG = REPO_ROOT / "configs" / "models.yaml"
 HF_CONFIG = REPO_ROOT / "configs" / "models_hf.yaml"
 HF_URL = "https://huggingface.co/{repo}/resolve/{revision}/{asset}"
-USER_AGENT = "btmri-download-models"                          # generic on purpose: no personal details in requests
-Fetch = Callable[[str, str, list[str], Path], None]          # (tag, repo, asset names, output directory)
+USER_AGENT = "btmri-download-models"  # generic on purpose: no personal details in requests
+Fetch = Callable[[str, str, list[str], Path], None]  # (tag, repo, asset names, output directory)
 
 
 class ModelFileError(RuntimeError):
@@ -60,8 +61,11 @@ def sha256_of(path: Path) -> str:
 
 
 def model_files(manifest: dict) -> list[ModelFile]:
-    return [ModelFile(m["run_id"], f["name"], f["asset"], int(f["size"]), f["sha256"])
-            for m in manifest["models"] for f in m["files"]]
+    return [
+        ModelFile(m["run_id"], f["name"], f["asset"], int(f["size"]), f["sha256"])
+        for m in manifest["models"]
+        for f in m["files"]
+    ]
 
 
 def gh_fetch(tag: str, repo: str, assets: list[str], out_dir: Path) -> None:
@@ -74,8 +78,9 @@ def gh_fetch(tag: str, repo: str, assets: list[str], out_dir: Path) -> None:
     except FileNotFoundError as exc:
         raise ModelFileError("the GitHub CLI 'gh' is not installed") from exc
     except subprocess.CalledProcessError as exc:
-        raise ModelFileError(f"gh release download failed (exit {exc.returncode}); the repository is private, "
-                             "check 'gh auth status'") from exc
+        raise ModelFileError(
+            f"gh release download failed (exit {exc.returncode}); the repository is private, check 'gh auth status'"
+        ) from exc
 
 
 def hf_url(repo: str, revision: str, asset: str) -> str:
@@ -85,6 +90,7 @@ def hf_url(repo: str, revision: str, asset: str) -> str:
 
 def hf_fetcher(hf: dict) -> Fetch:
     """A ``Fetch`` for the public mirror; ``hf`` holds ``hf_repo`` and ``hf_revision`` (the GitHub tag and repo are ignored)."""
+
     def fetch(tag: str, repo: str, assets: list[str], out_dir: Path) -> None:
         for asset in assets:
             url = hf_url(hf["hf_repo"], hf["hf_revision"], asset)
@@ -93,12 +99,15 @@ def hf_fetcher(hf: dict) -> Fetch:
             try:
                 with urllib.request.urlopen(request, timeout=60) as response, open(out_dir / asset, "wb") as handle:
                     shutil.copyfileobj(response, handle, 1 << 20)
-            except OSError as exc:                            # URLError / HTTPError are OSError subclasses
+            except OSError as exc:  # URLError / HTTPError are OSError subclasses
                 raise ModelFileError(f"download of {asset} from Hugging Face failed: {exc}") from exc
+
     return fetch
 
 
-def sync(manifest: dict, dest: Path, tag: str | None = None, verify_only: bool = False, fetch: Fetch = gh_fetch) -> dict:
+def sync(
+    manifest: dict, dest: Path, tag: str | None = None, verify_only: bool = False, fetch: Fetch = gh_fetch
+) -> dict:
     """Make ``dest`` hold every file of ``manifest``; returns {"verified": [...], "downloaded": [...]}.
 
     All existing files are checked before anything is downloaded, so a mismatch stops the run with ``dest`` unchanged.
@@ -113,25 +122,29 @@ def sync(manifest: dict, dest: Path, tag: str | None = None, verify_only: bool =
         else:
             wrong.append(str(target))
     if wrong:
-        raise ModelFileError("sha256 differs from configs/models.yaml (nothing was changed or overwritten; move these files "
-                             "away to download them again): " + ", ".join(wrong))
+        raise ModelFileError(
+            "sha256 differs from configs/models.yaml (nothing was changed or overwritten; move these files "
+            "away to download them again): " + ", ".join(wrong)
+        )
     if missing and verify_only:
         raise ModelFileError("missing: " + ", ".join(str(dest / i.run_id / i.name) for i in missing))
     downloaded = []
     if missing:
         dest.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=dest, prefix=".download-") as tmp:      # same filesystem as the targets
+        with tempfile.TemporaryDirectory(dir=dest, prefix=".download-") as tmp:  # same filesystem as the targets
             fetch(tag or manifest["tag"], manifest["repo"], [i.asset for i in missing], Path(tmp))
-            for item in missing:                                                   # verify all before placing any
+            for item in missing:  # verify all before placing any
                 got = Path(tmp) / item.asset
                 if not got.is_file():
                     raise ModelFileError(f"asset {item.asset} was not downloaded")
                 if sha256_of(got) != item.sha256:
-                    raise ModelFileError(f"downloaded asset {item.asset} does not match its sha256 in configs/models.yaml")
+                    raise ModelFileError(
+                        f"downloaded asset {item.asset} does not match its sha256 in configs/models.yaml"
+                    )
             for item in missing:
                 target = dest / item.run_id / item.name
                 target.parent.mkdir(parents=True, exist_ok=True)
-                os.link(Path(tmp) / item.asset, target)                            # fails rather than overwrite
+                os.link(Path(tmp) / item.asset, target)  # fails rather than overwrite
                 downloaded.append(str(target))
     return {"verified": present, "downloaded": downloaded}
 
@@ -142,9 +155,15 @@ def main(argv: list[str] | None = None, fetch: Fetch | None = None) -> int:
     parser.add_argument("--tag", help="release tag (default: the one in configs/models.yaml)")
     parser.add_argument("--verify-only", action="store_true", help="check the files in --dest, download nothing")
     parser.add_argument("--config", type=Path, default=CONFIG, help="file list (default: configs/models.yaml)")
-    parser.add_argument("--source", choices=("github", "hf"), default="github",
-                        help="github = the private release (needs gh auth); hf = the public Hugging Face mirror")
-    parser.add_argument("--hf-config", type=Path, default=HF_CONFIG, help="mirror repo and revision (default: configs/models_hf.yaml)")
+    parser.add_argument(
+        "--source",
+        choices=("github", "hf"),
+        default="github",
+        help="github = the private release (needs gh auth); hf = the public Hugging Face mirror",
+    )
+    parser.add_argument(
+        "--hf-config", type=Path, default=HF_CONFIG, help="mirror repo and revision (default: configs/models_hf.yaml)"
+    )
     args = parser.parse_args(argv)
     if args.source == "hf" and args.tag:
         parser.error("--tag applies to --source github only; the mirror revision is in configs/models_hf.yaml")
@@ -160,8 +179,10 @@ def main(argv: list[str] | None = None, fetch: Fetch | None = None) -> int:
         print(f"ok (already present, sha256 verified)  {path}")
     for path in result["downloaded"]:
         print(f"downloaded, sha256 verified            {path}")
-    print(f"{len(result['verified']) + len(result['downloaded'])} files verified in {args.dest} "
-          f"({len(result['downloaded'])} downloaded)")
+    print(
+        f"{len(result['verified']) + len(result['downloaded'])} files verified in {args.dest} "
+        f"({len(result['downloaded'])} downloaded)"
+    )
     return 0
 
 

@@ -1,4 +1,5 @@
 """P7.6: the docs consistency checker on small made-up repositories (missing path, bad status, missing run ID)."""
+
 import json
 
 import pytest
@@ -9,8 +10,11 @@ RUBRIC = """| Item | Evidence | Status |
 |---|---|---|
 | a | `p1_a.json`; `p1_b.json/.png`; p3_eval_<testset>.json | Done (abc123) |
 """
-DEFENSE = ("### P0 — x\n_Concepts:_ _TBD_ · _Q&A:_ _TBD_\n" + "".join(f"### P{i} — x\n#### Q\ntext\n" for i in range(1, 7))
-           + "### P7 — x\n_TBD_\n")
+DEFENSE = (
+    "### P0 — x\n_Concepts:_ _TBD_ · _Q&A:_ _TBD_\n"
+    + "".join(f"### P{i} — x\n#### Q\ntext\n" for i in range(1, 7))
+    + "### P7 — x\n_TBD_\n"
+)
 GLOSSARY = "# Glossary\n\n| Term | Meaning |\n|---|---|\n| Dice | Overlap of two masks. |\n| IoU | Intersection over union. |\n"
 
 
@@ -19,8 +23,12 @@ def repo(tmp_path):
     (tmp_path / "docs").mkdir()
     metrics = tmp_path / "reports" / "metrics"
     metrics.mkdir(parents=True)
-    for name in ("p1_a.json", "p1_b.json", "p1_b.png", *(f"p3_eval_{s}.json" for s in
-                 ("internal_test", "official", "clean_t1", "clean_t2"))):
+    for name in (
+        "p1_a.json",
+        "p1_b.json",
+        "p1_b.png",
+        *(f"p3_eval_{s}.json" for s in ("internal_test", "official", "clean_t1", "clean_t2")),
+    ):
         (metrics / name).write_text("{}")
     (metrics / "p1_a.json").write_text(json.dumps({"run_id": "P1-AUD-001", "metrics": {}}))
     (tmp_path / "docs/06_RUBRIC_MAP.md").write_text(RUBRIC)
@@ -58,14 +66,19 @@ def test_missing_run_id_fails(repo):
 
 
 def test_placeholder_or_absent_defense_section_fails(repo):
-    (repo / "docs/DEFENSE.md").write_text(DEFENSE.replace("### P2 — x\n#### Q\ntext\n", "### P2 — x\n_TBD_\n")
-                                          .replace("### P3 — x\n#### Q\ntext\n", ""))
-    assert check(repo)["missing"]["defense_sections"] == ["docs/DEFENSE.md: P2 only a placeholder",
-                                                          "docs/DEFENSE.md: P3 no section"]
+    (repo / "docs/DEFENSE.md").write_text(
+        DEFENSE.replace("### P2 — x\n#### Q\ntext\n", "### P2 — x\n_TBD_\n").replace("### P3 — x\n#### Q\ntext\n", "")
+    )
+    assert check(repo)["missing"]["defense_sections"] == [
+        "docs/DEFENSE.md: P2 only a placeholder",
+        "docs/DEFENSE.md: P3 no section",
+    ]
 
 
-@pytest.mark.parametrize("extra, problem", [("| dice | Again. |", "duplicate term"), ("| NCC |  |", "without a term"),
-                                            ("|  | No term. |", "without a term")])
+@pytest.mark.parametrize(
+    "extra, problem",
+    [("| dice | Again. |", "duplicate term"), ("| NCC |  |", "without a term"), ("|  | No term. |", "without a term")],
+)
 def test_bad_glossary_entry_fails(repo, extra, problem):
     (repo / "docs/GLOSSARY.md").write_text(GLOSSARY + extra + "\n")
     found = check(repo)["missing"]["glossary"]

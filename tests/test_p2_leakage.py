@@ -3,6 +3,7 @@
 Two kinds of tests: (1) the group-id level (what the split promises) and (2) the EDGE level, recomputed from the pair files and the
 tier-2 features, which does not trust `split_group` at all. A synthetic test proves the edge audit can actually fail.
 """
+
 import hashlib
 
 import numpy as np
@@ -38,12 +39,17 @@ def _shares(df: pd.DataFrame, col: str = "class_code") -> pd.Series:
 # ------------------------------------------------------------------ unit tests on synthetic data (always run)
 def test_grouped_folds_keep_groups_whole_and_cover_all_rows():
     rng = np.random.default_rng(0)
-    df = pd.DataFrame({"basename": [f"b{i:04d}" for i in range(600)], "class_code": rng.choice(list(S.CLASSES), 600),
-                       "split_group": [f"g{i // 3}" for i in range(600)]})
+    df = pd.DataFrame(
+        {
+            "basename": [f"b{i:04d}" for i in range(600)],
+            "class_code": rng.choice(list(S.CLASSES), 600),
+            "split_group": [f"g{i // 3}" for i in range(600)],
+        }
+    )
     f = S.grouped_folds(df, 5, 42)
     assert set(f) == set(range(5))
     assert (pd.Series(f).groupby(df["split_group"]).nunique() == 1).all()
-    assert (f == S.grouped_folds(df, 5, 42)).all()                     # deterministic
+    assert (f == S.grouped_folds(df, 5, 42)).all()  # deterministic
 
 
 def test_share_table_l1_and_delta_on_a_hand_computed_example():
@@ -51,7 +57,7 @@ def test_share_table_l1_and_delta_on_a_hand_computed_example():
     b = pd.DataFrame({"class_code": ["gl"] * 1 + ["me"] * 3})
     ta, tb = S.share_table(a, "class_code", S.CLASSES), S.share_table(b, "class_code", S.CLASSES)
     assert ta["gl"] == {"n": 2, "share": 0.5} and ta["no"]["share"] == 0.0
-    assert S.l1(ta, tb) == pytest.approx(0.5)                          # |0.5-0.25| + |0.5-0.75|
+    assert S.l1(ta, tb) == pytest.approx(0.5)  # |0.5-0.25| + |0.5-0.75|
     assert S.max_abs_delta_pp(ta, tb) == pytest.approx(25.0)
 
 
@@ -64,7 +70,7 @@ def test_guarded_loaders_need_final_true(tmp_path):
         S.load_clean_test(1, processed_dir=tmp_path)
     with pytest.raises(PermissionError):
         S.load_official_test(processed_dir=tmp_path)
-    assert len(S.load_internal_test(final=True, processed_dir=tmp_path)) == 1    # the gate opens only on request
+    assert len(S.load_internal_test(final=True, processed_dir=tmp_path)) == 1  # the gate opens only on request
     assert len(S.load_clean_test(1, final=True, processed_dir=tmp_path)) == 1
 
 
@@ -101,10 +107,12 @@ def test_sets_are_disjoint_and_folds_csv_is_dev_only(meta, lists):
     dev, it = set(lists["folds"]["basename"]), set(lists["internal_test"]["basename"])
     off = set(meta.loc[meta["split"] == "test", "basename"])
     assert not dev & it and not (off & (dev | it))
-    assert set(meta.loc[meta["role"] == "dev", "basename"]) == dev                                    # folds.csv contains only dev rows
+    assert set(meta.loc[meta["role"] == "dev", "basename"]) == dev  # folds.csv contains only dev rows
     assert set(meta.loc[meta["role"] == "internal_test", "basename"]) == it
     assert set(lists["folds"]["fold"]) == set(range(5)) and meta.loc[meta["role"] != "dev", "fold"].isna().all()
-    assert dev | it <= set(meta.loc[meta["split"] == "train", "basename"])                          # only official-train images are modelling images
+    assert dev | it <= set(
+        meta.loc[meta["split"] == "train", "basename"]
+    )  # only official-train images are modelling images
 
 
 @pytest.mark.data
@@ -117,7 +125,9 @@ def test_no_excluded_or_dropped_image_in_modelling_sets_or_clean_lists(meta, lis
     for k in ("clean_test_t1", "clean_test_t2"):
         assert not ex & set(lists[k]["basename"]), k
         assert set(lists[k]["basename"]) <= set(meta.loc[meta["split"] == "test", "basename"])
-    assert set(meta.loc[meta["role"] == "excluded", "split"]) == {"train"}                             # test-side excluded rows are official_test, flagged
+    assert set(meta.loc[meta["role"] == "excluded", "split"]) == {
+        "train"
+    }  # test-side excluded rows are official_test, flagged
     assert meta.loc[(meta["split"] == "test") & meta["is_excluded"], "role"].eq("official_test").all()
 
 
@@ -125,7 +135,9 @@ def test_no_excluded_or_dropped_image_in_modelling_sets_or_clean_lists(meta, lis
 @real
 def test_internal_test_class_counts_and_balance(meta, lists):
     it, dev = lists["internal_test"], lists["folds"]
-    assert (it["class_code"].value_counts() >= CFG["splits"]["min_class_internal_test"]).all() and it["class_code"].nunique() == 4
+    assert (it["class_code"].value_counts() >= CFG["splits"]["min_class_internal_test"]).all() and it[
+        "class_code"
+    ].nunique() == 4
     assert (100 * (_shares(it) - _shares(dev)).abs()).max() <= TOL
     for k, f in dev.groupby("fold"):
         assert (100 * (_shares(f) - _shares(dev)).abs()).max() <= TOL, f"fold {k}"
@@ -152,7 +164,10 @@ def test_clean_lists_match_their_definition_and_t2_is_inside_t1(meta, lists):
     assert sorted(t1["basename"]) == lists["clean_test_t1"]["basename"].tolist()
     assert sorted(t2["basename"]) == lists["clean_test_t2"]["basename"].tolist()
     assert set(lists["clean_test_t2"]["basename"]) <= set(lists["clean_test_t1"]["basename"])
-    assert te.loc[te["clean_t1"].fillna(False).astype(bool), "basename"].tolist() == meta.loc[meta["clean_t1"].fillna(False).astype(bool), "basename"].tolist()
+    assert (
+        te.loc[te["clean_t1"].fillna(False).astype(bool), "basename"].tolist()
+        == meta.loc[meta["clean_t1"].fillna(False).astype(bool), "basename"].tolist()
+    )
     assert meta.loc[meta["split"] == "train", ["clean_t1", "clean_t2"]].isna().all().all()
 
 
@@ -163,7 +178,9 @@ def test_edge_level_no_link_between_dev_folds_or_dev_and_internal_test(meta):
     a = S.edge_audit_modelling(meta, CFG)
     for k in ("exact", "ncc_raw", "ncc_crop", "tier2"):
         assert a[k]["edges_dev_internal_test"] == 0 and a[k]["edges_between_dev_folds"] == 0, (k, a[k])
-    assert a["ncc_raw"]["edges_inside_modelling_set"] > 0 and a["tier2"]["edges_inside_modelling_set"] > 0   # the audit is not vacuous
+    assert (
+        a["ncc_raw"]["edges_inside_modelling_set"] > 0 and a["tier2"]["edges_inside_modelling_set"] > 0
+    )  # the audit is not vacuous
 
 
 @pytest.mark.data
@@ -182,7 +199,9 @@ def test_edge_audit_detects_a_planted_violation(meta):
     m2 = meta.copy()
     m2["fold"] = m2["fold"].astype(object)
     a_i = ed[0][sel[0]]
-    m2.iloc[ed[1][sel[0]], m2.columns.get_loc("fold")] = (int(m2["fold"].iat[a_i]) + 1) % 5        # put the neighbour in another fold
+    m2.iloc[ed[1][sel[0]], m2.columns.get_loc("fold")] = (
+        int(m2["fold"].iat[a_i]) + 1
+    ) % 5  # put the neighbour in another fold
     assert S.edge_audit_modelling(m2, CFG)["ncc_raw"]["edges_between_dev_folds"] >= 1
 
 
@@ -190,8 +209,8 @@ def test_edge_audit_detects_a_planted_violation(meta):
 @real
 def test_clean_lists_have_no_edge_to_official_train(meta):
     a = S.edge_audit_clean(meta, CFG)
-    assert a["clean_t1_edges_to_official_train"] == 0, a                                              # tier-1: exact, raw/cropped NCC >= 0.98
-    assert a["clean_t2_edges_total"] == 0, a                                                          # exact, NCC >= 0.93 raw/cropped, tier-2 >= 0.87
+    assert a["clean_t1_edges_to_official_train"] == 0, a  # tier-1: exact, raw/cropped NCC >= 0.98
+    assert a["clean_t2_edges_total"] == 0, a  # exact, NCC >= 0.93 raw/cropped, tier-2 >= 0.87
 
 
 # ------------------------------------------------------------------ determinism
@@ -213,6 +232,8 @@ def test_build_splits_stops_when_the_pool_is_wrong():
     if not built:
         pytest.skip("run `make splits` first")
     base = pd.read_parquet(META_P).drop(columns=["role", "fold", "clean_t1", "clean_t2"])
-    base.loc[base.index[(base["split"] == "train") & ~base["is_excluded"] & ~base["dedup_drop"]][0], "is_excluded"] = True
+    base.loc[base.index[(base["split"] == "train") & ~base["is_excluded"] & ~base["dedup_drop"]][0], "is_excluded"] = (
+        True
+    )
     with pytest.raises(S.SplitCheckError, match="pool"):
         S.build_splits(base, CFG)

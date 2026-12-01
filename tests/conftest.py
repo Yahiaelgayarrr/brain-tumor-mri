@@ -7,6 +7,7 @@ the tests that can run there, instead of letting the others skip silently and lo
 may be combined with each other; combining one with ``unit`` is a contradiction and stops the run at collection. Plain
 ``pytest`` still runs every tier: no marker filter is set in the configuration.
 """
+
 from __future__ import annotations
 
 import pytest

@@ -3,6 +3,7 @@
 Why rules and not a model: there are no location labels and no 3D atlas, so the answer is plain geometry relative to the
 brain outline of one 2D slice. Conventions: x = column, y = row, row 0 = top of the image.
 """
+
 from __future__ import annotations
 
 import math
@@ -11,7 +12,14 @@ import numpy as np
 from scipy import ndimage
 
 SHAPE = (256, 256)
-PLANES = {"axial": "axial", "coronal": "coronal", "sagittal": "sagittal", "ax": "axial", "co": "coronal", "sa": "sagittal"}
+PLANES = {
+    "axial": "axial",
+    "coronal": "coronal",
+    "sagittal": "sagittal",
+    "ax": "axial",
+    "co": "coronal",
+    "sa": "sagittal",
+}
 CAVEAT = " (approximate, 2D slice; not anatomical lobe localization)"
 SIDE_TEXT = {
     "image_left": "image left (patient right if the image follows the radiological display convention)",
@@ -26,8 +34,19 @@ VERTICAL_TEXT = {
     "sagittal": ("superior", "inferior", "mid (neither clearly superior nor inferior)"),
 }
 AP_MID = "mid (neither clearly anterior nor posterior)"
-POSITION_FIELDS = ("bbox", "centroid", "dx_norm", "dy_norm", "centrality_ratio", "side", "side_text", "centrality",
-                   "vertical", "horizontal", "sagittal_ap")
+POSITION_FIELDS = (
+    "bbox",
+    "centroid",
+    "dx_norm",
+    "dy_norm",
+    "centrality_ratio",
+    "side",
+    "side_text",
+    "centrality",
+    "vertical",
+    "horizontal",
+    "sagittal_ap",
+)
 
 
 def _offset_sign(value: float, band: float) -> int:
@@ -65,10 +84,15 @@ def describe_location(tumor_mask: np.ndarray, brain_mask: np.ndarray, plane: str
     r_eq = math.sqrt(len(bx) / math.pi)
     ys, xs = np.nonzero(tumor_mask)
     info = {
-        "plane": plane, "empty": len(xs) == 0,
+        "plane": plane,
+        "empty": len(xs) == 0,
         "n_components": int(ndimage.label(tumor_mask, structure=np.ones((3, 3), dtype=int))[1]),
-        "area_px": int(len(xs)), "area_pct_brain": 100.0 * len(xs) / len(bx),
-        "brain_centroid": [bcx, bcy], "brain_width": width, "brain_height": height, "r_eq": r_eq,
+        "area_px": int(len(xs)),
+        "area_pct_brain": 100.0 * len(xs) / len(bx),
+        "brain_centroid": [bcx, bcy],
+        "brain_width": width,
+        "brain_height": height,
+        "r_eq": r_eq,
         "outside_brain_px": int((tumor_mask & ~brain_mask).sum()),
         **{k: None for k in POSITION_FIELDS},
     }
@@ -83,7 +107,10 @@ def describe_location(tumor_mask: np.ndarray, brain_mask: np.ndarray, plane: str
     top, bottom, mid = VERTICAL_TEXT[plane]
     info.update(
         bbox=[int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
-        centroid=[cx, cy], dx_norm=dx, dy_norm=dy, centrality_ratio=ratio,
+        centroid=[cx, cy],
+        dx_norm=dx,
+        dy_norm=dy,
+        centrality_ratio=ratio,
         centrality="central" if ratio < cfg["central_cut"] else "peripheral",
         vertical={-1: top, 0: mid, 1: bottom}[vert],
     )
@@ -91,8 +118,10 @@ def describe_location(tumor_mask: np.ndarray, brain_mask: np.ndarray, plane: str
         # A sagittal slice is seen from the side: image left/right is front/back, not patient left/right.
         info["side"] = "not_applicable"
         front = cfg["sagittal_anterior_side"]
-        if front is None:                          # orientation not verified: stay image-relative
-            info["horizontal"] = {-1: "toward the image left", 0: "horizontally central", 1: "toward the image right"}[horiz]
+        if front is None:  # orientation not verified: stay image-relative
+            info["horizontal"] = {-1: "toward the image left", 0: "horizontally central", 1: "toward the image right"}[
+                horiz
+            ]
             info["sagittal_ap"] = "not_reported"
         else:
             toward_front = horiz * (-1 if front == "left" else 1)

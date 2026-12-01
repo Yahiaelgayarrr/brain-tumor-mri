@@ -12,6 +12,7 @@ Two kinds of image are scored differently, because Dice cannot be defined when t
 Per-image values live in a table; every aggregate here is computed from that table alone, so it can be recomputed (or
 bootstrapped) later from the saved parquet without running the model again.
 """
+
 from __future__ import annotations
 
 from typing import Sequence
@@ -20,10 +21,20 @@ import cv2
 import numpy as np
 import pandas as pd
 
-CONNECTIVITY = 8                                   # diagonal neighbours belong to the same blob
+CONNECTIVITY = 8  # diagonal neighbours belong to the same blob
 TUMOR_CLASSES = ("gl", "me", "pi")
 TERTILES = ("small", "medium", "large")
-RECORD_FIELDS = ("pred_area", "n_components", "intersection", "union", "dice", "iou", "is_fp", "false_area_px", "false_area_pct_brain")
+RECORD_FIELDS = (
+    "pred_area",
+    "n_components",
+    "intersection",
+    "union",
+    "dice",
+    "iou",
+    "is_fp",
+    "false_area_px",
+    "false_area_pct_brain",
+)
 
 
 def _bool(mask: np.ndarray) -> np.ndarray:
@@ -63,7 +74,7 @@ def remove_small_components(mask: np.ndarray, min_area: int) -> np.ndarray:
     if min_area <= 1 or not m.any():
         return m.copy()
     labels, areas = _components(m)
-    keep = np.concatenate([[False], areas >= min_area])        # label 0 is the background
+    keep = np.concatenate([[False], areas >= min_area])  # label 0 is the background
     return keep[labels]
 
 
@@ -79,12 +90,20 @@ def per_image_record(pred: np.ndarray, gt: np.ndarray, is_tumor: bool, brain_are
     if not is_tumor and g.any():
         raise ValueError("a no-tumor image has a non-empty ground-truth mask")
     pred_area, n_comp = int(p.sum()), count_components(p)
-    return {"gt_area": int(g.sum()), "pred_area": pred_area, "n_components": n_comp,
-            "intersection": int((p & g).sum()), "union": int((p | g).sum()),
-            "dice": dice(p, g) if is_tumor else float("nan"), "iou": iou(p, g) if is_tumor else float("nan"),
-            "is_fp": bool(not is_tumor and n_comp > 0),
-            "false_area_px": float("nan") if is_tumor else float(pred_area),
-            "false_area_pct_brain": float("nan") if is_tumor or not brain_area_px else 100.0 * pred_area / float(brain_area_px)}
+    return {
+        "gt_area": int(g.sum()),
+        "pred_area": pred_area,
+        "n_components": n_comp,
+        "intersection": int((p & g).sum()),
+        "union": int((p | g).sum()),
+        "dice": dice(p, g) if is_tumor else float("nan"),
+        "iou": iou(p, g) if is_tumor else float("nan"),
+        "is_fp": bool(not is_tumor and n_comp > 0),
+        "false_area_px": float("nan") if is_tumor else float(pred_area),
+        "false_area_pct_brain": float("nan")
+        if is_tumor or not brain_area_px
+        else 100.0 * pred_area / float(brain_area_px),
+    }
 
 
 # ------------------------------------------------------------------ tumor-size tertiles (G8)
@@ -104,16 +123,32 @@ def _spread(values: np.ndarray) -> dict:
     v = np.asarray(values, float)
     v = v[~np.isnan(v)]
     if not len(v):
-        return {"mean": float("nan"), "median": float("nan"), "q25": float("nan"), "q75": float("nan"), "iqr": float("nan")}
+        return {
+            "mean": float("nan"),
+            "median": float("nan"),
+            "q25": float("nan"),
+            "q75": float("nan"),
+            "iqr": float("nan"),
+        }
     q25, med, q75 = np.percentile(v, [25, 50, 75])
-    return {"mean": float(v.mean()), "median": float(med), "q25": float(q25), "q75": float(q75), "iqr": float(q75 - q25)}
+    return {
+        "mean": float(v.mean()),
+        "median": float(med),
+        "q25": float(q25),
+        "q75": float(q75),
+        "iqr": float(q75 - q25),
+    }
 
 
 def tumor_summary(d: pd.DataFrame, prefix: str = "") -> dict:
     """Dice / IoU distribution over the tumor rows of ``d`` (``prefix`` selects raw or post-processed columns)."""
     t = d[d["is_tumor"].astype(bool)]
-    return {"n": int(len(t)), "dice": _spread(t[f"{prefix}dice"].to_numpy()), "iou": _spread(t[f"{prefix}iou"].to_numpy()),
-            "n_empty_prediction": int((t[f"{prefix}pred_area"] == 0).sum())}
+    return {
+        "n": int(len(t)),
+        "dice": _spread(t[f"{prefix}dice"].to_numpy()),
+        "iou": _spread(t[f"{prefix}iou"].to_numpy()),
+        "n_empty_prediction": int((t[f"{prefix}pred_area"] == 0).sum()),
+    }
 
 
 def no_tumor_summary(d: pd.DataFrame, prefix: str = "") -> dict:
@@ -124,9 +159,16 @@ def no_tumor_summary(d: pd.DataFrame, prefix: str = "") -> dict:
     def mean(frame: pd.DataFrame, col: str) -> float:
         return float(frame[f"{prefix}{col}"].mean()) if len(frame) else float("nan")
 
-    return {"n": int(len(h)), "n_fp": int(len(fp)), "n_tn": int(len(h) - len(fp)), "fp_rate": float(len(fp) / len(h)) if len(h) else float("nan"),
-            "mean_false_area_px_all": mean(h, "false_area_px"), "mean_false_area_pct_brain_all": mean(h, "false_area_pct_brain"),
-            "mean_false_area_px_fp_only": mean(fp, "false_area_px"), "mean_false_area_pct_brain_fp_only": mean(fp, "false_area_pct_brain")}
+    return {
+        "n": int(len(h)),
+        "n_fp": int(len(fp)),
+        "n_tn": int(len(h) - len(fp)),
+        "fp_rate": float(len(fp) / len(h)) if len(h) else float("nan"),
+        "mean_false_area_px_all": mean(h, "false_area_px"),
+        "mean_false_area_pct_brain_all": mean(h, "false_area_pct_brain"),
+        "mean_false_area_px_fp_only": mean(fp, "false_area_px"),
+        "mean_false_area_pct_brain_fp_only": mean(fp, "false_area_pct_brain"),
+    }
 
 
 def weighted_miou(d: pd.DataFrame, prefix: str = "", classes: Sequence[str] = TUMOR_CLASSES) -> dict:
@@ -148,9 +190,13 @@ def weighted_miou(d: pd.DataFrame, prefix: str = "", classes: Sequence[str] = TU
         per_class[c] = {"n": n, "mean_per_image_iou": a, "pooled_pixel_iou": b}
         if n:
             n_total, per_image, pooled = n_total + n, per_image + n * a, pooled + n * b
-    return {"per_image_weighted_miou": per_image / n_total if n_total else float("nan"),
-            "pooled_pixel_weighted_miou": pooled / n_total if n_total else float("nan"),
-            "weights": "tumor-class image counts of the evaluated set", "n_tumor": n_total, "per_class": per_class}
+    return {
+        "per_image_weighted_miou": per_image / n_total if n_total else float("nan"),
+        "pooled_pixel_weighted_miou": pooled / n_total if n_total else float("nan"),
+        "weights": "tumor-class image counts of the evaluated set",
+        "n_tumor": n_total,
+        "per_class": per_class,
+    }
 
 
 def aggregate(d: pd.DataFrame, cutpoints: Sequence[float], prefix: str = "") -> dict:
@@ -160,12 +206,16 @@ def aggregate(d: pd.DataFrame, cutpoints: Sequence[float], prefix: str = "") -> 
     bins = t["gt_area"].map(lambda a: size_tertile(a, cutpoints))
     return {
         "n_images": int(len(d)),
-        "tumor": {"overall": tumor_summary(t, prefix),
-                  "per_class": {str(c): tumor_summary(s, prefix) for c, s in t.groupby("class_code")},
-                  "per_plane": {str(p): tumor_summary(s, prefix) for p, s in t.groupby("plane")},
-                  "per_size_tertile": {b: tumor_summary(t[bins == b], prefix) for b in TERTILES}},
+        "tumor": {
+            "overall": tumor_summary(t, prefix),
+            "per_class": {str(c): tumor_summary(s, prefix) for c, s in t.groupby("class_code")},
+            "per_plane": {str(p): tumor_summary(s, prefix) for p, s in t.groupby("plane")},
+            "per_size_tertile": {b: tumor_summary(t[bins == b], prefix) for b in TERTILES},
+        },
         "size_tertile_cutpoints_px": [float(c) for c in cutpoints],
-        "no_tumor": {"overall": no_tumor_summary(h, prefix),
-                     "per_plane": {str(p): no_tumor_summary(s, prefix) for p, s in h.groupby("plane")}},
+        "no_tumor": {
+            "overall": no_tumor_summary(h, prefix),
+            "per_plane": {str(p): no_tumor_summary(s, prefix) for p, s in h.groupby("plane")},
+        },
         "brisc_weighted_miou": weighted_miou(d, prefix),
     }

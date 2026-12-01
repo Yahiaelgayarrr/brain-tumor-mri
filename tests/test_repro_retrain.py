@@ -1,7 +1,16 @@
 """P7.3 (R3): tolerance table boundaries, config diff and the rule that a retraining cannot write a released run."""
+
 import pytest
 
-from btmri.report.repro_retrain import MODEL_PLAN, add_bands, binary_accuracy, config_diff, places, same_history, tolerance_table
+from btmri.report.repro_retrain import (
+    MODEL_PLAN,
+    add_bands,
+    binary_accuracy,
+    config_diff,
+    places,
+    same_history,
+    tolerance_table,
+)
 from btmri.train.runs import claim_repro_id, phase_of
 from btmri.utils.paths import LOGS
 
@@ -11,18 +20,21 @@ def _verdict(original, reproduced, tolerance):
     return tolerance_table([item])[0]["verdict"]
 
 
-@pytest.mark.parametrize("original, reproduced, tolerance, expected", [
-    (0.9639, 0.9739, 0.010, "PASS"),        # exactly +tolerance
-    (0.9639, 0.9539, 0.010, "PASS"),        # exactly -tolerance
-    (0.9639, 0.9740, 0.010, "OUTSIDE"),
-    (0.9639, 0.9538, 0.010, "OUTSIDE"),
-    (0.776, 0.826, 0.05, "PASS"),
-    (0.776, 0.8261, 0.05, "OUTSIDE"),
-    (42, 42, 0, "PASS"),                    # "equal" rows
-    (42, 41, 0, "OUTSIDE"),
-    (0.30, 0.35, 0, "OUTSIDE"),
-    (0.30, None, 0, "OUTSIDE"),             # nothing reproduced
-])
+@pytest.mark.parametrize(
+    "original, reproduced, tolerance, expected",
+    [
+        (0.9639, 0.9739, 0.010, "PASS"),  # exactly +tolerance
+        (0.9639, 0.9539, 0.010, "PASS"),  # exactly -tolerance
+        (0.9639, 0.9740, 0.010, "OUTSIDE"),
+        (0.9639, 0.9538, 0.010, "OUTSIDE"),
+        (0.776, 0.826, 0.05, "PASS"),
+        (0.776, 0.8261, 0.05, "OUTSIDE"),
+        (42, 42, 0, "PASS"),  # "equal" rows
+        (42, 41, 0, "OUTSIDE"),
+        (0.30, 0.35, 0, "OUTSIDE"),
+        (0.30, None, 0, "OUTSIDE"),  # nothing reproduced
+    ],
+)
 def test_tolerance_boundaries(original, reproduced, tolerance, expected):
     assert _verdict(original, reproduced, tolerance) == expected
 
@@ -53,7 +65,9 @@ def test_run_ids_and_smoke_places():
     assert all(LOGS in d.parents for d in (smoke.models, smoke.metrics, smoke.logs, smoke.preds("cls")))
 
 
-@pytest.mark.parametrize("reproduced, tolerance, far", [(1.0, 0.25, False), (1.5, 0.25, False), (1.75, 0.25, True), (1.1, 0.25, False)])
+@pytest.mark.parametrize(
+    "reproduced, tolerance, far", [(1.0, 0.25, False), (1.5, 0.25, False), (1.75, 0.25, True), (1.1, 0.25, False)]
+)
 def test_far_outside_is_strictly_beyond_twice_the_band(reproduced, tolerance, far):
     item = {"quantity": "q", "original": 1.0, "reproduced": reproduced, "tolerance": tolerance, "source": "s"}
     row = add_bands(tolerance_table([item]))[0]
@@ -80,7 +94,7 @@ def test_a_rerun_starts_without_the_old_min_area_file(tmp_path):
         folder.mkdir()
         (folder / POSTPROCESS).write_text('{"min_area": 42}')
     forget_postprocess(own)
-    forget_postprocess(own)                                              # nothing to remove is fine
+    forget_postprocess(own)  # nothing to remove is fine
     assert configured_min_area(own, {"eval": {"min_area": 0}}) == (0, "config eval.min_area")
     with pytest.raises(ValueError):
         forget_postprocess(released)

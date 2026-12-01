@@ -7,6 +7,7 @@ training-set rule -> 006 (replicate of 004) -> reports. Each run is a separate `
 state, so 006 really repeats 004), which also writes the val predictions. Validation only: nothing here can pass ``--final``.
 Any failure (crash, non-finite loss or history) stops the driver; nothing is retried.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,8 +32,21 @@ def _now() -> str:
 
 def train_command(run_id: str, loss: str, include_empty: bool, label: str) -> list[str]:
     """The ordinary training CLI: only the loss, the training set and the label differ from ``seg_base.yaml``."""
-    return [sys.executable, "-m", "btmri.train.segment", "--config", CONFIG, "--fold", str(FOLD), "--run-id", run_id,
-            "--override", f"loss.name={loss}", f"train.include_empty={'true' if include_empty else 'false'}", f"label={label}"]
+    return [
+        sys.executable,
+        "-m",
+        "btmri.train.segment",
+        "--config",
+        CONFIG,
+        "--fold",
+        str(FOLD),
+        "--run-id",
+        run_id,
+        "--override",
+        f"loss.name={loss}",
+        f"train.include_empty={'true' if include_empty else 'false'}",
+        f"label={label}",
+    ]
 
 
 def label_for(loss: str, include_empty: bool) -> str:
@@ -43,7 +57,9 @@ def label_for(loss: str, include_empty: bool) -> str:
 def run_one(run_id: str, loss: str, include_empty: bool) -> None:
     print(f"\n===== {run_id}: loss={loss} include_empty={include_empty} start {_now()} =====", flush=True)
     start, t0 = _now(), time.time()
-    code = subprocess.run(train_command(run_id, loss, include_empty, label_for(loss, include_empty)), cwd=REPO_ROOT).returncode
+    code = subprocess.run(
+        train_command(run_id, loss, include_empty, label_for(loss, include_empty)), cwd=REPO_ROOT
+    ).returncode
     seconds, end = time.time() - t0, _now()
     if code != 0:
         raise SystemExit(f"BLOCKED: {run_id} exited with code {code} after {seconds:.0f} s; no retry, no further runs")
@@ -51,35 +67,54 @@ def run_one(run_id: str, loss: str, include_empty: bool) -> None:
     panel = rep.run_panel(run_id)
     if not panel["history_finite"]:
         raise SystemExit(f"BLOCKED: {run_id} has a non-finite value in its history")
-    print(f"===== {run_id} done in {seconds / 60:.1f} min: val mean Dice {rep.best_dice(run_id):.4f}, best epoch {panel['best_epoch']}, "
-          f"FP {panel['no_tumor']['n_fp']}/{panel['no_tumor']['n']} =====", flush=True)
+    print(
+        f"===== {run_id} done in {seconds / 60:.1f} min: val mean Dice {rep.best_dice(run_id):.4f}, best epoch {panel['best_epoch']}, "
+        f"FP {panel['no_tumor']['n_fp']}/{panel['no_tumor']['n']} =====",
+        flush=True,
+    )
 
 
 def print_eta() -> None:
     """Planning figure from the P4.1 smoke runs (steady seconds per epoch, tumor-only and + empty masks)."""
-    sec = [json.loads((METRICS / f"{r}.json").read_text())["metrics"]["timing"]["steady_epoch_seconds_estimate"]
-           for r in ("P4-SEG-001", "P4-SEG-002")]
+    sec = [
+        json.loads((METRICS / f"{r}.json").read_text())["metrics"]["timing"]["steady_epoch_seconds_estimate"]
+        for r in ("P4-SEG-001", "P4-SEG-002")
+    ]
     per_epoch = 3 * sec[0] + sec[1]
-    print(f"PID {os.getpid()} | ETA: about {per_epoch * 30 / 60:.0f} min if each run stops near epoch 30, at most about "
-          f"{per_epoch * 60 / 60:.0f} min for 4 x 60 epochs (plus start-up and evaluation)", flush=True)
+    print(
+        f"PID {os.getpid()} | ETA: about {per_epoch * 30 / 60:.0f} min if each run stops near epoch 30, at most about "
+        f"{per_epoch * 60 / 60:.0f} min for 4 x 60 epochs (plus start-up and evaluation)",
+        flush=True,
+    )
 
 
 def main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args(argv)
-    used = [r for r in rep.RUNS if (METRICS / f"{r}.json").exists() or (MODELS / r).exists()
-            or (REPORTS / "predictions" / f"{r}_val_seg.parquet").exists()]
+    used = [
+        r
+        for r in rep.RUNS
+        if (METRICS / f"{r}.json").exists()
+        or (MODELS / r).exists()
+        or (REPORTS / "predictions" / f"{r}_val_seg.parquet").exists()
+    ]
     if used:
         raise SystemExit(f"BLOCKED: outputs already exist for {used}; nothing is overwritten")
     print_eta()
     run_one(rep.BCE_RUN, "bce", False)
     run_one(rep.DICE_BCE_RUN, "dice_bce", False)
     winner = rep.loss_rule(rep.best_dice(rep.BCE_RUN), rep.best_dice(rep.DICE_BCE_RUN))
-    print(f"\nLOSS RULE: {rep.LOSS_RULE_TEXT}\n  Dice(003) - Dice(004) = "
-          f"{rep.best_dice(rep.BCE_RUN) - rep.best_dice(rep.DICE_BCE_RUN):+.4f} -> L* = {winner}", flush=True)
+    print(
+        f"\nLOSS RULE: {rep.LOSS_RULE_TEXT}\n  Dice(003) - Dice(004) = "
+        f"{rep.best_dice(rep.BCE_RUN) - rep.best_dice(rep.DICE_BCE_RUN):+.4f} -> L* = {winner}",
+        flush=True,
+    )
     run_one(rep.EMPTY_RUN, winner, True)
     o = rep.outcomes()
-    print(f"\nTRAINING-SET RULE: {rep.TRAINSET_RULE_TEXT}\n  arm a = {o['arm_a']}; Dice(a) - Dice(005) = "
-          f"{o['dice'][o['arm_a']] - o['dice'][rep.EMPTY_RUN]:+.4f} -> {o['chosen_train_set']} ({o['selected_p4_model']})", flush=True)
+    print(
+        f"\nTRAINING-SET RULE: {rep.TRAINSET_RULE_TEXT}\n  arm a = {o['arm_a']}; Dice(a) - Dice(005) = "
+        f"{o['dice'][o['arm_a']] - o['dice'][rep.EMPTY_RUN]:+.4f} -> {o['chosen_train_set']} ({o['selected_p4_model']})",
+        flush=True,
+    )
     run_one(rep.REPLICATE_RUN, "dice_bce", False)
     print()
     rep.main([])

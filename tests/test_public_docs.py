@@ -1,4 +1,5 @@
 """P7.7: README, model card and release-notes draft are exactly what the templates render from the committed files."""
+
 import json
 import re
 
@@ -24,7 +25,7 @@ def test_document_equals_a_fresh_rendering(template, document):
 def test_templates_hold_no_hand_typed_measurements(template):
     prose = P.PLACEHOLDER.sub("", template.read_text(encoding="utf-8"))
     assert set(DECIMAL.findall(prose)) <= CONSTANTS
-    assert not re.search(r"\d+ ?/ ?\d{2,}|\d%", prose.replace("95%", ""))          # 95% = the interval level, a rule
+    assert not re.search(r"\d+ ?/ ?\d{2,}|\d%", prose.replace("95%", ""))  # 95% = the interval level, a rule
 
 
 def test_readme_headline_cells_come_from_the_results_json():

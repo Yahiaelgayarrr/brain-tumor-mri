@@ -4,6 +4,7 @@ Scope: names starting with ``p0_``/``p1_``/``p2_`` (+ ``env_check``) are P0-P2 e
 (``p3_`` … ``p8_``) are listed as Planned in the docs and are skipped. Explicit ``reports/(metrics|figures)/<name>`` paths are
 checked too unless the name is a later-phase or placeholder name.
 """
+
 from __future__ import annotations
 
 import re
@@ -12,8 +13,15 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = ["docs/04_DATA_AUDIT.md", "docs/06_RUBRIC_MAP.md", "docs/phases/PHASE_1_REPORT.md",
-        "docs/phases/PHASE_2_REPORT.md", "docs/phases/PHASE_2_LOG.md", "docs/DEFENSE.md", "docs/GLOSSARY.md"]
+DOCS = [
+    "docs/04_DATA_AUDIT.md",
+    "docs/06_RUBRIC_MAP.md",
+    "docs/phases/PHASE_1_REPORT.md",
+    "docs/phases/PHASE_2_REPORT.md",
+    "docs/phases/PHASE_2_LOG.md",
+    "docs/DEFENSE.md",
+    "docs/GLOSSARY.md",
+]
 BASENAME = re.compile(r"(?<![A-Za-z0-9_])((?:p[012]_|env_check)[A-Za-z0-9_]*)\.(json|png)(?![A-Za-z0-9_])")
 FULL = re.compile(r"reports/(metrics|figures)/([A-Za-z0-9_]+)\.(json|png)")
 FUTURE = re.compile(r"^p[3-8]_")
@@ -32,7 +40,9 @@ def test_cited_reports_exist(doc: str) -> None:
     if not p.exists():
         pytest.skip(f"{doc} not written yet")
     refs = cited(p.read_text())
-    assert refs or doc.endswith(("GLOSSARY.md", "PHASE_2_LOG.md")), f"{doc} cites no P0-P2 evidence files (regex broken?)"
+    assert refs or doc.endswith(("GLOSSARY.md", "PHASE_2_LOG.md")), (
+        f"{doc} cites no P0-P2 evidence files (regex broken?)"
+    )
     missing = sorted(f"reports/{d}/{n}" for d, n in refs if not (ROOT / "reports" / d / n).exists())
     assert not missing, f"{doc} cites files that do not exist: {missing}"
 

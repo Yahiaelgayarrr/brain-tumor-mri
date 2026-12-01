@@ -1,4 +1,5 @@
 """P3.7: the generated Phase 3 documents agree with the JSON files they are built from."""
+
 import json
 import re
 
@@ -16,7 +17,9 @@ HAND_TYPED = re.compile(r"(?<![\w.])\d\.\d{4,}")
 def test_document_equals_a_fresh_rendering(template, document, marker):
     current = document.read_text(encoding="utf-8")
     body = P.render(template.read_text(encoding="utf-8"))
-    assert P.merged(current, body, marker) == current, f"{document.name} is stale or hand-edited: run python -m btmri.eval.phase_report --docs"
+    assert P.merged(current, body, marker) == current, (
+        f"{document.name} is stale or hand-edited: run python -m btmri.eval.phase_report --docs"
+    )
 
 
 @pytest.mark.parametrize("template", [t for t, _, _ in P.TARGETS], ids=lambda t: t.name)
@@ -28,7 +31,9 @@ def test_placeholders_fail_loudly():
     with pytest.raises(KeyError):
         P.render("{{p3_calibration:no_such_key}}")
     assert P.render("{{p3_calibration:temperature|d3}}") == f"{P.lookup('p3_calibration', 'temperature'):.3f}"
-    assert P.merged("a<!-- m:begin -->\nold\n<!-- m:end -->z", "new\n", "m") == "a<!-- m:begin -->\nnew\n<!-- m:end -->z"
+    assert (
+        P.merged("a<!-- m:begin -->\nold\n<!-- m:end -->z", "new\n", "m") == "a<!-- m:begin -->\nnew\n<!-- m:end -->z"
+    )
     with pytest.raises(ValueError, match="marker"):
         P.merged("no markers", "new", "m")
 

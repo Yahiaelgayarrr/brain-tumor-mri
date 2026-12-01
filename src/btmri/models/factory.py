@@ -1,4 +1,5 @@
 """Classifier factory (D-010): timm backbones and the small CNN rung of the baseline ladder."""
+
 from __future__ import annotations
 
 import timm
@@ -21,8 +22,14 @@ class SmallCNN(nn.Module):
         super().__init__()
         blocks, c_in = [], 3
         for c_out in widths:
-            blocks.append(nn.Sequential(nn.Conv2d(c_in, c_out, 3, padding=1, bias=False), nn.BatchNorm2d(c_out),
-                                        nn.ReLU(inplace=True), nn.MaxPool2d(2)))
+            blocks.append(
+                nn.Sequential(
+                    nn.Conv2d(c_in, c_out, 3, padding=1, bias=False),
+                    nn.BatchNorm2d(c_out),
+                    nn.ReLU(inplace=True),
+                    nn.MaxPool2d(2),
+                )
+            )
             c_in = c_out
         self.features = nn.Sequential(*blocks)
         self.pool = nn.AdaptiveAvgPool2d(1)
@@ -45,5 +52,7 @@ def build_model(name: str, num_classes: int, pretrained: bool = True, dropout: f
 
 def count_parameters(model: nn.Module) -> dict[str, int]:
     """Total and trainable parameter counts (reported so "smaller/faster model" in the selection rule is a number)."""
-    return {"total": sum(p.numel() for p in model.parameters()),
-            "trainable": sum(p.numel() for p in model.parameters() if p.requires_grad)}
+    return {
+        "total": sum(p.numel() for p in model.parameters()),
+        "trainable": sum(p.numel() for p in model.parameters() if p.requires_grad),
+    }

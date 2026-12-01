@@ -10,6 +10,7 @@ count is exactly 6 rows (3 pairs), the number expected by the Director.
 ``transform`` is the D4 transform that maps the PARTNER onto this image (for the second member of a stored pair it is the
 inverse of the stored one; reflections are their own inverse).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,7 +21,18 @@ import pandas as pd
 from btmri.audit.ncc import INVERSE
 from btmri.utils.metrics_io import load_config, repo_path
 
-COLUMNS = ["basename", "split", "folder_label", "class_code", "plane_code", "partner_basename", "partner_class_code", "ncc", "transform", "pil_mode"]
+COLUMNS = [
+    "basename",
+    "split",
+    "folder_label",
+    "class_code",
+    "plane_code",
+    "partner_basename",
+    "partner_class_code",
+    "ncc",
+    "transform",
+    "pil_mode",
+]
 EXPECTED_ROWS = 6
 
 
@@ -29,11 +41,25 @@ def build(pairs: pd.DataFrame, meta: pd.DataFrame, threshold: float) -> pd.DataF
     mi = meta.set_index("basename")
     rows = []
     for r in pairs[(pairs["ncc"] >= threshold) & pairs["cross_class"]].itertuples():
-        for me, other, tr in ((r.basename_a, r.basename_b, r.transform), (r.basename_b, r.basename_a, INVERSE[r.transform])):
+        for me, other, tr in (
+            (r.basename_a, r.basename_b, r.transform),
+            (r.basename_b, r.basename_a, INVERSE[r.transform]),
+        ):
             m = mi.loc[me]
-            rows.append({"basename": me, "split": m["split"], "folder_label": m["folder_label"], "class_code": m["class_code"],
-                         "plane_code": m["plane_code"], "partner_basename": other, "partner_class_code": mi.at[other, "class_code"],
-                         "ncc": float(r.ncc), "transform": tr, "pil_mode": m["pil_mode"]})
+            rows.append(
+                {
+                    "basename": me,
+                    "split": m["split"],
+                    "folder_label": m["folder_label"],
+                    "class_code": m["class_code"],
+                    "plane_code": m["plane_code"],
+                    "partner_basename": other,
+                    "partner_class_code": mi.at[other, "class_code"],
+                    "ncc": float(r.ncc),
+                    "transform": tr,
+                    "pil_mode": m["pil_mode"],
+                }
+            )
     return pd.DataFrame(rows, columns=COLUMNS).sort_values("basename").reset_index(drop=True)
 
 
@@ -42,7 +68,11 @@ def main() -> None:
     ap.add_argument("--config", default="configs/audit.yaml")
     cfg = load_config(ap.parse_args().config)
     pdir = repo_path(cfg["paths"]["processed_dir"])
-    df = build(pd.read_parquet(pdir / "dup_pairs_t1.parquet"), pd.read_parquet(repo_path(cfg["metadata"]["parquet"])), cfg["duplicates"]["locked_threshold"])
+    df = build(
+        pd.read_parquet(pdir / "dup_pairs_t1.parquet"),
+        pd.read_parquet(repo_path(cfg["metadata"]["parquet"])),
+        cfg["duplicates"]["locked_threshold"],
+    )
     out = pdir / "label_conflicts.csv"
     df.to_csv(out, index=False, lineterminator="\n")
     print(f"wrote {out}: {len(df)} rows")

@@ -1,4 +1,5 @@
 """Temperature scaling and threshold choice (D-011)."""
+
 import json
 
 import numpy as np
@@ -28,9 +29,9 @@ def test_temperature_recovers_true_value_and_keeps_argmax():
 def test_choose_threshold_toy():
     p = np.array([0.99, 0.9, 0.8, 0.7, 0.2, 0.1, 0.75, 0.3])
     tumor = np.array([1, 1, 1, 1, 1, 0, 0, 0], bool)
-    r = C.choose_threshold(p, tumor, target=0.8)               # needs 4 of 5 tumors: highest such t is 0.7
+    r = C.choose_threshold(p, tumor, target=0.8)  # needs 4 of 5 tumors: highest such t is 0.7
     assert r["threshold"] == 0.7 and r["sensitivity"] == pytest.approx(0.8) and r["specificity"] == pytest.approx(2 / 3)
-    r = C.choose_threshold(p, tumor, target=0.98)              # needs all 5
+    r = C.choose_threshold(p, tumor, target=0.98)  # needs all 5
     assert r["threshold"] == 0.2 and r["sensitivity"] >= 0.98 and r["specificity"] == pytest.approx(1 / 3)
     with pytest.raises(ValueError):
         C.choose_threshold(p, np.zeros(8, bool))
@@ -51,5 +52,5 @@ def test_load_calibration(tmp_path):
     (tmp_path / C.THRESHOLD_FILE).write_text(json.dumps({"threshold": 0.3, "temperature": 1.5}))
     assert C.load_calibration(tmp_path) == (1.5, 0.3)
     (tmp_path / C.THRESHOLD_FILE).write_text(json.dumps({"threshold": 0.3, "temperature": 1.0}))
-    with pytest.raises(ValueError):                            # threshold chosen at another temperature
+    with pytest.raises(ValueError):  # threshold chosen at another temperature
         C.load_calibration(tmp_path)

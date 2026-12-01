@@ -1,4 +1,5 @@
 """P4.6: the generated Phase 4 documents agree with the JSON files they are built from, and keep the required wording."""
+
 import json
 import re
 
@@ -31,7 +32,9 @@ def generated() -> list[str]:
     out = []
     for _, document, marker in P.TARGETS:
         text = document.read_text(encoding="utf-8")
-        out.append(text if marker is None else text.split(f"<!-- {marker}:begin -->")[1].split(f"<!-- {marker}:end -->")[0])
+        out.append(
+            text if marker is None else text.split(f"<!-- {marker}:begin -->")[1].split(f"<!-- {marker}:end -->")[0]
+        )
     return out
 
 
@@ -39,7 +42,9 @@ def generated() -> list[str]:
 def test_document_equals_a_fresh_rendering(template, document, marker):
     current = document.read_text(encoding="utf-8")
     body = P.render(template.read_text(encoding="utf-8"))
-    assert merged(current, body, marker) == current, f"{document.name} is stale or hand-edited: run python -m btmri.eval.p4_report --docs"
+    assert merged(current, body, marker) == current, (
+        f"{document.name} is stale or hand-edited: run python -m btmri.eval.p4_report --docs"
+    )
 
 
 @pytest.mark.parametrize("template", [t for t, _, _ in P.TARGETS], ids=lambda t: t.name)
@@ -78,11 +83,17 @@ def test_claims_in_words_hold_in_the_json():
     for s in P.SETS:
         assert sets[s]["rows"]["primary"]["dice"]["mean"] < 0.95
         assert sets[s]["rows"]["primary"]["no_tumor"]["n_fp"] == sets[s]["rows"]["min_area_0"]["no_tumor"]["n_fp"]
-        means = {c: m(f"p4_seg_eval_{s}")["rows"]["primary"]["ci95"]["tumor"]["per_class"][c]["mean_dice"]["point"] for c in P.CLASS}
+        means = {
+            c: m(f"p4_seg_eval_{s}")["rows"]["primary"]["ci95"]["tumor"]["per_class"][c]["mean_dice"]["point"]
+            for c in P.CLASS
+        }
         assert min(means, key=means.get) == "gl"
     brisc = m("p4_brisc_comparison")
     for s in ("clean_t1", "clean_t2"):
-        assert all(brisc["sets"][s]["primary"][k]["point"] < brisc["reference"]["weighted_miou"] for k in ("per_image", "pooled_pixel"))
+        assert all(
+            brisc["sets"][s]["primary"][k]["point"] < brisc["reference"]["weighted_miou"]
+            for k in ("per_image", "pooled_pixel")
+        )
 
 
 def test_verbatim_questions_agree_with_the_json():

@@ -1,4 +1,5 @@
 """Segmentation metric definitions (D-012) against hand-computed masks."""
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -43,8 +44,17 @@ def test_empty_prediction_on_a_tumor_image_is_zero():
 
 
 def _table(records: list[tuple[str, np.ndarray, np.ndarray]], min_area: int = 0) -> pd.DataFrame:
-    return pd.DataFrame([{"class_code": c, "plane": "ax", "is_tumor": c != "no", **sm.per_image_record(p, g, c != "no", 200, min_area)}
-                         for c, p, g in records])
+    return pd.DataFrame(
+        [
+            {
+                "class_code": c,
+                "plane": "ax",
+                "is_tumor": c != "no",
+                **sm.per_image_record(p, g, c != "no", 200, min_area),
+            }
+            for c, p, g in records
+        ]
+    )
 
 
 def test_empty_empty_is_left_out_of_tumor_means_and_counted_as_true_negative():
@@ -61,10 +71,14 @@ def test_empty_empty_is_left_out_of_tumor_means_and_counted_as_true_negative():
 def test_any_pixel_on_a_no_tumor_image_is_a_false_positive():
     one = box(5, 6, 5, 6)
     d = _table([("no", one, EMPTY), ("no", EMPTY, EMPTY)])
-    assert d.loc[0, "is_fp"] and d.loc[0, "false_area_px"] == 1 and d.loc[0, "false_area_pct_brain"] == pytest.approx(0.5)
+    assert (
+        d.loc[0, "is_fp"] and d.loc[0, "false_area_px"] == 1 and d.loc[0, "false_area_pct_brain"] == pytest.approx(0.5)
+    )
     h = sm.no_tumor_summary(d)
     assert h["fp_rate"] == 0.5 and h["mean_false_area_px_all"] == 0.5 and h["mean_false_area_px_fp_only"] == 1.0
-    assert h["mean_false_area_pct_brain_all"] == pytest.approx(0.25) and h["mean_false_area_pct_brain_fp_only"] == pytest.approx(0.5)
+    assert h["mean_false_area_pct_brain_all"] == pytest.approx(0.25) and h[
+        "mean_false_area_pct_brain_fp_only"
+    ] == pytest.approx(0.5)
 
 
 def test_no_tumor_image_with_a_non_empty_ground_truth_is_refused():
@@ -82,11 +96,11 @@ def test_dice_equals_2iou_over_1_plus_iou_on_random_masks():
 
 
 def test_min_area_keeps_a_10px_component_at_10_and_removes_it_at_11():
-    m = box(3, 5, 3, 8)                                   # 2 x 5 = 10 px
+    m = box(3, 5, 3, 8)  # 2 x 5 = 10 px
     for keep_at in (0, 1, 10):
         assert sm.remove_small_components(m, keep_at).sum() == 10
     assert sm.remove_small_components(m, 11).sum() == 0
-    both = m | box(20, 28, 20, 28)                        # a second, 64 px component survives
+    both = m | box(20, 28, 20, 28)  # a second, 64 px component survives
     out = sm.remove_small_components(both, 11)
     assert out.sum() == 64 and sm.count_components(out) == 1
 
@@ -95,7 +109,7 @@ def test_diagonal_pixels_are_one_component():
     m = EMPTY.copy()
     m[4, 4] = m[5, 5] = True
     assert sm.count_components(m) == 1
-    assert sm.remove_small_components(m, 2).sum() == 2     # one 2 px component, not two 1 px ones
+    assert sm.remove_small_components(m, 2).sum() == 2  # one 2 px component, not two 1 px ones
 
 
 def test_removing_every_component_of_a_tumor_prediction_gives_dice_zero():
@@ -112,7 +126,9 @@ def test_pooled_and_per_image_iou_differ():
     small, big = box(0, 2, 0, 2), box(0, 10, 0, 10)
     d = _table([("gl", EMPTY, small), ("gl", big, big)])
     w = sm.weighted_miou(d, classes=("gl",))
-    assert w["per_image_weighted_miou"] == pytest.approx(0.5) and w["pooled_pixel_weighted_miou"] == pytest.approx(100 / 104)
+    assert w["per_image_weighted_miou"] == pytest.approx(0.5) and w["pooled_pixel_weighted_miou"] == pytest.approx(
+        100 / 104
+    )
 
 
 def test_weighted_miou_two_classes_by_hand():
@@ -120,15 +136,25 @@ def test_weighted_miou_two_classes_by_hand():
     # me (1 image):  IoU 0          -> 0 in both
     # weighted by counts 3 and 1: per image (3*0.75 + 1*0)/4 = 0.5625; pooled (3*0.625 + 0)/4 = 0.46875
     gt = box(0, 4, 0, 4)
-    d = _table([("gl", gt, gt), ("gl", gt, gt), ("gl", box(0, 4, 2, 8), gt), ("me", box(10, 14, 10, 14), gt), ("no", EMPTY, EMPTY)])
+    d = _table(
+        [
+            ("gl", gt, gt),
+            ("gl", gt, gt),
+            ("gl", box(0, 4, 2, 8), gt),
+            ("me", box(10, 14, 10, 14), gt),
+            ("no", EMPTY, EMPTY),
+        ]
+    )
     w = sm.weighted_miou(d, classes=("gl", "me"))
-    assert w["per_image_weighted_miou"] == pytest.approx(0.5625) and w["pooled_pixel_weighted_miou"] == pytest.approx(0.46875)
+    assert w["per_image_weighted_miou"] == pytest.approx(0.5625) and w["pooled_pixel_weighted_miou"] == pytest.approx(
+        0.46875
+    )
     assert w["n_tumor"] == 4 and w["per_class"]["gl"]["n"] == 3
-    assert sm.weighted_miou(d)["per_image_weighted_miou"] == pytest.approx(0.5625)          # an absent class (pi) has weight 0
+    assert sm.weighted_miou(d)["per_image_weighted_miou"] == pytest.approx(0.5625)  # an absent class (pi) has weight 0
 
 
 def test_size_tertiles():
-    cuts = sm.tertile_cutpoints([10, 20, 30, 40, 50, 60, 70])        # quantiles at 1/3 and 2/3 of 6 steps -> 30, 50
+    cuts = sm.tertile_cutpoints([10, 20, 30, 40, 50, 60, 70])  # quantiles at 1/3 and 2/3 of 6 steps -> 30, 50
     assert cuts == pytest.approx([30.0, 50.0])
     assert [sm.size_tertile(a, cuts) for a in (30, 31, 50, 51)] == ["small", "medium", "medium", "large"]
 

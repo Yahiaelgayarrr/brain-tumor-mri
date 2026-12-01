@@ -1,4 +1,5 @@
 """Run records: the JSON structure every reported number must come from (CLAUDE.md §7)."""
+
 from __future__ import annotations
 
 import json
@@ -14,8 +15,19 @@ import torch
 from btmri.utils.paths import REPO_ROOT
 
 REQUIRED_FIELDS = (
-    "run_id", "phase", "task", "timestamp", "git_hash", "git_dirty", "config", "seed",
-    "data_manifest_hash", "split", "metrics", "artifacts", "env",
+    "run_id",
+    "phase",
+    "task",
+    "timestamp",
+    "git_hash",
+    "git_dirty",
+    "config",
+    "seed",
+    "data_manifest_hash",
+    "split",
+    "metrics",
+    "artifacts",
+    "env",
 )
 
 
@@ -53,8 +65,16 @@ def env_info() -> dict[str, Any]:
     }
 
 
-def build_run_record(run_id: str, phase: int | str, task: str, config: dict, seed: int,
-                     metrics: dict, artifacts: list[str] | dict, split: str | None = None) -> dict:
+def build_run_record(
+    run_id: str,
+    phase: int | str,
+    task: str,
+    config: dict,
+    seed: int,
+    metrics: dict,
+    artifacts: list[str] | dict,
+    split: str | None = None,
+) -> dict:
     """Build the record required by CLAUDE.md §7.
 
     ``data_manifest_hash`` is None until the dataset manifest exists (P1).

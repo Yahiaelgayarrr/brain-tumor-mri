@@ -11,6 +11,7 @@ Placeholders (``{{kind::arg::...}}``):
   ``a20`` / ``disclaimer``              the approved D-015 A20 sentence, cue named / the app's disclaimer
   ``caveat``                            the class-mix caveat of the exploratory copy-location result
 """
+
 from __future__ import annotations
 
 import json
@@ -24,14 +25,26 @@ from btmri.utils.paths import CONFIGS, DOCS, METRICS, REPO_ROOT
 
 TEMPLATES = DOCS / "templates"
 MODEL_CARD = DOCS / "release" / "MODEL_CARD.md"
-TARGETS = ((TEMPLATES / "README.md.tmpl", REPO_ROOT / "README.md"),
-           (TEMPLATES / "MODEL_CARD.md.tmpl", MODEL_CARD),
-           (TEMPLATES / "RELEASE_NOTES_v1.0.md.tmpl", DOCS / "release" / "RELEASE_NOTES_v1.0.md"))
+TARGETS = (
+    (TEMPLATES / "README.md.tmpl", REPO_ROOT / "README.md"),
+    (TEMPLATES / "MODEL_CARD.md.tmpl", MODEL_CARD),
+    (TEMPLATES / "RELEASE_NOTES_v1.0.md.tmpl", DOCS / "release" / "RELEASE_NOTES_v1.0.md"),
+)
 PLACEHOLDER = re.compile(r"\{\{(.+?)\}\}")
-HEADLINE_COLUMNS = (("macro-F1", "macro-F1 (4-class)"), ("balanced accuracy", "balanced accuracy"), ("accuracy", "accuracy"),
-                    ("tumor sensitivity", "tumor sensitivity"), ("tumor specificity", "tumor specificity"))
-SEG_COLUMNS = (("tumor images", "tumor images"), ("Dice mean", "Dice mean"), ("Dice median", "Dice median"),
-               ("IoU mean", "IoU mean"), ("no-tumor images with a false mask", "no-tumor images with a false mask"))
+HEADLINE_COLUMNS = (
+    ("macro-F1", "macro-F1 (4-class)"),
+    ("balanced accuracy", "balanced accuracy"),
+    ("accuracy", "accuracy"),
+    ("tumor sensitivity", "tumor sensitivity"),
+    ("tumor specificity", "tumor specificity"),
+)
+SEG_COLUMNS = (
+    ("tumor images", "tumor images"),
+    ("Dice mean", "Dice mean"),
+    ("Dice median", "Dice median"),
+    ("IoU mean", "IoU mean"),
+    ("no-tumor images with a false mask", "no-tumor images with a false mask"),
+)
 
 
 def results() -> dict:
@@ -40,15 +53,24 @@ def results() -> dict:
 
 def find_row(res: dict, section: str, block: str, label: str) -> dict:
     """The single row of section ``section`` whose block title starts with ``block`` and whose label is ``label``."""
-    rows = [r for s in res["sections"] if s["id"] == section for b in s["blocks"] if b["title"].startswith(block)
-            for r in b["rows"] if r["label"] == label]
+    rows = [
+        r
+        for s in res["sections"]
+        if s["id"] == section
+        for b in s["blocks"]
+        if b["title"].startswith(block)
+        for r in b["rows"]
+        if r["label"] == label
+    ]
     if len(rows) != 1:
         raise KeyError(f"{len(rows)} rows for {section} / {block} / {label}")
     return rows[0]
 
 
 def _block_title(res: dict, section: str, start: str) -> str:
-    titles = [b["title"] for s in res["sections"] if s["id"] == section for b in s["blocks"] if b["title"].startswith(start)]
+    titles = [
+        b["title"] for s in res["sections"] if s["id"] == section for b in s["blocks"] if b["title"].startswith(start)
+    ]
     if len(titles) != 1:
         raise KeyError(f"{len(titles)} blocks for {section} / {start}")
     return titles[0]
@@ -72,8 +94,11 @@ def _result_table(res: dict, section: str, columns: tuple[tuple[str, str], ...],
 
 
 def checksum_table(manifest: dict) -> str:
-    rows = [f"| {m['run_id']} | {m['role']} | `{f['asset']}` | {f['size']} | `{f['sha256']}` |"
-            for m in manifest["models"] for f in m["files"]]
+    rows = [
+        f"| {m['run_id']} | {m['role']} | `{f['asset']}` | {f['size']} | `{f['sha256']}` |"
+        for m in manifest["models"]
+        for f in m["files"]
+    ]
     return "\n".join(["| run ID | role | file | bytes | sha256 |", "|---|---|---|---|---|", *rows])
 
 
@@ -105,6 +130,7 @@ def resolve(token: str, res: dict) -> str:
         return class_mix_caveat(metric("p3_eval_official.json", "leakage_by_partner_location/groups"))
     if kind == "disclaimer":
         from btmri.inference import DISCLAIMER
+
         return DISCLAIMER
     raise KeyError(f"unknown placeholder {token!r}")
 

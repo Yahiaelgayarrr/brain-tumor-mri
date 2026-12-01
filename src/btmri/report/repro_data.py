@@ -13,6 +13,7 @@ rewrite are copied to ``logs/p7_rebuild_reports/``, compared, and restored from 
 Comparison classes: A must be byte-identical (anything not listed is A); B is compared and reported; C is excluded, with a reason.
 Exit code is non-zero on a chain failure, any class-A difference or a failed CT-screen check.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -52,10 +53,20 @@ ETA_MINUTES = 40
 LIST_CAP = 50
 #: files `make data` leaves in data/processed before the rebuild (P7.1); everything else blocks a run without FORCE
 ALLOWED_BEFORE = (".gitkeep", "manifest.csv", "download_info.json")
-CLASS_C = {"download_info.json": "holds the download timestamp", "p2_hashes_before.json": "snapshot taken at the start of the chain",
-           ".gitkeep": "empty placeholder"}
-CLASS_B = ("ct_scores.parquet", "dup_*.parquet", "dup_*.npy", "tier2_feats_resnet50.*", "thumb8.npy", "thumb8.names.txt",
-           "probe_features_p2*.parquet")
+CLASS_C = {
+    "download_info.json": "holds the download timestamp",
+    "p2_hashes_before.json": "snapshot taken at the start of the chain",
+    ".gitkeep": "empty placeholder",
+}
+CLASS_B = (
+    "ct_scores.parquet",
+    "dup_*.parquet",
+    "dup_*.npy",
+    "tier2_feats_resnet50.*",
+    "thumb8.npy",
+    "thumb8.names.txt",
+    "probe_features_p2*.parquet",
+)
 EXPECTED_CLOSURE = [(1, 54, 45), (2, 105, 18), (3, 160, 0)]
 VOLATILE_KEYS = {"timestamp", "git_hash", "git_dirty", "code_hash", "env"}
 MODEL_RUNS = ("P3-CLS-006", "P3-PLN-002", "P4-SEG-005")
@@ -82,9 +93,12 @@ def folder_manifest_hash(files: dict[str, str]) -> str:
 def compare_hashes(reference: dict[str, str], current: dict[str, str]) -> dict[str, list[str]]:
     """Split the union of both file sets into equal / different / missing (reference only) / extra (current only)."""
     shared = reference.keys() & current.keys()
-    return {"equal": sorted(k for k in shared if reference[k] == current[k]),
-            "different": sorted(k for k in shared if reference[k] != current[k]),
-            "missing": sorted(reference.keys() - current.keys()), "extra": sorted(current.keys() - reference.keys())}
+    return {
+        "equal": sorted(k for k in shared if reference[k] == current[k]),
+        "different": sorted(k for k in shared if reference[k] != current[k]),
+        "missing": sorted(reference.keys() - current.keys()),
+        "extra": sorted(current.keys() - reference.keys()),
+    }
 
 
 def summarize_comparison(reference: dict[str, str], current: dict[str, str]) -> dict:
@@ -105,20 +119,41 @@ def summarize_comparison(reference: dict[str, str], current: dict[str, str]) -> 
         ref = {n: reference[n] for n in names if n in reference}
         cur = {n: current[n] for n in names if n in current}
         bad = [n for n in names if status[n] != "equal"]
-        d.update({"class": classify(name + "/x"), "n_total": len(ref), "n_current": len(cur), "n_equal": len(names) - len(bad),
-                  "manifest_sha256_reference": folder_manifest_hash(ref), "manifest_sha256_current": folder_manifest_hash(cur),
-                  "manifest_equal": folder_manifest_hash(ref) == folder_manifest_hash(cur),
-                  "not_equal": {n: status[n] for n in bad[:LIST_CAP]}})
+        d.update(
+            {
+                "class": classify(name + "/x"),
+                "n_total": len(ref),
+                "n_current": len(cur),
+                "n_equal": len(names) - len(bad),
+                "manifest_sha256_reference": folder_manifest_hash(ref),
+                "manifest_sha256_current": folder_manifest_hash(cur),
+                "manifest_equal": folder_manifest_hash(ref) == folder_manifest_hash(cur),
+                "not_equal": {n: status[n] for n in bad[:LIST_CAP]},
+            }
+        )
         d["equal"] = d["manifest_equal"]
     bad_a = sorted(k for k, s in status.items() if s != "equal" and classify(k) == "A")
     entries = [*files.values(), *folders.values()]
-    counts = {c: {"n_entries": sum(e["class"] == c for e in entries), "n_equal": sum(e["class"] == c and e["equal"] for e in entries)}
-              for c in ("A", "B")}
-    return {"files": files, "folders": folders, "per_class": counts,
-            "n_files_reference": len(reference), "n_files_equal": len(res["equal"]),
-            "n_class_a_files": sum(classify(k) == "A" for k in status),
-            "n_class_a_not_identical": len(bad_a), "class_a_not_identical": bad_a[:LIST_CAP], "class_a_identical": not bad_a,
-            "class_c_excluded": CLASS_C, "generated_empty_mask_folders": "none on disk (D-013 empty masks are made by the loader)"}
+    counts = {
+        c: {
+            "n_entries": sum(e["class"] == c for e in entries),
+            "n_equal": sum(e["class"] == c and e["equal"] for e in entries),
+        }
+        for c in ("A", "B")
+    }
+    return {
+        "files": files,
+        "folders": folders,
+        "per_class": counts,
+        "n_files_reference": len(reference),
+        "n_files_equal": len(res["equal"]),
+        "n_class_a_files": sum(classify(k) == "A" for k in status),
+        "n_class_a_not_identical": len(bad_a),
+        "class_a_not_identical": bad_a[:LIST_CAP],
+        "class_a_identical": not bad_a,
+        "class_c_excluded": CLASS_C,
+        "generated_empty_mask_folders": "none on disk (D-013 empty masks are made by the loader)",
+    }
 
 
 # ------------------------------------------------------------------ semantic diff (needs the original folder)
@@ -132,10 +167,16 @@ def column_order_diagnostic(a: Path, b: Path) -> dict:
         copy = Path(tmp) / "reordered.parquet"
         r.to_parquet(copy, index=False)
         sha = sha256_file(copy)
-    return {"frames_equal_after_reorder": bool(x.equals(r)), "sha256_reference": sha256_file(a), "sha256_current": sha256_file(b),
-            "sha256_of_reordered_copy": sha, "reordered_copy_equals_reference": sha == sha256_file(a),
-            "n_positions_differing": sum(i != j for i, j in zip(x.columns, y.columns)),
-            "order_reference": list(x.columns), "order_current": list(y.columns)}
+    return {
+        "frames_equal_after_reorder": bool(x.equals(r)),
+        "sha256_reference": sha256_file(a),
+        "sha256_current": sha256_file(b),
+        "sha256_of_reordered_copy": sha,
+        "reordered_copy_equals_reference": sha == sha256_file(a),
+        "n_positions_differing": sum(i != j for i, j in zip(x.columns, y.columns)),
+        "order_reference": list(x.columns),
+        "order_current": list(y.columns),
+    }
 
 
 def _table(path: Path) -> pd.DataFrame:
@@ -145,25 +186,41 @@ def _table(path: Path) -> pd.DataFrame:
 def table_diff(a: Path, b: Path) -> dict:
     """Which columns differ, on how many rows, and by how much (rows matched by position)."""
     x, y = _table(a), _table(b)
-    out: dict = {"shape_reference": list(x.shape), "shape_current": list(y.shape),
-                 "columns_only_in_reference": sorted(set(x) - set(y)), "columns_only_in_current": sorted(set(y) - set(x)),
-                 "column_order_equal": list(x.columns) == list(y.columns),
-                 "dtypes_differ": {c: [str(x[c].dtype), str(y[c].dtype)] for c in x if c in y and x[c].dtype != y[c].dtype}}
+    out: dict = {
+        "shape_reference": list(x.shape),
+        "shape_current": list(y.shape),
+        "columns_only_in_reference": sorted(set(x) - set(y)),
+        "columns_only_in_current": sorted(set(y) - set(x)),
+        "column_order_equal": list(x.columns) == list(y.columns),
+        "dtypes_differ": {c: [str(x[c].dtype), str(y[c].dtype)] for c in x if c in y and x[c].dtype != y[c].dtype},
+    }
     if len(x) != len(y):
         return out
     cols, any_row = {}, np.zeros(len(x), bool)
     for c in (c for c in x if c in y):
         u, v = x[c].astype(object).to_numpy(), y[c].astype(object).to_numpy()
-        ne = np.array([not ((pd.isna(i) and pd.isna(j)) if (pd.api.types.is_scalar(i) and pd.isna(i)) or
-                            (pd.api.types.is_scalar(j) and pd.isna(j)) else i == j) for i, j in zip(u, v)], bool)
+        ne = np.array(
+            [
+                not (
+                    (pd.isna(i) and pd.isna(j))
+                    if (pd.api.types.is_scalar(i) and pd.isna(i)) or (pd.api.types.is_scalar(j) and pd.isna(j))
+                    else i == j
+                )
+                for i, j in zip(u, v)
+            ],
+            bool,
+        )
         if ne.any():
             any_row |= ne
             rec = {"n_rows": int(ne.sum())}
             if pd.api.types.is_numeric_dtype(x[c]) and pd.api.types.is_numeric_dtype(y[c]):
                 rec["max_abs_delta"] = float(np.nanmax(np.abs(x[c].to_numpy(float)[ne] - y[c].to_numpy(float)[ne])))
             cols[c] = rec
-    out.update(columns_differing=cols, n_rows_differing=int(any_row.sum()),
-               only_file_or_schema_metadata=bool(not cols and out["column_order_equal"] and not out["dtypes_differ"]))
+    out.update(
+        columns_differing=cols,
+        n_rows_differing=int(any_row.sum()),
+        only_file_or_schema_metadata=bool(not cols and out["column_order_equal"] and not out["dtypes_differ"]),
+    )
     return out
 
 
@@ -233,46 +290,97 @@ def recorded_hash_checks(hashes: dict[str, str]) -> dict:
             return next((r for v in o if (r := find(v, key))), None)
         return None
 
-    rows = [{"file": n, "source": "p2_reproducibility_check.json", "recorded": rep[n]["after"]} for n in rep if n.endswith(".csv")]
+    rows = [
+        {"file": n, "source": "p2_reproducibility_check.json", "recorded": rep[n]["after"]}
+        for n in rep
+        if n.endswith(".csv")
+    ]
     rows += [{"file": n, "source": "p2_splits.json output_sha256", "recorded": h} for n, h in splits.items()]
-    rows += [{"file": n, "source": f"p5_location_agreement.json ({loc['run_id']}, {loc['timestamp']})",
-              "recorded": find(loc, f"data/processed/{n}")} for n in ("metadata.parquet", "internal_test.csv")]
+    rows += [
+        {
+            "file": n,
+            "source": f"p5_location_agreement.json ({loc['run_id']}, {loc['timestamp']})",
+            "recorded": find(loc, f"data/processed/{n}"),
+        }
+        for n in ("metadata.parquet", "internal_test.csv")
+    ]
     runs = {r: _json(METRICS / f"{r}.json") for r in MODEL_RUNS}
-    rows += [{"file": "manifest.csv", "source": f"{r}.json data_manifest_hash ({j['timestamp']})", "recorded": j["data_manifest_hash"]}
-             for r, j in runs.items()]
+    rows += [
+        {
+            "file": "manifest.csv",
+            "source": f"{r}.json data_manifest_hash ({j['timestamp']})",
+            "recorded": j["data_manifest_hash"],
+        }
+        for r, j in runs.items()
+    ]
     for row in rows:
         row["equal"] = hashes.get(row["file"]) == row["recorded"]
-    return {"checks": rows, "all_equal": all(r["equal"] for r in rows),
-            "data_manifest_hash_equals_model_runs": all(j["data_manifest_hash"] == hashes.get("manifest.csv") for j in runs.values())}
+    return {
+        "checks": rows,
+        "all_equal": all(r["equal"] for r in rows),
+        "data_manifest_hash_equals_model_runs": all(
+            j["data_manifest_hash"] == hashes.get("manifest.csv") for j in runs.values()
+        ),
+    }
 
 
 def write_reference(original: Path, out: Path = REFERENCE_JSON) -> int:
     """Hash the original ``data/processed`` (read only). Must run before any rebuild."""
     hashes = hash_tree(original)
-    files = {k: {"class": classify(k), "sha256": v, "bytes": (original / k).stat().st_size,
-                 "mtime": datetime.fromtimestamp((original / k).stat().st_mtime, ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds")}
-             for k, v in hashes.items() if "/" not in k}
+    files = {
+        k: {
+            "class": classify(k),
+            "sha256": v,
+            "bytes": (original / k).stat().st_size,
+            "mtime": datetime.fromtimestamp((original / k).stat().st_mtime, ZoneInfo("Africa/Cairo")).isoformat(
+                timespec="seconds"
+            ),
+        }
+        for k, v in hashes.items()
+        if "/" not in k
+    }
     folders: dict[str, dict] = {}
     for k, v in hashes.items():
         if "/" in k:
             folders.setdefault(k.rsplit("/", 1)[0], {})[k] = v
-    folders_out = {d: {"class": classify(d + "/x"), "count": len(f), "manifest_sha256": folder_manifest_hash(f),
-                       "files": {k.rsplit("/", 1)[1]: v for k, v in f.items()}} for d, f in sorted(folders.items())}
+    folders_out = {
+        d: {
+            "class": classify(d + "/x"),
+            "count": len(f),
+            "manifest_sha256": folder_manifest_hash(f),
+            "files": {k.rsplit("/", 1)[1]: v for k, v in f.items()},
+        }
+        for d, f in sorted(folders.items())
+    }
     sc = pd.read_parquet(original / "ct_scores.parquet")
-    metrics = {"source": "original clone data/processed, read only", "n_files": len(hashes),
-               "manifest_hash_definition": "sha256 of the sorted lines 'relpath<TAB>sha256<LF>', relpath from data/processed",
-               "classes": {"A": "must be byte-identical (default)", "B": list(CLASS_B), "C": CLASS_C},
-               "metadata_columns": list(pd.read_parquet(original / "metadata.parquet").columns),
-               "files": files, "folders": folders_out, "recorded_hash_checks": recorded_hash_checks(hashes),
-               "confirmed_ct_ids": confirmed_ct_ids(),
-               "ct_scores": {r.basename: [float(r.ring), float(r.max_cos_confirmed)] for r in sc.itertuples()}}
-    rec = build_run_record(RUN_ID, 7, "REP", {"paths": {"processed_dir": "data/processed"}}, 42, json_safe(metrics),
-                           [str(out.relative_to(REPO_ROOT))])
+    metrics = {
+        "source": "original clone data/processed, read only",
+        "n_files": len(hashes),
+        "manifest_hash_definition": "sha256 of the sorted lines 'relpath<TAB>sha256<LF>', relpath from data/processed",
+        "classes": {"A": "must be byte-identical (default)", "B": list(CLASS_B), "C": CLASS_C},
+        "metadata_columns": list(pd.read_parquet(original / "metadata.parquet").columns),
+        "files": files,
+        "folders": folders_out,
+        "recorded_hash_checks": recorded_hash_checks(hashes),
+        "confirmed_ct_ids": confirmed_ct_ids(),
+        "ct_scores": {r.basename: [float(r.ring), float(r.max_cos_confirmed)] for r in sc.itertuples()},
+    }
+    rec = build_run_record(
+        RUN_ID,
+        7,
+        "REP",
+        {"paths": {"processed_dir": "data/processed"}},
+        42,
+        json_safe(metrics),
+        [str(out.relative_to(REPO_ROOT))],
+    )
     rec["data_manifest_hash"] = hashes["manifest.csv"]
     rec["code_hash"] = compute_code_hash()
     save_run_record(rec, out)
     chk = metrics["recorded_hash_checks"]
-    print(f"reference: {len(hashes)} files; recorded-hash checks all equal: {chk['all_equal']} ({len(chk['checks'])} checks)")
+    print(
+        f"reference: {len(hashes)} files; recorded-hash checks all equal: {chk['all_equal']} ({len(chk['checks'])} checks)"
+    )
     return 0 if chk["all_equal"] else 1
 
 
@@ -284,7 +392,9 @@ def add_reference_columns(original: Path, out: Path = REFERENCE_JSON) -> int:
         raise SystemExit("original metadata.parquet no longer matches the reference")
     rec["metrics"]["metadata_columns"] = list(pd.read_parquet(path).columns)
     rec["metrics"]["metadata_columns_added"] = {
-        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"), "code_hash": compute_code_hash()}
+        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"),
+        "code_hash": compute_code_hash(),
+    }
     save_run_record(rec, out)
     print(f"added {len(rec['metrics']['metadata_columns'])} metadata columns to {out.name}")
     return 0
@@ -309,9 +419,12 @@ def score_comparison(reference: dict[str, list[float]], current: pd.DataFrame) -
         a = np.array([reference[n][i] for n in names])
         b = cur.loc[names, col].to_numpy(float)
         bn = np.array(names)
-        out[col] = {"max_abs_delta": float(np.abs(a - b).max()), "n_differing": int((a != b).sum()),
-                    "identical_rank_order": bool(np.array_equal(np.lexsort((bn, -a)), np.lexsort((bn, -b)))),
-                    "spearman": float(spearmanr(a, b).statistic)}
+        out[col] = {
+            "max_abs_delta": float(np.abs(a - b).max()),
+            "n_differing": int((a != b).sum()),
+            "identical_rank_order": bool(np.array_equal(np.lexsort((bn, -a)), np.lexsort((bn, -b)))),
+            "spearman": float(spearmanr(a, b).statistic),
+        }
     return out
 
 
@@ -323,16 +436,32 @@ def ct_checks(reference: dict, processed: Path, closure: dict | None) -> dict:
     by = {f"{s}/{c}": int(v) for (s, c), v in ct.groupby(["split", "class_code"]).size().items()}
     ids = sorted(ct["basename"])
     table = [(t["round"], t["n_reviewed"], t["n_new_ct"]) for t in closure["yield_table"]] if closure else []
-    out = {"scores_vs_reference": score_comparison(reference["metrics"]["ct_scores"], pd.read_parquet(processed / "ct_scores.parquet")),
-           "n_exclusion_rows": len(excl), "n_confirmed_ct": len(ids), "by_split_class": by,
-           "ids_equal_reference": ids == reference["metrics"]["confirmed_ct_ids"], "ids_equal_verdicts": ids == confirmed_ct_ids(),
-           "counts_equal_expected": by == cfg["cumulative_expected_by_split_class_incl_ref"],
-           "closure_table_round_reviewed_new_ct": table, "closure_closed": bool(closure and closure["closed"]),
-           "final_round_new_ct": table[-1][2] if table else None,
-           "rounds_1_to_3_replayed": False, "verdict_source": "configs/ct_review.yaml (dated interactive record)"}
-    out["pass"] = bool(len(excl) == 73 and len(ids) == 67 and out["ids_equal_reference"] and out["ids_equal_verdicts"]
-                       and out["counts_equal_expected"] and table == EXPECTED_CLOSURE and out["closure_closed"]
-                       and out["scores_vs_reference"]["same_image_set"])
+    out = {
+        "scores_vs_reference": score_comparison(
+            reference["metrics"]["ct_scores"], pd.read_parquet(processed / "ct_scores.parquet")
+        ),
+        "n_exclusion_rows": len(excl),
+        "n_confirmed_ct": len(ids),
+        "by_split_class": by,
+        "ids_equal_reference": ids == reference["metrics"]["confirmed_ct_ids"],
+        "ids_equal_verdicts": ids == confirmed_ct_ids(),
+        "counts_equal_expected": by == cfg["cumulative_expected_by_split_class_incl_ref"],
+        "closure_table_round_reviewed_new_ct": table,
+        "closure_closed": bool(closure and closure["closed"]),
+        "final_round_new_ct": table[-1][2] if table else None,
+        "rounds_1_to_3_replayed": False,
+        "verdict_source": "configs/ct_review.yaml (dated interactive record)",
+    }
+    out["pass"] = bool(
+        len(excl) == 73
+        and len(ids) == 67
+        and out["ids_equal_reference"]
+        and out["ids_equal_verdicts"]
+        and out["counts_equal_expected"]
+        and table == EXPECTED_CLOSURE
+        and out["closure_closed"]
+        and out["scores_vs_reference"]["same_image_set"]
+    )
     return out
 
 
@@ -344,9 +473,13 @@ def guard_processed(processed: Path, force: bool) -> Path | None:
     if not present:
         return None
     if not force:
-        raise SystemExit(f"REFUSED: {processed} is not empty ({len(present)} entries, e.g. {present[:3]}). "
-                         "Use FORCE=1 to move it to data/processed_prev_<timestamp>/ and rebuild.")
-    moved = processed.with_name(f"{processed.name}_prev_{datetime.now(ZoneInfo('Africa/Cairo')).strftime('%Y%m%d_%H%M%S')}")
+        raise SystemExit(
+            f"REFUSED: {processed} is not empty ({len(present)} entries, e.g. {present[:3]}). "
+            "Use FORCE=1 to move it to data/processed_prev_<timestamp>/ and rebuild."
+        )
+    moved = processed.with_name(
+        f"{processed.name}_prev_{datetime.now(ZoneInfo('Africa/Cairo')).strftime('%Y%m%d_%H%M%S')}"
+    )
     processed.rename(moved)
     processed.mkdir()
     for name in (".gitkeep", "download_info.json"):
@@ -357,15 +490,22 @@ def guard_processed(processed: Path, force: bool) -> Path | None:
 
 def dirty_paths() -> dict[str, str]:
     """``path -> porcelain status`` for changed or untracked files under reports/, docs/ and configs/."""
-    out = subprocess.run(["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", "reports", "docs", "configs"],
-                         cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        ["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", "reports", "docs", "configs"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     return {e[3:]: e[:2] for e in out.split("\0") if e}
 
 
 def strip_volatile(obj: object) -> object:
     """Drop run-specific keys (time, git state, code hash, environment, wall times) at any depth."""
     if isinstance(obj, dict):
-        return {k: strip_volatile(v) for k, v in obj.items() if k not in VOLATILE_KEYS and not IGNORE_KEY.search(str(k))}
+        return {
+            k: strip_volatile(v) for k, v in obj.items() if k not in VOLATILE_KEYS and not IGNORE_KEY.search(str(k))
+        }
     return [strip_volatile(v) for v in obj] if isinstance(obj, list) else obj
 
 
@@ -394,8 +534,11 @@ def protect_evidence(before: dict[str, str]) -> dict:
             result["other"][rel] = table_diff(tmp, src)
         else:
             a, b = old.decode(errors="replace").splitlines(), src.read_text(errors="replace").splitlines()
-            result["other"][rel] = {"n_lines_head": len(a), "n_lines_new": len(b),
-                                    "n_lines_only_one_side": len(set(a) ^ set(b))}
+            result["other"][rel] = {
+                "n_lines_head": len(a),
+                "n_lines_new": len(b),
+                "n_lines_only_one_side": len(set(a) ^ set(b)),
+            }
     tracked = [p for p, s in changed.items() if s != "??"]
     if tracked:
         subprocess.run(["git", "checkout", "--", *tracked], cwd=REPO_ROOT, check=True)
@@ -409,11 +552,29 @@ def chain_verdicts() -> dict:
     p1 = _json(METRICS / "p1_reproducibility_check.json")
     p2 = _json(METRICS / "p2_reproducibility_check.json")
     keep1 = ("n_files", "n_compared", "n_identical", "all_identical")
-    keep2 = ("all_split_and_exclusion_files_identical", "n_files", "n_compared", "n_identical", "all_compared_identical")
-    return {"p1_repro_check": {"timestamp": p1["timestamp"], **{k: p1["metrics"][k] for k in keep1},
-                               "differing": {n: r["differing_keys"][:10] for n, r in p1["metrics"]["files"].items() if r["identical"] is False}},
-            "p2_compare": {"timestamp": p2["timestamp"], **{k: p2["metrics"][k] for k in keep2},
-                           "differing": {n: r["differing_keys"][:10] for n, r in p2["metrics"]["files"].items() if r["identical"] is False}}}
+    keep2 = (
+        "all_split_and_exclusion_files_identical",
+        "n_files",
+        "n_compared",
+        "n_identical",
+        "all_compared_identical",
+    )
+    return {
+        "p1_repro_check": {
+            "timestamp": p1["timestamp"],
+            **{k: p1["metrics"][k] for k in keep1},
+            "differing": {
+                n: r["differing_keys"][:10] for n, r in p1["metrics"]["files"].items() if r["identical"] is False
+            },
+        },
+        "p2_compare": {
+            "timestamp": p2["timestamp"],
+            **{k: p2["metrics"][k] for k in keep2},
+            "differing": {
+                n: r["differing_keys"][:10] for n, r in p2["metrics"]["files"].items() if r["identical"] is False
+            },
+        },
+    }
 
 
 # ------------------------------------------------------------------ run
@@ -425,8 +586,15 @@ def write_result(section: dict) -> None:
         raw["provenance"] = {k: old.get(k) for k in ("run_id", "timestamp", "git_hash", "git_dirty", "code_hash")}
     metrics = {**({"raw": raw} if raw is not None else {}), **json_safe(section)}
     cfg = {name: load_config(repo_path(f"configs/{name}.yaml")) for name in ("audit", "preprocess", "splits")}
-    rec = build_run_record(RUN_ID, 7, "REP", cfg, 42, metrics,
-                           [str(p.relative_to(REPO_ROOT)) for p in (DATA_JSON, REFERENCE_JSON, LOG_PATH)])
+    rec = build_run_record(
+        RUN_ID,
+        7,
+        "REP",
+        cfg,
+        42,
+        metrics,
+        [str(p.relative_to(REPO_ROOT)) for p in (DATA_JSON, REFERENCE_JSON, LOG_PATH)],
+    )
     manifest = PROCESSED / "manifest.csv"
     rec["data_manifest_hash"] = sha256_file(manifest) if manifest.exists() else None
     rec["code_hash"] = compute_code_hash()
@@ -441,7 +609,9 @@ def run(force: bool, original: Path | None) -> int:
         raise SystemExit(f"REFUSED: uncommitted changes the rebuild could overwrite: {unsafe[:5]}")
     moved = guard_processed(PROCESSED, force)
     started = datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds")
-    print(f"rebuild start {started}; chain {' -> '.join(CHAIN)}; ETA about {ETA_MINUTES} min; log {LOG_PATH.relative_to(REPO_ROOT)}")
+    print(
+        f"rebuild start {started}; chain {' -> '.join(CHAIN)}; ETA about {ETA_MINUTES} min; log {LOG_PATH.relative_to(REPO_ROOT)}"
+    )
     walls: dict[str, float] = {}
     t0 = time.monotonic()
     closure = verdicts = None
@@ -452,9 +622,17 @@ def run(force: bool, original: Path | None) -> int:
             verdicts = chain_verdicts()
     finally:
         evidence = protect_evidence(pre)
-    section: dict = {"rebuild": {"started": started, "chain": CHAIN, "exit_code": code, "wall_s": walls,
-                                 "total_wall_s": round(time.monotonic() - t0, 1), "forced_previous_moved_to": str(moved.name) if moved else None},
-                     "evidence_json_comparison": {**evidence, "chain_checks": verdicts}}
+    section: dict = {
+        "rebuild": {
+            "started": started,
+            "chain": CHAIN,
+            "exit_code": code,
+            "wall_s": walls,
+            "total_wall_s": round(time.monotonic() - t0, 1),
+            "forced_previous_moved_to": str(moved.name) if moved else None,
+        },
+        "evidence_json_comparison": {**evidence, "chain_checks": verdicts},
+    }
     if code == 0:
         comparison = summarize_comparison(reference_hashes(reference), hash_tree(PROCESSED))
         section["processed"] = {"reference": str(REFERENCE_JSON.relative_to(REPO_ROOT)), **comparison}
@@ -479,7 +657,9 @@ def _print_summary(section: dict) -> None:
         print(f"class A identical: {p['class_a_identical']}; files equal {p['n_files_equal']}/{p['n_files_reference']}")
     if "ct_screen" in section:
         c = section["ct_screen"]
-        print(f"CT screen pass: {c['pass']}; confirmed {c['n_confirmed_ct']}; closure {c['closure_table_round_reviewed_new_ct']}")
+        print(
+            f"CT screen pass: {c['pass']}; confirmed {c['n_confirmed_ct']}; closure {c['closure_table_round_reviewed_new_ct']}"
+        )
     ev = section["evidence_json_comparison"]
     print(f"evidence JSONs regenerated {ev['n_json']}, equal {ev['n_json_equal']}; PASS: {section['pass']}")
 
@@ -492,17 +672,40 @@ def add_semantic_diff(original: Path) -> int:
         raise SystemExit("data/processed changed since the recorded rebuild: rebuild instead")
     rec["metrics"]["processed"]["semantic_diff"] = json_safe(semantic_diff(comparison, original, PROCESSED))
     rec["metrics"]["processed"]["semantic_diff_provenance"] = {
-        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"), "code_hash": compute_code_hash()}
+        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"),
+        "code_hash": compute_code_hash(),
+    }
     save_run_record(rec, DATA_JSON)
-    print(json.dumps({k: {i: v[i] for i in v if i != "column_order"} | {"column_order": {i: j for i, j in v.get("column_order", {}).items()
-          if not i.startswith("order_")}} for k, v in rec["metrics"]["processed"]["semantic_diff"].items()}, indent=1))
+    print(
+        json.dumps(
+            {
+                k: {i: v[i] for i in v if i != "column_order"}
+                | {"column_order": {i: j for i, j in v.get("column_order", {}).items() if not i.startswith("order_")}}
+                for k, v in rec["metrics"]["processed"]["semantic_diff"].items()
+            },
+            indent=1,
+        )
+    )
     return 0
 
 
 def verify() -> int:
     comparison = summarize_comparison(reference_hashes(_json(REFERENCE_JSON)), hash_tree(PROCESSED))
-    print(json.dumps({k: comparison[k] for k in ("per_class", "n_files_reference", "n_files_equal", "class_a_identical",
-                                                 "class_a_not_identical")}, indent=1))
+    print(
+        json.dumps(
+            {
+                k: comparison[k]
+                for k in (
+                    "per_class",
+                    "n_files_reference",
+                    "n_files_equal",
+                    "class_a_identical",
+                    "class_a_not_identical",
+                )
+            },
+            indent=1,
+        )
+    )
     return 0 if comparison["class_a_identical"] else 1
 
 
@@ -513,7 +716,9 @@ def main(argv: list[str] | None = None) -> int:
     ref.add_argument("--original", type=Path, required=True, help="original data/processed (read only)")
     r = sub.add_parser("run")
     r.add_argument("--force", action="store_true")
-    r.add_argument("--original", type=Path, help="optional original data/processed, for a semantic diff of any difference")
+    r.add_argument(
+        "--original", type=Path, help="optional original data/processed, for a semantic diff of any difference"
+    )
     sub.add_parser("verify")
     c = sub.add_parser("add-columns")
     c.add_argument("--original", type=Path, required=True)

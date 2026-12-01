@@ -8,6 +8,7 @@ Train rows only; each method is a scikit-learn Pipeline (StandardScaler -> imput
 original units with the scaler's inverse transform (the imputer itself has no inverse).
 nRMSE = RMSE / std(true values of that feature over all train rows), so features with different units are comparable.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,7 +27,18 @@ from btmri.utils.metrics_io import load_config, repo_path, write_metrics_json
 
 RUN_ID = "P1-AUD-012"
 TITLE = "DEMONSTRATION on simulated MCAR — the real metadata has 0 true missing values"
-FEATURES = ["width", "height", "aspect", "file_bytes", "int_mean", "int_std", "int_p1", "int_p99", "near_black_frac", "brain_frac"]
+FEATURES = [
+    "width",
+    "height",
+    "aspect",
+    "file_bytes",
+    "int_mean",
+    "int_std",
+    "int_p1",
+    "int_p99",
+    "near_black_frac",
+    "brain_frac",
+]
 RATES, SEEDS, KNN_K = (0.05, 0.10, 0.20), (42, 0, 1), 5
 METHODS = ("mean", "median", "knn5")
 COLORS = {"mean": "#0072B2", "median": "#E69F00", "knn5": "#009E73"}  # Okabe-Ito
@@ -52,8 +64,11 @@ def masked_rmse(true: np.ndarray, imputed: np.ndarray, mask: np.ndarray) -> np.n
 
 def make_pipe(method: str):
     """StandardScaler -> imputer. Median/mean are computed in standardized space, which maps back to the same raw value."""
-    imp = {"mean": SimpleImputer(strategy="mean"), "median": SimpleImputer(strategy="median"),
-           "knn5": KNNImputer(n_neighbors=KNN_K)}[method]
+    imp = {
+        "mean": SimpleImputer(strategy="mean"),
+        "median": SimpleImputer(strategy="median"),
+        "knn5": KNNImputer(n_neighbors=KNN_K),
+    }[method]
     return make_pipeline(StandardScaler(), imp)
 
 
@@ -74,7 +89,12 @@ def run(x: np.ndarray, rates=RATES, seeds=SEEDS) -> dict:
             xm = np.where(mask, np.nan, x)
             for m in METHODS:
                 rm = masked_rmse(x, impute(xm, m), mask)
-                res[(rate, seed, m)] = {"rmse": rm, "nrmse": rm / sd, "n_masked": int(mask.sum()), "achieved_rate": float(mask.mean())}
+                res[(rate, seed, m)] = {
+                    "rmse": rm,
+                    "nrmse": rm / sd,
+                    "n_masked": int(mask.sum()),
+                    "achieved_rate": float(mask.mean()),
+                }
     return res
 
 
@@ -83,14 +103,23 @@ def summarize(res: dict, features: list[str]) -> dict:
     for rate in RATES:
         out[f"{int(rate * 100)}%"] = {}
         for m in METHODS:
-            nr = np.array([res[(rate, s, m)]["nrmse"] for s in SEEDS])   # seeds x features
+            nr = np.array([res[(rate, s, m)]["nrmse"] for s in SEEDS])  # seeds x features
             rm = np.array([res[(rate, s, m)]["rmse"] for s in SEEDS])
-            overall = nr.mean(axis=1)                                     # per seed: mean over features
+            overall = nr.mean(axis=1)  # per seed: mean over features
             out[f"{int(rate * 100)}%"][m] = {
-                "per_feature": {f: {"rmse_mean": float(rm[:, i].mean()), "rmse_std": float(rm[:, i].std(ddof=0)),
-                                    "nrmse_mean": float(nr[:, i].mean()), "nrmse_std": float(nr[:, i].std(ddof=0))} for i, f in enumerate(features)},
-                "overall_nrmse_mean": float(overall.mean()), "overall_nrmse_std": float(overall.std(ddof=0)),
-                "achieved_rate_per_seed": [res[(rate, s, m)]["achieved_rate"] for s in SEEDS]}
+                "per_feature": {
+                    f: {
+                        "rmse_mean": float(rm[:, i].mean()),
+                        "rmse_std": float(rm[:, i].std(ddof=0)),
+                        "nrmse_mean": float(nr[:, i].mean()),
+                        "nrmse_std": float(nr[:, i].std(ddof=0)),
+                    }
+                    for i, f in enumerate(features)
+                },
+                "overall_nrmse_mean": float(overall.mean()),
+                "overall_nrmse_std": float(overall.std(ddof=0)),
+                "achieved_rate_per_seed": [res[(rate, s, m)]["achieved_rate"] for s in SEEDS],
+            }
     return out
 
 
@@ -99,8 +128,15 @@ def figure(summ: dict, features: list[str], out) -> None:
     w, xs = 0.26, np.arange(len(features))
     for k, m in enumerate(METHODS):
         pf = summ["10%"][m]["per_feature"]
-        a.bar(xs + (k - 1) * w, [pf[f]["nrmse_mean"] for f in features], w, yerr=[pf[f]["nrmse_std"] for f in features],
-              capsize=2, label=m if m != "knn5" else "KNN (k=5)", color=COLORS[m])
+        a.bar(
+            xs + (k - 1) * w,
+            [pf[f]["nrmse_mean"] for f in features],
+            w,
+            yerr=[pf[f]["nrmse_std"] for f in features],
+            capsize=2,
+            label=m if m != "knn5" else "KNN (k=5)",
+            color=COLORS[m],
+        )
     a.set_xticks(xs, features, rotation=30, ha="right")
     a.set_ylabel("normalized RMSE (RMSE / feature std; lower = better)")
     a.set_xlabel("numeric metadata feature (10% MCAR, masked cells only)")
@@ -109,7 +145,15 @@ def figure(summ: dict, features: list[str], out) -> None:
     for m in METHODS:
         y = [summ[f"{int(r * 100)}%"][m]["overall_nrmse_mean"] for r in RATES]
         e = [summ[f"{int(r * 100)}%"][m]["overall_nrmse_std"] for r in RATES]
-        b.errorbar([int(r * 100) for r in RATES], y, yerr=e, marker="o", capsize=3, color=COLORS[m], label=m if m != "knn5" else "KNN (k=5)")
+        b.errorbar(
+            [int(r * 100) for r in RATES],
+            y,
+            yerr=e,
+            marker="o",
+            capsize=3,
+            color=COLORS[m],
+            label=m if m != "knn5" else "KNN (k=5)",
+        )
     b.set_xticks([int(r * 100) for r in RATES])
     b.set_xlabel("MCAR rate (% of cells hidden)")
     b.set_ylabel("overall nRMSE (mean over features)")
@@ -127,7 +171,7 @@ def main() -> None:
     ap.add_argument("--config", default="configs/audit.yaml")
     cfg = load_config(ap.parse_args().config)
     meta = pd.read_parquet(repo_path(cfg["metadata"]["parquet"]))
-    tr = meta[meta["split"] == "train"]                 # train rows only (L1: test never used)
+    tr = meta[meta["split"] == "train"]  # train rows only (L1: test never used)
     x = tr[FEATURES].to_numpy(float)
     assert not np.isnan(x).any(), "the real features must have 0 missing values"
     res = run(x)
@@ -135,14 +179,31 @@ def main() -> None:
     fig = repo_path("reports/figures/p1_imputation_demo.png")
     figure(summ, FEATURES, fig)
     best = {k: min(METHODS, key=lambda m: v[m]["overall_nrmse_mean"]) for k, v in summ.items()}
-    metrics = {"label": TITLE, "n_train_rows": len(tr), "features": FEATURES, "rates": list(RATES), "seeds": list(SEEDS), "knn_k": KNN_K,
-               "scoring": "RMSE on masked cells only; nRMSE = RMSE / std of the true values of that feature over all train rows",
-               "feature_std_train": dict(zip(FEATURES, x.std(axis=0, ddof=0).tolist())),
-               "real_true_missing_in_features": 0, "results_by_rate": summ, "best_method_by_overall_nrmse": best,
-               "interpretation_note": "Only a demonstration of the technique; no real value is imputed anywhere in the pipeline."}
+    metrics = {
+        "label": TITLE,
+        "n_train_rows": len(tr),
+        "features": FEATURES,
+        "rates": list(RATES),
+        "seeds": list(SEEDS),
+        "knn_k": KNN_K,
+        "scoring": "RMSE on masked cells only; nRMSE = RMSE / std of the true values of that feature over all train rows",
+        "feature_std_train": dict(zip(FEATURES, x.std(axis=0, ddof=0).tolist())),
+        "real_true_missing_in_features": 0,
+        "results_by_rate": summ,
+        "best_method_by_overall_nrmse": best,
+        "interpretation_note": "Only a demonstration of the technique; no real value is imputed anywhere in the pipeline.",
+    }
     out = repo_path(cfg["paths"]["metrics_dir"]) / "p1_imputation_demo.json"
-    write_metrics_json(out, run_id=RUN_ID, phase=1, task="AUD", cfg=cfg, metrics=metrics, split="train",
-                       artifacts=[cfg["metadata"]["parquet"], "reports/figures/p1_imputation_demo.png"])
+    write_metrics_json(
+        out,
+        run_id=RUN_ID,
+        phase=1,
+        task="AUD",
+        cfg=cfg,
+        metrics=metrics,
+        split="train",
+        artifacts=[cfg["metadata"]["parquet"], "reports/figures/p1_imputation_demo.png"],
+    )
     print(f"wrote {out}")
     for k, v in summ.items():
         print(k, {m: round(v[m]["overall_nrmse_mean"], 4) for m in METHODS})

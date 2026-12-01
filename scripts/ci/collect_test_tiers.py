@@ -8,6 +8,7 @@ Counts come from a real pytest collection; run results are read from the JUnit X
     python scripts/ci/collect_test_tiers.py --before <full.xml> --after <full.xml> --cleanroom <unit.xml> \
         --cleanroom-note "how the clean room was isolated" --cleanroom-package <path of btmri there>
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,14 +44,19 @@ class _Tiers:
 def summarize_tiers(per_item: list[tuple[str, ...]]) -> dict:
     """``per_tier`` counts a test once in each of its tiers; ``by_combination`` counts it exactly once."""
     combos = collections.Counter("+".join(t) for t in per_item)
-    return {"total": len(per_item), "per_tier": {t: sum(t in item for item in per_item) for t in TIERS},
-            "by_combination": dict(sorted(combos.items()))}
+    return {
+        "total": len(per_item),
+        "per_tier": {t: sum(t in item for item in per_item) for t in TIERS},
+        "by_combination": dict(sorted(combos.items())),
+    }
 
 
 def collect_tiers() -> dict:
     plugin = _Tiers()
     with contextlib.redirect_stdout(io.StringIO()) as output:
-        code = pytest.main(["--collect-only", "-q", "-p", "no:cacheprovider", str(REPO_ROOT / "tests")], plugins=[plugin])
+        code = pytest.main(
+            ["--collect-only", "-q", "-p", "no:cacheprovider", str(REPO_ROOT / "tests")], plugins=[plugin]
+        )
     if code != 0:
         raise RuntimeError(f"pytest collection failed (exit {code}):\n{output.getvalue()[-2000:]}")
     return summarize_tiers(plugin.per_item)
@@ -62,8 +68,13 @@ def junit_summary(path: Path) -> dict:
     suite = root if root.tag == "testsuite" else root.find("testsuite")
     counts = {k: int(suite.get(k, 0)) for k in ("tests", "failures", "errors", "skipped")}
     reasons = collections.Counter(node.get("message", "") for node in suite.iter("skipped"))
-    return {**counts, "passed": counts["tests"] - counts["failures"] - counts["errors"] - counts["skipped"],
-            "wall_s": float(suite.get("time", 0)), "timestamp": suite.get("timestamp"), "skip_reasons": dict(reasons)}
+    return {
+        **counts,
+        "passed": counts["tests"] - counts["failures"] - counts["errors"] - counts["skipped"],
+        "wall_s": float(suite.get("time", 0)),
+        "timestamp": suite.get("timestamp"),
+        "skip_reasons": dict(reasons),
+    }
 
 
 def merge(path: Path, updates: dict, provenance: dict) -> dict:
@@ -84,21 +95,38 @@ def main(argv: list[str] | None = None) -> int:
     updates = {
         "test_tiers": collect_tiers(),
         "full_suite": {"before": junit_summary(args.before), "after": junit_summary(args.after)},
-        "clean_room_unit": {**junit_summary(args.cleanroom), "isolation": args.cleanroom_note,
-                            "btmri_file": args.cleanroom_package, "device": "cpu (CUDA hidden)"},
+        "clean_room_unit": {
+            **junit_summary(args.cleanroom),
+            "isolation": args.cleanroom_note,
+            "btmri_file": args.cleanroom_package,
+            "device": "cpu (CUDA hidden)",
+        },
     }
     cfg = load_config(repo_path("configs/audit.yaml"))
     from btmri.utils.run_meta import git_state
     from btmri.utils.code_hash import compute_code_hash
+
     git_hash, dirty = git_state()
     provenance = {"run_id": RUN_ID, "git_hash": git_hash, "git_dirty": dirty, "code_hash": compute_code_hash()}
-    write_metrics_json(OUT, run_id=RUN_ID, phase="8a", task="ENV", cfg=cfg, metrics=merge(OUT, updates, provenance),
-                       artifacts=[str(OUT.relative_to(REPO_ROOT))])
+    write_metrics_json(
+        OUT,
+        run_id=RUN_ID,
+        phase="8a",
+        task="ENV",
+        cfg=cfg,
+        metrics=merge(OUT, updates, provenance),
+        artifacts=[str(OUT.relative_to(REPO_ROOT))],
+    )
     print(json.dumps(updates["test_tiers"], indent=2))
-    for name, run in (("before", updates["full_suite"]["before"]), ("after", updates["full_suite"]["after"]),
-                      ("clean room unit", updates["clean_room_unit"])):
-        print(f"{name}: {run['passed']}/{run['tests']} passed, {run['failures']} failed, {run['errors']} errors, "
-              f"{run['skipped']} skipped, {run['wall_s']:.1f} s")
+    for name, run in (
+        ("before", updates["full_suite"]["before"]),
+        ("after", updates["full_suite"]["after"]),
+        ("clean room unit", updates["clean_room_unit"]),
+    ):
+        print(
+            f"{name}: {run['passed']}/{run['tests']} passed, {run['failures']} failed, {run['errors']} errors, "
+            f"{run['skipped']} skipped, {run['wall_s']:.1f} s"
+        )
     return 0
 
 

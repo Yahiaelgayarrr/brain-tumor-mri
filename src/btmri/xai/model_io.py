@@ -4,6 +4,7 @@ Why reuse ``btmri.eval.runner``: an explanation or a counterfactual of "the mode
 the preprocessing and the inference settings are the same ones. So nothing here re-implements them, and :func:`identity_check`
 proves it on every image before any new number is produced.
 """
+
 from __future__ import annotations
 
 import json
@@ -37,6 +38,7 @@ TEST_NAME = re.compile(r"internal_test|official|clean_t|clean_test")
 @dataclass
 class Classifier:
     """The evaluated model plus everything needed to turn its logits into the reported decision."""
+
     run_id: str
     model: torch.nn.Module
     cfg: dict
@@ -65,7 +67,7 @@ def load_classifier(run_id: str, models_dir: Path = MODELS, device: torch.device
         raise ValueError(f"{model_dir}: calibration or threshold file missing")
     set_seed(int(cfg["seed"]))
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, sha = runner._load_model(model_dir, cfg, len(spec.order), device)     # the P3 evaluation's own loader
+    model, sha = runner._load_model(model_dir, cfg, len(spec.order), device)  # the P3 evaluation's own loader
     return Classifier(run_id, model, cfg, spec, temperature, threshold, sha, device)
 
 
@@ -116,8 +118,16 @@ def decide(probs: np.ndarray, clf: Classifier) -> np.ndarray:
     return decide_threshold(probs, clf.threshold, clf.no_idx)
 
 
-def identity_check(names: Sequence[str], logits: np.ndarray, saved: pd.DataFrame, saved_a15: pd.DataFrame, temperature: float,
-                   threshold: float, order: Sequence[str], tolerance: float) -> dict:
+def identity_check(
+    names: Sequence[str],
+    logits: np.ndarray,
+    saved: pd.DataFrame,
+    saved_a15: pd.DataFrame,
+    temperature: float,
+    threshold: float,
+    order: Sequence[str],
+    tolerance: float,
+) -> dict:
     """Recomputed calibrated probabilities and A15 decisions must equal the saved P3 ones for every image.
 
     ``saved`` holds raw logits (its ``prob_*`` columns are uncalibrated), ``saved_a15`` holds the calibrated probabilities and the
@@ -134,11 +144,19 @@ def identity_check(names: Sequence[str], logits: np.ndarray, saved: pd.DataFrame
     stored = a[[f"prob_{c}" for c in order]].to_numpy(float)
     no_idx = order.index("no")
     decision = np.array(order)[decide_threshold(mine, threshold, no_idx)]
-    out = {"n": len(names), "temperature": float(temperature), "threshold": float(threshold), "tolerance": float(tolerance),
-           "max_abs_dp_vs_saved_logits": float(np.abs(mine - from_logits).max()),
-           "max_abs_dp_vs_saved_calibrated_probs": float(np.abs(mine - stored).max()),
-           "n_decisions_differ": int((decision != a["pred_threshold"].to_numpy()).sum())}
-    if max(out["max_abs_dp_vs_saved_logits"], out["max_abs_dp_vs_saved_calibrated_probs"]) > tolerance or out["n_decisions_differ"]:
+    out = {
+        "n": len(names),
+        "temperature": float(temperature),
+        "threshold": float(threshold),
+        "tolerance": float(tolerance),
+        "max_abs_dp_vs_saved_logits": float(np.abs(mine - from_logits).max()),
+        "max_abs_dp_vs_saved_calibrated_probs": float(np.abs(mine - stored).max()),
+        "n_decisions_differ": int((decision != a["pred_threshold"].to_numpy()).sum()),
+    }
+    if (
+        max(out["max_abs_dp_vs_saved_logits"], out["max_abs_dp_vs_saved_calibrated_probs"]) > tolerance
+        or out["n_decisions_differ"]
+    ):
         raise RuntimeError(f"identity check failed, stop and ask: {out}")
     return out
 
@@ -165,7 +183,7 @@ def val_only_guard(allowed_images: Sequence[str | Path], roots: Sequence[Path] =
         if event == "open":
             check_name(args[0])
 
-    sys.addaudithook(hook)                       # cannot be removed, hence the on/off flag
+    sys.addaudithook(hook)  # cannot be removed, hence the on/off flag
     originals = (cv2.imread, pd.read_parquet, pd.read_csv)
 
     def imread(path, *args, **kwargs):
@@ -177,6 +195,7 @@ def val_only_guard(allowed_images: Sequence[str | Path], roots: Sequence[Path] =
         def read(path, *args, **kwargs):
             check_name(path)
             return reader(path, *args, **kwargs)
+
         return read
 
     cv2.imread, pd.read_parquet, pd.read_csv = imread, checked(originals[1]), checked(originals[2])

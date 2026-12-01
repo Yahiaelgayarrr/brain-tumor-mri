@@ -8,6 +8,7 @@ so it keeps its original ``code_hash`` and is reported as such.
 
 Why: "every number is produced by code" is only true if running the code again gives the same numbers.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -69,21 +70,41 @@ def run(cfg: dict) -> dict:
             rec.update(identical=None, status="new file (no committed version to compare)", differing_keys=[])
         else:
             keys = diff(old.get("metrics"), new.get("metrics"))
-            rec.update(identical=not keys, differing_keys=keys, status="regenerated" if p.name != TEST_AUDIT else "not regenerated (L5: one official-test evaluation per configuration)")
+            rec.update(
+                identical=not keys,
+                differing_keys=keys,
+                status="regenerated"
+                if p.name != TEST_AUDIT
+                else "not regenerated (L5: one official-test evaluation per configuration)",
+            )
         if p.name == TEST_AUDIT:
-            rec["note"] = "keeps its original code_hash by design; its metrics were produced once by the code at that hash"
+            rec["note"] = (
+                "keeps its original code_hash by design; its metrics were produced once by the code at that hash"
+            )
         files[p.name] = rec
     cmp_ = [r for r in files.values() if r["identical"] is not None]
     metrics = {
         "compared_against": "git HEAD version of each file (`git show HEAD:<path>`), `metrics` section only",
-        "ignored_key_pattern": IGNORE_KEY.pattern, "n_files": len(files), "n_compared": len(cmp_),
-        "n_identical": sum(1 for r in cmp_ if r["identical"]), "all_identical": all(r["identical"] for r in cmp_),
+        "ignored_key_pattern": IGNORE_KEY.pattern,
+        "n_files": len(files),
+        "n_compared": len(cmp_),
+        "n_identical": sum(1 for r in cmp_ if r["identical"]),
+        "all_identical": all(r["identical"] for r in cmp_),
         "current_code_hash": now_hash,
-        "code_hash_refreshed_all_except_test_audit": all(r["code_hash_current"] for n, r in files.items() if n != TEST_AUDIT),
+        "code_hash_refreshed_all_except_test_audit": all(
+            r["code_hash_current"] for n, r in files.items() if n != TEST_AUDIT
+        ),
         "files": files,
     }
-    write_metrics_json(mdir / OUT_NAME, run_id=RUN_ID, phase=1, task="REP", cfg=cfg, metrics=metrics,
-                       artifacts=[f"reports/metrics/{n}" for n in files])
+    write_metrics_json(
+        mdir / OUT_NAME,
+        run_id=RUN_ID,
+        phase=1,
+        task="REP",
+        cfg=cfg,
+        metrics=metrics,
+        artifacts=[f"reports/metrics/{n}" for n in files],
+    )
     return metrics
 
 
@@ -91,7 +112,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", required=True)
     m = run(load_config(ap.parse_args().config))
-    print(f"compared {m['n_compared']}, identical {m['n_identical']}, all_identical={m['all_identical']}, code_hash refreshed={m['code_hash_refreshed_all_except_test_audit']}")
+    print(
+        f"compared {m['n_compared']}, identical {m['n_identical']}, all_identical={m['all_identical']}, code_hash refreshed={m['code_hash_refreshed_all_except_test_audit']}"
+    )
     for n, r in m["files"].items():
         if r["identical"] is False:
             print("DIFF", n, r["differing_keys"][:10])

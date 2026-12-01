@@ -15,6 +15,7 @@ Order and gate: every validation comparison first; any FAIL stops before a test 
 in the test-set log, written *before* its rows are read (L5); the first FAIL stops the run. New predictions go only to
 ``logs/p7_r4_preds/`` (git-ignored).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -52,8 +53,8 @@ SCRATCH = LOGS / "p7_r4_preds"
 EXPERIMENTS = DOCS / "03_EXPERIMENTS.md"
 
 EXACT, BF16, FAIL = "EXACT", "BF16-TOL", "FAIL"
-EXACT_TOL = 1e-6                   # task: max |Δp| (and CAM |Δ|) of an exact reproduction
-PROB_TOL, DICE_TOL = 1e-4, 0.999   # documented bf16 tolerance (A22; reports/metrics/p6_parity.json)
+EXACT_TOL = 1e-6  # task: max |Δp| (and CAM |Δ|) of an exact reproduction
+PROB_TOL, DICE_TOL = 1e-4, 0.999  # documented bf16 tolerance (A22; reports/metrics/p6_parity.json)
 BF16_LABEL = "within documented bf16 tolerance"
 CAM_KEYS = ("layer4_low", "layer3_low", "layer4_low_bf16", "layer3_low_bf16")
 APPROVED = "Brief exception E-P7"
@@ -87,7 +88,9 @@ def compare_tables(saved: pd.DataFrame, new: pd.DataFrame) -> dict:
     """Column-by-column equality of two prediction tables over the same images in the same order."""
     _same_ids(saved["image_id"], new["image_id"], "table")
     if set(saved.columns) != set(new.columns):
-        raise Mismatch(f"columns differ: only saved {sorted(set(saved) - set(new))}, only new {sorted(set(new) - set(saved))}")
+        raise Mismatch(
+            f"columns differ: only saved {sorted(set(saved) - set(new))}, only new {sorted(set(new) - set(saved))}"
+        )
     max_abs, n_differ = {}, {}
     for col in saved.columns:
         a, b = saved[col], new[col]
@@ -105,11 +108,18 @@ def classifier_summary(cmp: dict) -> dict:
     logits = [v for c, v in cmp["max_abs_diff_per_column"].items() if "logit_" in c]
     other = {c: v for c, v in cmp["max_abs_diff_per_column"].items() if c not in probs and "logit_" not in c}
     n = cmp["n"]
-    out = {"n": n, "max_abs_dp_per_column": probs, "max_abs_dp": max(probs.values()), "max_abs_dlogit": max(logits),
-           "n_argmax_equal": n - cmp["n_differ_per_column"]["pred_argmax"],
-           "n_a15_equal": n - cmp["n_differ_per_column"]["pred_threshold"] if "pred_threshold" in cmp["n_differ_per_column"] else None,
-           "max_abs_diff_other_numeric": max(other.values(), default=0.0),
-           "n_differ_per_column": cmp["n_differ_per_column"]}
+    out = {
+        "n": n,
+        "max_abs_dp_per_column": probs,
+        "max_abs_dp": max(probs.values()),
+        "max_abs_dlogit": max(logits),
+        "n_argmax_equal": n - cmp["n_differ_per_column"]["pred_argmax"],
+        "n_a15_equal": n - cmp["n_differ_per_column"]["pred_threshold"]
+        if "pred_threshold" in cmp["n_differ_per_column"]
+        else None,
+        "max_abs_diff_other_numeric": max(other.values(), default=0.0),
+        "n_differ_per_column": cmp["n_differ_per_column"],
+    }
     return out
 
 
@@ -138,10 +148,12 @@ def compare_masks(saved: dict[str, np.ndarray], new: dict[str, np.ndarray]) -> d
 
 def verdict_masks(masks: list[dict], columns: dict) -> str:
     """EXACT needs every mask identical and every per-image column equal; BF16-TOL needs min Dice >= 0.999."""
-    columns_equal = not any(columns["n_differ_per_column"].values()) and \
-        max(columns["max_abs_diff_per_column"].values(), default=0.0) <= EXACT_TOL
+    columns_equal = (
+        not any(columns["n_differ_per_column"].values())
+        and max(columns["max_abs_diff_per_column"].values(), default=0.0) <= EXACT_TOL
+    )
     if all(m["n_identical"] == m["n"] for m in masks):
-        return EXACT if columns_equal else FAIL          # same masks must give the same columns
+        return EXACT if columns_equal else FAIL  # same masks must give the same columns
     return BF16 if min(m["min_dice_new_vs_saved"] for m in masks) >= DICE_TOL else FAIL
 
 
@@ -150,8 +162,12 @@ def compare_maps(saved: np.ndarray, new: np.ndarray) -> dict:
     if saved.shape != new.shape:
         raise Mismatch(f"map stacks differ in shape: {saved.shape} vs {new.shape}")
     per_map = np.abs(saved.astype(np.float64) - new.astype(np.float64)).reshape(len(saved), -1).max(axis=1)
-    return {"n": int(len(saved)), "n_identical": int(sum(np.array_equal(a, b) for a, b in zip(saved, new))),
-            "max_abs_diff": float(per_map.max()), "n_above_exact_tolerance": int((per_map > EXACT_TOL).sum())}
+    return {
+        "n": int(len(saved)),
+        "n_identical": int(sum(np.array_equal(a, b) for a, b in zip(saved, new))),
+        "max_abs_diff": float(per_map.max()),
+        "n_above_exact_tolerance": int((per_map > EXACT_TOL).sum()),
+    }
 
 
 def verdict_maps(maps: dict[str, dict]) -> str:
@@ -222,11 +238,25 @@ def recompute_classifier(run_id: str, split: str, record: dict, rules: bool) -> 
         probs = df[[f"prob_{c}" for c in order]].to_numpy(float)
         for name, t in thresholds.items():
             df[f"pred_{name}"] = [order[i] for i in decide_threshold(probs, t, order.index("no"))]
-    if "counterfactual" in m:                  # the saved file has cf_* columns: same helper, its summary is discarded
+    if "counterfactual" in m:  # the saved file has cf_* columns: same helper, its summary is discarded
         rule = m["counterfactual"]["rule"]
         env = runner.EvalEnv()
-        _, df = runner._counterfactual(env, model, df, order, cluster, cfg, split != "val", temperature, threshold, rule,
-                                       1, int(cfg["seed"]), dev, dtype)
+        _, df = runner._counterfactual(
+            env,
+            model,
+            df,
+            order,
+            cluster,
+            cfg,
+            split != "val",
+            temperature,
+            threshold,
+            rule,
+            1,
+            int(cfg["seed"]),
+            dev,
+            dtype,
+        )
     return df
 
 
@@ -237,8 +267,12 @@ def classifier_job(run_id: str, split: str, suffix: str = "") -> dict:
     new = recompute_classifier(run_id, split, record, rules="pred_threshold" in saved.columns)
     new.to_parquet(SCRATCH / f"{stem}.parquet", index=False)
     summary = classifier_summary(compare_tables(saved, new))
-    return {"saved_file": f"reports/predictions/{stem}.parquet", "batch_size": record["config"]["train"]["batch_size"],
-            **summary, "verdict": verdict_probs(summary)}
+    return {
+        "saved_file": f"reports/predictions/{stem}.parquet",
+        "batch_size": record["config"]["train"]["batch_size"],
+        **summary,
+        "verdict": verdict_probs(summary),
+    }
 
 
 # ------------------------------------------------------------------ segmentation
@@ -271,22 +305,41 @@ def seg_job(split: str) -> dict:
     masks = dict(zip(names, preds))
     if "counterfactual" in m:
         env = seg_runner.SegEvalEnv()
-        df, _, cf_masks = seg_runner.counterfactual_columns(env, model, df, dict(zip(names, gts)), cfg, runner.CLUSTER_COL[split],
-                                                            final, min_area, 1, int(cfg["seed"]), dev, dtype)
+        df, _, cf_masks = seg_runner.counterfactual_columns(
+            env,
+            model,
+            df,
+            dict(zip(names, gts)),
+            cfg,
+            runner.CLUSTER_COL[split],
+            final,
+            min_area,
+            1,
+            int(cfg["seed"]),
+            dev,
+            dtype,
+        )
         masks.update({CF_PREFIX + k: v for k, v in cf_masks.items()})
     df.to_parquet(SCRATCH / f"{stem}.parquet", index=False)
     new_path = save_masks(SCRATCH / f"{stem}_masks.npz", masks)
     saved_path = SAVED / f"{stem}_masks.npz"
     mask_cmp = {"masks": compare_masks(load_masks(saved_path), load_masks(new_path))}
     if "counterfactual" in m:
-        mask_cmp["counterfactual_masks"] = compare_masks(load_masks(saved_path, CF_PREFIX), load_masks(new_path, CF_PREFIX))
+        mask_cmp["counterfactual_masks"] = compare_masks(
+            load_masks(saved_path, CF_PREFIX), load_masks(new_path, CF_PREFIX)
+        )
     columns = compare_tables(pd.read_parquet(SAVED / f"{stem}.parquet"), df)
-    return {"saved_file": f"reports/predictions/{stem}.parquet", "batch_size": record["config"]["train"]["batch_size"],
-            "min_area": min_area, "n": columns["n"], **mask_cmp,
-            "n_columns_compared": len(columns["max_abs_diff_per_column"]) + len(columns["n_differ_per_column"]),
-            "max_abs_diff_numeric_columns": max(columns["max_abs_diff_per_column"].values(), default=0.0),
-            "n_differ_other_columns": int(sum(columns["n_differ_per_column"].values())),
-            "verdict": verdict_masks(list(mask_cmp.values()), columns)}
+    return {
+        "saved_file": f"reports/predictions/{stem}.parquet",
+        "batch_size": record["config"]["train"]["batch_size"],
+        "min_area": min_area,
+        "n": columns["n"],
+        **mask_cmp,
+        "n_columns_compared": len(columns["max_abs_diff_per_column"]) + len(columns["n_differ_per_column"]),
+        "max_abs_diff_numeric_columns": max(columns["max_abs_diff_per_column"].values(), default=0.0),
+        "n_differ_other_columns": int(sum(columns["n_differ_per_column"].values())),
+        "verdict": verdict_masks(list(mask_cmp.values()), columns),
+    }
 
 
 # ------------------------------------------------------------------ Grad-CAM
@@ -313,39 +366,60 @@ def cam_job(split: str) -> dict:
     per = {k: compare_maps(saved[k], new[k]) for k in CAM_KEYS}
     meta = {k: int((saved[k] != new[k]).sum()) for k in ("class_true", "class_target", "fp32_decision")}
     dp = float(np.abs(saved["p_tumor"] - new["p_tumor"]).max())
-    return {"saved_file": f"reports/predictions/{path.name}", "batch_size": cfg["gradcam"]["batch_size"],
-            "n": len(new["basenames"]), "maps": per, "max_abs_diff": max(v["max_abs_diff"] for v in per.values()),
-            "n_differ_stored_labels": meta, "max_abs_diff_p_tumor": dp,
-            "verdict": FAIL if any(meta.values()) or dp > EXACT_TOL else verdict_maps(per)}
+    return {
+        "saved_file": f"reports/predictions/{path.name}",
+        "batch_size": cfg["gradcam"]["batch_size"],
+        "n": len(new["basenames"]),
+        "maps": per,
+        "max_abs_diff": max(v["max_abs_diff"] for v in per.values()),
+        "n_differ_stored_labels": meta,
+        "max_abs_diff_p_tumor": dp,
+        "verdict": FAIL if any(meta.values()) or dp > EXACT_TOL else verdict_maps(per),
+    }
 
 
 # ------------------------------------------------------------------ order, test log, output
 def val_jobs() -> list[tuple[str, str, object]]:
-    return [("classifier", "val", lambda: classifier_job(CLS_RUN, "val")),
-            ("classifier", "val_a15", lambda: classifier_job(CLS_RUN, "val", "_a15")),
-            ("plane", "val", lambda: classifier_job(PLN_RUN, "val")),
-            ("segmenter", "val", lambda: seg_job("val")),
-            ("gradcam", "val", lambda: cam_job("val"))]
+    return [
+        ("classifier", "val", lambda: classifier_job(CLS_RUN, "val")),
+        ("classifier", "val_a15", lambda: classifier_job(CLS_RUN, "val", "_a15")),
+        ("plane", "val", lambda: classifier_job(PLN_RUN, "val")),
+        ("segmenter", "val", lambda: seg_job("val")),
+        ("gradcam", "val", lambda: cam_job("val")),
+    ]
 
 
 def test_jobs() -> list[tuple[str, str, object]]:
     jobs: list[tuple[str, str, object]] = []
     for split in gate.TEST_SPLITS:
-        jobs += [("classifier", split, lambda s=split: classifier_job(CLS_RUN, s)),
-                 ("plane", split, lambda s=split: classifier_job(PLN_RUN, s)),
-                 ("segmenter", split, lambda s=split: seg_job(s))]
+        jobs += [
+            ("classifier", split, lambda s=split: classifier_job(CLS_RUN, s)),
+            ("plane", split, lambda s=split: classifier_job(PLN_RUN, s)),
+            ("segmenter", split, lambda s=split: seg_job(s)),
+        ]
     jobs.append(("gradcam", "internal_test", lambda: cam_job("internal_test")))
     return jobs
 
 
-MODEL_KEY = {"classifier": (CLS_RUN, "resnet50 (tumor4)"), "plane": (PLN_RUN, "efficientnet_b0 (plane)"),
-             "segmenter": (SEG_RUN, "U-Net resnet34 (seg)"), "gradcam": (f"{CLS_RUN} · gradcam", "resnet50 (tumor4), Grad-CAM")}
+MODEL_KEY = {
+    "classifier": (CLS_RUN, "resnet50 (tumor4)"),
+    "plane": (PLN_RUN, "efficientnet_b0 (plane)"),
+    "segmenter": (SEG_RUN, "U-Net resnet34 (seg)"),
+    "gradcam": (f"{CLS_RUN} · gradcam", "resnet50 (tumor4), Grad-CAM"),
+}
 
 
 def log_row(section: str, split: str, reason: str) -> str:
     key, model = MODEL_KEY[section]
-    return gate.make_row(gate.now(), f"{RUN_ID} · {key}", model, gate.SPLIT_LABELS[split], reason,
-                         f"`reports/metrics/{OUT}` → {section}.{split}", APPROVED)
+    return gate.make_row(
+        gate.now(),
+        f"{RUN_ID} · {key}",
+        model,
+        gate.SPLIT_LABELS[split],
+        reason,
+        f"`reports/metrics/{OUT}` → {section}.{split}",
+        APPROVED,
+    )
 
 
 def append_row(log_path: Path, row: str) -> None:
@@ -369,27 +443,50 @@ def run(val_only: bool = False, log_path: Path = EXPERIMENTS) -> int:
     SCRATCH.mkdir(parents=True, exist_ok=True)
     git_hash, dirty = git_state()
     began = time.monotonic()
-    metrics: dict = {"purpose": REASON, "exception": APPROVED, "label_metrics_computed": False,
-                     "red_flag_check": "not applicable: no metric against labels is computed",
-                     "tolerances": {"exact_max_abs": EXACT_TOL, "bf16_prob": PROB_TOL, "bf16_min_dice": DICE_TOL,
-                                    "gradcam": "max |Δ| <= 1e-6; no bf16 band is documented for CAM maps"},
-                     "amp_dtype": str(amp_dtype()).replace("torch.", ""), "scratch": "logs/p7_r4_preds (git-ignored)",
-                     "git_at_start": {"hash": git_hash, "dirty": dirty}, "test_sets_read": False, "complete": False}
+    metrics: dict = {
+        "purpose": REASON,
+        "exception": APPROVED,
+        "label_metrics_computed": False,
+        "red_flag_check": "not applicable: no metric against labels is computed",
+        "tolerances": {
+            "exact_max_abs": EXACT_TOL,
+            "bf16_prob": PROB_TOL,
+            "bf16_min_dice": DICE_TOL,
+            "gradcam": "max |Δ| <= 1e-6; no bf16 band is documented for CAM maps",
+        },
+        "amp_dtype": str(amp_dtype()).replace("torch.", ""),
+        "scratch": "logs/p7_r4_preds (git-ignored)",
+        "git_at_start": {"hash": git_hash, "dirty": dirty},
+        "test_sets_read": False,
+        "complete": False,
+    }
     out = SCRATCH / OUT if val_only else METRICS / OUT
 
     def write(status: str) -> None:
         metrics["status"] = status
         metrics["wall_seconds"] = round(time.monotonic() - began, 1)
-        cfg = {"seed": 42, "paths": {"manifest_csv": "data/processed/manifest.csv"},
-               "models": [CLS_RUN, PLN_RUN, SEG_RUN], "released_weights": "configs/models.yaml"}
-        write_metrics_json(out, run_id=RUN_ID, phase=7, task="REP", cfg=cfg, metrics=metrics,
-                           artifacts=[f"reports/metrics/{OUT}"], split="fold-0 val" if val_only else "fold-0 val + test sets")
+        cfg = {
+            "seed": 42,
+            "paths": {"manifest_csv": "data/processed/manifest.csv"},
+            "models": [CLS_RUN, PLN_RUN, SEG_RUN],
+            "released_weights": "configs/models.yaml",
+        }
+        write_metrics_json(
+            out,
+            run_id=RUN_ID,
+            phase=7,
+            task="REP",
+            cfg=cfg,
+            metrics=metrics,
+            artifacts=[f"reports/metrics/{OUT}"],
+            split="fold-0 val" if val_only else "fold-0 val + test sets",
+        )
 
     def one(section: str, split: str, job) -> bool:
         metrics.setdefault(section, {})[split] = result = run_job(section, split, job)
         return result["verdict"] != FAIL
 
-    results = [one(*j) for j in val_jobs()]                  # every val comparison runs, so a failure is fully described
+    results = [one(*j) for j in val_jobs()]  # every val comparison runs, so a failure is fully described
     metrics["val_gate_passed"] = all(results)
     if not all(results):
         write("STOPPED: a validation comparison is outside tolerance; no test set was read")
@@ -400,7 +497,7 @@ def run(val_only: bool = False, log_path: Path = EXPERIMENTS) -> int:
         return 0
     for section, split, job in test_jobs():
         row = log_row(section, split, f"INCOMPLETE {REASON}")
-        append_row(log_path, row)                            # claimed before any test row is read
+        append_row(log_path, row)  # claimed before any test row is read
         metrics["test_sets_read"] = True
         try:
             ok = one(section, split, job)
@@ -409,7 +506,9 @@ def run(val_only: bool = False, log_path: Path = EXPERIMENTS) -> int:
             write(f"ABORTED at {section}/{split}")
             raise
         res = metrics[section][split]
-        note = f"{REASON}; n={res['n']}; verdict {res['verdict']}" + (f" ({BF16_LABEL})" if res["verdict"] == BF16 else "")
+        note = f"{REASON}; n={res['n']}; verdict {res['verdict']}" + (
+            f" ({BF16_LABEL})" if res["verdict"] == BF16 else ""
+        )
         gate.replace_row(log_path, row, log_row(section, split, note))
         if not ok:
             write(f"STOPPED: {section}/{split} outside tolerance")

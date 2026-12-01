@@ -7,6 +7,7 @@ Why: ``git_hash`` alone cannot tell whether the tree was dirty in a way that mat
 means: *code_hash stored in a JSON == code_hash recomputed at the task's commit  =>  that commit's code produced it.*
 (Files must be tracked, i.e. at least staged, to count; docs, data and reports are deliberately excluded.)
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -24,8 +25,9 @@ def tracked_code_files(root: Path = REPO_ROOT) -> list[str]:
 
     ``__pycache__`` and ``.pyc`` are ignored in case something odd got tracked.
     """
-    out = subprocess.run(["git", "ls-files", "-z", *TRACKED_ROOTS, *EXTRA_FILES], cwd=root,
-                         capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        ["git", "ls-files", "-z", *TRACKED_ROOTS, *EXTRA_FILES], cwd=root, capture_output=True, text=True, check=True
+    ).stdout
     files = [f for f in out.split("\0") if f and "__pycache__" not in f and not f.endswith(".pyc")]
     return sorted(files)
 

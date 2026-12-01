@@ -7,6 +7,7 @@ The unzeroed P2.5 block of ``p2_probe_cv.json`` is left byte-for-byte as it was 
 record keeps the provenance (git hash, timestamp) of the run that produced each block; every new block carries its own.
 Same code, same folds, same feature definitions (incl. the 10-px "outside" dilation) as P2.5; only the pixels differ.
 """
+
 from __future__ import annotations
 
 import json
@@ -28,7 +29,12 @@ CV_RUN_ID_Z, BLUR_RUN_ID = "P2-PRB-005", "P2-PRB-006"
 
 def _provenance(run_id: str) -> dict:
     h, dirty = git_state()
-    return {"run_id": run_id, "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"), "git_hash": h, "git_dirty": dirty}
+    return {
+        "run_id": run_id,
+        "timestamp": datetime.now(ZoneInfo("Africa/Cairo")).isoformat(timespec="seconds"),
+        "git_hash": h,
+        "git_dirty": dirty,
+    }
 
 
 def _merge(cfg: dict, update: dict, artifacts: list[str]) -> None:
@@ -40,7 +46,9 @@ def _merge(cfg: dict, update: dict, artifacts: list[str]) -> None:
             rec["metrics"][k].update(json_safe(v))
         else:
             rec["metrics"][k] = json_safe(v)
-    rec["artifacts"] = sorted(set(rec["artifacts"]) | set(artifacts)) if isinstance(rec["artifacts"], list) else rec["artifacts"]
+    rec["artifacts"] = (
+        sorted(set(rec["artifacts"]) | set(artifacts)) if isinstance(rec["artifacts"], list) else rec["artifacts"]
+    )
     path.write_text(json.dumps(rec, indent=2, default=str, ensure_ascii=False) + "\n")
 
 
@@ -51,16 +59,37 @@ def run_cv_zeroed(cfg: dict) -> None:
     mdir = repo_path(cfg["paths"]["metrics_dir"])
     pred_df.to_parquet(mdir / p["cv_predictions_zeroed"], index=False)
     crit = metrics["criterion"]
-    block = {**_provenance(CV_RUN_ID_Z), "image_variant": "zeroed", "zero_background": cfg["standardize"]["zero_background"],
-             "design": metrics["design"], "configs": metrics["configs"], "label_shuffle": metrics["label_shuffle"], "criterion": crit,
-             "feature_diagnostics": metrics["feature_diagnostics"], "oof_predictions": metrics["oof_predictions"],
-             "note": "dummies and P1 reference sets are identical to the unzeroed block (same folds, labels, raw files) and not repeated"}
-    _merge(cfg, {"zeroed": block, "criterion_zeroed": crit}, [p["features_parquet_zeroed"], f"reports/metrics/{p['cv_predictions_zeroed']}"])
-    print(f"CRITERION (ii, zeroed): binary max {crit['binary']['max']:.3f} (limit {crit['binary']['limit']}), 4-class max {crit['four_class']['max']:.3f} "
-          f"(limit {crit['four_class']['limit']}) -> {'PASS' if crit['pass'] else 'FAIL'}")
+    block = {
+        **_provenance(CV_RUN_ID_Z),
+        "image_variant": "zeroed",
+        "zero_background": cfg["standardize"]["zero_background"],
+        "design": metrics["design"],
+        "configs": metrics["configs"],
+        "label_shuffle": metrics["label_shuffle"],
+        "criterion": crit,
+        "feature_diagnostics": metrics["feature_diagnostics"],
+        "oof_predictions": metrics["oof_predictions"],
+        "note": "dummies and P1 reference sets are identical to the unzeroed block (same folds, labels, raw files) and not repeated",
+    }
+    _merge(
+        cfg,
+        {"zeroed": block, "criterion_zeroed": crit},
+        [p["features_parquet_zeroed"], f"reports/metrics/{p['cv_predictions_zeroed']}"],
+    )
+    print(
+        f"CRITERION (ii, zeroed): binary max {crit['binary']['max']:.3f} (limit {crit['binary']['limit']}), 4-class max {crit['four_class']['max']:.3f} "
+        f"(limit {crit['four_class']['limit']}) -> {'PASS' if crit['pass'] else 'FAIL'}"
+    )
     print("label-shuffle:", {k: round(v["mean"], 3) for k, v in metrics["label_shuffle"]["configs"].items()})
     for k in ("ii", "ii_bg", "ii_jpeg", "ref_scale"):
-        print(k, [round(metrics["configs"][f"{k}-{t}-{m}"]["mean"]["balanced_accuracy"], 3) for t in P.TASKS for m in P.MODELS])
+        print(
+            k,
+            [
+                round(metrics["configs"][f"{k}-{t}-{m}"]["mean"]["balanced_accuracy"], 3)
+                for t in P.TASKS
+                for m in P.MODELS
+            ],
+        )
 
 
 def run_blur_diagnostics(cfg: dict) -> None:
@@ -69,7 +98,9 @@ def run_blur_diagnostics(cfg: dict) -> None:
     path = repo_path(cfg["paths"]["metrics_dir"]) / p["cv_json"]
     rec = json.loads(path.read_text())["metrics"]
     if rec["criterion_zeroed"]["pass"]:
-        print("criterion passed on the zeroed images: blur diagnostics are not needed (P2.5b step 7 applies only on FAIL)")
+        print(
+            "criterion passed on the zeroed images: blur diagnostics are not needed (P2.5b step 7 applies only on FAIL)"
+        )
         return
     meta = P.load_meta()
     dev_ref = P.dev_table(P.load_table(cfg, "zeroed"), cfg)
@@ -89,9 +120,16 @@ def run_blur_diagnostics(cfg: dict) -> None:
                     pf, _, _ = P.cv_one(X, y[task], m, pairs, task)
                     s = summarize(pf)
                     base = rec["zeroed"]["configs"][P.config_key(probe, task, m)]["mean"]["balanced_accuracy"]
-                    res[P.config_key(probe, task, m)] = {"mean": s["mean"], "std": s["std"], "zeroed_unblurred_balanced_accuracy": base,
-                                                         "delta_vs_unblurred": s["mean"]["balanced_accuracy"] - base}
-                    print(f"sigma {sigma}: {probe}-{task}-{m} {s['mean']['balanced_accuracy']:.3f} (unblurred {base:.3f})", flush=True)
+                    res[P.config_key(probe, task, m)] = {
+                        "mean": s["mean"],
+                        "std": s["std"],
+                        "zeroed_unblurred_balanced_accuracy": base,
+                        "delta_vs_unblurred": s["mean"]["balanced_accuracy"] - base,
+                    }
+                    print(
+                        f"sigma {sigma}: {probe}-{task}-{m} {s['mean']['balanced_accuracy']:.3f} (unblurred {base:.3f})",
+                        flush=True,
+                    )
         # extra (not requested): the blur spills the kept 10-px frame ring into the outside zone; widen the outside margin by 3 sigma
         ftc = F.build_feature_table(meta, cfg, "zeroed", blur=float(sigma), roles=("dev",), halo_corrected=True)
         devc = P.dev_table(ftc, cfg)
@@ -104,10 +142,24 @@ def run_blur_diagnostics(cfg: dict) -> None:
                 res_c[P.config_key("ii", task, m)] = {"mean": s2["mean"], "std": s2["std"]}
                 print(f"sigma {sigma}: halo-corrected ii-{task}-{m} {s2['mean']['balanced_accuracy']:.3f}", flush=True)
         out[str(sigma)] = res
-        out[str(sigma)]["halo_corrected_outside_margin"] = {"outside_margin_px": f"{cfg['probes_p2']['dilate_px']} + ceil(3*sigma)", "ii": res_c,
-                                                           "why": "blur spills the retained 10-px frame ring (still source noise) into the outside zone, which re-creates background signal"}
-    c = {s: {m: out[s]["halo_corrected_outside_margin"]["ii"][f"ii-binary-{m}"]["mean"]["balanced_accuracy"] for m in P.MODELS} for s in out}
-    block = {**_provenance(BLUR_RUN_ID), "what": "Gaussian blur (sigma px) applied to the zeroed image in feature extraction only; masks from the unblurred image; images on disk unchanged; dev rows only",
-             "sigmas": p["blur_sigmas"], "results": out, "internal_test_used": False}
+        out[str(sigma)]["halo_corrected_outside_margin"] = {
+            "outside_margin_px": f"{cfg['probes_p2']['dilate_px']} + ceil(3*sigma)",
+            "ii": res_c,
+            "why": "blur spills the retained 10-px frame ring (still source noise) into the outside zone, which re-creates background signal",
+        }
+    c = {
+        s: {
+            m: out[s]["halo_corrected_outside_margin"]["ii"][f"ii-binary-{m}"]["mean"]["balanced_accuracy"]
+            for m in P.MODELS
+        }
+        for s in out
+    }
+    block = {
+        **_provenance(BLUR_RUN_ID),
+        "what": "Gaussian blur (sigma px) applied to the zeroed image in feature extraction only; masks from the unblurred image; images on disk unchanged; dev rows only",
+        "sigmas": p["blur_sigmas"],
+        "results": out,
+        "internal_test_used": False,
+    }
     _merge(cfg, {"zeroed": {"diagnostics_blur": block}}, [])
     print("blur diagnostics written;", c)

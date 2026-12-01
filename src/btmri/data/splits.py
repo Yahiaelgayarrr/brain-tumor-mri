@@ -16,6 +16,7 @@ Nothing here fits anything on a test image (L1): the internal-test is only *list
 computed from group ids that were built before this module exists. The guarded loaders below refuse to hand out either test set unless the
 caller passes ``final=True`` (CLAUDE.md L5); nothing in the repository calls them with ``final=True`` yet.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -76,13 +77,18 @@ def grouped_folds(df: pd.DataFrame, n_splits: int, seed: int) -> np.ndarray:
 
 def describe_set(df: pd.DataFrame) -> dict:
     """Counts and shares of one set: n, class × plane counts, class/plane shares, task subsets, number of split groups."""
-    return {"n": int(len(df)),
-            "class": share_table(df, "class_code", CLASSES), "plane": share_table(df, "plane_code", PLANES),
-            "class_x_plane": {c: {p: int(((df["class_code"] == c) & (df["plane_code"] == p)).sum()) for p in PLANES} for c in CLASSES},
-            "n_tumor_images_segmentation_subset": int(((df["class_code"] != "no") & df["has_mask"]).sum()),
-            "n_tumor_images": int((df["class_code"] != "no").sum()),
-            "n_plane_classifier_usable": int((~df["plane_label_noisy"]).sum()),
-            "n_split_groups": int(df["split_group"].nunique())}
+    return {
+        "n": int(len(df)),
+        "class": share_table(df, "class_code", CLASSES),
+        "plane": share_table(df, "plane_code", PLANES),
+        "class_x_plane": {
+            c: {p: int(((df["class_code"] == c) & (df["plane_code"] == p)).sum()) for p in PLANES} for c in CLASSES
+        },
+        "n_tumor_images_segmentation_subset": int(((df["class_code"] != "no") & df["has_mask"]).sum()),
+        "n_tumor_images": int((df["class_code"] != "no").sum()),
+        "n_plane_classifier_usable": int((~df["plane_label_noisy"]).sum()),
+        "n_split_groups": int(df["split_group"].nunique()),
+    }
 
 
 # ============================================================================================ build
@@ -90,7 +96,7 @@ def describe_set(df: pd.DataFrame) -> dict:
 class Splits:
     """Everything P2.4 produces, before anything is written."""
 
-    meta: pd.DataFrame                       # the 6,000-row table with role / fold / clean_t1 / clean_t2 added
+    meta: pd.DataFrame  # the 6,000-row table with role / fold / clean_t1 / clean_t2 added
     internal_test: pd.DataFrame
     folds: pd.DataFrame
     clean_t1: pd.DataFrame
@@ -117,7 +123,10 @@ def build_splits(meta: pd.DataFrame, cfg: dict) -> Splits:
     # ---- step 2: pool
     pool = meta[is_train & ~ex & ~dr].sort_values("basename").reset_index(drop=True)
     pc = {c: int((pool["class_code"] == c).sum()) for c in CLASSES}
-    _check(len(pool) == sc["pool_expected"] and pc == dict(sc["pool_expected_per_class"]), f"pool is {len(pool)} {pc}, expected {sc['pool_expected']} {sc['pool_expected_per_class']}")
+    _check(
+        len(pool) == sc["pool_expected"] and pc == dict(sc["pool_expected_per_class"]),
+        f"pool is {len(pool)} {pc}, expected {sc['pool_expected']} {sc['pool_expected_per_class']}",
+    )
     _check(pool["split_group"].notna().all(), "pool image without split_group")
     pool_cls, pool_pln = share_table(pool, "class_code", CLASSES), share_table(pool, "plane_code", PLANES)
 
@@ -127,19 +136,39 @@ def build_splits(meta: pd.DataFrame, cfg: dict) -> Splits:
     for k in range(int(sc["n_splits"])):
         d = pool[cand_fold == k]
         cs, ps = share_table(d, "class_code", CLASSES), share_table(d, "plane_code", PLANES)
-        cands.append({"candidate_fold": k, "n": int(len(d)), "n_per_class": {c: cs[c]["n"] for c in CLASSES},
-                      "class_share": {c: cs[c]["share"] for c in CLASSES}, "class_l1_to_pool": l1(cs, pool_cls), "class_l1_rounded_1e-4": round(l1(cs, pool_cls), 4),
-                      "plane_share": {p: ps[p]["share"] for p in PLANES}, "plane_l1_to_pool": l1(ps, pool_pln)})
+        cands.append(
+            {
+                "candidate_fold": k,
+                "n": int(len(d)),
+                "n_per_class": {c: cs[c]["n"] for c in CLASSES},
+                "class_share": {c: cs[c]["share"] for c in CLASSES},
+                "class_l1_to_pool": l1(cs, pool_cls),
+                "class_l1_rounded_1e-4": round(l1(cs, pool_cls), 4),
+                "plane_share": {p: ps[p]["share"] for p in PLANES},
+                "plane_l1_to_pool": l1(ps, pool_pln),
+            }
+        )
     chosen = min(cands, key=lambda r: (r["class_l1_rounded_1e-4"], r["plane_l1_to_pool"], r["candidate_fold"]))
     ties = [r["candidate_fold"] for r in cands if r["class_l1_rounded_1e-4"] == chosen["class_l1_rounded_1e-4"]]
-    reason = (f"candidate fold {chosen['candidate_fold']} has the smallest class-share L1 distance to the pool ({chosen['class_l1_rounded_1e-4']:.4f})"
-              + (f"; {len(ties)} candidates tied at that value, plane-share L1 broke the tie ({chosen['plane_l1_to_pool']:.4f})" if len(ties) > 1 else "; no tie"))
+    reason = (
+        f"candidate fold {chosen['candidate_fold']} has the smallest class-share L1 distance to the pool ({chosen['class_l1_rounded_1e-4']:.4f})"
+        + (
+            f"; {len(ties)} candidates tied at that value, plane-share L1 broke the tie ({chosen['plane_l1_to_pool']:.4f})"
+            if len(ties) > 1
+            else "; no tie"
+        )
+    )
     is_int = cand_fold == chosen["candidate_fold"]
     internal, dev = pool[is_int].copy(), pool[~is_int].copy().reset_index(drop=True)
     int_cls, dev_cls = share_table(internal, "class_code", CLASSES), share_table(dev, "class_code", CLASSES)
-    _check(all(int_cls[c]["n"] >= min_cls for c in CLASSES), f"internal-test class below {min_cls}: { {c: int_cls[c]['n'] for c in CLASSES} } (D-018 revisit trigger)")
+    _check(
+        all(int_cls[c]["n"] >= min_cls for c in CLASSES),
+        f"internal-test class below {min_cls}: { {c: int_cls[c]['n'] for c in CLASSES} } (D-018 revisit trigger)",
+    )
     d_int = max_abs_delta_pp(int_cls, dev_cls)
-    _check(d_int <= tol, f"internal-test vs dev class share differs by {d_int:.2f} pp > {tol} pp (D-018 revisit trigger)")
+    _check(
+        d_int <= tol, f"internal-test vs dev class share differs by {d_int:.2f} pp > {tol} pp (D-018 revisit trigger)"
+    )
     _check(not set(internal["split_group"]) & set(dev["split_group"]), "a split group spans dev and internal-test")
 
     # ---- step 4: dev folds (same recipe, dev only); fold 0 = selection fold
@@ -149,13 +178,23 @@ def build_splits(meta: pd.DataFrame, cfg: dict) -> Splits:
     for k in range(int(sc["n_splits"])):
         d = dev[dev["fold"] == k]
         fold_delta[str(k)] = max_abs_delta_pp(share_table(d, "class_code", CLASSES), dev_cls)
-        folds_info[str(k)] = describe_set(d) | {"max_abs_class_delta_vs_dev_pp": fold_delta[str(k)],
-                                                "max_abs_plane_delta_vs_dev_pp": max_abs_delta_pp(share_table(d, "plane_code", PLANES), share_table(dev, "plane_code", PLANES))}
-    _check(max(fold_delta.values()) <= tol, f"a dev fold's class share differs from dev by {max(fold_delta.values()):.2f} pp > {tol} pp: {fold_delta}")
+        folds_info[str(k)] = describe_set(d) | {
+            "max_abs_class_delta_vs_dev_pp": fold_delta[str(k)],
+            "max_abs_plane_delta_vs_dev_pp": max_abs_delta_pp(
+                share_table(d, "plane_code", PLANES), share_table(dev, "plane_code", PLANES)
+            ),
+        }
+    _check(
+        max(fold_delta.values()) <= tol,
+        f"a dev fold's class share differs from dev by {max(fold_delta.values()):.2f} pp > {tol} pp: {fold_delta}",
+    )
 
     # ---- step 5: clean lists (excluded images never appear; they stay only in the official row)
     train_all, test_all = meta[is_train], meta[is_test]
-    t1_train, t2_train = set(train_all["dup_cluster_t1u"]), set(train_all["split_group_all"])     # every official-train image counts (conservative)
+    t1_train, t2_train = (
+        set(train_all["dup_cluster_t1u"]),
+        set(train_all["split_group_all"]),
+    )  # every official-train image counts (conservative)
     c1 = ~ex & is_test & ~meta["dup_cluster_t1u"].isin(t1_train).to_numpy()
     c2 = ~ex & is_test & ~meta["split_group_all"].isin(t2_train).to_numpy()
     _check(bool((c2 <= c1).all()), "clean-t2 is not a subset of clean-t1")
@@ -177,41 +216,110 @@ def build_splits(meta: pd.DataFrame, cfg: dict) -> Splits:
     meta["clean_t2"] = pd.array(np.where(is_test, c2, pd.NA), dtype="boolean")
 
     # ---- step 7: tables
-    by = lambda d, cols: d[cols].sort_values("basename").reset_index(drop=True)   # noqa: E731
+    by = lambda d, cols: d[cols].sort_values("basename").reset_index(drop=True)  # noqa: E731
     internal_df, folds_df = by(internal, LIST_COLS), by(dev, LIST_COLS + ["fold"])
     cl1, cl2 = by(meta[c1], CLEAN_COLS), by(meta[c2], CLEAN_COLS)
 
     # ---- step 9: evidence
     role_s = meta["role"]
-    roles_info = {r: describe_set(meta[role_s == r].assign(split_group=lambda d: d["split_group"].fillna(d["split_group_all"]))) for r in ROLES}
+    roles_info = {
+        r: describe_set(meta[role_s == r].assign(split_group=lambda d: d["split_group"].fillna(d["split_group_all"])))
+        for r in ROLES
+    }
     off, off_ne = test_all, test_all[~test_all["is_excluded"]]
-    clean_sets = {"official_as_released": off, "official_non_excluded": off_ne, "clean_t1": meta[c1], "clean_t2": meta[c2]}
-    cinfo = {k: {"n": int(len(v)), "class": share_table(v, "class_code", CLASSES), "plane": share_table(v, "plane_code", PLANES),
-                 "class_x_plane": describe_set(v.assign(split_group=v["split_group_all"]))["class_x_plane"],
-                 "n_split_groups_all": int(v["split_group_all"].nunique()), "n_tier1_clusters": int(v["dup_cluster_t1u"].nunique())} for k, v in clean_sets.items()}
-    kept = {t: {c: {"n": cinfo[t]["class"][c]["n"], "of_non_excluded_official": cinfo["official_non_excluded"]["class"][c]["n"],
-                    "share_kept": cinfo[t]["class"][c]["n"] / cinfo["official_non_excluded"]["class"][c]["n"]} for c in CLASSES} for t in ("clean_t1", "clean_t2")}
+    clean_sets = {
+        "official_as_released": off,
+        "official_non_excluded": off_ne,
+        "clean_t1": meta[c1],
+        "clean_t2": meta[c2],
+    }
+    cinfo = {
+        k: {
+            "n": int(len(v)),
+            "class": share_table(v, "class_code", CLASSES),
+            "plane": share_table(v, "plane_code", PLANES),
+            "class_x_plane": describe_set(v.assign(split_group=v["split_group_all"]))["class_x_plane"],
+            "n_split_groups_all": int(v["split_group_all"].nunique()),
+            "n_tier1_clusters": int(v["dup_cluster_t1u"].nunique()),
+        }
+        for k, v in clean_sets.items()
+    }
+    kept = {
+        t: {
+            c: {
+                "n": cinfo[t]["class"][c]["n"],
+                "of_non_excluded_official": cinfo["official_non_excluded"]["class"][c]["n"],
+                "share_kept": cinfo[t]["class"][c]["n"] / cinfo["official_non_excluded"]["class"][c]["n"],
+            }
+            for c in CLASSES
+        }
+        for t in ("clean_t1", "clean_t2")
+    }
     n_ex_tr, n_dr = int((is_train & ex).sum()), int((is_train & dr).sum())
-    arith = {"dev": len(dev), "internal_test": len(internal), "excluded_train": n_ex_tr, "dropped_duplicates": n_dr,
-             "sum_official_train": len(dev) + len(internal) + n_ex_tr + n_dr, "official_train_expected": 5000,
-             "official_test_total": int(is_test.sum()), "official_test_non_excluded": int(len(off_ne)), "official_test_excluded_flagged": int(is_test.sum() - len(off_ne)),
-             "all_images": len(meta)}
-    _check(arith["sum_official_train"] == 5000 and arith["official_test_total"] == 1000 and arith["official_test_non_excluded"] + arith["official_test_excluded_flagged"] == 1000
-           and arith["official_test_non_excluded"] == sc["official_test_non_excluded_expected"], f"arithmetic identities fail: {arith}")
-    info = {"pool": {"n": len(pool), "class": pool_cls, "plane": pool_pln, "n_split_groups": int(pool["split_group"].nunique())},
-            "internal_test_candidates": cands, "internal_test_choice": {"chosen_candidate_fold": chosen["candidate_fold"], "reason": reason, "tied_candidates": ties,
-                                                                      "rule": "min class-share L1 to pool (rounded 1e-4); tie-break min plane-share L1; then lowest fold index"},
-            "roles": roles_info, "folds": folds_info, "dev_overall": roles_info["dev"],
-            "balance": {"tolerance_pp": tol, "internal_test_vs_dev_max_abs_class_delta_pp": d_int,
-                        "internal_test_vs_dev_max_abs_plane_delta_pp": max_abs_delta_pp(share_table(internal, "plane_code", PLANES), share_table(dev, "plane_code", PLANES)),
-                        "folds_vs_dev_max_abs_class_delta_pp": fold_delta, "min_class_n_internal_test": min(int_cls[c]["n"] for c in CLASSES),
-                        "min_class_required": min_cls, "all_checks_pass": True},
-            "clean": {"tables": cinfo, "share_kept_vs_non_excluded_official": kept, "clean_t2_subset_of_clean_t1": True,
-                      "definitions": {"clean_t1": "official-test, not excluded, dup_cluster_t1u contains no official-train image (any official-train image counts, incl. excluded/dropped)",
-                                      "clean_t2": "official-test, not excluded, split_group_all contains no official-train image (same counting)"}},
-            "arithmetic": arith,
-            "groups": {"split_groups_dev": int(dev["split_group"].nunique()), "split_groups_internal_test": int(internal["split_group"].nunique()),
-                       "split_groups_shared_dev_internal_test": 0, "split_groups_shared_between_dev_folds": 0}}
+    arith = {
+        "dev": len(dev),
+        "internal_test": len(internal),
+        "excluded_train": n_ex_tr,
+        "dropped_duplicates": n_dr,
+        "sum_official_train": len(dev) + len(internal) + n_ex_tr + n_dr,
+        "official_train_expected": 5000,
+        "official_test_total": int(is_test.sum()),
+        "official_test_non_excluded": int(len(off_ne)),
+        "official_test_excluded_flagged": int(is_test.sum() - len(off_ne)),
+        "all_images": len(meta),
+    }
+    _check(
+        arith["sum_official_train"] == 5000
+        and arith["official_test_total"] == 1000
+        and arith["official_test_non_excluded"] + arith["official_test_excluded_flagged"] == 1000
+        and arith["official_test_non_excluded"] == sc["official_test_non_excluded_expected"],
+        f"arithmetic identities fail: {arith}",
+    )
+    info = {
+        "pool": {
+            "n": len(pool),
+            "class": pool_cls,
+            "plane": pool_pln,
+            "n_split_groups": int(pool["split_group"].nunique()),
+        },
+        "internal_test_candidates": cands,
+        "internal_test_choice": {
+            "chosen_candidate_fold": chosen["candidate_fold"],
+            "reason": reason,
+            "tied_candidates": ties,
+            "rule": "min class-share L1 to pool (rounded 1e-4); tie-break min plane-share L1; then lowest fold index",
+        },
+        "roles": roles_info,
+        "folds": folds_info,
+        "dev_overall": roles_info["dev"],
+        "balance": {
+            "tolerance_pp": tol,
+            "internal_test_vs_dev_max_abs_class_delta_pp": d_int,
+            "internal_test_vs_dev_max_abs_plane_delta_pp": max_abs_delta_pp(
+                share_table(internal, "plane_code", PLANES), share_table(dev, "plane_code", PLANES)
+            ),
+            "folds_vs_dev_max_abs_class_delta_pp": fold_delta,
+            "min_class_n_internal_test": min(int_cls[c]["n"] for c in CLASSES),
+            "min_class_required": min_cls,
+            "all_checks_pass": True,
+        },
+        "clean": {
+            "tables": cinfo,
+            "share_kept_vs_non_excluded_official": kept,
+            "clean_t2_subset_of_clean_t1": True,
+            "definitions": {
+                "clean_t1": "official-test, not excluded, dup_cluster_t1u contains no official-train image (any official-train image counts, incl. excluded/dropped)",
+                "clean_t2": "official-test, not excluded, split_group_all contains no official-train image (same counting)",
+            },
+        },
+        "arithmetic": arith,
+        "groups": {
+            "split_groups_dev": int(dev["split_group"].nunique()),
+            "split_groups_internal_test": int(internal["split_group"].nunique()),
+            "split_groups_shared_dev_internal_test": 0,
+            "split_groups_shared_between_dev_folds": 0,
+        },
+    }
     return Splits(meta, internal_df, folds_df, cl1, cl2, info)
 
 
@@ -223,16 +331,25 @@ def _edges(meta: pd.DataFrame, cfg: dict) -> dict[str, tuple[np.ndarray, np.ndar
     raw, crop = pd.read_parquet(proc / "dup_pairs_t1.parquet"), pd.read_parquet(repo_path(g["pairs_crop_parquet"]))
     for t in (raw, crop):
         assert (meta["basename"].to_numpy()[t["idx_a"]] == t["basename_a"].to_numpy()).all()
-    ex = pd.concat([raw[raw["sha_equal"] | raw["pixel_equal"]], crop[crop["sha_equal"] | crop["pixel_equal"]]])[["idx_a", "idx_b"]].drop_duplicates()
+    ex = pd.concat([raw[raw["sha_equal"] | raw["pixel_equal"]], crop[crop["sha_equal"] | crop["pixel_equal"]]])[
+        ["idx_a", "idx_b"]
+    ].drop_duplicates()
     t, t1 = g["split_ncc_threshold"], g["tier1_threshold"]
-    pick = lambda d, thr: (lambda s: (s["idx_a"].to_numpy(), s["idx_b"].to_numpy()))(d[d["ncc"] >= thr])   # noqa: E731
-    out = {"exact": (ex["idx_a"].to_numpy(), ex["idx_b"].to_numpy()), "ncc_raw": pick(raw, t), "ncc_crop": pick(crop, t),
-           "tier1_raw": pick(raw, t1), "tier1_crop": pick(crop, t1)}
+    pick = lambda d, thr: (lambda s: (s["idx_a"].to_numpy(), s["idx_b"].to_numpy()))(d[d["ncc"] >= thr])  # noqa: E731
+    out = {
+        "exact": (ex["idx_a"].to_numpy(), ex["idx_b"].to_numpy()),
+        "ncc_raw": pick(raw, t),
+        "ncc_crop": pick(crop, t),
+        "tier1_raw": pick(raw, t1),
+        "tier1_crop": pick(crop, t1),
+    }
     out["tier1"] = tuple(np.concatenate([out[k][i] for k in ("exact", "tier1_raw", "tier1_crop")]) for i in (0, 1))
     return out
 
 
-def _tier2_edges(meta: pd.DataFrame, cfg: dict, rows_a: np.ndarray, rows_b: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _tier2_edges(
+    meta: pd.DataFrame, cfg: dict, rows_a: np.ndarray, rows_b: np.ndarray
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Tier-2 edges (centered cosine >= cfg cosine) between positional row sets A and B (float64, CPU). Returns (i, j, cosine).
 
     The centering mean is the frozen official-train one (``tier2.centering_index``); nothing is fitted on the rows in A or B.
@@ -271,8 +388,14 @@ def edge_audit_modelling(meta: pd.DataFrame, cfg: dict) -> dict:
         both = (part[a] != "") & (part[b] != "")
         cross = both & (part[a] != part[b])
         dev_int = cross & ((part[a] == "internal_test") ^ (part[b] == "internal_test"))
-        out[name] = {"edges_inside_modelling_set": int(both.sum()), "edges_dev_internal_test": int(dev_int.sum()), "edges_between_dev_folds": int((cross & ~dev_int).sum())}
-    out["total_violations"] = int(sum(v["edges_dev_internal_test"] + v["edges_between_dev_folds"] for v in out.values() if isinstance(v, dict)))
+        out[name] = {
+            "edges_inside_modelling_set": int(both.sum()),
+            "edges_dev_internal_test": int(dev_int.sum()),
+            "edges_between_dev_folds": int((cross & ~dev_int).sum()),
+        }
+    out["total_violations"] = int(
+        sum(v["edges_dev_internal_test"] + v["edges_between_dev_folds"] for v in out.values() if isinstance(v, dict))
+    )
     return out
 
 
@@ -285,19 +408,28 @@ def edge_audit_clean(meta: pd.DataFrame, cfg: dict) -> dict:
     tr = (meta["split"] == "train").to_numpy()
     c1, c2 = (meta[c].fillna(False).to_numpy().astype(bool) for c in ("clean_t1", "clean_t2"))
     edges = _edges(meta, cfg)
-    hit = lambda a, b, clean: int(((clean[a] & tr[b]) | (clean[b] & tr[a])).sum())   # noqa: E731
+    hit = lambda a, b, clean: int(((clean[a] & tr[b]) | (clean[b] & tr[a])).sum())  # noqa: E731
     t1 = hit(*edges["tier1"], c1)
     n2 = {k: hit(*edges[k], c2) for k in ("exact", "ncc_raw", "ncc_crop")}
     ia, ib, _ = _tier2_edges(meta, cfg, np.flatnonzero(c2), np.flatnonzero(tr))
     n2["tier2"] = int(len(ia))
-    return {"clean_t1_edges_to_official_train": t1, "clean_t2_edges_to_official_train_by_type": n2, "clean_t2_edges_total": int(sum(n2.values()))}
+    return {
+        "clean_t1_edges_to_official_train": t1,
+        "clean_t2_edges_to_official_train_by_type": n2,
+        "clean_t2_edges_total": int(sum(n2.values())),
+    }
 
 
 # ============================================================================================ writing
 def write_lists(s: Splits, out_dir: Path) -> dict[str, str]:
     """Write the four CSVs (sorted by basename, LF line endings -> byte-identical on re-run) and return {file: sha256}."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    names = {"internal_test.csv": s.internal_test, "folds.csv": s.folds, "clean_test_t1.csv": s.clean_t1, "clean_test_t2.csv": s.clean_t2}
+    names = {
+        "internal_test.csv": s.internal_test,
+        "folds.csv": s.folds,
+        "clean_test_t1.csv": s.clean_t1,
+        "clean_test_t2.csv": s.clean_t2,
+    }
     for n, df in names.items():
         assert df["basename"].is_monotonic_increasing and df["basename"].is_unique
         df.to_csv(out_dir / n, index=False, lineterminator="\n")
@@ -311,8 +443,10 @@ def _proc(processed_dir: str | Path | None) -> Path:
 
 def _need_final(final: bool, what: str) -> None:
     if not final:
-        raise PermissionError(f"{what} is a test set: CLAUDE.md L1 (test isolation) and L5 (evaluation gate) allow it only from "
-                              "`btmri.eval --split ... --final`, which logs the run in docs/03_EXPERIMENTS.md. Pass final=True only there.")
+        raise PermissionError(
+            f"{what} is a test set: CLAUDE.md L1 (test isolation) and L5 (evaluation gate) allow it only from "
+            "`btmri.eval --split ... --final`, which logs the run in docs/03_EXPERIMENTS.md. Pass final=True only there."
+        )
 
 
 def load_folds(processed_dir: str | Path | None = None) -> pd.DataFrame:
@@ -339,7 +473,18 @@ def load_clean_test(tier: int, final: bool = False, processed_dir: str | Path | 
 def load_official_test(final: bool = False, processed_dir: str | Path | None = None) -> pd.DataFrame:
     """All 1,000 official-test rows as released (``is_excluded`` flags the 10 excluded ones). Raises PermissionError unless ``final=True``."""
     _need_final(final, "official test")
-    cols = ["basename", "class_code", "plane_code", "split_group_all", "dup_cluster_t1u", "is_excluded", "plane_label_noisy", "has_mask", "clean_t1", "clean_t2"]
+    cols = [
+        "basename",
+        "class_code",
+        "plane_code",
+        "split_group_all",
+        "dup_cluster_t1u",
+        "is_excluded",
+        "plane_label_noisy",
+        "has_mask",
+        "clean_t1",
+        "clean_t2",
+    ]
     m = pd.read_parquet(_proc(processed_dir) / "metadata.parquet", columns=cols + ["split"])
     return m[m["split"] == "test"][cols].sort_values("basename").reset_index(drop=True)
 
@@ -355,20 +500,44 @@ def main() -> int:
     try:
         s = build_splits(meta, cfg)
     except SplitCheckError as e:
-        print(f"===== QUESTION =====\nTASK: P2.4\nBLOCKER: {e}\n(nothing written)\n====================", file=sys.stderr)
+        print(
+            f"===== QUESTION =====\nTASK: P2.4\nBLOCKER: {e}\n(nothing written)\n====================", file=sys.stderr
+        )
         return 3
     proc = repo_path(cfg["paths"]["processed_dir"])
     hashes = write_lists(s, proc)
     s.meta.to_parquet(meta_path, index=False)
     edge = {"modelling_set": edge_audit_modelling(s.meta, cfg), "clean_lists": edge_audit_clean(s.meta, cfg)}
-    assert edge["modelling_set"]["total_violations"] == 0 and edge["clean_lists"]["clean_t1_edges_to_official_train"] == 0 and edge["clean_lists"]["clean_t2_edges_total"] == 0, edge
-    metrics = s.info | {"edge_level_audit": edge, "output_sha256": hashes,
-                        "guards": {"load_folds": "dev only", "load_internal_test/load_clean_test/load_official_test": "PermissionError unless final=True (L1, L5)", "called_with_final_true_in_P2.4": False}}
-    write_metrics_json(repo_path(cfg["paths"]["metrics_dir"]) / "p2_splits.json", run_id=RUN_ID, phase=2, task="SPL", cfg=cfg, split="dev/internal_test/official_clean",
-                       metrics=metrics, artifacts=[f"data/processed/{n}" for n in hashes] + ["data/processed/metadata.parquet", "reports/figures/p2_split_balance.png"])
+    assert (
+        edge["modelling_set"]["total_violations"] == 0
+        and edge["clean_lists"]["clean_t1_edges_to_official_train"] == 0
+        and edge["clean_lists"]["clean_t2_edges_total"] == 0
+    ), edge
+    metrics = s.info | {
+        "edge_level_audit": edge,
+        "output_sha256": hashes,
+        "guards": {
+            "load_folds": "dev only",
+            "load_internal_test/load_clean_test/load_official_test": "PermissionError unless final=True (L1, L5)",
+            "called_with_final_true_in_P2.4": False,
+        },
+    }
+    write_metrics_json(
+        repo_path(cfg["paths"]["metrics_dir"]) / "p2_splits.json",
+        run_id=RUN_ID,
+        phase=2,
+        task="SPL",
+        cfg=cfg,
+        split="dev/internal_test/official_clean",
+        metrics=metrics,
+        artifacts=[f"data/processed/{n}" for n in hashes]
+        + ["data/processed/metadata.parquet", "reports/figures/p2_split_balance.png"],
+    )
     ch, b = s.info["internal_test_choice"], s.info["balance"]
-    print(f"done in {time.time() - t0:.0f}s | internal-test = candidate {ch['chosen_candidate_fold']} (n={len(s.internal_test)}) | max class delta vs dev {b['internal_test_vs_dev_max_abs_class_delta_pp']:.2f} pp "
-          f"| folds {max(b['folds_vs_dev_max_abs_class_delta_pp'].values()):.2f} pp | clean-t1 {len(s.clean_t1)} clean-t2 {len(s.clean_t2)} | edge violations 0")
+    print(
+        f"done in {time.time() - t0:.0f}s | internal-test = candidate {ch['chosen_candidate_fold']} (n={len(s.internal_test)}) | max class delta vs dev {b['internal_test_vs_dev_max_abs_class_delta_pp']:.2f} pp "
+        f"| folds {max(b['folds_vs_dev_max_abs_class_delta_pp'].values()):.2f} pp | clean-t1 {len(s.clean_t1)} clean-t2 {len(s.clean_t2)} | edge violations 0"
+    )
     return 0
 
 

@@ -15,6 +15,7 @@ Folds (E1): ``folds.csv`` does not exist before P2, so the probes use an in-scri
 random_state=42) on official train minus the 4 train label-conflict images (D-018), stratified on the 4-class label and
 grouped by ``dup_cluster_t1`` so a duplicate cluster never straddles train/validation. P2 re-runs the probes on D-018 folds.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -27,11 +28,30 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from btmri.utils.metrics_io import repo_path
 
-CLASSES = ("gl", "me", "pi", "no")                     # fixed order = label ids 0..3
-FILE_NUM = ["width", "height", "aspect", "log10_file_bytes", "is_L", "n_channels", "jpeg_n_qtables",
-            "jpeg_qt_luma_mean", "jpeg_qt_chroma_mean"]
+CLASSES = ("gl", "me", "pi", "no")  # fixed order = label ids 0..3
+FILE_NUM = [
+    "width",
+    "height",
+    "aspect",
+    "log10_file_bytes",
+    "is_L",
+    "n_channels",
+    "jpeg_n_qtables",
+    "jpeg_qt_luma_mean",
+    "jpeg_qt_chroma_mean",
+]
 FILE_CAT = ["jpeg_subsampling"]
-INT_NUM = ["int_mean", "int_std", "int_min", "int_max", "int_p1", "int_p99", "near_black_frac", "brain_frac", "otsu_threshold"]
+INT_NUM = [
+    "int_mean",
+    "int_std",
+    "int_min",
+    "int_max",
+    "int_p1",
+    "int_p99",
+    "near_black_frac",
+    "brain_frac",
+    "otsu_threshold",
+]
 THUMB_SIZE = 8
 THUMB_COLS = [f"t{i:02d}" for i in range(THUMB_SIZE * THUMB_SIZE)]
 FEATURE_SETS = ("a", "b", "c")
@@ -75,7 +95,7 @@ def file_features(meta: pd.DataFrame) -> pd.DataFrame:
     out["n_channels"] = meta["n_channels"].astype(float)
     out["jpeg_n_qtables"] = meta["jpeg_n_qtables"].astype("Float64").astype(float)
     out["jpeg_qt_luma_mean"] = meta["jpeg_qt_luma_mean"].astype(float)
-    out["jpeg_qt_chroma_mean"] = meta["jpeg_qt_chroma_mean"].astype(float)      # NaN on grayscale JPEGs
+    out["jpeg_qt_chroma_mean"] = meta["jpeg_qt_chroma_mean"].astype(float)  # NaN on grayscale JPEGs
     out["jpeg_subsampling"] = meta["jpeg_subsampling"].astype("Int64").astype(str).replace({"<NA>": "NA"})
     return out
 
@@ -113,7 +133,9 @@ def probe_splits(meta: pd.DataFrame, conflicts: pd.DataFrame) -> tuple[np.ndarra
     return np.flatnonzero(keep), np.flatnonzero((meta["split"] == "test").to_numpy())
 
 
-def grouped_folds(y4: np.ndarray, groups: np.ndarray, seed: int = 42, n_splits: int = 5) -> list[tuple[np.ndarray, np.ndarray]]:
+def grouped_folds(
+    y4: np.ndarray, groups: np.ndarray, seed: int = 42, n_splits: int = 5
+) -> list[tuple[np.ndarray, np.ndarray]]:
     """E1 folds: StratifiedGroupKFold(5, shuffle=True, random_state=42); y = 4-class label, groups = dup_cluster_t1.
 
     Returns positional (train_idx, val_idx) pairs into the arrays passed in. Asserts no group spans folds and that
