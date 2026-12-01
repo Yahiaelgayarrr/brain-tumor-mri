@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-REP-001",
+  "run_id": "P8a-ENV-003",
   "phase": "8a",
-  "task": "REP",
-  "timestamp": "2026-12-01T19:41:37+02:00",
-  "git_hash": "a82abc3",
+  "task": "ENV",
+  "timestamp": "2026-12-01T20:54:27+02:00",
+  "git_hash": "d768d85",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -692,6 +692,188 @@
         "git_dirty": false,
         "code_hash": "0e408c531b3bda6c8bac98854f1289c1442556fb54bedd8f812bd38feeb60c7c"
       }
+    },
+    "p8a3_ci": {
+      "head": "d768d85",
+      "first_green_run": {
+        "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46714099188",
+        "head": "367eef5",
+        "event": "push",
+        "conclusion": "success",
+        "job_wall_s": {
+          "workflow-security": 16.0,
+          "tests": 235.0,
+          "lint": 40.0,
+          "policy": 56.0,
+          "all-green": 3.0
+        },
+        "total_wall_s": 241.0,
+        "sum_job_s": 350.0,
+        "minutes_per_run": 8,
+        "log_lines": {
+          "cpu_env": [
+            "torch 2.15.0+cpu (cuda None), torchvision 0.29.2+cpu, 101 pins"
+          ],
+          "cpu_env_check": [
+            "CPU environment check: PASS"
+          ],
+          "torchvision_smoke": [
+            "torchvision nms OK: torch 2.15.0+cpu, torchvision 0.29.2+cpu, torch.version.cuda None"
+          ],
+          "zizmor": [
+            "No findings to report. Good job!"
+          ],
+          "actionlint": [
+            "actionlint: 0 errors"
+          ],
+          "pytest": [
+            "774 passed, 144 deselected, 114 warnings in 196.37s"
+          ],
+          "secrets_scan": [
+            "159 commits scanned (159 reachable), 0 finding(s)"
+          ]
+        }
+      },
+      "code_green_run": {
+        "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46718191339",
+        "head": "739e2da",
+        "event": "push",
+        "conclusion": "success",
+        "job_wall_s": {
+          "workflow-security": 28.0,
+          "policy": 60.0,
+          "tests": 256.0,
+          "lint": 43.0,
+          "all-green": 4.0
+        },
+        "total_wall_s": 262.0,
+        "sum_job_s": 391.0,
+        "minutes_per_run": 9,
+        "log_lines": {
+          "cpu_env": [
+            "torch 2.15.0+cpu (cuda None), torchvision 0.29.2+cpu, 101 pins"
+          ],
+          "cpu_env_check": [
+            "CPU environment check: PASS"
+          ],
+          "torchvision_smoke": [
+            "torchvision nms OK: torch 2.15.0+cpu, torchvision 0.29.2+cpu, torch.version.cuda None"
+          ],
+          "zizmor": [
+            "No findings to report. Good job!"
+          ],
+          "actionlint": [
+            "actionlint: 0 errors"
+          ],
+          "pytest": [
+            "774 passed, 144 deselected, 114 warnings in 217.63s"
+          ],
+          "secrets_scan": [
+            "161 commits scanned (161 reachable), 0 finding(s)"
+          ]
+        }
+      },
+      "code_green_unit_reports": {
+        "passed": 774,
+        "failed": 0,
+        "skipped": 0,
+        "duration_s": 217.631,
+        "line_coverage_percent": 37.4
+      },
+      "local_full_suite": {
+        "passed": 918,
+        "failed": 0,
+        "skipped": 0,
+        "duration_s": 278.803
+      },
+      "failed_runs": [
+        {
+          "conclusion": "failure",
+          "createdAt": "2026-12-01T18:23:11Z",
+          "databaseId": 46714106264,
+          "displayTitle": "pip in /requirements - Update #1745158667",
+          "event": "dynamic",
+          "headBranch": "main",
+          "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46714106264",
+          "workflowName": "Dependabot Updates"
+        },
+        {
+          "conclusion": "failure",
+          "createdAt": "2026-12-01T18:23:13Z",
+          "databaseId": 46714112074,
+          "displayTitle": "pip in /requirements - Update #1745158781",
+          "event": "dynamic",
+          "headBranch": "main",
+          "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46714112074",
+          "workflowName": "Dependabot Updates"
+        },
+        {
+          "conclusion": "failure",
+          "createdAt": "2026-12-01T18:39:17Z",
+          "databaseId": 46717258868,
+          "displayTitle": "pip in /requirements - Update #1745227301",
+          "event": "dynamic",
+          "headBranch": "main",
+          "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46717258868",
+          "workflowName": "Dependabot Updates"
+        },
+        {
+          "conclusion": "failure",
+          "createdAt": "2026-12-01T18:47:56Z",
+          "databaseId": 46718924022,
+          "displayTitle": "chore(deps): bump the python group in /requirements with 9 updates",
+          "event": "pull_request",
+          "headBranch": "dependabot/pip/requirements/python-a9a82eae0e",
+          "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46718924022",
+          "workflowName": "CI"
+        }
+      ],
+      "pull_requests": [
+        {
+          "number": 1,
+          "state": "OPEN",
+          "title": "chore(deps): bump the python group in /requirements with 9 updates",
+          "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/pull/1"
+        }
+      ],
+      "v2_settings": {
+        "visibility": "public",
+        "security_and_analysis": {
+          "secret_scanning": {
+            "status": "enabled"
+          },
+          "secret_scanning_push_protection": {
+            "status": "enabled"
+          },
+          "dependabot_security_updates": {
+            "status": "disabled"
+          },
+          "secret_scanning_non_provider_patterns": {
+            "status": "disabled"
+          },
+          "secret_scanning_validity_checks": {
+            "status": "disabled"
+          }
+        },
+        "private_vulnerability_reporting": {
+          "enabled": true
+        },
+        "actions_workflow_permissions": {
+          "default_workflow_permissions": "read",
+          "can_approve_pull_request_reviews": false
+        },
+        "dependabot_alerts_enabled": true,
+        "rulesets": [],
+        "main_protected": false,
+        "security_md_tracked": true
+      },
+      "settings_read_at": "2026-12-01T20:54:27+02:00",
+      "provenance": {
+        "run_id": "P8a-ENV-003",
+        "git_hash": "d768d85",
+        "git_dirty": false,
+        "code_hash": "ba0fa9a548e19ee00505deec75d487a25a6b4f884e0da3a741928d40b3d76c19"
+      }
     }
   },
   "artifacts": [
@@ -703,5 +885,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "0e408c531b3bda6c8bac98854f1289c1442556fb54bedd8f812bd38feeb60c7c"
+  "code_hash": "ba0fa9a548e19ee00505deec75d487a25a6b4f884e0da3a741928d40b3d76c19"
 }
