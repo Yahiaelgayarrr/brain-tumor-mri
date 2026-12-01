@@ -54,6 +54,12 @@ with its source file and key, is in [docs/RESULTS.md](docs/RESULTS.md).
 - **Orientation is a source cue the classifier uses.** Rotated or inverted dev images in the visual review: no-tumor coronal
   37 / 45 and sagittal 41 / 45, tumor coronal
   0 / 63 and sagittal 0 / 63. Orientation cue: tumor-only measures (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on it; no-tumor specificity and overall accuracy may be helped by it.
+- **Exploratory, post-hoc: the leak shows where a copy can act.** The official macro-F1 is not higher than the internal one
+  (0.9702 against 0.9712). But official tumor images whose near-copy was among the model's training images
+  scored accuracy 1.000 (n 372), against
+  0.952 [0.924, 0.977] with no copy (n 294).
+  The split was defined after the overall score was known (`reports/metrics/p3_eval_official.json` →
+  `leakage_by_partner_location`; D-018 outcome note).
 
 ### What the model does and does not rely on
 
@@ -122,21 +128,33 @@ In a clone whose `data/processed` is already built, use `make reproduce FORCE=1`
 the `repro-weights` stage re-runs the released models on the test sets to compare saved outputs, and appends rows to the
 test-set log in `docs/03_EXPERIMENTS.md`.
 
-Measured on: NVIDIA GeForce RTX 5070 Laptop GPU, 20 CPU threads. Times from the P7 runs (separate runs
-of each stage; they will be refreshed from one end-to-end run):
+Measured on: NVIDIA GeForce RTX 5070 Laptop GPU, 20 CPU threads. All times are from one end-to-end
+`make reproduce FORCE=1` run (`reports/metrics/p7_repro_final.json`):
 
 | stage | what it does | uses | wall time (s) |
 |---|---|---|---|
-| `raw` | download if absent, check sha256 | network, CPU | download 45.0 |
-| `models` | download and verify the released files | network | not recorded |
-| `repro-data` | rebuild `data/processed` and compare | CPU and GPU | 1669.1 |
-| `repro-retrain` | retrain classifier, plane, segmenter; compare on validation | GPU | training only: 180 + 269 + 672 |
-| `repro-weights` | released models reproduce the saved predictions | GPU | 109.8 |
-| `results` | regenerate `docs/RESULTS.md` | CPU | not recorded |
-| `check-docs` | verify cited paths and docs | CPU | not recorded |
+| `raw` | check sha256 of `data/raw` (download only if absent; not needed in this run) | CPU | 6.3 |
+| `models` | verify the released files (download only if absent; nothing downloaded in this run) | CPU | 0.2 |
+| `repro-data` | rebuild `data/processed` and compare | CPU and GPU | 2119.9 |
+| `repro-retrain` | retrain classifier, plane, segmenter; compare on validation | GPU | 1309.9 |
+| `repro-weights` | released models reproduce the saved predictions | GPU | 105.9 |
+| `results` | regenerate `docs/RESULTS.md` | CPU | 3.4 |
+| `check-docs STRICT=1` | verify cited paths and docs | CPU | 3.4 |
+| **total** | the whole chain, one command | | 3548.9 |
 
 Reproduction was shown on the same machine and environment. Another GPU or torch build may differ in the last bits, and another
 seed gives a different model. It was run in a git clone, not from the source archive.
+
+## Reproducibility
+
+| what was checked | result | source |
+|---|---|---|
+| raw files matching the checksums | 15,591 / 15,591 | `reports/metrics/p7_repro_data.json` |
+| processed data rebuilt from raw: files that had to be byte-identical and differ | 0 / 16801 | `reports/metrics/p7_repro_data.json` |
+| retrained from scratch (validation only): checks within tolerance | 8 / 8, largest absolute difference Δ = 0.0 | `reports/metrics/p7_repro_retrain.json` |
+| retrained weight tensors that differ from the released ones (this machine) | 0 of 958: bit-identical | `reports/metrics/p7_repro_retrain.json` |
+| released weights reproduce the saved predictions, test sets included (exception E-P7: equality only) | 18 / 18 exact | `reports/metrics/p7_repro_weights.json` |
+| one command, end to end | 3548.9 s, all stages passed; 14 / 14 rewritten records equal apart from run bookkeeping | `reports/metrics/p7_repro_final.json` |
 
 ## Repository map
 

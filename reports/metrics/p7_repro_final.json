@@ -1,0 +1,465 @@
+{
+  "run_id": "P7-REP-005",
+  "phase": 7,
+  "task": "REP",
+  "timestamp": "2026-12-01T02:51:51+02:00",
+  "git_hash": "eeb264f",
+  "git_dirty": true,
+  "config": {
+    "seed": 42,
+    "dataset": {
+      "slug": "briscdataset/brisc2025",
+      "search_term": "brisc2025",
+      "zip_name": "brisc2025.zip"
+    },
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "release_manifest": {
+      "subdir": "brisc2025",
+      "csv": "manifest.csv",
+      "json": "manifest.json"
+    },
+    "tolerance_pct": 1.0,
+    "expected": {
+      "cls_class": {
+        "train": {
+          "gl": 1147,
+          "me": 1329,
+          "pi": 1457,
+          "no": 1067
+        },
+        "test": {
+          "gl": 254,
+          "me": 306,
+          "pi": 300,
+          "no": 140
+        }
+      },
+      "cls_plane": {
+        "train": {
+          "ax": 1550,
+          "co": 1660,
+          "sa": 1790
+        },
+        "test": {
+          "ax": 387,
+          "co": 316,
+          "sa": 297
+        }
+      },
+      "class_plane": {
+        "train": {
+          "gl": {
+            "ax": 347,
+            "co": 428,
+            "sa": 372
+          },
+          "me": {
+            "ax": 423,
+            "co": 426,
+            "sa": 480
+          },
+          "pi": {
+            "ax": 428,
+            "co": 496,
+            "sa": 533
+          },
+          "no": {
+            "ax": 352,
+            "co": 310,
+            "sa": 405
+          }
+        },
+        "test": {
+          "gl": {
+            "ax": 85,
+            "co": 81,
+            "sa": 88
+          },
+          "me": {
+            "ax": 134,
+            "co": 89,
+            "sa": 83
+          },
+          "pi": {
+            "ax": 116,
+            "co": 98,
+            "sa": 86
+          },
+          "no": {
+            "ax": 52,
+            "co": 48,
+            "sa": 40
+          }
+        }
+      },
+      "seg_tumor_total": 4793,
+      "cls_total": {
+        "train": 5000,
+        "test": 1000
+      }
+    },
+    "mapping": {
+      "list_cap": 200,
+      "pixel_compare_workers": 8
+    },
+    "index": {
+      "workers": 8
+    },
+    "metadata": {
+      "brain_threshold": 20,
+      "brain_open_kernel": 5,
+      "near_black_threshold": 10,
+      "mask_binarize": 127,
+      "mask_ambiguous_band": [
+        32,
+        223
+      ],
+      "n_workers": 8,
+      "sample_seed": 42,
+      "parquet": "data/processed/metadata.parquet"
+    },
+    "duplicates": {
+      "size": 64,
+      "interpolation": "INTER_AREA",
+      "keep_min": 0.9,
+      "sweep": [
+        0.9,
+        0.92,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98,
+        0.985,
+        0.99,
+        0.995
+      ],
+      "candidates": [
+        0.97,
+        0.98,
+        0.985,
+        0.99
+      ],
+      "provisional": 0.98,
+      "chunk_rows": 1024,
+      "dtype": "float32",
+      "allow_tf32": false,
+      "grid_bands": [
+        [
+          0.96,
+          0.97
+        ],
+        [
+          0.97,
+          0.98
+        ],
+        [
+          0.98,
+          0.99
+        ]
+      ],
+      "grid_pairs_per_band": 8,
+      "reference_bands": [
+        [
+          0.995,
+          1.0001
+        ],
+        [
+          0.93,
+          0.95
+        ]
+      ],
+      "reference_pairs_per_band": 4,
+      "symmetry_sample": 1000,
+      "seed": 42,
+      "locked_threshold": 0.98,
+      "locked_range": [
+        0.97,
+        0.99
+      ],
+      "decision_reason": "Visual review of p1_dup_pairs_boundary.png: all 16 pairs in 0.96-0.98 (#1-#16) are different images (neighbouring slices, several with consecutive file indices -> likely same patient, tier-2 matter); all 8 pairs in 0.98-0.99 (#17-#24) are the same image rescaled/re-cropped (B sizes 214x216 ... 552x527); reference R1-R4 same, R5-R8 different. 0.98 is the lowest threshold at which reviewed pairs are consistently the same image; NN-NCC histogram shows a gap ~0.965-0.995; sensitivity: % test with train match 56.9% (0.97) / 56.6% (0.98) / 56.6% (0.99).",
+      "verdicts": {
+        "reviewer": "Sub-Director (visual)",
+        "date": "2026-11-24",
+        "rules": [
+          {
+            "labels": "#1-#16",
+            "verdict": "different images (neighbouring slice; likely same patient)"
+          },
+          {
+            "labels": "#17-#24",
+            "verdict": "same image (rescaled/re-cropped copy)"
+          },
+          {
+            "labels": "R1-R4",
+            "verdict": "same image (mirrored copy)"
+          },
+          {
+            "labels": "R5-R8",
+            "verdict": "different images"
+          }
+        ]
+      },
+      "split_grouping_thresholds": [
+        0.93,
+        0.94,
+        0.95,
+        0.96,
+        0.97,
+        0.98
+      ],
+      "split_group_max_pct_train": 2.0,
+      "odd_cluster_probes": [
+        "brisc2025_train_01303_me_ax_t1.jpg",
+        "brisc2025_test_00261_me_ax_t1.jpg",
+        "brisc2025_train_01250_me_ax_t1.jpg",
+        "brisc2025_train_01294_me_ax_t1.jpg"
+      ]
+    }
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "reproduction record (nothing scored)",
+  "metrics": {
+    "stages": {
+      "raw": {
+        "wall_s": 6.3,
+        "exit_code": 0
+      },
+      "models": {
+        "wall_s": 0.2,
+        "exit_code": 0
+      },
+      "repro-data": {
+        "wall_s": 2119.9,
+        "exit_code": 0
+      },
+      "repro-retrain": {
+        "wall_s": 1309.9,
+        "exit_code": 0
+      },
+      "repro-weights": {
+        "wall_s": 105.9,
+        "exit_code": 0
+      },
+      "results": {
+        "wall_s": 3.4,
+        "exit_code": 0
+      },
+      "check-docs STRICT=1": {
+        "wall_s": 3.4,
+        "exit_code": 0
+      }
+    },
+    "total_wall_s": 3548.9,
+    "verdict": "all stages passed",
+    "all_exit_0": true,
+    "log": "logs/p7_reproduce_final.log",
+    "compared_against": "eeb264f",
+    "ignored": {
+      "keys": [
+        "code_hash",
+        "env",
+        "git_dirty",
+        "git_hash",
+        "timestamp"
+      ],
+      "key_pattern": "(^|_)(runtime|elapsed|gpu_time|gpu_seconds|seconds|timestamp|time_s|duration)(_|$)|_s$"
+    },
+    "files": {
+      "reports/metrics/P7-CLS-001.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "e5aaabb630d50604db84949ec89400836f34d76197dc40c152bf8ea15f44a43d"
+      },
+      "reports/metrics/P7-CLS-001_history.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "d790b6bd6d5baabb8d2795093aea0d66200a57671fd0659fa3c2c22c89ee804f"
+      },
+      "reports/metrics/P7-CLS-001_val.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "93e05e35ffe30ff3420fee92ec015c511ca4d53fd159b9fca96327ab9fea21a3"
+      },
+      "reports/metrics/P7-CLS-001_val_a15.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "7fbb9c8675d5dc8ca00d480f394011fefa4db9417374846c36c0b0df1b2dbddb"
+      },
+      "reports/metrics/P7-PLN-001.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "5944211273140f26d82282469ac6e66038fed32073f61a3356164d3f1e0e0f79"
+      },
+      "reports/metrics/P7-PLN-001_history.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "f4b27f4429e00891e70b5b2ebd778bf95d64e8327f23bab3c63574efeef14651"
+      },
+      "reports/metrics/P7-PLN-001_val.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "1a638dd72bcb189c4b4fd47dccbee9a1a506b161c49c5122628fa68171ab63ae"
+      },
+      "reports/metrics/P7-SEG-001.json": {
+        "equal": true,
+        "equal_without_named_exceptions": false,
+        "named_exceptions": [
+          {
+            "key": "metrics.timing.projected_minutes_30_epochs",
+            "head": 7.690787700089541,
+            "run": 7.31077992645177,
+            "reason": "projection from wall time"
+          },
+          {
+            "key": "metrics.timing.projected_minutes_60_epochs",
+            "head": 15.381575400179083,
+            "run": 14.62155985290354,
+            "reason": "projection from wall time"
+          }
+        ],
+        "value_changes": [],
+        "sha256": "a8e25bf260229aac9fd6b90af3cc171088c3293f662c0cac5fa1bf52380ab241"
+      },
+      "reports/metrics/P7-SEG-001_val_seg.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "52280b3bad466409d7fc51f735ebe9e69f7d7a84dbc858d540bd2e396717e3fb"
+      },
+      "reports/metrics/p7_check_docs.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "eeaa7ca8a795d126899c1616394e486356ebeee78c313b535b4514964e849f19"
+      },
+      "reports/metrics/p7_final_results.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "cff5eacaf13a94f9d2faf8474be93b3497486de424124dee1ebf625a5ac8c22e"
+      },
+      "reports/metrics/p7_repro_data.json": {
+        "equal": true,
+        "equal_without_named_exceptions": false,
+        "named_exceptions": [
+          {
+            "key": "metrics.evidence_json_comparison.other.docs/03_EXPERIMENTS.md.n_lines_head",
+            "head": 360,
+            "run": 418,
+            "reason": "line count of the experiments log at the starting commit"
+          },
+          {
+            "key": "metrics.evidence_json_comparison.other.docs/03_EXPERIMENTS.md.n_lines_new",
+            "head": 360,
+            "run": 418,
+            "reason": "line count of the experiments log at the starting commit"
+          },
+          {
+            "key": "metrics.processed.semantic_diff",
+            "head": {},
+            "run": "<absent>",
+            "reason": "empty diagnostic, written only when ORIGINAL= is passed (not in this run)"
+          },
+          {
+            "key": "metrics.rebuild.forced_previous_moved_to",
+            "head": "processed_prev_20261130_222323",
+            "run": "processed_prev_20261201_014209",
+            "reason": "folder name holding a time stamp"
+          },
+          {
+            "key": "metrics.rebuild.started",
+            "head": "2026-11-30T22:23:23+02:00",
+            "run": "2026-12-01T01:42:09+02:00",
+            "reason": "start time"
+          }
+        ],
+        "value_changes": [],
+        "sha256": "cd3017cc4d5d28d5b3d2e20a67f2631cbf5e4f6e156a45bd8660cda49ef3a777"
+      },
+      "reports/metrics/p7_repro_retrain.json": {
+        "equal": true,
+        "equal_without_named_exceptions": true,
+        "named_exceptions": [],
+        "value_changes": [],
+        "sha256": "61f77351fa148d209b3c90031763fdd91f972b8622b44459f3fc7ac7b8b53d9e"
+      },
+      "reports/metrics/p7_repro_weights.json": {
+        "equal": true,
+        "equal_without_named_exceptions": false,
+        "named_exceptions": [
+          {
+            "key": "metrics.git_at_start.hash",
+            "head": "cbcbfdb",
+            "run": "eeb264f",
+            "reason": "git hash"
+          }
+        ],
+        "value_changes": [],
+        "sha256": "43a379397df00823fc06f53c5256a884f3eeb45155b56543d42114f17fa31d39"
+      }
+    },
+    "n_files_compared": 14,
+    "n_files_equal": 14,
+    "n_files_equal_without_named_exceptions": 11,
+    "other_changed_files": [
+      "docs/03_EXPERIMENTS.md"
+    ],
+    "results_md": {
+      "identical": true,
+      "sha256": "aa017e8b211a7cb09064993e913a910656ff8604d0c7b2c521365ac5d11ab149"
+    },
+    "test_log": {
+      "n_added": 13,
+      "n_removed": 0,
+      "n_reproduction": 13,
+      "n_equal_to_an_earlier_row": 13
+    },
+    "retrain": {
+      "n_checks": 8,
+      "n_pass": 8,
+      "max_abs_difference": 0.0,
+      "n_models": 3,
+      "n_tensors": 958,
+      "n_tensors_unequal": 0
+    },
+    "pass": true
+  },
+  "artifacts": [
+    "logs/p7_reproduce_final.log",
+    "docs/03_EXPERIMENTS.md",
+    "docs/RESULTS.md"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
+}

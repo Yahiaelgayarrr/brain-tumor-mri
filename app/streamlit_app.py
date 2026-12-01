@@ -177,8 +177,8 @@ def about(cfg: dict) -> None:
 - CT images were found in BRISC.
 - Image resolution differs between classes (a "resolution fingerprint" a model can exploit).
 - Orientation cue: no-tumor images are often rotated or inverted and the classifier uses this. Tumor-only measures
-  (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on this cue; no-tumor specificity and overall
-  accuracy may be helped by it.
+  (sensitivity, segmentation, location, Grad-CAM) are not expected to depend on the orientation cue; no-tumor specificity
+  and overall accuracy may be helped by it.
 - Precision sensitivity: the arithmetic (GPU or CPU, batch shape) can change the answer for borderline images.
 - 2D slices only.
 - No lobe names: location is relative to the brain outline in the slice.

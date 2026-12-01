@@ -2,8 +2,8 @@
   "run_id": "p7_check_docs",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T01:36:48+02:00",
-  "git_hash": "134274f",
+  "timestamp": "2026-12-01T03:03:46+02:00",
+  "git_hash": "eeb264f",
   "git_dirty": true,
   "config": {
     "seed": 42,
@@ -232,7 +232,7 @@
     "checked": {
       "paths": 147,
       "rubric_rows": 46,
-      "run_ids": 161,
+      "run_ids": 162,
       "phases": [
         "P0",
         "P1",

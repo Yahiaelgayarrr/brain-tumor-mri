@@ -2,9 +2,9 @@
   "run_id": "p7_final_results",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T01:34:56+02:00",
-  "git_hash": "134274f",
-  "git_dirty": true,
+  "timestamp": "2026-12-01T02:40:01+02:00",
+  "git_hash": "eeb264f",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "dataset": {
@@ -5684,5 +5684,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "5d988f02a5cbce050c7d01c8c9b15d3d8e500066229e3284776b7f5a070bd599"
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
 }

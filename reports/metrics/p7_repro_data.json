@@ -2,8 +2,8 @@
   "run_id": "P7-REP-002",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-11-30T22:50:34+02:00",
-  "git_hash": "e6b9e20",
+  "timestamp": "2026-12-01T02:16:47+02:00",
+  "git_hash": "eeb264f",
   "git_dirty": false,
   "config": {
     "audit": {
@@ -744,7 +744,7 @@
       }
     },
     "rebuild": {
-      "started": "2026-11-30T22:23:23+02:00",
+      "started": "2026-12-01T01:42:09+02:00",
       "chain": [
         "p1-reproduce",
         "ct-scores",
@@ -752,12 +752,12 @@
       ],
       "exit_code": 0,
       "wall_s": {
-        "p1-reproduce": 250.8,
-        "ct-scores": 48.3,
-        "p2-reproduce": 1369.5
+        "p1-reproduce": 352.7,
+        "ct-scores": 50.5,
+        "p2-reproduce": 1711.1
       },
-      "total_wall_s": 1669.1,
-      "forced_previous_moved_to": "processed_prev_20261130_222323"
+      "total_wall_s": 2114.8,
+      "forced_previous_moved_to": "processed_prev_20261201_014209"
     },
     "evidence_json_comparison": {
       "json": {
@@ -984,8 +984,8 @@
       },
       "other": {
         "docs/03_EXPERIMENTS.md": {
-          "n_lines_head": 360,
-          "n_lines_new": 360,
+          "n_lines_head": 418,
+          "n_lines_new": 418,
           "n_lines_only_one_side": 206
         }
       },
@@ -995,7 +995,7 @@
       "n_json_equal": 36,
       "chain_checks": {
         "p1_repro_check": {
-          "timestamp": "2026-11-30T22:27:26+02:00",
+          "timestamp": "2026-12-01T01:47:54+02:00",
           "n_files": 21,
           "n_compared": 21,
           "n_identical": 21,
@@ -1003,7 +1003,7 @@
           "differing": {}
         },
         "p2_compare": {
-          "timestamp": "2026-11-30T22:50:31+02:00",
+          "timestamp": "2026-12-01T02:16:43+02:00",
           "all_split_and_exclusion_files_identical": true,
           "n_files": 17,
           "n_compared": 16,
@@ -1209,8 +1209,7 @@
         "p2_hashes_before.json": "snapshot taken at the start of the chain",
         ".gitkeep": "empty placeholder"
       },
-      "generated_empty_mask_folders": "none on disk (D-013 empty masks are made by the loader)",
-      "semantic_diff": {}
+      "generated_empty_mask_folders": "none on disk (D-013 empty masks are made by the loader)"
     },
     "ct_screen": {
       "scores_vs_reference": {
@@ -1277,5 +1276,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "859ef3089141b111971fbc30ea1d602dc9edeb7e8a27f16630ceeb952bdc4072"
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
 }

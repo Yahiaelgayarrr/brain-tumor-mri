@@ -36,6 +36,8 @@ All values with their sources: `docs/RESULTS.md`.
 
 Same machine, environment and seed. Other GPUs may differ in the last bits.
 
+One end-to-end `make reproduce FORCE=1` run: {{j::p7_repro_final.json::total_wall_s}} s in total (raw {{j::p7_repro_final.json::stages/raw/wall_s}}, models {{j::p7_repro_final.json::stages/models/wall_s}}, repro-data {{j::p7_repro_final.json::stages/repro-data/wall_s}}, repro-retrain {{j::p7_repro_final.json::stages/repro-retrain/wall_s}}, repro-weights {{j::p7_repro_final.json::stages/repro-weights/wall_s}}, results {{j::p7_repro_final.json::stages/results/wall_s}}, check-docs {{j::p7_repro_final.json::stages/check-docs STRICT=1/wall_s}} s).
+
 ## Model files and checksums
 
 {{table::checksums}}

@@ -2,8 +2,8 @@
   "run_id": "P7-REP-004",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-12-01T00:32:20+02:00",
-  "git_hash": "cbcbfdb",
+  "timestamp": "2026-12-01T02:39:58+02:00",
+  "git_hash": "eeb264f",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -34,7 +34,7 @@
     "amp_dtype": "bfloat16",
     "scratch": "logs/p7_r4_preds (git-ignored)",
     "git_at_start": {
-      "hash": "cbcbfdb",
+      "hash": "eeb264f",
       "dirty": false
     },
     "test_sets_read": true,
@@ -70,7 +70,7 @@
           "cf_A2_pred": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 6.9
+        "wall_seconds": 6.5
       },
       "val_a15": {
         "saved_file": "reports/predictions/P3-CLS-006_val_a15.parquet",
@@ -142,7 +142,7 @@
           "cf_A2_pred": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 5.6
+        "wall_seconds": 5.2
       },
       "official": {
         "saved_file": "reports/predictions/P3-CLS-006_official.parquet",
@@ -173,7 +173,7 @@
           "pred_t_rule": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 2.4
+        "wall_seconds": 2.3
       },
       "clean_t1": {
         "saved_file": "reports/predictions/P3-CLS-006_clean_t1.parquet",
@@ -203,7 +203,7 @@
           "pred_t_rule": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 1.5
+        "wall_seconds": 1.7
       },
       "clean_t2": {
         "saved_file": "reports/predictions/P3-CLS-006_clean_t2.parquet",
@@ -233,7 +233,7 @@
           "pred_t_rule": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 1.5
+        "wall_seconds": 1.4
       }
     },
     "plane": {
@@ -263,7 +263,7 @@
           "tumor_class": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 1.6
+        "wall_seconds": 1.5
       },
       "internal_test": {
         "saved_file": "reports/predictions/P3-PLN-002_internal_test.parquet",
@@ -291,7 +291,7 @@
           "tumor_class": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 1.6
+        "wall_seconds": 1.5
       },
       "official": {
         "saved_file": "reports/predictions/P3-PLN-002_official.parquet",
@@ -376,7 +376,7 @@
           "tumor_class": 0
         },
         "verdict": "EXACT",
-        "wall_seconds": 1.5
+        "wall_seconds": 1.0
       }
     },
     "segmenter": {
@@ -415,7 +415,7 @@
         "max_abs_diff_numeric_columns": 0.0,
         "n_differ_other_columns": 0,
         "verdict": "EXACT",
-        "wall_seconds": 10.6
+        "wall_seconds": 9.8
       },
       "official": {
         "saved_file": "reports/predictions/P4-SEG-005_official_seg.parquet",
@@ -431,7 +431,7 @@
         "max_abs_diff_numeric_columns": 0.0,
         "n_differ_other_columns": 0,
         "verdict": "EXACT",
-        "wall_seconds": 7.6
+        "wall_seconds": 6.8
       },
       "clean_t1": {
         "saved_file": "reports/predictions/P4-SEG-005_clean_t1_seg.parquet",
@@ -447,7 +447,7 @@
         "max_abs_diff_numeric_columns": 0.0,
         "n_differ_other_columns": 0,
         "verdict": "EXACT",
-        "wall_seconds": 4.1
+        "wall_seconds": 3.5
       },
       "clean_t2": {
         "saved_file": "reports/predictions/P4-SEG-005_clean_t2_seg.parquet",
@@ -463,7 +463,7 @@
         "max_abs_diff_numeric_columns": 0.0,
         "n_differ_other_columns": 0,
         "verdict": "EXACT",
-        "wall_seconds": 3.0
+        "wall_seconds": 2.8
       }
     },
     "gradcam": {
@@ -505,7 +505,7 @@
         },
         "max_abs_diff_p_tumor": 0.0,
         "verdict": "EXACT",
-        "wall_seconds": 21.1
+        "wall_seconds": 19.9
       },
       "internal_test": {
         "saved_file": "reports/predictions/P5-XAI-003_internal_test_cam.npz",
@@ -545,12 +545,12 @@
         },
         "max_abs_diff_p_tumor": 0.0,
         "verdict": "EXACT",
-        "wall_seconds": 25.5
+        "wall_seconds": 23.5
       }
     },
     "val_gate_passed": true,
     "status": "all comparisons within tolerance",
-    "wall_seconds": 109.8
+    "wall_seconds": 100.7
   },
   "artifacts": [
     "reports/metrics/p7_repro_weights.json"
@@ -561,5 +561,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "73866513dd3afbea70d1fc79a9f82b92f27b3f75ffffcfe633863b1985c95515"
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
 }

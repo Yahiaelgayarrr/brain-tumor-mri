@@ -2,8 +2,8 @@
   "run_id": "P7-REP-003",
   "phase": 7,
   "task": "REP",
-  "timestamp": "2026-11-30T23:35:33+02:00",
-  "git_hash": "37463c0",
+  "timestamp": "2026-12-01T02:38:11+02:00",
+  "git_hash": "eeb264f",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -460,7 +460,7 @@
     "runs": {
       "P7-CLS-001": {
         "source_run": "P3-CLS-006",
-        "git_hash": "37463c0",
+        "git_hash": "eeb264f",
         "git_dirty": false,
         "best_epoch": 9,
         "early_stop_epoch": 14,
@@ -469,7 +469,7 @@
       },
       "P7-PLN-001": {
         "source_run": "P3-PLN-002",
-        "git_hash": "37463c0",
+        "git_hash": "eeb264f",
         "git_dirty": false,
         "best_epoch": 30,
         "early_stop_epoch": null,
@@ -478,7 +478,7 @@
       },
       "P7-SEG-001": {
         "source_run": "P4-SEG-005",
-        "git_hash": "37463c0",
+        "git_hash": "eeb264f",
         "git_dirty": false,
         "best_epoch": 36,
         "early_stop_epoch": 44,
@@ -1803,7 +1803,7 @@
         },
         "git_hash": {
           "original": "b033f21",
-          "retrain": "37463c0"
+          "retrain": "eeb264f"
         },
         "same_env": true
       },
@@ -1834,7 +1834,7 @@
         },
         "git_hash": {
           "original": "071699f",
-          "retrain": "37463c0"
+          "retrain": "eeb264f"
         },
         "same_env": true
       },
@@ -1865,7 +1865,7 @@
         },
         "git_hash": {
           "original": "033bcf2",
-          "retrain": "37463c0"
+          "retrain": "eeb264f"
         },
         "same_env": true,
         "masks": {
@@ -1881,10 +1881,10 @@
     },
     "explanations": {},
     "review": {
-      "timestamp": "2026-11-30T23:39:12+02:00",
-      "git_hash": "37463c0",
-      "git_dirty": true,
-      "code_hash": "12d7fce41dff286f9564876dc23a112199355ca3d6ad0cc99064b7e5c8dd2716"
+      "timestamp": "2026-12-01T02:38:16+02:00",
+      "git_hash": "eeb264f",
+      "git_dirty": false,
+      "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
     }
   },
   "artifacts": [
@@ -1896,5 +1896,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "2c936806fd0bd5e9d9d26b6c2e9fb2f1ba346f99939914732a270bd1b30e713a"
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
 }

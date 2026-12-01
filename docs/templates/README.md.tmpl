@@ -44,6 +44,12 @@ with its source file and key, is in [docs/RESULTS.md](docs/RESULTS.md).
 - **Orientation is a source cue the classifier uses.** Rotated or inverted dev images in the visual review: no-tumor coronal
   {{r::data::Orientation::coronal, no-tumor}} and sagittal {{r::data::Orientation::sagittal, no-tumor}}, tumor coronal
   {{r::data::Orientation::coronal, tumor}} and sagittal {{r::data::Orientation::sagittal, tumor}}. {{a20}}.
+- **Exploratory, post-hoc: the leak shows where a copy can act.** The official macro-F1 is not higher than the internal one
+  ({{j::p3_eval_official.json::rules/threshold/overall/ci95/macro_f1/point::.4f}} against {{j::p3_eval_internal_test.json::rules/threshold/overall/ci95/macro_f1/point::.4f}}). But official tumor images whose near-copy was among the model's training images
+  scored accuracy {{j::p3_eval_official.json::leakage_by_partner_location/groups/in_model_training_rows/rules/threshold/accuracy_tumor_images/point::.3f}} (n {{j::p3_eval_official.json::leakage_by_partner_location/groups/in_model_training_rows/n_tumor}}), against
+  {{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy_tumor_images/point::.3f}} [{{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy_tumor_images/lo::.3f}}, {{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/rules/threshold/accuracy_tumor_images/hi::.3f}}] with no copy (n {{j::p3_eval_official.json::leakage_by_partner_location/groups/no_partner/n_tumor}}).
+  The split was defined after the overall score was known (`reports/metrics/p3_eval_official.json` →
+  `leakage_by_partner_location`; D-018 outcome note).
 
 ### What the model does and does not rely on
 
@@ -112,21 +118,33 @@ In a clone whose `data/processed` is already built, use `make reproduce FORCE=1`
 the `repro-weights` stage re-runs the released models on the test sets to compare saved outputs, and appends rows to the
 test-set log in `docs/03_EXPERIMENTS.md`.
 
-Measured on: {{j::p7_repro_env.json::system/gpu}}, {{j::p7_repro_env.json::system/cpu_count}} CPU threads. Times from the P7 runs (separate runs
-of each stage; they will be refreshed from one end-to-end run):
+Measured on: {{j::p7_repro_env.json::system/gpu}}, {{j::p7_repro_env.json::system/cpu_count}} CPU threads. All times are from one end-to-end
+`make reproduce FORCE=1` run (`reports/metrics/p7_repro_final.json`):
 
 | stage | what it does | uses | wall time (s) |
 |---|---|---|---|
-| `raw` | download if absent, check sha256 | network, CPU | download {{j::p7_repro_data.json::raw/download_wall_s}} |
-| `models` | download and verify the released files | network | not recorded |
-| `repro-data` | rebuild `data/processed` and compare | CPU and GPU | {{j::p7_repro_data.json::rebuild/total_wall_s}} |
-| `repro-retrain` | retrain classifier, plane, segmenter; compare on validation | GPU | training only: {{j::P7-CLS-001.json::seconds_total::.0f}} + {{j::P7-PLN-001.json::seconds_total::.0f}} + {{j::P7-SEG-001.json::timing/train_seconds_total::.0f}} |
-| `repro-weights` | released models reproduce the saved predictions | GPU | {{j::p7_repro_weights.json::wall_seconds}} |
-| `results` | regenerate `docs/RESULTS.md` | CPU | not recorded |
-| `check-docs` | verify cited paths and docs | CPU | not recorded |
+| `raw` | check sha256 of `data/raw` (download only if absent; not needed in this run) | CPU | {{j::p7_repro_final.json::stages/raw/wall_s}} |
+| `models` | verify the released files (download only if absent; nothing downloaded in this run) | CPU | {{j::p7_repro_final.json::stages/models/wall_s}} |
+| `repro-data` | rebuild `data/processed` and compare | CPU and GPU | {{j::p7_repro_final.json::stages/repro-data/wall_s}} |
+| `repro-retrain` | retrain classifier, plane, segmenter; compare on validation | GPU | {{j::p7_repro_final.json::stages/repro-retrain/wall_s}} |
+| `repro-weights` | released models reproduce the saved predictions | GPU | {{j::p7_repro_final.json::stages/repro-weights/wall_s}} |
+| `results` | regenerate `docs/RESULTS.md` | CPU | {{j::p7_repro_final.json::stages/results/wall_s}} |
+| `check-docs STRICT=1` | verify cited paths and docs | CPU | {{j::p7_repro_final.json::stages/check-docs STRICT=1/wall_s}} |
+| **total** | the whole chain, one command | | {{j::p7_repro_final.json::total_wall_s}} |
 
 Reproduction was shown on the same machine and environment. Another GPU or torch build may differ in the last bits, and another
 seed gives a different model. It was run in a git clone, not from the source archive.
+
+## Reproducibility
+
+| what was checked | result | source |
+|---|---|---|
+| raw files matching the checksums | {{j::p7_repro_data.json::raw/n_match::,}} / {{j::p7_repro_data.json::raw/n_files::,}} | `reports/metrics/p7_repro_data.json` |
+| processed data rebuilt from raw: files that had to be byte-identical and differ | {{r::repro::R2::must-be-identical processed files that differ}} | `reports/metrics/p7_repro_data.json` |
+| retrained from scratch (validation only): checks within tolerance | {{j::p7_repro_final.json::retrain/n_pass}} / {{j::p7_repro_final.json::retrain/n_checks}}, largest absolute difference Δ = {{j::p7_repro_final.json::retrain/max_abs_difference}} | `reports/metrics/p7_repro_retrain.json` |
+| retrained weight tensors that differ from the released ones (this machine) | {{j::p7_repro_final.json::retrain/n_tensors_unequal}} of {{j::p7_repro_final.json::retrain/n_tensors}}: bit-identical | `reports/metrics/p7_repro_retrain.json` |
+| released weights reproduce the saved predictions, test sets included (exception E-P7: equality only) | {{r::repro::R4::comparisons with verdict EXACT (derived: count of verdicts)}} exact | `reports/metrics/p7_repro_weights.json` |
+| one command, end to end | {{j::p7_repro_final.json::total_wall_s}} s, all stages passed; {{j::p7_repro_final.json::n_files_equal}} / {{j::p7_repro_final.json::n_files_compared}} rewritten records equal apart from run bookkeeping | `reports/metrics/p7_repro_final.json` |
 
 ## Repository map
 

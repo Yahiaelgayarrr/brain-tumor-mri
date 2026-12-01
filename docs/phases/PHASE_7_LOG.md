@@ -408,3 +408,32 @@ R4 on the test sets under E-P7 (13 more `reproduction` rows). Its outputs are no
 **LEAKAGE CHECK (L8).** No new metric. **Test sets.** None read before the launch.
 **Tests.** `pytest -q`: 794 passed (`logs/p7_pytest_p78.log`).
 **Decisions used.** D-015 (+A20), D-017, D-019, D-021; L1, L5, L9, E-P7.
+
+## 2026-12-01 02:55 — P7.9: end-to-end run results (R8), README times and reproducibility block, phase-final report
+
+**Interrupted attempt.** No edit left behind: the 15 modified files all carried times inside the run (02:16–02:40) and there was no
+untracked file.
+**Run (R8).** `logs/p7_reproduce_final.log`: all seven stages exit 0; per-stage and total wall time in `reports/metrics/p7_repro_final.json`
+(run P7-REP-005, new `btmri.report.repro_final`, made before any other edit). Every rewritten JSON is equal to the version at the
+starting commit apart from run bookkeeping; `docs/RESULTS.md` byte-identical; the test-set log gained a second set of `reproduction`
+rows and nothing else.
+**Named exceptions** (outside time stamps, git state, code hash, environment, wall times): see the record. Two are not time or git
+fields: the line counts of `03_EXPERIMENTS.md` stored in `p7_repro_data.json`, and its empty `semantic_diff`, which is written only
+when `ORIGINAL=` is passed. Neither is a result value.
+**Docs.** README template: stage times of this one run, "Reproducibility" section, one exploratory post-hoc key finding; release-notes
+draft times; HF card not re-uploaded. DEFENSE P5 and app text: "the orientation cue" (AppTest smoke test passed). DEFENSE P7 question
+on private code: supplied answer inserted verbatim in place of the earlier one. `PHASE_7_REPORT.md` from its template
+(`btmri.report.p7_report`).
+**Original clone.** Clean, fast-forwarded from `c27de8b` to `eeb264f`, test suite run with its own `.venv`
+(`reports/metrics/p7_pytest_clones.json`).
+**Scratch folders.** The `data/processed_prev_*` folders (including the one this run's `FORCE=1` made) and `/tmp/btmri-readme-check`
+were no longer present when P7.9 started checking; this session did not delete them.
+**Problem.** One compound shell command at the start of the session was denied by the permission check and not retried as written.
+**LEAKAGE CHECK (L8).** No new metric. The retrain's val derived binary accuracies and the official partner-group accuracy quoted in
+the README are ≥ 0.99; see `PHASE_7_REPORT.md` §6 (including the class-mix difference between the two partner groups).
+**Test sets.** None read by this task; the end-to-end run's E-P7 pass is the one logged. `p7_check_docs.json` was rewritten by this
+task's `make check-docs`, so it now differs from the run's copy in its counts.
+**Local choices.** As listed in `PHASE_7_REPORT.md` §5. `06_RUBRIC_MAP.md` has no row for R8, so it is unchanged.
+**Files.** `src/btmri/report/{repro_final,p7_report}.py`, `tests/{test_repro_final,test_p7_report}.py`, three templates,
+`README.md`, `docs/release/RELEASE_NOTES_v1.0.md`, `docs/DEFENSE.md`, `app/streamlit_app.py`, `docs/03_EXPERIMENTS.md`, this log,
+the run's rewritten records. **Decisions used.** D-017, D-018, D-021; L1, L5, L8, L9, E-P7.

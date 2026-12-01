@@ -46,6 +46,8 @@ All values with their sources: `docs/RESULTS.md`.
 
 Same machine, environment and seed. Other GPUs may differ in the last bits.
 
+One end-to-end `make reproduce FORCE=1` run: 3548.9 s in total (raw 6.3, models 0.2, repro-data 2119.9, repro-retrain 1309.9, repro-weights 105.9, results 3.4, check-docs 3.4 s).
+
 ## Model files and checksums
 
 | run ID | role | file | bytes | sha256 |

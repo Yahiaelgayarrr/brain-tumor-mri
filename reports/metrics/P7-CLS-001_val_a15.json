@@ -2,8 +2,8 @@
   "run_id": "P7-CLS-001",
   "phase": 7,
   "task": "CLS",
-  "timestamp": "2026-11-30T23:33:39+02:00",
-  "git_hash": "37463c0",
+  "timestamp": "2026-12-01T02:36:25+02:00",
+  "git_hash": "eeb264f",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -2858,5 +2858,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "2c936806fd0bd5e9d9d26b6c2e9fb2f1ba346f99939914732a270bd1b30e713a"
+  "code_hash": "995629bbb90c9e5e2ab9a117fcb6189f46c3af2c7d73830ebe971ca6c5f66d91"
 }
