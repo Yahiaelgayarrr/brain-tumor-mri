@@ -1,0 +1,1359 @@
+{
+  "golden_schema": 1,
+  "cli_schema_version": 1,
+  "generator_version": "1.0",
+  "min_margin": 0.05,
+  "tolerances": {
+    "prob_atol": 0.001,
+    "min_dice": 0.99
+  },
+  "generated_with": {
+    "device": "cpu",
+    "precision": "fp32",
+    "torch": "2.15.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "python": "3.11.18",
+    "machine": "x86_64"
+  },
+  "models": {
+    "hf_repo": "yahiaelgayarrr/brain-tumor-mri",
+    "hf_revision": "14ba37fa390eba72133a891f85770eb8a0fb296c",
+    "sha256": {
+      "P3-CLS-006/best.pt": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+      "P3-CLS-006/config.yaml": "e2596c465fb2b602728b8a58a7ca1757045e18d8d3d027b406191979202bfe5d",
+      "P3-CLS-006/calibration.json": "ee1d081551536ea9fae1d222628fbeeebede4afd1c62b86223c59ee010ceb3d1",
+      "P3-CLS-006/threshold.json": "93db6d7d54c86ae2bfd3b9d5c07dfb51e55f8aa0ecb502f4702ca7f92bcca7d1",
+      "P3-PLN-002/best.pt": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+      "P3-PLN-002/config.yaml": "23c2b505add96ffe40d6fc3434b81af1bc04498b8c770aa35ad78759e6098241",
+      "P4-SEG-005/best.pt": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+      "P4-SEG-005/config.yaml": "c0cdf5adb4a4f50ee35475b38e5372f817681fe41a474f580961ac33a286642b",
+      "P4-SEG-005/postprocess.json": "61e76284468a97f55b3af9d4b964296ef169a3b77d9489eee01597b082fb8890",
+      "P4-SEG-005/seg_meta.json": "66ea2f7fc837d2958aadc1604c9bc21b5dccf3a05cd5cdc3a7950f411a683158"
+    }
+  },
+  "cases": [
+    {
+      "name": "blank",
+      "description": "all-zero 256x256 image",
+      "pixel_sha256": "b3ea17fef7aa0a0fd8df311fe6eba540f4d4e55fbfcc6a29863338da7d063b9e",
+      "shape": [
+        256,
+        256
+      ],
+      "margins": {
+        "decision": 0.10287285291320614,
+        "rotation_decisions": 0.10287285291320614,
+        "uncertainty": 0.20287285291320611,
+        "rotation_delta_p": 0.3,
+        "type_gap": 0.04473275151923478
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            256,
+            256
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.6028728529132061,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.25142611853707675,
+          "me": 0.20669336701784197,
+          "pi": 0.1447533673582874,
+          "no": 0.39712714708679386
+        },
+        "type": {
+          "code": "gl",
+          "name": "glioma",
+          "probability": 0.25142611853707675
+        },
+        "plane": {
+          "predicted": "co",
+          "used": "co",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.26587460636938337,
+            "co": 0.6403207099770887,
+            "sa": 0.09380468365352797
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 0,
+          "bbox": null,
+          "location": "No tumor region found.",
+          "mask_rle": {
+            "shape": [
+              256,
+              256
+            ],
+            "counts": [
+              65536
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [
+            {
+              "code": "no_brain_region",
+              "severity": "warning",
+              "message": "No brain region was found, so the whole image was used. Check that this is a brain MRI slice."
+            }
+          ],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.6028728529132061,
+              0.6028728529132061,
+              0.6028728529132061,
+              0.6028728529132061
+            ],
+            "delta_p": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "max_delta_p": 0.0,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "gl",
+              "gl",
+              "gl",
+              "gl"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.39712714708679386,
+            "limit": 0.6,
+            "flag": true
+          }
+        },
+        "warnings": [
+          {
+            "code": "no_brain_region",
+            "severity": "warning",
+            "message": "No brain region was found, so the whole image was used. Check that this is a brain MRI slice."
+          }
+        ],
+        "notes": [
+          {
+            "code": "uncertain",
+            "severity": "notice",
+            "message": "Uncertain prediction: the highest class probability is below 0.60."
+          },
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "noise",
+      "description": "uniform noise 256x256, seed 1001",
+      "pixel_sha256": "135902e6cfb721982c5460de2bbde963059407043b62e420fe3e5a9987f662bb",
+      "shape": [
+        256,
+        256
+      ],
+      "margins": {
+        "decision": 0.17039983557564486,
+        "rotation_decisions": 0.16617398778647463,
+        "uncertainty": 0.2703998355756449,
+        "rotation_delta_p": 0.2959104162527077,
+        "type_gap": 0.04300884809610958
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            256,
+            256
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.6703998355756449,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.2630329883409837,
+          "me": 0.22002414024487413,
+          "pi": 0.1873427069897871,
+          "no": 0.3296001644243551
+        },
+        "type": {
+          "code": "gl",
+          "name": "glioma",
+          "probability": 0.2630329883409837
+        },
+        "plane": {
+          "predicted": "co",
+          "used": "co",
+          "source": "auto",
+          "probabilities": {
+            "ax": 1.5419774190704105e-202,
+            "co": 1.0,
+            "sa": 3.622044506662184e-154
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 0,
+          "bbox": null,
+          "location": "No tumor region found.",
+          "mask_rle": {
+            "shape": [
+              256,
+              256
+            ],
+            "counts": [
+              65536
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.6703998355756449,
+              0.6661739877864746,
+              0.6700737288784863,
+              0.6744894193229372
+            ],
+            "delta_p": [
+              0.0,
+              -0.004225847789170234,
+              -0.0003261066971586013,
+              0.004089583747292291
+            ],
+            "max_delta_p": 0.004089583747292291,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "gl",
+              "gl",
+              "gl",
+              "gl"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.3296001644243551,
+            "limit": 0.6,
+            "flag": true
+          }
+        },
+        "warnings": [],
+        "notes": [
+          {
+            "code": "uncertain",
+            "severity": "notice",
+            "message": "Uncertain prediction: the highest class probability is below 0.60."
+          },
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "disc_dim",
+      "description": "flat dim disc, 256x256 (a no-tumor answer)",
+      "pixel_sha256": "b04c0b22c95f5327371713a2496a02de8200d9080fa0e22f2561f3b0bb263072",
+      "shape": [
+        256,
+        256
+      ],
+      "margins": {
+        "decision": 0.24658713673573474,
+        "rotation_decisions": 0.24658713673573474,
+        "uncertainty": 0.14658713673573476,
+        "rotation_delta_p": 0.3,
+        "type_gap": 0.09569525671114257
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            256,
+            256
+          ]
+        },
+        "decision": {
+          "tumor": false,
+          "label": "no tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.25341286326426526,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.07048697357739381,
+          "me": 0.16618223028853638,
+          "pi": 0.016743659398335248,
+          "no": 0.7465871367357347
+        },
+        "type": null,
+        "plane": {
+          "predicted": "ax",
+          "used": "ax",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.40808289302079015,
+            "co": 0.3791401677005877,
+            "sa": 0.21277693927862232
+          }
+        },
+        "segmentation": {
+          "ran": false,
+          "area_px": 0,
+          "bbox": null,
+          "location": "No tumor region found.",
+          "mask_rle": {
+            "shape": [
+              256,
+              256
+            ],
+            "counts": [
+              65536
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.25341286326426526,
+              0.25208702112032777,
+              0.25341286326426526,
+              0.25208702112032777
+            ],
+            "delta_p": [
+              0.0,
+              -0.0013258421439374946,
+              0.0,
+              -0.0013258421439374946
+            ],
+            "max_delta_p": 0.0,
+            "t": 0.3,
+            "tumor": [
+              false,
+              false,
+              false,
+              false
+            ],
+            "type": [
+              null,
+              null,
+              null,
+              null
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.7465871367357347,
+            "limit": 0.6,
+            "flag": false
+          }
+        },
+        "warnings": [],
+        "notes": [
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "head_blob",
+      "description": "head-like ellipse with a bright compact blob in the centre",
+      "pixel_sha256": "68337378b85c895d3d9a6754aba7390119e3ee06acd38bc79974df12b443d291",
+      "shape": [
+        288,
+        256
+      ],
+      "margins": {
+        "decision": 0.31683815795849246,
+        "rotation_decisions": 0.2838512299563667,
+        "uncertainty": 0.11439169534693538,
+        "rotation_delta_p": 0.2849031227047431,
+        "type_gap": 0.617643840334612
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            288,
+            256
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.8168381579584925,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.09674785501232344,
+          "me": 0.7143916953469354,
+          "pi": 0.005698607599233682,
+          "no": 0.1831618420415076
+        },
+        "type": {
+          "code": "me",
+          "name": "meningioma",
+          "probability": 0.7143916953469354
+        },
+        "plane": {
+          "predicted": "ax",
+          "used": "ax",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.8000244344642576,
+            "co": 0.07022535418719625,
+            "sa": 0.12975021134854614
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 763,
+          "bbox": [
+            113,
+            137,
+            143,
+            167
+          ],
+          "location": "Tumor region: midline, central, mid (neither clearly anterior nor posterior); about 2.1% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+          "mask_rle": {
+            "shape": [
+              288,
+              256
+            ],
+            "counts": [
+              35198,
+              3,
+              247,
+              13,
+              240,
+              19,
+              236,
+              22,
+              233,
+              24,
+              231,
+              27,
+              229,
+              27,
+              228,
+              29,
+              227,
+              30,
+              226,
+              30,
+              226,
+              30,
+              226,
+              30,
+              226,
+              30,
+              226,
+              31,
+              225,
+              31,
+              225,
+              31,
+              225,
+              31,
+              226,
+              30,
+              226,
+              30,
+              226,
+              30,
+              227,
+              29,
+              227,
+              28,
+              229,
+              27,
+              229,
+              26,
+              231,
+              24,
+              232,
+              24,
+              233,
+              22,
+              235,
+              20,
+              236,
+              19,
+              240,
+              13,
+              250,
+              3,
+              30844
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.8168381579584925,
+              0.7838512299563667,
+              0.8319350352537493,
+              0.784715416928006
+            ],
+            "delta_p": [
+              0.0,
+              -0.03298692800212577,
+              0.015096877295256883,
+              -0.03212274103048651
+            ],
+            "max_delta_p": 0.015096877295256883,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "me",
+              "me",
+              "me",
+              "me"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.7143916953469354,
+            "limit": 0.6,
+            "flag": false
+          }
+        },
+        "warnings": [],
+        "notes": [
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "head_blob_left",
+      "description": "ellipse with a larger blob left of centre",
+      "pixel_sha256": "f5f716a72981d488ba7cdf97b6f6703e05b3cb195c81e01d54bacc3229541a87",
+      "shape": [
+        288,
+        256
+      ],
+      "margins": {
+        "decision": 0.2984972051331999,
+        "rotation_decisions": 0.24200914931896822,
+        "uncertainty": 0.09079982642535711,
+        "rotation_delta_p": 0.20753525141722046,
+        "type_gap": 0.5909436333418533
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            288,
+            256
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.7984972051331999,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.0998561930835038,
+          "me": 0.6907998264253571,
+          "pi": 0.007841185624339064,
+          "no": 0.20150279486680012
+        },
+        "type": {
+          "code": "me",
+          "name": "meningioma",
+          "probability": 0.6907998264253571
+        },
+        "plane": {
+          "predicted": "ax",
+          "used": "ax",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.7359789085299313,
+            "co": 0.05944179042546799,
+            "sa": 0.20457930104460076
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 1463,
+          "bbox": [
+            70,
+            111,
+            112,
+            153
+          ],
+          "location": "Tumor region: image left (patient right if the image follows the radiological display convention), central, mid (neither clearly anterior nor posterior); about 3.9% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+          "mask_rle": {
+            "shape": [
+              288,
+              256
+            ],
+            "counts": [
+              28499,
+              7,
+              245,
+              16,
+              239,
+              19,
+              235,
+              23,
+              232,
+              26,
+              230,
+              27,
+              228,
+              30,
+              225,
+              32,
+              224,
+              32,
+              223,
+              34,
+              222,
+              35,
+              220,
+              37,
+              219,
+              38,
+              218,
+              38,
+              218,
+              39,
+              216,
+              41,
+              215,
+              41,
+              215,
+              42,
+              214,
+              42,
+              214,
+              42,
+              214,
+              43,
+              213,
+              43,
+              213,
+              43,
+              214,
+              42,
+              214,
+              42,
+              214,
+              42,
+              215,
+              41,
+              215,
+              41,
+              215,
+              41,
+              215,
+              40,
+              216,
+              40,
+              216,
+              40,
+              216,
+              39,
+              218,
+              38,
+              219,
+              36,
+              220,
+              36,
+              221,
+              34,
+              223,
+              32,
+              224,
+              31,
+              226,
+              28,
+              230,
+              22,
+              235,
+              19,
+              240,
+              9,
+              34468
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.7984972051331999,
+              0.8842099903813864,
+              0.8909619537159794,
+              0.7420091493189682
+            ],
+            "delta_p": [
+              0.0,
+              0.08571278524818648,
+              0.09246474858277953,
+              -0.056488055814231664
+            ],
+            "max_delta_p": 0.09246474858277953,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "me",
+              "me",
+              "me",
+              "me"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.6907998264253571,
+            "limit": 0.6,
+            "flag": false
+          }
+        },
+        "warnings": [],
+        "notes": [
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "head_blob_rot90",
+      "description": "the blob case rotated 90 degrees clockwise",
+      "pixel_sha256": "bf8294aa8b2421273fb2614ce46b5af87fd27c8e2e41dbcb2b5714c59111b498",
+      "shape": [
+        256,
+        288
+      ],
+      "margins": {
+        "decision": 0.282154106831503,
+        "rotation_decisions": 0.27496642678270766,
+        "uncertainty": 0.052789938453315366,
+        "rotation_delta_p": 0.255880241546566,
+        "type_gap": 0.3178998021741676
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            256,
+            288
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.782154106831503,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.22931025937251703,
+          "me": 0.5472100615466846,
+          "pi": 0.005633785912301383,
+          "no": 0.21784589316849695
+        },
+        "type": {
+          "code": "me",
+          "name": "meningioma",
+          "probability": 0.5472100615466846
+        },
+        "plane": {
+          "predicted": "ax",
+          "used": "ax",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.6516255416567872,
+            "co": 0.08500604573987736,
+            "sa": 0.26336841260333543
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 760,
+          "bbox": [
+            122,
+            116,
+            152,
+            145
+          ],
+          "location": "Tumor region: midline, central, mid (neither clearly anterior nor posterior); about 2.0% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+          "mask_rle": {
+            "shape": [
+              256,
+              288
+            ],
+            "counts": [
+              33539,
+              10,
+              275,
+              16,
+              270,
+              20,
+              266,
+              24,
+              263,
+              26,
+              262,
+              27,
+              261,
+              28,
+              260,
+              28,
+              260,
+              29,
+              258,
+              30,
+              259,
+              30,
+              258,
+              30,
+              258,
+              30,
+              258,
+              30,
+              258,
+              30,
+              258,
+              30,
+              258,
+              30,
+              258,
+              30,
+              258,
+              30,
+              259,
+              29,
+              259,
+              29,
+              260,
+              28,
+              260,
+              28,
+              261,
+              26,
+              262,
+              25,
+              264,
+              23,
+              266,
+              21,
+              268,
+              19,
+              270,
+              15,
+              275,
+              9,
+              31827
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.782154106831503,
+              0.826273865284937,
+              0.7749664267827077,
+              0.8164972078902086
+            ],
+            "delta_p": [
+              0.0,
+              0.044119758453433966,
+              -0.007187680048795331,
+              0.03434310105870564
+            ],
+            "max_delta_p": 0.044119758453433966,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "me",
+              "me",
+              "me",
+              "me"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.5472100615466846,
+            "limit": 0.6,
+            "flag": true
+          }
+        },
+        "warnings": [],
+        "notes": [
+          {
+            "code": "uncertain",
+            "severity": "notice",
+            "message": "Uncertain prediction: the highest class probability is below 0.60."
+          },
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiny",
+      "description": "64x48 reduction of the blob case",
+      "pixel_sha256": "d7c32a378e56529a41732dbbb1ccc6ad52563776c3e9c4f4b61f4547fb6b0079",
+      "shape": [
+        64,
+        48
+      ],
+      "margins": {
+        "decision": 0.3935932008968185,
+        "rotation_decisions": 0.3319574062515619,
+        "uncertainty": 0.1802825701138434,
+        "rotation_delta_p": 0.29262675640058927,
+        "type_gap": 0.6740312080948176
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "L",
+          "shape": [
+            64,
+            48
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.8935932008968185,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.10625136201902577,
+          "me": 0.7802825701138434,
+          "pi": 0.007059268763949362,
+          "no": 0.10640679910318154
+        },
+        "type": {
+          "code": "me",
+          "name": "meningioma",
+          "probability": 0.7802825701138434
+        },
+        "plane": {
+          "predicted": "co",
+          "used": "co",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.3387266870593168,
+            "co": 0.4128204622228958,
+            "sa": 0.24845285071778742
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 51,
+          "bbox": [
+            21,
+            34,
+            27,
+            41
+          ],
+          "location": "Tumor region: midline, central, mid (neither clearly superior nor inferior); about 2.2% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+          "mask_rle": {
+            "shape": [
+              64,
+              48
+            ],
+            "counts": [
+              1655,
+              3,
+              43,
+              7,
+              41,
+              7,
+              41,
+              7,
+              41,
+              7,
+              41,
+              7,
+              41,
+              7,
+              42,
+              6,
+              1076
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [
+            {
+              "code": "small_input",
+              "severity": "warning",
+              "message": "The image is small (short side 48 px, below 128 px); the results may be unreliable."
+            }
+          ],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.8935932008968185,
+              0.8319574062515619,
+              0.8844556284278067,
+              0.9009664444962292
+            ],
+            "delta_p": [
+              0.0,
+              -0.06163579464525659,
+              -0.009137572469011812,
+              0.007373243599410717
+            ],
+            "max_delta_p": 0.007373243599410717,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "me",
+              "me",
+              "me",
+              "me"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.7802825701138434,
+            "limit": 0.6,
+            "flag": false
+          }
+        },
+        "warnings": [
+          {
+            "code": "small_input",
+            "severity": "warning",
+            "message": "The image is small (short side 48 px, below 128 px); the results may be unreliable."
+          }
+        ],
+        "notes": [
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "head_blob_rgb",
+      "description": "the blob case as an RGB image",
+      "pixel_sha256": "e015d1289d36703e14f0d9b82ffdb5cc3dbf1f9548b1ccc5c8b41f886287509a",
+      "shape": [
+        288,
+        256,
+        3
+      ],
+      "margins": {
+        "decision": 0.30270929164506977,
+        "rotation_decisions": 0.30270929164506977,
+        "uncertainty": 0.09224888197931502,
+        "rotation_delta_p": 0.2786961326401654,
+        "type_gap": 0.5896621355995327
+      },
+      "expected": {
+        "input": {
+          "format": "PNG",
+          "mode": "RGB",
+          "shape": [
+            288,
+            256
+          ]
+        },
+        "decision": {
+          "tumor": true,
+          "label": "tumor",
+          "rule": "A15: tumor if calibrated P(tumor) >= threshold",
+          "p_tumor": 0.8027092916450698,
+          "threshold": 0.5
+        },
+        "probabilities": {
+          "gl": 0.10258674637978227,
+          "me": 0.692248881979315,
+          "pi": 0.007873663285972545,
+          "no": 0.19729070835493018
+        },
+        "type": {
+          "code": "me",
+          "name": "meningioma",
+          "probability": 0.692248881979315
+        },
+        "plane": {
+          "predicted": "ax",
+          "used": "ax",
+          "source": "auto",
+          "probabilities": {
+            "ax": 0.7659258124779513,
+            "co": 0.09992770108968822,
+            "sa": 0.1341464864323604
+          }
+        },
+        "segmentation": {
+          "ran": true,
+          "area_px": 685,
+          "bbox": [
+            113,
+            138,
+            142,
+            166
+          ],
+          "location": "Tumor region: midline, central, mid (neither clearly anterior nor posterior); about 1.9% of the brain area; 1 region (approximate, 2D slice; not anatomical lobe localization)",
+          "mask_rle": {
+            "shape": [
+              288,
+              256
+            ],
+            "counts": [
+              35452,
+              7,
+              245,
+              14,
+              240,
+              19,
+              236,
+              22,
+              233,
+              24,
+              231,
+              26,
+              229,
+              28,
+              228,
+              28,
+              228,
+              28,
+              227,
+              30,
+              226,
+              30,
+              226,
+              30,
+              226,
+              30,
+              227,
+              29,
+              227,
+              29,
+              227,
+              29,
+              227,
+              29,
+              228,
+              28,
+              228,
+              28,
+              228,
+              27,
+              230,
+              26,
+              230,
+              25,
+              232,
+              24,
+              232,
+              23,
+              234,
+              21,
+              236,
+              18,
+              238,
+              17,
+              240,
+              15,
+              250,
+              1,
+              31102
+            ]
+          }
+        },
+        "guards": {
+          "input_checks": [],
+          "rotation_consistency": {
+            "angles_deg": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "p_tumor": [
+              0.8027092916450698,
+              0.8240131590049043,
+              0.8103343706222264,
+              0.8128168598888456
+            ],
+            "delta_p": [
+              0.0,
+              0.021303867359834583,
+              0.007625078977156585,
+              0.010107568243775789
+            ],
+            "max_delta_p": 0.021303867359834583,
+            "t": 0.3,
+            "tumor": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "type": [
+              "me",
+              "me",
+              "me",
+              "me"
+            ],
+            "missed_tumor_warning": false,
+            "orientation_sensitivity": false
+          },
+          "uncertainty": {
+            "max_probability": 0.692248881979315,
+            "limit": 0.6,
+            "flag": false
+          }
+        },
+        "warnings": [],
+        "notes": [
+          {
+            "code": "cpu_numerics",
+            "severity": "note",
+            "message": "Reported results were computed on GPU (bf16). On CPU, borderline images can get a different answer (4 of 784 validation decisions differed; see p6_parity.json)."
+          }
+        ]
+      }
+    },
+    {
+      "name": "corrupt",
+      "description": "PNG signature + random bytes",
+      "pixel_sha256": "570c4bbf99f51bd95b4ea84d966e13caf1eb9ca2d216ffc17afcc70f1f27ae03",
+      "shape": null,
+      "margins": null,
+      "expected": {
+        "error": {
+          "code": "input_error"
+        }
+      }
+    }
+  ]
+}
