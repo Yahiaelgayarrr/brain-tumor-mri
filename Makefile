@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docsarchive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml

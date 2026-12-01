@@ -196,4 +196,21 @@ Source datasets as recorded in [docs/05_LITERATURE.md](docs/05_LITERATURE.md): J
 DOI 10.6084/m9.figshare.1512427; M. Nickparvar, *Brain Tumor MRI Dataset*, Kaggle (2021), which combines figshare, SARTAJ and
 Br35H (as described in the BRISC paper).
 
-Code: MIT ([LICENSE](LICENSE)). Model weights: CC BY 4.0. Screenshots show BRISC images (CC BY 4.0).
+- **Code:** MIT ([LICENSE](LICENSE)), Copyright (c) 2026 Yahia El Gayar.
+- **Released model weights:** CC BY 4.0. Public mirror:
+  [huggingface.co/yahiaelgayarrr/brain-tumor-mri](https://huggingface.co/yahiaelgayarrr/brain-tumor-mri), pinned revision `14ba37fa390eba72133a891f85770eb8a0fb296c`.
+- **Screenshots** show BRISC images (CC BY 4.0).
+- **Medical disclaimer:** research and education only. This is not a medical device and must not be used for diagnosis or
+  treatment decisions.
+
+## How this project was built (AI assistance)
+
+Yahia El Gayar directed this project and built it with Claude (Anthropic) in three roles:
+
+- **Director** (a Claude chat): owned the plan and the decision records, and wrote each phase's acceptance.
+- **Sub-Director** (a Claude chat per phase): turned the phase brief into task prompts and checked the results.
+- **Builder** (Claude Code): wrote and ran the code, and wrote the logs and reports, under those prompts.
+
+Yahia set the goals, chose among the options, ran every step on Yahia's own machine through these sessions, reviewed the
+results and approved each phase. Decisions and amendments are in [docs/02_DECISIONS.md](docs/02_DECISIONS.md); briefs, logs,
+reports and Sub-Director start prompts are in [docs/phases/](docs/phases/). Individual task prompts are not stored here.
