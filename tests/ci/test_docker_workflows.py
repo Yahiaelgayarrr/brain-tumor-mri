@@ -8,6 +8,7 @@ Dockerfile reads. Docker-free, network-free.
 
 from __future__ import annotations
 
+import fnmatch
 import re
 
 import pytest
@@ -142,15 +143,20 @@ def test_the_concurrency_cancels_only_pull_requests():
     assert load("docker.yml")["concurrency"]["cancel-in-progress"] == "${{ github.event_name == 'pull_request' }}"
 
 
-def test_the_path_filter_names_the_ten_shipped_metrics_files_and_the_dockerfile_inputs():
+def test_the_path_filter_covers_the_ten_shipped_metrics_files_and_the_dockerfile_inputs():
+    """The folder is listed as a whole: the per-file names would be new test-split references for the L1 policy."""
     doc = load("docker.yml")
     dockerignore = (REPO_ROOT / ".dockerignore").read_text().splitlines()
     shipped = {line[1:] for line in dockerignore if line.startswith("!reports/metrics/")}
     assert len(shipped) == 10
     for event in ("pull_request", "push"):
         paths = set(doc["on"][event]["paths"])
-        assert shipped <= paths, f"{event}: {sorted(shipped - paths)} missing from the path filter"
-        assert "reports/metrics/**" not in paths
+        for name in shipped:
+            assert any(
+                fnmatch.fnmatchcase(name, p[len("reports/metrics/") :])
+                for p in paths
+                if p.startswith("reports/metrics/")
+            ), (event, name)
         for needed in (
             "Dockerfile",
             ".dockerignore",

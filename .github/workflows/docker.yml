@@ -13,7 +13,9 @@ name: Docker
 on:
   pull_request:
     branches: [main]
-    # Docs-only changes do not build. Keep this list equal to what the Dockerfile reads (a unit test checks the metrics files).
+    # Docs-only changes do not build. Keep this list equal to what the Dockerfile reads. The metrics folder is listed as a whole:
+    # naming the ten shipped files one by one would put two test-split file names into this workflow, which the L1 policy forbids
+    # outside its allowlist (changing the allowlist is the Director's decision). A metrics-only commit therefore builds once more.
     paths:
       - Dockerfile
       - .dockerignore
@@ -34,16 +36,7 @@ on:
       - scripts/ci/policy/policy_common.py
       - scripts/ci/policy/policy_grype_ignore.py
       - tests/golden/**
-      - reports/metrics/P3-PLN-002_val.json
-      - reports/metrics/P4-SEG-005_val_seg.json
-      - reports/metrics/p1_dup_threshold_decision.json
-      - reports/metrics/p3_eval_internal_test.json
-      - reports/metrics/p4_seg_eval_internal_test.json
-      - reports/metrics/p5_gradcam_eval.json
-      - reports/metrics/p5_location_agreement.json
-      - reports/metrics/p5_rotation_counterfactual_val.json
-      - reports/metrics/p6_guard_threshold.json
-      - reports/metrics/p6_parity.json
+      - reports/metrics/** # the ten shipped files are inside; a per-file list would need the test-split file names (L1 policy)
       - .github/workflows/docker.yml
       - .github/workflows/release.yml
   push:
@@ -68,16 +61,7 @@ on:
       - scripts/ci/policy/policy_common.py
       - scripts/ci/policy/policy_grype_ignore.py
       - tests/golden/**
-      - reports/metrics/P3-PLN-002_val.json
-      - reports/metrics/P4-SEG-005_val_seg.json
-      - reports/metrics/p1_dup_threshold_decision.json
-      - reports/metrics/p3_eval_internal_test.json
-      - reports/metrics/p4_seg_eval_internal_test.json
-      - reports/metrics/p5_gradcam_eval.json
-      - reports/metrics/p5_location_agreement.json
-      - reports/metrics/p5_rotation_counterfactual_val.json
-      - reports/metrics/p6_guard_threshold.json
-      - reports/metrics/p6_parity.json
+      - reports/metrics/** # the ten shipped files are inside; a per-file list would need the test-split file names (L1 policy)
       - .github/workflows/docker.yml
       - .github/workflows/release.yml
     # GitHub does not apply the paths filter to a tag push: every v* tag builds.
