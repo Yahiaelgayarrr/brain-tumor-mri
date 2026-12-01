@@ -95,8 +95,15 @@ P3.7 audit (phase-final): every P3 row or P3 part of steps 6–8 above is Done w
 ## Engineering (extra)
 Phase 8a (`docs/phases/PHASE_8A_BRIEF.md`; D-022, D-023). Not a rubric requirement: evidence that the project checks itself.
 A row is added only when its item is Done; the full item list (C1–C7, V1–V2, K1–K12) is in the Brief.
+The checks run locally through `make ci`; the CI workflow that runs them on push is item C3.
 
 | ID | Item | Evidence | Status |
 |---|---|---|---|
 | C1 | Test tiers (unit / models / data / gpu), strict markers | `tests/conftest.py`, `pyproject.toml`, `reports/metrics/p8a_engineering.json` → test_tiers, clean_room_unit | Done (P8a.1 9920fb1) |
 | C2 | CPU environment from the `.venv` snapshot + drift check | `requirements/venv-freeze.txt`, `requirements/ci-cpu.txt`, `scripts/ci/gen_ci_requirements.py`, `scripts/ci/check_ci_requirements.py`, `scripts/ci/check_cpu_env.py` | Done (P8a.1 9920fb1) |
+| C4a | L1 test-isolation lint with allowlist | `scripts/ci/policy/policy_l1.py`, `configs/policy/l1_allowlist.yaml`, `tests/policy/test_policy_l1.py`, `reports/metrics/p8a_engineering.json` → p8a2_policy.l1_isolation | Done (P8a.2 0c01bd4) |
+| C4b | Repository hygiene: tracked files and full history | `scripts/ci/policy/policy_hygiene.py`, `tests/policy/test_policy_hygiene.py`, `reports/metrics/p8a_engineering.json` → p8a2_policy.hygiene_head, p8a2_policy.hygiene_history | Done (P8a.2 0c01bd4) |
+| C4c | Secret scan of the full history (gitleaks image pinned by digest) | `scripts/ci/policy/policy_secrets.py`, `tests/policy/test_policy_secrets.py`, `reports/metrics/p8a_engineering.json` → p8a2_policy.secrets | Done (P8a.2 0c01bd4) |
+| C4d | Claims integrity (RESULTS↔JSON, `check_docs` strict, listed local-only paths) | `scripts/ci/policy/policy_claims.py`, `configs/policy/local_only_paths.yaml`, `tests/policy/test_policy_claims.py`, `reports/metrics/p8a_engineering.json` → p8a2_policy.claims, p8a2_claims_clean_clone | Done (P8a.2 0c01bd4) |
+| C4e | Decision references exist | `scripts/ci/policy/policy_decisions.py`, `tests/policy/test_policy_decisions.py`, `reports/metrics/p8a_engineering.json` → p8a2_policy.decision_refs | Done (P8a.2 0c01bd4) |
+| C7 | Local parity: `make lint`, `make policy`, `make ci` (the model-contract step is added with C5) | `Makefile`, `pyproject.toml`, `reports/metrics/p8a_engineering.json` → p8a2_runs.unit_tier_make_ci, p8a2_coverage, p8a2_ruff | Done (P8a.2 0c01bd4; steps that exist today) |

@@ -1,10 +1,10 @@
 {
-  "run_id": "P8a-ENV-001",
+  "run_id": "P8a-ENV-002",
   "phase": "8a",
   "task": "ENV",
-  "timestamp": "2026-12-01T18:10:01+02:00",
-  "git_hash": "139167c",
-  "git_dirty": true,
+  "timestamp": "2026-12-01T19:06:46+02:00",
+  "git_hash": "0c01bd4",
+  "git_dirty": false,
   "config": {
     "seed": 42,
     "dataset": {
@@ -297,6 +297,299 @@
         "git_dirty": true,
         "code_hash": "0c5abbee4ae7dc8cfbe3bc575c7d0d1b534922904a687a625f3e331134e80d45"
       }
+    },
+    "p8a2_test_tiers": {
+      "total": 909,
+      "per_tier": {
+        "unit": 765,
+        "models": 25,
+        "data": 132,
+        "gpu": 7
+      },
+      "by_combination": {
+        "data": 119,
+        "models": 11,
+        "models+data": 7,
+        "models+data+gpu": 6,
+        "models+gpu": 1,
+        "unit": 765
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_runs": {
+      "full_suite": {
+        "tests": 909,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 909,
+        "wall_s": 260.657,
+        "timestamp": "2026-12-01T18:59:20.919703+02:00",
+        "skip_reasons": {}
+      },
+      "unit_tier_make_ci": {
+        "tests": 765,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 765,
+        "wall_s": 151.017,
+        "timestamp": "2026-12-01T19:03:51.887013+02:00",
+        "skip_reasons": {}
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_coverage": {
+      "scope": "btmri, unit tier",
+      "lines_covered": 7339,
+      "lines_valid": 19624,
+      "line_percent": 37.4,
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_policy": {
+      "l1_isolation": {
+        "check": "policy-l1",
+        "pass": true,
+        "n_violations": 0,
+        "files_scanned": 294,
+        "references_found": 1179,
+        "files_with_references": 121,
+        "allowlist_entries": 232,
+        "entries_by_category": {
+          "audit": 38,
+          "claims check": 23,
+          "eval gate (btmri.eval)": 48,
+          "isolation test": 62,
+          "report": 41,
+          "split creation": 20
+        },
+        "occurrences_by_category": {
+          "audit": 218,
+          "claims check": 68,
+          "eval gate (btmri.eval)": 236,
+          "isolation test": 205,
+          "report": 317,
+          "split creation": 135
+        },
+        "exit": 0
+      },
+      "hygiene_head": {
+        "check": "policy-hygiene",
+        "pass": true,
+        "n_violations": 0,
+        "mode": "head",
+        "tracked_files": 800,
+        "largest_file_bytes": 6141966,
+        "exit": 0
+      },
+      "claims": {
+        "check": "policy-claims",
+        "pass": true,
+        "n_violations": 0,
+        "results_test": "10 passed in 1.33s",
+        "checked": {
+          "paths": 155,
+          "rubric_rows": 48,
+          "run_ids": 162,
+          "phases": [
+            "P0",
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7"
+          ],
+          "glossary_entries": 170
+        },
+        "local_only_entries": 4,
+        "local_only_not_checked": 0,
+        "local_only_list": [],
+        "exit": 0
+      },
+      "decision_refs": {
+        "check": "policy-decisions",
+        "pass": true,
+        "n_violations": 0,
+        "decisions_defined": 23,
+        "text_files_scanned": 616,
+        "citations": 1711,
+        "next_number_reservations": [
+          "docs/DIRECTOR_PROMPT.md:91",
+          "docs/DIRECTOR_STATE.md:228"
+        ],
+        "exit": 0
+      },
+      "hygiene_history": {
+        "check": "policy-hygiene",
+        "pass": true,
+        "n_violations": 0,
+        "mode": "history",
+        "commits": 153,
+        "objects": 2978,
+        "blobs": 1807,
+        "path_blob_pairs": 1828,
+        "largest_blob_bytes": 6141966,
+        "exit": 0
+      },
+      "secrets": {
+        "check": "policy-secrets",
+        "pass": true,
+        "n_violations": 0,
+        "gitleaks_version": "v8.30.1",
+        "image": "ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+        "commits_scanned": 153,
+        "commits_reachable": 153,
+        "findings": 0,
+        "findings_by_rule": {},
+        "custom_config": false,
+        "ignore_file": false,
+        "exit": 0
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_claims_clean_clone": {
+      "check": "policy-claims",
+      "pass": true,
+      "n_violations": 0,
+      "results_test": "10 passed in 1.38s",
+      "checked": {
+        "paths": 155,
+        "rubric_rows": 48,
+        "run_ids": 162,
+        "phases": [
+          "P0",
+          "P1",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7"
+        ],
+        "glossary_entries": 170
+      },
+      "local_only_entries": 4,
+      "local_only_not_checked": 4,
+      "local_only_list": [
+        "docs/06_RUBRIC_MAP.md: clean_test_t2.csv",
+        "docs/06_RUBRIC_MAP.md: data/processed/clean_test_t1.csv",
+        "docs/06_RUBRIC_MAP.md: data/processed/metadata.parquet",
+        "docs/06_RUBRIC_MAP.md: data/raw"
+      ],
+      "exit": 0,
+      "data_dir": false,
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_check_docs": {
+      "before": {
+        "revision": "c9008bf",
+        "rubric_statuses_failing": 19
+      },
+      "after": {
+        "n_missing": 0,
+        "by_check": {
+          "paths": 0,
+          "rubric_status": 0,
+          "run_ids": 0,
+          "defense_sections": 0,
+          "glossary": 0
+        },
+        "pass": true
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_ruff": {
+      "line_length": 120,
+      "select": [
+        "E",
+        "F",
+        "I"
+      ],
+      "check_exit": 0,
+      "format_check_exit": 0,
+      "per_file_ignore_entries": 202,
+      "e501_findings_covered": 1596,
+      "e501_files": 202,
+      "noqa_by_code": {
+        "BLE001": 5,
+        "E402": 94,
+        "E712": 9,
+        "E731": 19
+      },
+      "line_lengths_before": {
+        "revision": "c9008bf",
+        "lines": 40239,
+        "p50": 48,
+        "p95": 131,
+        "over_100": 7711,
+        "over_120": 3901
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
+    },
+    "p8a2_tools": {
+      "ruff": "0.17.6",
+      "pytest_cov": "7.1.0",
+      "coverage": "7.18.0",
+      "snapshot_added": [
+        "coverage==7.18.0",
+        "pytest-cov==7.1.0",
+        "ruff==0.17.6"
+      ],
+      "snapshot_removed_or_changed": [],
+      "torch_pins": {
+        "torch": "2.15.0+cu132",
+        "torchvision": "0.29.2+cu132"
+      },
+      "drift_check_without_network": {
+        "exit": 0,
+        "output": [
+          "ci-cpu.txt vs venv-freeze.txt: OK",
+          "venv-freeze.txt vs live .venv: OK"
+        ]
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-002",
+        "git_hash": "0c01bd4",
+        "git_dirty": false,
+        "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
+      }
     }
   },
   "artifacts": [
@@ -308,5 +601,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "0c5abbee4ae7dc8cfbe3bc575c7d0d1b534922904a687a625f3e331134e80d45"
+  "code_hash": "ef8ec2da1a5e4ebf7c8061fde6b79b72294617453b943febf854690b4e67c917"
 }

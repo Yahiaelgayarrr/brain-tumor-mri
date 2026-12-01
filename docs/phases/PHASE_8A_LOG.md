@@ -419,3 +419,178 @@ files 89 | totals {'internal_test.csv': 24, 'clean_test_t': 18, '--final': 70, '
   src/btmri/train: 2 files, 2 refs
   src/btmri/xai: 4 files, 13 refs
   tests: 22 files, 162 refs
+
+## 2026-12-01 — P8a.2: ruff (D-022 item 6), policy-as-code C4 a–e, `make lint` / `policy` / `ci` (C7), P8a.1 follow-ups
+
+Commits: `3008070` (A, format), `047d89c` (B, lint), `0c01bd4` (C, policy), then D (metrics and this entry). Numbers of this
+entry: `reports/metrics/p8a_engineering.json` (run P8a-ENV-002, code `0c01bd4`, clean tree), keys `p8a2_*`; the P8a.1 keys
+are unchanged. `.venv` torch before and after: `torch 2.15.0+cu132, torchvision 0.29.2+cu132, CUDA available True`.
+No model was fitted or scored and no test-set run was made. The full suite runs the existing `data` tests, which read split
+lists, as every `make test` does.
+
+### P8a.1 follow-up: rubric rows
+The "Planned" rows of the Engineering section of `06_RUBRIC_MAP.md` were removed; `check_docs` was not changed. **Rule from now
+on: an Engineering row is added only when its item is Done.** `check_docs` strict: before (`c9008bf`)
+19 failing rubric statuses and no missing path; after, 0 missing
+(`p8a2_check_docs`). `make check-docs` and the reproduce stage `check-docs STRICT=1` both exit 0. Both rewrite
+`p7_check_docs.json`, so they were run in a scratch clone of `0c01bd4` with `data/` linked in; the committed P7 record is unchanged.
+
+### Dev tools
+`uv pip install --dry-run ruff pytest-cov` planned three additions and nothing else (no torch, torchvision, torchaudio,
+`nvidia-*` or triton): `coverage==7.18.0`, `pytest-cov==7.1.0`, `ruff==0.17.6` (`p8a2_tools.snapshot_added`; removed or changed:
+none). Then `make freeze` and the CPU-requirements generator. They are **dev tools** that are now also in `ci-cpu.txt`; whether
+the image installs a runtime subset is decided in P8a.5.
+
+### What the drift check compares (`scripts/ci/check_ci_requirements.py`; no code change needed)
+1. `ci-cpu.txt` against `venv-freeze.txt` under the CPU rules: the set of `name==version` pins.
+2. Every pin of `ci-cpu.txt` has at least one sha256 hash, and its `# from` note names the right index (PyTorch CPU index for
+   torch and torchvision, PyPI for the rest). **Hash values are not compared** and nothing is resolved again.
+3. `venv-freeze.txt` against the live `.venv` (`uv pip freeze`), where there is one.
+
+It needs no network. Under `unshare -n --map-current-user` it exits 0 with both
+comparisons OK (`p8a2_tools.drift_check_without_network`). So no part had to be moved to an optional target.
+
+### Ruff
+- `target-version py311`, `select E, F, I`, **line length 120**: in the Python files before this task the 95th
+  percentile was 131 characters (`p8a2_ruff.line_lengths_before`); 7711
+  lines were over 100 and 3901 over 120.
+- Commit A: `ruff format` of `src app scripts tests`, 249 Python files (`git show --stat 3008070`). The syntax tree of every
+  tracked `.py` file was identical before and after (docstring whitespace ignored). Full suite after A: all 827 passed.
+- Commit B: `ruff check --fix` **without** `--unsafe-fixes`, then hand fixes; 54 Python files (`git show --stat 047d89c`).
+  Full suite after B: all 827 passed (JUnit logs of both runs: `logs/p8a2_junit_commit*.xml`, git-ignored).
+- `ruff format` also re-formats Python blocks inside Markdown; `*.md` is excluded from the formatter (documents are not code).
+- **`E501` per-file ignores (please check).** After formatting, 1596 long lines remain in 202
+  files (long strings, comments, docstrings; `p8a2_ruff`). They are listed file by file in `pyproject.toml`
+  (202 entries) with one written reason. The list is closed: every other file and every new file is
+  held to 120. Re-wrapping them by hand was rejected as a very large change to code that produced reported results.
+
+**Non-trivial fixes in B** (everything else was import sorting or an f-string without placeholders):
+- Safe fixes removed unused imports; none was imported for a side effect, and none was used through its module elsewhere.
+- `E731`: assigned lambdas rewritten as `def` (same closures), in `src/btmri/{audit,eval,inference,preprocessing,report,xai}`
+  and `tests/`.
+- `F841`: removed unused assignments in `audit/p1_cls_seg_mapping.py`, `audit/probes_p2_docs.py` (two; one was a dictionary
+  look-up, so a missing key would no longer raise there), `preprocessing/exclusions.py` (`drops`),
+  `preprocessing/standardize.py` (`cols`).
+- `E741`: renamed `l` in `audit/probes_p2_reports.py`, `inference/latency.py`, `preprocessing/split_groups.py`,
+  `utils/env_check.py`.
+- The formatter had moved several `# noqa` comments off their lines: stale `E731` ones were removed; the `E712` one of
+  `audit/dup_random_grid.py` was put back on its statement.
+
+**`noqa` lines.** None was added by this task. No side-effect import or environment-before-import pattern needed a new one.
+All lines in the tree, all from earlier phases (`p8a2_ruff.noqa_by_code`: BLE001 5, E402 94, E712 9, E731 19):
+- `E402`, import after `matplotlib.use("Agg")` (the backend must be chosen before pyplot is imported):
+  `src/btmri/audit/probes_p2_reports.py:18,19,20,22,23,24,33,39`; `src/btmri/data/splits_report.py:17,18,20,21`; `src/btmri/eval/ablation_report.py:23,24,25,26,28,29,30,31,32`; `src/btmri/eval/calibration_report.py:21,22,23,24,25,27,28,29,30,31,32,33,34,35,36,37`; `src/btmri/eval/comparison_report.py:20,21,22,23,24,26,27,28,29`; `src/btmri/eval/final_figures.py:13,14,15,17,18`; `src/btmri/eval/plane_report.py:18,19,20,21,22,24,25,26,27,28,29`; `src/btmri/eval/seg_final_figures.py:26,27,28`; `src/btmri/eval/seg_p43_report.py:26`; `src/btmri/eval/seg_postprocess.py:37`; `src/btmri/preprocessing/ct_candidates.py:28,29,30,32,33`; `src/btmri/preprocessing/ct_screen.py:25,26,27,28,30,31,32`; `src/btmri/preprocessing/split_groups_figures.py:13,14,15,16,18`.
+- `E402`, import after `sys.path.insert` (script folders are not packages):
+  `scripts/check_hf_mirror.py:25`; `tests/ci/test_ci_requirements.py:15,16,17,18`; `tests/test_download_models.py:17,18`.
+- `E402`, imports placed with the test section that uses them: `tests/test_p2_data.py:299,300,301`.
+- `E712`, element-wise comparison of a pandas column with `True`/`False` (`is` would be wrong): `src/btmri/audit/dup_random_grid.py:44,139`; `src/btmri/audit/p1_dataset_summary.py:276,277`; `src/btmri/audit/threshold_decision.py:55,70,76`; `src/btmri/audit/type_checks.py:135,136`.
+- `E731`, one-line local lambdas kept with their original suppression: `src/btmri/audit/dup_causes.py:57`; `src/btmri/audit/dup_figures.py:82`; `src/btmri/audit/dup_random_grid.py:82,166,168`; `src/btmri/audit/duplicates.py:158`; `src/btmri/audit/ncc.py:191`; `src/btmri/audit/p1_dataset_summary.py:249`; `src/btmri/audit/probe_docs.py:122`; `src/btmri/audit/probes.py:282`; `src/btmri/audit/probes_p2_docs.py:290`; `src/btmri/audit/probes_p2_reports.py:466`; `src/btmri/audit/threshold_decision.py:193`; `src/btmri/data/splits.py:219,338,411`; `src/btmri/preprocessing/exclusion_effect.py:41`; `src/btmri/preprocessing/ncc_crop.py:76`; `tests/test_p2_probes.py:303`.
+- `BLE001`, broad `except` that records the failure (rule not selected; the comment is older than ruff): `src/btmri/audit/missing.py:92,98`; `src/btmri/data/index.py:86`; `src/btmri/data/metadata.py:132`; `src/btmri/utils/env_check.py:56`.
+
+(Ruff itself accepts imports after `matplotlib.use`, so most `E402` comments are now unused; they were left in place.)
+
+### Policy-as-code (`scripts/ci/policy/`, tests in `tests/policy/`)
+Exit status: 0 pass, 1 violation, 2 could not run (never a pass). `make policy` runs a, b (`--head`), d and e;
+c is `make secrets-scan` and is also part of `make ci` (task step 7).
+
+**(a) L1 isolation lint.** Text patterns over tracked `*.py *.sh *.yaml *.yml *.toml *.ipynb Makefile`; only the allowlist
+file is skipped. Starting from audit 7b of P8a.1:
+
+| pattern | what it counts |
+|---|---|
+| `internal_test_csv`, `clean_test_list` | the held-out and clean list files, f-string forms included |
+| `final_flag` | the gate flag and the abbreviations `argparse` would accept |
+| `final_unlock` | the gate keyword with anything but `False` |
+| `positional_unlock` | the row and dataset dispatchers of the evaluation unless the call passes `False` |
+| `test_loader` | `load_*_test` |
+| `split_name` | `internal_test`, `official_test`, `clean_t1`, `clean_t2`; quoted or `--split` `official` / `external` |
+| `test_split_constant` | `TEST_SPLITS` |
+| `test_literal` | the quoted word for the test split (`split ==`, `split=`, tuples of splits) |
+| `not_train` | "split is not train" |
+| `split_yaml` | `split: ... test` |
+| `test_stage` | the one-shot probe-audit flags |
+| `official_raw` | official-test folders and file names of the release |
+
+`positional_unlock`, `final_unlock`, `test_split_constant`, `not_train` go beyond 7b: they reach test rows without any file or
+split name. Result: 1179 occurrences in 121 files, 232 allowlist entries,
+each with a category and a reason (`p8a2_policy.l1_isolation`).
+
+| category | entries | occurrences |
+|---|---|---|
+| audit | 38 | 218 |
+| claims check | 23 | 68 |
+| eval gate (btmri.eval) | 48 | 236 |
+| isolation test | 62 | 205 |
+| report | 41 | 317 |
+| split creation | 20 | 135 |
+
+Every current reference fits one of the six categories; **no training, selection, calibration or threshold code path reads a
+test split, so no L1 finding**. Notes for the Director:
+- "isolation test" is read as: a test of the isolation rules, **or a run-time guard that reads a test name only to refuse it**
+  (app samples, parity images, review grids, retraining loaders, dataset and model-input guards).
+- `audit/threshold_decision.py` (category audit) is the closest to the line: it records how the train/test overlap *count*
+  changes around the P1 audit's duplicate threshold. It fits and removes nothing (L1 allows overlap measurement).
+- `report/repro_weights.py` (claims check) opens test sets: the logged P7 equality reproduction (exception E-P7).
+- Limits: a split name assembled at run time is not seen; replacing one allowed reference with another in the same file keeps
+  the count; an untracked file is not scanned until it is staged.
+
+**(b) Hygiene.** "10 MB" = 10,000,000 bytes (stricter reading). `--history` takes sizes from `git rev-list --objects --all` +
+`git cat-file --batch-check` and paths from `git log --all --raw`, because `rev-list` names identical content only once.
+`--head`: 800 tracked files, largest 6141966 bytes, 0 violations.
+**`make history-scan`: 153 commits, 1807 blobs, 1828 path/content pairs, largest
+6141966 bytes, 0 violations** (`p8a2_policy.hygiene_history`). Nothing to fix.
+
+**(c) Secrets.** gitleaks `v8.30.1` (latest release, 2026-03-21; no published advisory), official image pinned by
+index digest `sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`. Run with no network, read-only repository, no capabilities, as the host user,
+`--redact`; only rule, file, line and commit are printed. A scan that reads no commit, logs an error or meets a shallow clone is
+"cannot run". **Full history: 153 of 153 commits scanned, 0 findings**
+(`p8a2_policy.secrets`); no `.gitleaks.toml` and no ignore file.
+
+**(d) Claims.** `tests/test_results_md.py` + `check_docs` strict. `check_docs` is **unchanged**; the wrapper classifies its
+missing paths with `configs/policy/local_only_paths.yaml` (exact paths only, each git-ignored). Here: 0
+local-only paths not checked. In a new data-free clone: 4 listed as "local-only, not checked here",
+0 violations (`p8a2_claims_clean_clone`); the old strict check failed there.
+
+**(e) Decision references.** 1711 citations in 616 text files,
+23 records, 0 unknown. **One narrow exception (please check):**
+`docs/DIRECTOR_PROMPT.md` and `docs/DIRECTOR_STATE.md` (Director-owned) announce the number of the next record, which has no
+heading yet. The words "next decision = <ID>" with the number right after the highest record are accepted and printed; the same
+ID in any other words fails, and so does any other number.
+
+**Failing cases** (each check proves it can fail; messages from the tests, on made-up repositories):
+- a: `src/train.py:1: new test-set reference [internal_test_csv], not in the allowlist`
+- b: `commit <hash>: big.bin: 11000000 bytes, limit 10000000` (`--history`, after the file was deleted)
+- c: `commit <hash>: settings.py:1: rule github-pat (redacted)` (the fake credential is assembled at run time)
+- d: `check_docs: missing path: docs/06_RUBRIC_MAP.md: reports/metrics/absent.json`
+- e: `docs/plan.md:2: <unknown ID> is cited but has no heading in docs/02_DECISIONS.md` (`D-` + 099)
+
+### Tests and `make ci`
+- Tiers (`p8a2_test_tiers`): unit 765, models 25, data 132,
+  gpu 7; total 909. All additions are the policy tests (unit tier); no existing test was removed,
+  skipped or weakened.
+- Full suite on `0c01bd4`: 909/909 passed, 0 skipped. `make ci`
+  (ci-env, lint, policy, secrets-scan, test-unit): green; unit tier 765/765.
+- Coverage of `btmri` by the unit tier: **37.4%** (7339 of 19624 lines; `p8a2_coverage`).
+  No gate. Outputs in `reports/ci/` (git-ignored).
+- Clean room (new clone, no data, no models, no network, CPU): the whole unit tier passed (`logs/p8a2_cleanroom.log`).
+
+### Local choices
+- Line length 120; `E501` per-file list; Markdown excluded from the formatter.
+- Four L1 patterns beyond audit 7b; guards counted as "isolation test"; reservation exception in check (e).
+- Check (d) is a wrapper; `check_docs` untouched. 10 MB = 10^7 bytes. gitleaks pinned by the multi-platform index digest.
+- The secret-scan tests are in the unit tier as the task asks, so **that tier now needs Docker** (marker text updated).
+- Metrics: new keys `p8a2_*` instead of overwriting the P8a.1 keys, which its log cites.
+- `scripts/ci/collect_p8a_policy.py` runs the checks itself and was committed in C, before the metrics run.
+
+### Problems and fixes
+- Two compound commands were refused by Claude Code's permission check and did not run (one restored `p7_check_docs.json`
+  with git, one removed a scratch folder). Replaced by a read-only call of `check_docs` and a new temporary folder.
+- `--history` first printed full commit hashes; shortened before commit C (its test caught it).
+- The new policy files had docstring lines over 120: re-wrapped, not added to the ignore list.
+
+### Open points for the next tasks
+- C3 (`ci.yml`): checkout with `fetch-depth: 0` (the secret scan refuses a shallow clone), Docker available, no `./.venv`
+  (`make ci PY=python`), the package installed for `btmri` imports.
+- C7 is Done for what exists; the model-contract step joins `make ci` with C5.
+- K11 (GPU val parity) at phase end covers the format and lint commits.
+- Seen, not changed: the Makefile `.PHONY` line has `public-docsarchive` (a missing space, from P7).
