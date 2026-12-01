@@ -304,6 +304,11 @@ def test_smoke_report_parses_key_tab_json_lines():
     assert smoke_report.parse_records(text) == {"cold_start": {"docker_healthy_s": 9.0}, "hardening": {"uid": 1000}}
 
 
+def test_smoke_report_accepts_pretty_printed_multi_line_values():
+    text = 'about\t{\n  "a": 1,\n  "b": [\n    2\n  ]\n}\nsize\t{"x": 3}\n'
+    assert smoke_report.parse_records(text) == {"about": {"a": 1, "b": [2]}, "size": {"x": 3}}
+
+
 @pytest.mark.parametrize("text", ["no tab here\n", "key\t{not json}\n"])
 def test_smoke_report_refuses_a_malformed_line(text):
     with pytest.raises(ValueError):

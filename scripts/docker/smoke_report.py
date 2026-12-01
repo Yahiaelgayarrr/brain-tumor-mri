@@ -8,22 +8,36 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+KEY_LINE = re.compile(r"^([a-z_]+)\t(.*)$")
+
 
 def parse_records(text: str) -> dict:
-    """``{key: parsed JSON}`` from lines ``key<TAB>json``. A line without a tab or with invalid JSON is an error."""
-    out: dict = {}
+    """``{key: parsed JSON}`` from records ``key<TAB>json``.
+
+    A value may span several lines (pretty-printed JSON): a record starts at a line ``key<TAB>...`` and runs to the
+    next such line. Text before the first record, or invalid JSON, is an error.
+    """
+    chunks: list[list[str]] = []
     for number, line in enumerate(text.splitlines(), 1):
-        if not line.strip():
-            continue
-        key, sep, value = line.partition("\t")
-        if not sep:
-            raise ValueError(f"line {number} has no tab: {line[:60]!r}")
-        out[key] = json.loads(value)
+        match = KEY_LINE.match(line)
+        if match:
+            chunks.append([match[1], match[2]])
+        elif line.strip():
+            if not chunks:
+                raise ValueError(f"line {number} is not part of a record: {line[:60]!r}")
+            chunks[-1][1] += "\n" + line
+    out: dict = {}
+    for key, value in chunks:
+        try:
+            out[key] = json.loads(value)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"record {key!r} is not valid JSON: {exc}") from exc
     return out
 
 
