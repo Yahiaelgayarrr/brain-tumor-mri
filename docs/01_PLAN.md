@@ -159,6 +159,7 @@ documentation, reproducibility, the disclaimer.
 | 2026-11-25 | P2 escalations: A10/A11 CT exclusion (67 images), A12 resolution fingerprint → criterion redefined, residual documented, counterfactual test + Downscale aug in P3 |
 | 2026-11-25 | P2 accepted (~21:10); A13: A12 wording fix, outlier share 6.96% accepted as justified, CT-screen rebuild → P7, FLAIR check stays P8; PHASE_3_BRIEF issued |
 | 2026-11-26 | A14: scale-only probe once on internal-test (fitted on fold-0 train); bootstrap clusters = split_group_all for official/clean |
+| 2026-12-01 | v1.0 tagged + released (2f69662); A25: docs-only patch v1.0.1 (final release notes/report status), archive from v1.0.1 |
 | 2026-12-01 | P7 accepted (~03:30): data byte-identical, retrain bit-identical, released weights reproduce 18/18 prediction sets, make reproduce 59 min; v1.0; MAIN DEADLINE MET; A24 |
 | 2026-11-30 | P6 accepted (~21:00): exact val parity at evaluated batch sizes, guard t = 0.30 (FW 4.5%), latency GPU 160 ms; models-v1 released; A23 |
 | 2026-11-30 | A21 rotation guard redesign; A22 P6 local decisions accepted (evaluated batch sizes, CPU fp32 note); P6 ETA Dec 1 ~01:00; PHASE_7_BRIEF pre-issued |

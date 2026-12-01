@@ -171,9 +171,14 @@ Last updated: 2026-11-25 ~00:30 (Cairo). Director session 1.
   8.1% + axial concentration disclosed.
 
 - **A24** (2026-12-01 ~03:30, P7 review): ACCEPT. Q1 tag p6 → c27de8b (acceptance-record commit, consistent with p0–p5);
-  Q2 keep all 26 `reproduction` rows (audit trail; the 13 repeats labelled as the R8 run P7-REP-005); Q3 D-021 outcome recorded
+  Q2 keep all 26 `reproduction` rows unchanged (audit trail). Correction A25: all 26 rows carry the ID P7-REP-004;
+  13 of them were produced by the R8 run P7-REP-005 — clarified by a note under the log table, rows not edited; Q3 D-021 outcome recorded
   (repo private until grading, weights public on HF rev 14ba37fa, access = invite or v1.0 archive; MIT / CC BY 4.0); Q4 v1.0 tag
   on the P7 acceptance-record commit → GitHub release from RELEASE_NOTES_v1.0.md → make archive REF=v1.0. D-017 outcome recorded.
+
+- **A25** (2026-12-01 ~03:40, P7 close): release v1.0 published (tag 2f69662) but its notes say "DRAFT" and PHASE_7_REPORT says
+  "awaiting review" → docs-only patch **v1.0.1** (final release notes, report status line, log note); v1.0 tag NOT moved; archive
+  rebuilt from v1.0.1. Working clone = ~/projects/brain-tumor-mri only (btmri-repro retired after copying dist/ archive).
 
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
