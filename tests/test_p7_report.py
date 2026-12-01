@@ -26,7 +26,7 @@ def test_template_holds_no_hand_typed_measurements():
 
 def test_status_and_required_items():
     text = report()
-    assert "complete from the Builder side, awaiting the Director's review; no tag" in text
+    assert "Accepted by the Director 2026-12-01 ~03:30; tagged v1.0 (2f69662), docs patch v1.0.1." in text
     assert all(f"| R{i} " in text for i in range(1, 10))
     assert all(f"- Q{i}. " in text for i in range(1, 5))
 

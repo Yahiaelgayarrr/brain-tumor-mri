@@ -453,3 +453,11 @@ DEFENSE P3 and the P3 report are unchanged. No new metric. **Test sets.** None r
 **Decisions used.** D-018.
 
 P7 accepted by Director 2026-12-01 ~03:30 (written ACCEPT received)
+
+## 2026-12-01 03:36 — P7.close-2 (A25): docs-only patch v1.0.1
+
+**Done.** Release-notes template and page: draft wording removed, "v1.0.1 (docs-only)" section added. Phase 7 report: status line
+changed to accepted; three statements that contradicted it (header tag sentence, §1 on R9, the R9 row) updated, and the one test
+assertion on the status line with them. `03_EXPERIMENTS.md`: A25 note under the test-set log; no row edited.
+Tag `v1.0` is not moved. No file under `src/`, `configs/` or `app/` changed; no new metric. **Test sets.** None read.
+**Decisions used.** D-017, D-021 (A25).

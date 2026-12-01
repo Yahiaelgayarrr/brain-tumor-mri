@@ -430,3 +430,5 @@ Every `--split test --final` run appends one row. A model appears here once per 
 | 2026-12-01 02:39 | P7-REP-004 · P3-PLN-002 | efficientnet_b0 (plane) | clean_t2 (sensitivity analysis) | reproduction (E-P7): saved predictions re-computed and compared; nothing chosen; n=294; verdict EXACT | `reports/metrics/p7_repro_weights.json` → plane.clean_t2 | Brief exception E-P7 |
 | 2026-12-01 02:39 | P7-REP-004 · P4-SEG-005 | U-Net resnet34 (seg) | clean_t2 (sensitivity analysis) | reproduction (E-P7): saved predictions re-computed and compared; nothing chosen; n=294; verdict EXACT | `reports/metrics/p7_repro_weights.json` → segmenter.clean_t2 | Brief exception E-P7 |
 | 2026-12-01 02:39 | P7-REP-004 · P3-CLS-006 · gradcam | resnet50 (tumor4), Grad-CAM | internal_test (headline, D-018) | reproduction (E-P7): saved predictions re-computed and compared; nothing chosen; n=979; verdict EXACT | `reports/metrics/p7_repro_weights.json` → gradcam.internal_test | Brief exception E-P7 |
+
+Note (A25): all 26 `reproduction` rows carry run ID P7-REP-004; rows 14–26 were produced by the R8 end-to-end run P7-REP-005 (see the P7 table). Rows are left unedited as an audit trail.

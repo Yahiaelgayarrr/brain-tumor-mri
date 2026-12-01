@@ -1,5 +1,5 @@
-<!-- generated from docs/templates/RELEASE_NOTES_v1.0.md.tmpl by `make public-docs`; DRAFT, not published -->
-# v1.0 — DRAFT release notes
+<!-- generated from docs/templates/RELEASE_NOTES_v1.0.md.tmpl by `make public-docs` -->
+# v1.0 — release notes
 
 > **Research prototype for education. Not a medical device. Not for diagnosis or treatment decisions.**
 
@@ -75,3 +75,7 @@ One end-to-end `make reproduce FORCE=1` run: 3548.9 s in total (raw 6.3, models 
 - No patient identifiers: patient-level leakage cannot be ruled out.
 - One 2D slice; patient left/right cannot be verified from pixels; Grad-CAM is model attention only.
 - GPU (bfloat16) and CPU can differ on borderline images. Reproduction was not tested on another machine.
+
+## v1.0.1 (docs-only)
+
+Release notes finalized, Phase 7 report status updated, reproduction-log note added. Code, data pipeline and model weights are identical to v1.0.
