@@ -1,0 +1,53 @@
+# What the container needs at RUN time (P8a.5, D-023, Brief K1). Read by scripts/ci/gen_ci_requirements.py, which writes
+#   requirements/runtime-cpu.txt        = the dependency closure of `roots`, with the exact pins and hashes of ci-cpu.txt
+#   requirements/runtime-overrides.txt  = one line per `overrides` entry (for `uv pip install --override`)
+# and checked for drift by scripts/ci/check_ci_requirements.py (`make ci-env`).
+#
+# Method: a ROOT LIST (not an exclusion list). A package gets into the image only because a root needs it, so a new
+# development tool added to .venv cannot slip into the runtime layer. The closure is resolved by `uv pip compile` against
+# ci-cpu.txt as constraints (so no version can differ from the one CI tested), and the image installs the file with
+# --require-hashes and WITHOUT --no-deps: a dependency missing from the closure fails the build.
+#
+# A root is listed only if code that runs in the container imports it (the app, `btmri about`, `btmri predict`,
+# `python -m btmri.contract.check`); the reason names that code. Imports were found by running the CLI and the app test once and
+# listing the third-party modules in sys.modules (P8a.5 log), then reading the importing module.
+roots:
+  - {name: torch, reason: "all three models run on it (CPU wheel, fp32)"}
+  - {name: torchvision, reason: "declared by timm, grad-cam and segmentation-models-pytorch (which import it); its version is part of `btmri about`"}
+  - {name: timm, reason: "btmri.models.factory builds the EfficientNet / ResNet backbones"}
+  - {name: segmentation-models-pytorch, reason: "btmri.models.seg builds the U-Net segmenter"}
+  - {name: grad-cam, reason: "btmri.xai.gradcam: the Grad-CAM map the app shows (import name pytorch_grad_cam)"}
+  - {name: albumentations, reason: "btmri.data.transforms: the same resize/normalise transforms as training and evaluation"}
+  - {name: opencv-python-headless, reason: "btmri.inference.mapping: image/mask resizing and contours; headless = no GUI libraries (libGL) in the image"}
+  - {name: numpy, reason: "arrays everywhere in the pipeline"}
+  - {name: scipy, reason: "btmri.location.brain / describe: connected components and distance measures for the location sentence"}
+  - {name: pandas, reason: "btmri.inference.app_support and the app's result tables"}
+  - {name: pillow, reason: "decoding PNG/JPEG uploads (btmri.inference.preprocess) and encoding the synthetic contract inputs"}
+  - {name: matplotlib, reason: "btmri.inference.render: colour maps of the Grad-CAM and mask overlays"}
+  - {name: pyyaml, reason: "configs/*.yaml and configs/models*.yaml are read at run time"}
+  - {name: streamlit, reason: "the web app (app/streamlit_app.py)"}
+
+# Dependency edges that are cut. `uv pip install --require-hashes` needs every dependency of every package in the file, so a
+# package that declares a build tool as a dependency would force it into the runtime layer. Each entry says why cutting is safe.
+overrides:
+  - name: setuptools
+    reason: "torch declares it (Requires-Dist: setuptools) for torch.utils.cpp_extension and torch._inductor, i.e. compiling C++ at run time; the container never does (no compiler, CPU inference only). The smoke test runs the whole pipeline without it."
+
+# Names that must never appear in runtime-cpu.txt (fnmatch patterns on the normalised name). If a root pulls one in, the generator
+# fails instead of shipping it; the drift check applies the same list to the committed file.
+forbidden:
+  - {pattern: "pytest*", reason: "test runner"}
+  - {pattern: "coverage", reason: "test coverage tool"}
+  - {pattern: "ruff", reason: "linter / formatter"}
+  - {pattern: "pre-commit", reason: "git hook runner"}
+  - {pattern: "jupyter*", reason: "notebooks"}
+  - {pattern: "ipykernel", reason: "notebooks"}
+  - {pattern: "nbformat", reason: "notebooks"}
+  - {pattern: "pip", reason: "installer; carries its own CVE history and is not needed once the image is built"}
+  - {pattern: "setuptools", reason: "build backend (open advisories until patched); the build installs it in the builder only"}
+  - {pattern: "wheel", reason: "build tool"}
+  - {pattern: "build", reason: "build frontend"}
+  - {pattern: "uv", reason: "installer; the runtime layer has no package manager"}
+  - {pattern: "kaggle*", reason: "data download needs credentials; the image holds no data"}
+  - {pattern: "imbalanced-learn", reason: "training-time resampling (SMOTE); not used at inference"}
+  - {pattern: "seaborn", reason: "audit and report figures only"}

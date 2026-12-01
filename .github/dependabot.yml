@@ -2,7 +2,7 @@
 # `cooldown`: a new release is proposed only after it has been public for 7 days, so that a bad or hijacked release has
 # time to be noticed and withdrawn.
 # Only /requirements for Python: pyproject.toml declares no dependencies, requirements.txt is unpinned, and constraints.txt
-# is the record of the P7 reproduction. A Docker entry follows with the Dockerfile (P8a.5).
+# is the record of the P7 reproduction. The Docker entry (P8a.5) watches the two base images of the Dockerfile (python and uv).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -21,6 +21,8 @@ updates:
     # whole job failed. The file is written by `make freeze` from .venv and is never updated by a bot anyway.
     exclude-paths:
       - "**/venv-freeze.txt" # matched against the path from the repository root
+      # Generated from ci-cpu.txt by scripts/ci/gen_ci_requirements.py (P8a.5): a bot edit of the copy would only break the drift check.
+      - "**/runtime-cpu.txt"
     schedule:
       interval: weekly
     cooldown:
@@ -36,3 +38,18 @@ updates:
       - dependency-name: "triton"
       - dependency-name: "nvidia-*"
       - dependency-name: "cuda-*"
+
+  # P8a.5: the base images of the Dockerfile (python:3.11-slim by tag and digest, the uv image). A digest bump of the same tag is
+  # welcome; the interpreter stays on 3.11, because the pinned wheels, the golden file and the reported numbers were produced on it.
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      docker:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

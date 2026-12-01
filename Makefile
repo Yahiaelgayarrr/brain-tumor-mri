@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: contract contract-download contract-run zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
+.PHONY: docker-build docker-check docker-smoke docker-negative docker-run docker-compose-check contract contract-download contract-run zizmor actionlint workflow-lint tree-clean freeze test-unit ci-env ci lint policy secrets-scan history-scan public-docs archive raw repro-data ct-scores repro-retrain repro-weights results check-docs models train-baselines resolution-reference probes-p2-dry outliers-after smoke aug-figure zero-background probes-p2 probes-p2-test train-cls train-plane train-seg eval xai app reproduce splits exclusion-effect groups ct-closure ct-screen-r3 ct-screen ct-candidates preprocess exclusions data-offline probe-errors repro-check p1-reproduce probes probes-test probes-docs env-check test data metadata p2-reproduce p2-snapshot p2-compare
 # P2.3b: CT-look-alike evidence gallery (reads groups + tier-2 features; excludes nothing)
 ct-screen: groups
 	$(PY) -m btmri.preprocessing.split_groups_all --config configs/splits.yaml
@@ -54,8 +54,8 @@ lint:
 	$(PY) -m ruff check .
 	$(PY) -m ruff format --check .
 
-# Policy-as-code (D-022 item 3): L1 isolation, repository hygiene, claims integrity, decision references. All four run even
-# if one fails. The fifth check, the secret scan, is `make secrets-scan` (needs Docker; also part of `make ci`).
+# Policy-as-code (D-022 item 3): L1 isolation, repository hygiene, claims integrity, decision references, and (P8a.5) the
+# Dockerfile rules. All run even if one fails. The fifth check, the secret scan, is `make secrets-scan` (needs Docker; also part of `make ci`).
 POLICY := scripts/ci/policy
 policy:
 	@status=0; \
@@ -394,3 +394,23 @@ p2-reproduce: p2-snapshot
 	$(MAKE) smoke
 	$(MAKE) resolution-reference
 	$(MAKE) p2-compare
+
+# P8a.5 (D-023): the container. Built from HEAD only (git archive on stdin), labels from scripts/docker/labels.py; nothing is
+# pushed from here (images are pushed by CI only). DOCKER_IMAGE is a local tag.
+DOCKER_IMAGE ?= btmri:local
+docker-build:
+	PYTHON=$(PY) scripts/docker/build.sh $(DOCKER_IMAGE)
+
+docker-check:
+	scripts/docker/check_build.sh
+
+docker-smoke:
+	PYTHON=$(PY) scripts/docker/smoke.sh $(DOCKER_IMAGE)
+
+docker-negative:
+	PYTHON=$(PY) scripts/docker/negative_weights_check.sh
+
+# The app on http://localhost:8501 with the hardening flags (a published port needs a bridge network, so not --network none).
+docker-run:
+	docker run --rm --name btmri-app --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+		-p 127.0.0.1:8501:8501 $(DOCKER_IMAGE)
