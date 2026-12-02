@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-ENV-006",
+  "run_id": "P8a-REP-002",
   "phase": "8a",
-  "task": "ENV",
-  "timestamp": "2026-12-02T01:24:59+02:00",
-  "git_hash": "364ec8b",
+  "task": "REP",
+  "timestamp": "2026-12-02T20:17:27+02:00",
+  "git_hash": "cc1dd68",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -2322,10 +2322,37 @@
         "git_dirty": false,
         "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
       }
+    },
+    "p8a7_k11_parity": {
+      "source": "reports/metrics/p8a_k11_parity.json",
+      "git_sha": "f9cb457",
+      "torch": "2.15.0+cu132",
+      "device": "cuda",
+      "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "n_comparisons": 5,
+      "n_exact": 5,
+      "max_abs_diff": 0.0,
+      "n_differences": 0,
+      "pass": true,
+      "test_sets_read": false,
+      "n_images": {
+        "classifier.val": 784,
+        "classifier.val_a15": 784,
+        "plane.val": 783,
+        "segmenter.val": 784,
+        "gradcam.val": 784
+      },
+      "provenance": {
+        "run_id": "P8a-REP-002",
+        "git_hash": "cc1dd68",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
     }
   },
   "artifacts": [
-    "reports/metrics/p8a_engineering.json"
+    "reports/metrics/p8a_engineering.json",
+    "reports/metrics/p8a_k11_parity.json"
   ],
   "env": {
     "python": "3.11.18",
@@ -2333,5 +2360,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+  "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
 }
