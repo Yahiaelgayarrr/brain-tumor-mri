@@ -12,19 +12,19 @@ This is a research and education project. **It is not a medical device** and mus
 
 ## Reporting a vulnerability
 
-Please report privately through GitHub's private vulnerability reporting: open this repository's **Security** tab and choose
-**Report a vulnerability**. The owner enables this option when the repository becomes public. Do not put the details of a
-vulnerability in a public issue or pull request.
+Report privately through GitHub's private vulnerability reporting:
+<https://github.com/Yahiaelgayarrr/brain-tumor-mri/security/advisories/new> (or open this repository's **Security** tab and
+choose **Report a vulnerability**). Do not put the details of a vulnerability in a public issue or pull request.
 
-There is no guaranteed response time: one person maintains this project.
+This is a solo student project: reports are acknowledged on a best-effort basis, with no guaranteed response time (no SLA).
 
 ## Scope
 
 In scope:
 
 - the code in this repository (package, app, scripts);
-- the GitHub Actions workflows, once present;
-- the published container image, once published.
+- the GitHub Actions workflows;
+- the published container image (`ghcr.io/yahiaelgayarrr/brain-tumor-mri`).
 
 Out of scope:
 
