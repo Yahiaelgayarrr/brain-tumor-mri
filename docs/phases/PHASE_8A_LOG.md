@@ -1335,3 +1335,21 @@ guard on the real files.
 - The claims guard caught the loopback address typed in the README template (see local choices).
 - One commit (the evidence collector) went through although the lint before it had failed (`;` in my command); it was amended
   before any push.
+
+## 2026-12-03 00:27 (Africa/Cairo) — P8a.7-fix1: public wording, SECURITY.md, K8 row (docs only)
+
+Decisions used: D-021 (A27), D-022. Same branch and pull request (#8). No code, workflow, setting or Director-owned document changed.
+
+- `SECURITY.md`: present tense; reporting channel = GitHub private vulnerability reporting (link; the setting read back as
+  enabled through the API); scope names the workflows and the container image; best-effort acknowledgement, no SLA. The
+  supported-versions table is unchanged.
+- Wording sweep (README, SECURITY.md, `docs/*.md`, `docs/release/`, DEFENSE, GLOSSARY): only `SECURITY.md` had sentences that
+  are false today. DEFENSE already says the repository was private and is public since 2026-12-01.
+- Hugging Face model card: the template `docs/templates/MODEL_CARD.md.tmpl` and `docs/release/MODEL_CARD.md` already say public.
+  The card **on Hugging Face**, rechecked read-only, still says "The code repository is private; access on request, or through the
+  v1.0 source archive." Not uploaded (P8b).
+- Scorecard badge: in README; `public-only.yml` has `publish_results: true`; the public Scorecard API returns the published
+  result for commit 9af7212.
+- Rubric K8: the evidence cell now says what exists (built and unit-tested; dry run not yet run; release only after ACCEPT);
+  status narrowed to "Build and unit tests".
+- CodeQL alert 8: read through the API, not dismissed, no code changed.
