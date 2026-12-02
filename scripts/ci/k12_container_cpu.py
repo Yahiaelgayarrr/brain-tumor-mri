@@ -126,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         raise RuntimeError("measured on a clean tree only")
     cfg = load_config(repo_path(CONFIG))
     meta = prepare(cfg)
-    reference = pd.read_parquet(repo_path(cfg["parity"]["reference"]["classifier"]))
+    reference = pd.read_parquet(repo_path(cfg["parity"]["reference"]["cls_calibrated"]))
     inspect = json.loads(docker("image", "inspect", args.image))[0]
     about = json.loads(run_container(args.image, ["btmri", "about", "--json"]))
 
@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     block |= {
         "label": "reproduction",
         "data": "fold-0 validation",
-        "reference": cfg["parity"]["reference"]["classifier"],
+        "reference": cfg["parity"]["reference"]["cls_calibrated"],
         "image": args.image,
         "image_id": inspect["Id"],
         "image_revision": inspect["Config"]["Labels"]["org.opencontainers.image.revision"],
