@@ -1,0 +1,103 @@
+{
+  "run_id": "P8a-REP-004",
+  "phase": "8a",
+  "task": "REP",
+  "timestamp": "2026-12-02T20:42:51+02:00",
+  "git_hash": "3786d4c",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "manifest_csv": "data/processed/manifest.csv",
+      "metadata_parquet": "data/processed/metadata.parquet",
+      "models_dir": "models",
+      "location_config": "configs/location.yaml"
+    },
+    "image": "btmri:local",
+    "provenance_commit": "3786d4c"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "fold-0 val",
+  "metrics": {
+    "container_vs_gpu_reference": {
+      "n": 784,
+      "max_abs_dp": 0.3242364270475882,
+      "p99_abs_dp": 0.08732151435082408,
+      "median_abs_dp": 0.0011067528910031982,
+      "n_images_above_tolerance": 763,
+      "n_argmax_agree": 781,
+      "pass": false,
+      "n_decision_agree": 780,
+      "n_tumor_vs_no_tumor_flips": 2
+    },
+    "documented_p6_cpu_fp32": {
+      "n": 784,
+      "n_decision_agree": 780,
+      "n_tumor_vs_no_tumor_flips": 2,
+      "n_argmax_agree": 781,
+      "max_abs_dp": 0.32423635311000104,
+      "p99_abs_dp": 0.08732151546254725,
+      "median_abs_dp": 0.0011067533651845846,
+      "tolerance": 0.0001
+    },
+    "difference_in_max_abs_dp": 7.393758716389698e-08,
+    "differing_decisions": [
+      {
+        "image_id": "brisc2025_train_00433_gl_co_t1.jpg",
+        "container": "me",
+        "gpu_reference": "gl",
+        "max_reference_prob": 0.6036822371133431
+      },
+      {
+        "image_id": "brisc2025_train_01968_me_co_t1.jpg",
+        "container": "me",
+        "gpu_reference": "gl",
+        "max_reference_prob": 0.7555390667149726
+      },
+      {
+        "image_id": "brisc2025_train_02779_no_ax_t1.jpg",
+        "container": "gl",
+        "gpu_reference": "no",
+        "max_reference_prob": 0.5440227206424612
+      },
+      {
+        "image_id": "brisc2025_train_03499_no_sa_t1.jpg",
+        "container": "pi",
+        "gpu_reference": "no",
+        "max_reference_prob": 0.5311508081485876
+      }
+    ],
+    "counts_match_documented": true,
+    "label": "reproduction",
+    "data": "fold-0 validation",
+    "reference": "reports/predictions/P3-CLS-006_val_a15.parquet",
+    "image": "btmri:local",
+    "image_id": "sha256:dfdc0151957ff3b5d716ad032ac66f0b7a36c0cec380029e094f0c76de2d7c58",
+    "image_revision": "9b1dd941b0acc841e9971886fa1660c0845efbae",
+    "image_version": "0.1.0",
+    "docker_run_flags": "--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -v <validation images>:/data:ro",
+    "models_sha256": {
+      "classifier": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+      "plane": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+      "segmenter": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9"
+    },
+    "torch": "2.15.0+cpu",
+    "n_images": 784,
+    "separate_cli_runs": {
+      "n": 4,
+      "n_identical": 4
+    },
+    "wall_seconds": 319.3
+  },
+  "artifacts": [
+    "reports/metrics/p8a_k12_container_cpu.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "6a28a4a20c9aa2043801129da94f17d0b125351a67dc1e2a8020473d09205608"
+}

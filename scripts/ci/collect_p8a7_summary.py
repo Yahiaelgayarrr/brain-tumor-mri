@@ -1,9 +1,9 @@
 """P8a.7: one ``p8a7_summary`` block in ``p8a_engineering.json`` that the engineering documents are rendered from.
 
 Why: the phase's numbers are spread over six tasks and several runs. This puts the current ones in one place, each
-either measured now (test collection, JUnit and coverage files, the local container run) or copied from a key that
-another collector wrote (named in ``sources``). Earlier keys are left untouched. Run after ``make ci``,
-``make docker-ci``, the K12 comparison and the full local suite::
+either measured now (test collection, JUnit and coverage files) or copied from a report or a key that something else
+wrote (named in ``sources``). Earlier keys are left untouched. Run after ``make ci``, the K12 comparison and the full
+local suite; the local container figures are those of the last ``make docker-ci`` run::
 
     python scripts/ci/collect_p8a7_summary.py --junit-full logs/p8a/p8a7_junit_full.xml
 """
@@ -142,7 +142,9 @@ def main(argv: list[str] | None = None) -> int:
             "image_budget_bytes": "configs/docker_budget.yaml",
             "k11": "reports/metrics/p8a_k11_parity.json",
             "k12": "reports/metrics/p8a_k12_container_cpu.json",
-            "container_local, scan_local, contract_local, coverage": "reports/ci/ of this task",
+            "contract_local, coverage": "reports/ci/ of this task (make ci)",
+            "container_local, scan_local": "reports/ci/ as left by the P8a.6 docker run of btmri:local "
+            "(container_local.git_sha); NOT rebuilt or re-measured on the laptop in P8a.7",
         },
         "measured_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }

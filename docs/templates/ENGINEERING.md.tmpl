@@ -95,6 +95,10 @@ A docs-only change does not build the image (path filter of `docker.yml`).
 
 ## Container measurements
 
+The laptop column was measured in P8a.6 on the image built from commit
+`{{j::p8a_engineering.json::p8a7_summary/container_local/git_sha}}`; it was not rebuilt on the laptop for the version bump.
+The runner column is the first `main` build.
+
 | measure | laptop | CI runner (`main`) |
 |---|---|---|
 | image size, sum of layer sizes (bytes) | {{j::p8a_engineering.json::p8a7_summary/container_local/layer_sum_bytes::,}} | {{j::p8a_engineering.json::p8a7_summary/container_ci_main/layer_sum_bytes::,}} |
