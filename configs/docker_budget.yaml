@@ -1,11 +1,16 @@
-# Image size budget (D-023, Brief K6). Written by scripts/docker/size_budget.py record.
-metric: 'sum of uncompressed layer sizes: docker history --human=false (driver independent)'
-measured_bytes: 2385731584
-measured_inspect_size_bytes: 3206895123
-measured_inspect_size_note: docker image inspect .Size on the containerd image store also counts the compressed blobs; shown
-  for information, not enforced
-measured_date: '2026-12-01'
+# Image size budget (D-023, Brief K6). First written by scripts/docker/size_budget.py record; re-baselined by hand in P8a.7
+# on the CI measure (the one that is enforced), by the same rule: size_budget.budget_bytes(measured_bytes).
+metric: 'sum of uncompressed layer sizes: docker history --human=false'
+enforced_measure: >-
+  the layer sum on the CI runner. The local measure (containerd image store) and the CI measure of the same layers differ by
+  about 5 %, so the measure depends on the Docker setup; the budget is derived from the CI figure and enforced in CI. The
+  same check also runs locally (make docker-smoke), against the same budget.
+measured_bytes: 2264084071
+measured_source: 'CI pull-request run, reports/metrics/p8a_engineering.json -> p8a6_image_ci.layer_sum_bytes'
+measured_local_bytes: 2385731584
+measured_local_source: 'laptop, reports/metrics/p8a_engineering.json -> p8a6_image_local.layer_sum_bytes'
+measured_date: '2026-12-02'
 margin_percent: 10
 round_up_mb: 50
-derivation: measured 2,385,731,584 bytes + 10 % = 2,624,304,742, rounded up to the next 50 MB (1 MB = 1,000,000 bytes)
-budget_bytes: 2650000000
+derivation: measured 2,264,084,071 bytes + 10 % = 2,490,492,478.1, rounded up to the next 50 MB (1 MB = 1,000,000 bytes)
+budget_bytes: 2500000000

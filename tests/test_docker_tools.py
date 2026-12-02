@@ -179,6 +179,17 @@ def test_committed_budget_is_consistent_with_its_own_derivation():
     assert doc["budget_bytes"] % (50 * size_budget.MB) == 0 and doc["budget_bytes"] >= doc["measured_bytes"] * 1.1
 
 
+def test_committed_budget_is_the_ci_measure_re_baselined_in_p8a7():
+    """P8a.7: the enforced figure is the CI one; both source values are copied from the metrics file, not typed."""
+    doc = yaml.safe_load((REPO_ROOT / "configs" / "docker_budget.yaml").read_text())
+    metrics = json.loads((REPO_ROOT / "reports" / "metrics" / "p8a_engineering.json").read_text())["metrics"]
+    assert doc["measured_bytes"] == metrics["p8a6_image_ci"]["layer_sum_bytes"]
+    assert doc["measured_local_bytes"] == metrics["p8a6_image_local"]["layer_sum_bytes"]
+    assert doc["budget_bytes"] == 2_500_000_000
+    assert doc["measured_local_bytes"] <= doc["budget_bytes"]  # the local run is checked against the same budget
+    assert "independent" not in doc["metric"]
+
+
 # ------------------------------------------------------------------ image contents
 CLEAN = [
     "app/",
