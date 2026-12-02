@@ -2,6 +2,10 @@
 # Brain Tumor MRI — Detection, Type Classification and Localization
 
 [![CI](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/workflows/ci.yml)
+[![Docker](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/workflows/docker.yml)
+[![Code licence: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![Model on Hugging Face](https://img.shields.io/badge/model-Hugging_Face-yellow)](https://huggingface.co/{{c::hf_repo}})
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Yahiaelgayarrr/brain-tumor-mri/badge)](https://scorecard.dev/viewer/?uri=github.com/Yahiaelgayarrr/brain-tumor-mri)
 
 A graduation project that takes one 2D contrast-enhanced T1 MRI slice (BRISC 2025) and answers three questions, and measures
 how much of the usual benchmark performance survives a leakage-aware evaluation. It has a classifier, a plane classifier, a U-Net
@@ -107,6 +111,39 @@ been built (full reproduction).
 checks every file against the sha256 list in `configs/models.yaml`. `make models` fetches the same files from the GitHub
 release `models-v1` of this public repository (since 2026-12-01), also with no login.
 
+## Run with Docker
+
+A CPU-only image of the app and the `btmri` command line is published by CI to
+`ghcr.io/yahiaelgayarrr/brain-tumor-mri` (linux/amd64 only; the compressed layers of the first published build are
+{{j::p8a_engineering.json::p8a7_published_image/compressed_layer_bytes::,}} bytes). It carries the checksummed weights and
+needs no network at run time. How it is built, what its checks prove and its known findings: [docs/DOCKER.md](docs/DOCKER.md).
+
+**Pull and run**, with the hardening flags (read-only root, no capabilities, no privilege gain):
+
+```bash
+docker pull ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge     # follows main; after the release: :{{version}}
+docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+           -p 127.0.0.1:8501:8501 ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge
+```
+
+Open http://localhost:8501. Add `--network none` (and drop `-p`) to run the command line with no network at all, for example
+`docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge btmri about`.
+
+**Build it yourself** from the committed files (`make docker-build`, then `make docker-run`), or with **Compose**, which sets
+the same flags, a memory limit and the healthcheck:
+
+```bash
+docker compose up -d            # add --build to build from this folder instead of pulling
+docker compose down
+```
+
+**CPU answers.** The image computes in fp32 on the CPU; the reported results were computed on the GPU in bf16. On the
+{{j::p8a_engineering.json::p8a7_summary/k12/n}} validation images the container gave the same decision as the saved GPU
+decision for {{j::p8a_engineering.json::p8a7_summary/k12/n_decision_agree}}
+(`reports/metrics/p8a_k12_container_cpu.json`). Borderline images can get another answer.
+
+Verify what you pulled (digest, attestation, SBOM, provenance): [docs/ENGINEERING.md](docs/ENGINEERING.md#how-to-verify-an-image).
+
 ## Full reproduction
 
 Needs the quick-start environment, the released models (above; `make reproduce` reads their configurations) and, for the raw
@@ -159,7 +196,8 @@ seed gives a different model. It was run in a git clone, not from the source arc
 | `scripts/` | model download and release helpers |
 | `tests/` | pytest suite |
 | `reports/` | metrics JSON, predictions, figures, environment snapshots |
-| `docs/` | charter, plan, decision records, data audit, [results](docs/RESULTS.md), [app and inference](docs/APP.md), phase logs |
+| `docs/` | charter, plan, decision records, data audit, [results](docs/RESULTS.md), [app and inference](docs/APP.md), [engineering](docs/ENGINEERING.md), [container](docs/DOCKER.md), phase logs |
+| `.github/`, `Dockerfile`, `compose.yaml` | CI/CD workflows and the container |
 | `data/`, `models/`, `logs/` | local only, not in git |
 
 ## Limitations
@@ -176,8 +214,9 @@ seed gives a different model. It was run in a git clone, not from the source arc
 ## Access for examiners
 
 - **Public repository (since 2026-12-01):** read it in the browser or clone it; no account is needed.
-- **Source archive (without `git`):** `make archive REF=v1.0.1` writes `dist/brain-tumor-mri-v1.0.1.zip`. It holds tracked
-  files only: no data and no weights (use `make models MODELS_SOURCE=hf`).
+- **Source archive (without `git`):** `make archive REF=v1.0.1` writes `dist/brain-tumor-mri-v1.0.1.zip`; after the
+  v{{version}} release use `make archive REF=v{{version}}`. It holds tracked files only: no data and no weights (use
+  `make models MODELS_SOURCE=hf`).
 
 ## Dataset credit and licences
 
