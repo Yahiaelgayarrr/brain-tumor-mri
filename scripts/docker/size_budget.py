@@ -2,9 +2,10 @@
 
 Why this measure: ``docker image inspect --format '{{.Size}}'`` depends on the storage driver. With the
 containerd image store (this laptop) it adds the compressed blobs to the unpacked layers; with the classic
-overlay2 store (most CI runners) it is the unpacked layers only. A budget enforced in CI must not depend on that,
-so the budget is on the **sum of the uncompressed layer sizes** (``docker history --human=false``), which both
-stores report alike. ``.Size`` is recorded next to it for information.
+overlay2 store (most CI runners) it is the unpacked layers only. The budget is therefore on the **sum of the
+uncompressed layer sizes** (``docker history --human=false``). That sum is not identical on both either: the laptop
+and the CI runner differ by about 5 % on the same layers. The enforced figure is the CI one, and the committed
+budget is derived from it. ``.Size`` is recorded next to it for information.
 
 Budget = measured + 10 %, rounded UP to the next 50 MB (decimal megabytes, 1 MB = 1,000,000 bytes), as D-023
 asks (the percentage is in the D-023 range 5-20 %).
@@ -90,7 +91,7 @@ def record(image: str, path: Path = BUDGET_FILE) -> dict:
     m = measure(image)
     measured = m["layer_sum_bytes"]
     doc = {
-        "metric": "sum of uncompressed layer sizes: docker history --human=false (driver independent)",
+        "metric": "sum of uncompressed layer sizes: docker history --human=false",
         "measured_bytes": measured,
         "measured_inspect_size_bytes": m["inspect_size_bytes"],
         "measured_inspect_size_note": "docker image inspect .Size on the containerd image store also counts "

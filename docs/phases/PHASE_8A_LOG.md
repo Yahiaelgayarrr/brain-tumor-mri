@@ -1217,3 +1217,139 @@ The leftover scratch is `/tmp/claude-1000/-home-yahia-projects-brain-tumor-mri/0
 
 ### Rubric rows (part 2 addendum)
 `check_docs` (strict) accepts only "Done…", "N/A…" or "<part>: Done…" as a status, so a half-done item cannot be listed as "Partial". Rows added to `docs/06_RUBRIC_MAP.md`: **K5** and **K6** Done; **K7** only for its pull-request part ("Pull-request build, smoke and scan: Done"), with the push stated as not claimed; **K8** and **K10** are **not added yet**: their rows follow in the post-merge follow-up, when the push, the attestation, the release dry run and the first Scorecard run have evidence (as the task asked for K10). My first version used "Partial/Planned" and failed the `policy` and `tests` jobs on PR #7; fixed in the next commit.
+
+## 2026-12-02 — P8a.7: science guard (K11), post-merge evidence, container CPU check (K12), release preparation, docs
+
+Branch `p8a/7-evidence-docs`. Decisions: D-017, D-021 (+A22), D-022, D-023; CLAUDE.md §3 (A26), §9. Numbers:
+`reports/metrics/p8a_engineering.json` (`p8a7_*`), `p8a_k11_parity.json`, `p8a_k12_container_cpu.json`. No test set was opened,
+no model was trained or tuned, no threshold or reported result changed. No tag, no merge, no setting changed, no docker
+push or login, no package installed or removed in `.venv` (`torch 2.15.0+cu132`, CUDA available True before and after).
+
+### Preflight
+Clean tree on `main` at `9af7212` (P8a.6 merge), no background job, one Claude process (L9). Repository and package public;
+main runs [CI](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741216), [Docker](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741378), [public checks](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741150) all successful.
+The Docker daemon was not running at the start (Docker Desktop stopped); the steps that need it were done after it came up.
+`df -h /`: 75G of 1007G used; `docker system df` once up: images 13.14GB, build cache 0B, no container.
+
+### Version and budget
+- `pyproject.toml` 0.1.0 → 1.1.0. `btmri about`, the label generator and the tag guard read that one value
+  (`tests/ci/test_release_scripts.py`: they agree; the guard accepts `v1.1.0` and rejects `v1.0.1`). **No golden file or label
+  expectation encoded the old version string, so none was changed.**
+- Size budget re-baselined on the CI figure, by the K6 rule: 2,264,084,071 B + 10 % = 2,490,492,478.1 B, rounded up to the next
+  50 MB = **2,500,000,000 B** (`configs/docker_budget.yaml`; source key `p8a6_image_ci`). The first `main` build measured
+  2,264,084,072 B (`p8a7_main_image`), one byte more than the pull-request figure.
+- "Driver independent" removed from the yaml, `size_budget.py` and `docs/DOCKER.md`: the laptop and the CI measure differ by
+  about 5 %; the budget is derived from and enforced on the CI figure.
+- **uv mentions:** outside the append-only logs and the recorded JSON, no document or comment named uv 0.13.7 for the image, so
+  none was edited. `ci.yml` still sets `UV_VERSION: "0.13.7"` (the uv that wrote the requirement files; a setting, not a
+  comment); the Dockerfile uses 0.13.12. No digest changed.
+
+### K11: science unchanged (run P8a-REP-002)
+`python scripts/download_models.py --dest models --verify-only`, then `python -m btmri.report.repro_weights --val-only` (the P7
+R4 step, validation jobs only) at commit `f9cb457`, NVIDIA GeForce RTX 5070 Laptop GPU; `scripts/ci/collect_p8a7_k11.py` copies the result.
+Rule used: exact equality (no differing value, max abs difference 0), stricter than R4's tolerance.
+
+| model | comparison | n | differences | max abs difference | verdict |
+|---|---|---|---|---|---|
+| classifier (P3-CLS-006) | val | 784 | 0 | 0.0 | EXACT |
+| classifier (P3-CLS-006) | val_a15 | 784 | 0 | 0.0 | EXACT |
+| plane (P3-PLN-002) | val | 783 | 0 | 0.0 | EXACT |
+| segmenter (P4-SEG-005) | val | 784 | 0 | 0.0 | EXACT |
+| gradcam (P3-CLS-006) | val | 784 | 0 | 0.0 | EXACT |
+
+### Post-merge evidence (run P8a-REP-003, read-only)
+- Image `ghcr.io/yahiaelgayarrr/brain-tumor-mri`: index `sha256:0a77134409816f224231f50f1a824a1b7729cdb0926644ac5fd110036f080e01`, tags `edge`, `sha-9af7212`; platform
+  linux/amd64 `sha256:d457f4937e04b7737660db8a574be2fe4725036f9ba17bf9511177891c7b8a11`; attestation manifest (SBOM + provenance)
+  `sha256:e320e75012ae73690e0f24c03f33dd26e955347b1562adf9eb68cf77fe524735`; compressed layers 821,138,504 B (`p8a7_published_image`).
+- `gh attestation verify` (gh 2.106.0): **verified**, predicate `https://slsa.dev/provenance/v1`, signer
+  `https://github.com/Yahiaelgayarrr/brain-tumor-mri/.github/workflows/docker.yml@refs/heads/main`, source commit `9af7212`, github-hosted runner (`p8a7_attestation`). The owner had also
+  verified it by hand (task text).
+- SBOM SPDX-2.3, 199 packages; provenance mode=max: True; build arguments
+  `GIT_SHA=9af7212e53d70028954d618e11372368482f6879`, `SOURCE_DATE_EPOCH=1796169907`; version label of that build
+  0.1.0 (it predates the bump) (`p8a7_sbom_provenance`).
+- Size on the CI measure 2,264,084,072 B; healthy 5.5 s; scan gate passed
+  (`p8a7_main_image`). `release.yml` runs so far: 0.
+- **Provenance and personal data (FYI):** with `mode=max` the public provenance holds the GitHub event payload, including commit
+  author, committer and pusher e-mail addresses. No token was found in it. The addresses are those of the public git history,
+  which the owner accepted on 2026-12-01 (V1 item c); the image is a second place where they appear.
+
+### Code scanning: CodeQL and the first Scorecard run (`p8a7_code_scanning`, `p8a7_main_runs`)
+First Scorecard run on `main`: [46775741150](https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741150) (2026-12-02T00:05:12Z, on push); it runs on every push to `main`, weekly, and
+by hand. CodeQL on `main`: python and actions. **Correction to the P8a.6 entry:** its "0 results, 0 open alerts" was the view of
+the pull request (alerts introduced by the diff); the full analysis of `main` has one CodeQL alert. Nothing was dismissed.
+Dependabot open alerts: 0.
+
+| # | tool | check | score | severity | state | triage proposal | reason |
+|---|---|---|---|---|---|---|---|
+| 1 | Scorecard | Branch-Protection | 4 | high | open | accept with reason | One-person project: nobody else can approve, so required approvals, code-owner review and last-push approval would block every merge. The ruleset already requires a pull request and the `all-green` check. |
+| 2 | Scorecard | Security-Policy | 4 | medium | open | fix now (small) | SECURITY.md exists but Scorecard finds no linked content. Add the link to GitHub private vulnerability reporting to SECURITY.md. |
+| 3 | Scorecard | SAST | 8 | medium | open | accept, resolves with time | CodeQL started with P8a.6; older commits among the last 30 were never analysed. |
+| 4 | Scorecard | Fuzzing | 0 | medium | open | accept with reason | Research demo with a narrow image input; fuzzing is out of scope for P8a. |
+| 5 | Scorecard | Maintained | 0 | high | open | accept, resolves with time | The repository is younger than 90 days. |
+| 6 | Scorecard | Code-Review | 0 | high | open | accept with reason | One-person project: there is no second reviewer to approve a change. |
+| 7 | Scorecard | CII-Best-Practices | 0 | low | open | later | The OpenSSF Best Practices badge needs a manual questionnaire. |
+| 8 | CodeQL | py/clear-text-storage-sensitive-data (`src/btmri/audit/probes_p2_docs.py`:396) | - | high | open | accept (false positive) | The 'private data' source is the variable `cvv` in src/btmri/audit/probes_p2_docs.py (cross-validation values), which the name heuristic reads as a card security code. The sink writes balanced-accuracy numbers to a Markdown audit document. Option: rename the variable in a later task, or dismiss as false positive. |
+
+### K12: container CPU against the documented CPU behaviour (run P8a-REP-004)
+`scripts/ci/k12_container_cpu.py --image btmri:local`: the 784 fold-0 validation files copied into `logs/p8a/k12_val/`,
+mounted read-only at `/data`; `--network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`. One process calls the CLI's `main(["predict", file, "--json"])`
+per image; the 4 differing images were run again as separate `btmri predict` commands
+(4 identical). Decisions equal to the saved GPU decisions: **780 of 784**,
+argmax 781, tumor/no-tumor flips 2: the same counts as P6's CPU fp32 run; max abs
+probability difference 0.324236, 7.4e-08 from P6's. No label was used.
+P6 recorded CPU behaviour for the classifier only, so plane and segmenter were not compared.
+**Held-out data:** the K12 images are selected by P6's `val_rows`, which reads the held-out list's file names and the exclusion
+list only to assert that no selected image is on them; no held-out image, label or mask was opened. K11 ran the validation jobs
+only (`test_sets_read: false` in its record). The test-set evaluation log has no new row.
+**Image used:** commit `9b1dd94` (P8a.6), not a rebuild: no file under `src/` or `app/` and no inference
+configuration changed since; only the version string, the uv build stage and the budget file.
+
+### Local container rebuild: stopped
+`docker builder prune -af` and `make docker-ci` were started; the download of the uv build stage moved at about 1 MB per half
+minute, so the run was stopped before anything was built. The laptop column of the container measures is therefore the P8a.6
+run of that image. **The version 1.1.0 labels and the new budget are first checked by the container job of this pull request.**
+
+### Docs
+`docs/ENGINEERING.md` and `docs/release/RELEASE_NOTES_v1.1.0.md` are rendered from new templates by `make public-docs`; README
+(badges, "Run with Docker", archive refs) through its template. DOCKER.md: budget wording, and the stale "package is private"
+line. DEFENSE (P8a), GLOSSARY, rubric rows K7, K8, K10, K11, K12. K8 states what is real: the workflow has a dry-run mode and
+unit-tested scripts; **the dry run has not been run on GitHub**.
+
+### Tests
+Full local suite: 1248 passed, 0 failed, 0 skipped. Tiers: unit 1087, models
+42, data 132, gpu 7 (1248 tests, each once). `make ci` green;
+`make check-docs STRICT=1`: 0 missing. Unit-tier line coverage 38.7 % (`p8a7_summary`). No test was
+weakened, skipped or deleted; new tests: K11, K12, claims check of the engineering pages, version agreement, budget value, tag
+guard on the real files.
+
+### Local choices
+- Budget file edited by hand (the `record` command measures a local image); extra keys say which measure is enforced.
+- ENGINEERING.md and the release notes are generated; two new placeholders, `version` and `loopback` (read from
+  `compose.yaml`, so the claims guard did not have to be touched for `127.0.0.1`).
+- K11 and K12 collectors; K12 in one process plus separate re-runs; K12 on the P8a.6 image.
+- Run IDs P8a-REP-002 to 005.
+
+### Problems and fixes
+- First K12 start failed in seconds on a wrong config key; fixed, then dry-run on three images before the full run.
+- The new claims test read a page at import time and broke test collection until the page existed; it now reads inside tests.
+- The claims guard caught the loopback address typed in the README template (see local choices).
+- One commit (the evidence collector) went through although the lint before it had failed (`;` in my command); it was amended
+  before any push.
+
+## 2026-12-03 00:27 (Africa/Cairo) — P8a.7-fix1: public wording, SECURITY.md, K8 row (docs only)
+
+Decisions used: D-021 (A27), D-022. Same branch and pull request (#8). No code, workflow, setting or Director-owned document changed.
+
+- `SECURITY.md`: present tense; reporting channel = GitHub private vulnerability reporting (link; the setting read back as
+  enabled through the API); scope names the workflows and the container image; best-effort acknowledgement, no SLA. The
+  supported-versions table is unchanged.
+- Wording sweep (README, SECURITY.md, `docs/*.md`, `docs/release/`, DEFENSE, GLOSSARY): only `SECURITY.md` had sentences that
+  are false today. DEFENSE already says the repository was private and is public since 2026-12-01.
+- Hugging Face model card: the template `docs/templates/MODEL_CARD.md.tmpl` and `docs/release/MODEL_CARD.md` already say public.
+  The card **on Hugging Face**, rechecked read-only, still says "The code repository is private; access on request, or through the
+  v1.0 source archive." Not uploaded (P8b).
+- Scorecard badge: in README; `public-only.yml` has `publish_results: true`; the public Scorecard API returns the published
+  result for commit 9af7212.
+- Rubric K8: the evidence cell now says what exists (built and unit-tested; dry run not yet run; release only after ACCEPT);
+  status narrowed to "Build and unit tests".
+- CodeQL alert 8: read through the API, not dismissed, no code changed.

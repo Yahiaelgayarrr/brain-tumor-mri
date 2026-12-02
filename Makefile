@@ -228,7 +228,7 @@ models:
 public-docs:
 	$(PY) -m btmri.report.public_docs
 
-# P7.7: source archive of one commit or tag (tracked files only, so no data and no weights). `make archive REF=v1.0`.
+# P7.7: source archive of one commit or tag (tracked files only, so no data and no weights). `make archive REF=v1.0.1` (after the release: REF=v1.1.0).
 DIST ?= dist
 archive:
 	@test -n "$(REF)" || { echo "usage: make archive REF=<tag or commit>"; exit 2; }

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from btmri import about
 from btmri.utils.paths import REPO_ROOT
 
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
@@ -16,6 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "docker"))
 import check_release_tag as guard  # noqa: E402
 import ci_summary  # noqa: E402
 import docker_tags  # noqa: E402
+import labels  # noqa: E402
 import release_assets  # noqa: E402
 
 SHA = "0123456789abcdef0123456789abcdef01234567"
@@ -264,3 +266,25 @@ def test_no_smoke_report_is_said_plainly():
 
 def test_the_budget_file_is_readable():
     assert yaml.safe_load((REPO_ROOT / "configs" / "docker_budget.yaml").read_text())["budget_bytes"] > 0
+
+
+# ------------------------------------------------------------------ the release version of this repository (P8a.7)
+def test_the_package_the_labels_and_about_agree_on_the_release_version():
+    """One version everywhere: pyproject.toml -> ``btmri about`` -> the image label; the tag guard accepts only it."""
+    version = guard.package_version(REPO_ROOT)
+    assert version == "1.1.0"
+    assert about.package_version() == version
+    assert labels.build_labels(REPO_ROOT, SHA, 0)["org.opencontainers.image.version"] == version
+
+
+def test_the_tag_guard_accepts_v1_1_0_and_rejects_v1_0_1_for_this_repository():
+    version = guard.package_version(REPO_ROOT)
+    assert guard.problems("tag", "v1.1.0", version, notes_exist=True) == []
+    assert guard.problems("tag", "v1.0.1", version, notes_exist=True)
+
+
+def test_the_real_release_notes_exist_and_the_guard_command_accepts_only_v1_1_0(capsys):
+    """``docker.yml`` runs this command on a tag; ``release.yml`` reads the same notes file."""
+    assert guard.main(["--ref-type", "tag", "--ref-name", "v1.1.0", "--root", str(REPO_ROOT)]) == 0
+    assert guard.main(["--ref-type", "tag", "--ref-name", "v1.0.1", "--root", str(REPO_ROOT)]) == 1
+    assert "does not equal" in capsys.readouterr().out

@@ -133,8 +133,10 @@ digit of one sha256 in `configs/models.yaml` is changed; the build must fail wit
 `configs/docker_budget.yaml` holds the measured size, the date and the derivation (measured + 10 %, rounded up to the next
 50 MB). The measure is the **sum of the uncompressed layer sizes** (`docker history --human=false`), not
 `docker image inspect --format '{{.Size}}'`: with the containerd image store that number also counts the compressed blobs, with the
-classic overlay2 store it does not, so a budget on it would mean different things on a laptop and on a CI runner. Both numbers
-are recorded in `p8a5_image`. Nothing was stripped from the installed packages to make the image smaller. The CI job that
+classic overlay2 store it does not, so a budget on it would mean different things on a laptop and on a CI runner. The layer sum is
+closer but not identical on both: the laptop and the CI runner differ by about 5 % on the same layers (`p8a6_image_local`,
+`p8a6_image_ci`). The **enforced** figure is the CI layer sum: since P8a.7 the budget is derived from it by the same rule (the figures and the
+arithmetic are in `configs/docker_budget.yaml`). Both numbers of the first measurement are recorded in `p8a5_image`. Nothing was stripped from the installed packages to make the image smaller. The CI job that
 enforces the budget is `build, smoke, scan` in `docker.yml` (P8a.6).
 
 ## CI, tags and how to verify an image
@@ -210,5 +212,5 @@ most 90 days.
 ## Limits
 
 - linux/amd64 only; CPU fp32 only (D-021/A22: borderline images can get another answer than the bf16 GPU numbers).
-- Images are **not pushed from this machine**. CI pushes them (`docker.yml`, from `main` and from `v*` tags only); an image exists in GHCR only after the first such run. The package is private until its owner makes it public (GitHub: package settings, change visibility).
+- Images are **not pushed from this machine**. CI pushes them (`docker.yml`, from `main` and from `v*` tags only). The package is public (checked in P8a.7: `reports/metrics/p8a_engineering.json` → `p8a7_published_image`).
 - The sample picker of the app is hidden in the image (no dataset inside); upload still works.

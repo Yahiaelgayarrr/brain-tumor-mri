@@ -1,4 +1,4 @@
-"""P7.7: README.md, the Hugging Face model card and the release-notes draft.  ``python -m btmri.report.public_docs``
+"""P7.7: README.md, the model card, the release notes and (P8a.7) ENGINEERING.md.  ``python -m btmri.report.public_docs``
 
 Why: these are the pages strangers read first, so none of their numbers may be typed by hand. Each template holds prose and
 placeholders; every placeholder is filled from a committed file and a missing key is an error.
@@ -9,6 +9,8 @@ Placeholders (``{{kind::arg::...}}``):
   ``c::key``                            configs/models_hf.yaml
   ``table::name``                       headline | segmentation | checksums
   ``a20`` / ``disclaimer``              the approved D-015 A20 sentence, cue named / the app's disclaimer
+  ``version``                           the ``version`` of pyproject.toml
+  ``loopback``                          the host address compose.yaml publishes the app on
   ``caveat``                            the class-mix caveat of the exploratory copy-location result
 """
 
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -29,6 +32,8 @@ TARGETS = (
     (TEMPLATES / "README.md.tmpl", REPO_ROOT / "README.md"),
     (TEMPLATES / "MODEL_CARD.md.tmpl", MODEL_CARD),
     (TEMPLATES / "RELEASE_NOTES_v1.0.md.tmpl", DOCS / "release" / "RELEASE_NOTES_v1.0.md"),
+    (TEMPLATES / "ENGINEERING.md.tmpl", DOCS / "ENGINEERING.md"),
+    (TEMPLATES / "RELEASE_NOTES_v1.1.0.md.tmpl", DOCS / "release" / "RELEASE_NOTES_v1.1.0.md"),
 )
 PLACEHOLDER = re.compile(r"\{\{(.+?)\}\}")
 HEADLINE_COLUMNS = (
@@ -128,6 +133,11 @@ def resolve(token: str, res: dict) -> str:
         return name_cue(quote_a20(DECISIONS.read_text(encoding="utf-8")))
     if kind == "caveat":
         return class_mix_caveat(metric("p3_eval_official.json", "leakage_by_partner_location/groups"))
+    if kind == "version":
+        return tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    if kind == "loopback":  # one source: the README's `docker run -p` must publish where compose.yaml does
+        compose = yaml.safe_load((REPO_ROOT / "compose.yaml").read_text(encoding="utf-8"))
+        return compose["services"]["app"]["ports"][0].split(":")[0]
     if kind == "disclaimer":
         from btmri.inference import DISCLAIMER
 

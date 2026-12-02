@@ -1,0 +1,121 @@
+{
+  "run_id": "P8a-REP-002",
+  "phase": "8a",
+  "task": "REP",
+  "timestamp": "2026-12-02T20:17:27+02:00",
+  "git_hash": "cc1dd68",
+  "git_dirty": false,
+  "config": {
+    "seed": 42,
+    "paths": {
+      "raw_dir": "data/raw/brisc2025",
+      "zip_dir": "data/raw/_zips",
+      "processed_dir": "data/processed",
+      "manifest_csv": "data/processed/manifest.csv",
+      "download_info": "data/processed/download_info.json",
+      "metrics_dir": "reports/metrics"
+    },
+    "command": "python -m btmri.report.repro_weights --val-only"
+  },
+  "seed": 42,
+  "data_manifest_hash": "2f7c2bfb18c297c5e158b1d77512fd63fcb99ba2dd130ada903affb9742edc66",
+  "split": "fold-0 val",
+  "metrics": {
+    "label": "reproduction",
+    "method": "P7 R4 (btmri.report.repro_weights), validation comparisons only",
+    "command": "python -m btmri.report.repro_weights --val-only",
+    "data": "fold-0 validation",
+    "test_sets_read": false,
+    "label_metrics_computed": false,
+    "git_sha": "f9cb457",
+    "git_dirty": false,
+    "amp_dtype": "bfloat16",
+    "wall_seconds": 31.6,
+    "models": {
+      "classifier": {
+        "run_id": "P3-CLS-006",
+        "weights_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "comparisons": {
+          "val": {
+            "n": 784,
+            "max_abs_diff": 0.0,
+            "n_differences": 0,
+            "verdict": "EXACT",
+            "saved_file": "reports/predictions/P3-CLS-006_val.parquet",
+            "n_argmax_equal": 784
+          },
+          "val_a15": {
+            "n": 784,
+            "max_abs_diff": 0.0,
+            "n_differences": 0,
+            "verdict": "EXACT",
+            "saved_file": "reports/predictions/P3-CLS-006_val_a15.parquet",
+            "n_argmax_equal": 784
+          }
+        }
+      },
+      "plane": {
+        "run_id": "P3-PLN-002",
+        "weights_sha256": "a5fc677748e5189e7a3454e3d7b4386c95144fd5574f973dda426a6344d0372b",
+        "comparisons": {
+          "val": {
+            "n": 783,
+            "max_abs_diff": 0.0,
+            "n_differences": 0,
+            "verdict": "EXACT",
+            "saved_file": "reports/predictions/P3-PLN-002_val.parquet",
+            "n_argmax_equal": 783
+          }
+        }
+      },
+      "segmenter": {
+        "run_id": "P4-SEG-005",
+        "weights_sha256": "f6718e77f54e6b241b9b5756a8752b41e7073be69c3e3f482557aa7f5cc6dde9",
+        "comparisons": {
+          "val": {
+            "n": 784,
+            "max_abs_diff": 0.0,
+            "n_differences": 0,
+            "verdict": "EXACT",
+            "saved_file": "reports/predictions/P4-SEG-005_val_seg.parquet",
+            "n_masks_identical": 784
+          }
+        }
+      },
+      "gradcam": {
+        "run_id": "P3-CLS-006",
+        "weights_sha256": "b3b4929c25ffe0941444504e86f5670b768b11778e50d278ed2a0db5f8c75e7f",
+        "comparisons": {
+          "val": {
+            "n": 784,
+            "max_abs_diff": 0.0,
+            "n_differences": 0,
+            "verdict": "EXACT",
+            "saved_file": "reports/predictions/P5-XAI-002_val_cam.npz",
+            "n_maps_compared": 4
+          }
+        }
+      }
+    },
+    "n_comparisons": 5,
+    "n_exact": 5,
+    "max_abs_diff": 0.0,
+    "n_differences": 0,
+    "pass": true,
+    "run_at": "2026-12-02T20:16:41+02:00",
+    "torch": "2.15.0+cu132",
+    "torchvision": "0.29.2+cu132",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "artifacts": [
+    "reports/metrics/p8a_k11_parity.json"
+  ],
+  "env": {
+    "python": "3.11.18",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
+  },
+  "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+}
