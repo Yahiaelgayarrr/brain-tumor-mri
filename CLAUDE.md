@@ -56,6 +56,8 @@ Partial work before the stop is fine: commit it with `wip:` and report STATUS: B
   `actionlint`, `gitleaks` and the image scanner (Trivy or Grype) run only in CI (SHA-pinned actions or checksum-verified
   binaries), or via `uvx`/Docker locally — never installed into `.venv`. Docker Engine/Compose is installed by Yahia (`sudo` is
   never run by the Builder).
+- **Build tools are packages too (A28):** pip, setuptools and wheel inside `.venv` fall under §2 and the dry-run check above;
+  upgrading them needs a QUESTION first. (The P8a upgrade setuptools 78.1.0 → 84.2.1 was ratified after the fact.)
 - Allowed libraries: torch, torchvision, timm, segmentation-models-pytorch, albumentations, grad-cam
   (`pytorch-grad-cam`), opencv-python(-headless), scikit-learn, imbalanced-learn, numpy, pandas, pyarrow,
   matplotlib, seaborn, scipy, pyyaml, tqdm, pytest, streamlit, pillow, kaggle. Anything else → ask.
@@ -160,9 +162,13 @@ Write plainly. Explain each concept in one intuitive sentence the first time it 
 ## 9. Git rules
 - One commit per task, message supplied by the Sub-Director (Conventional Commits: `feat:`, `fix:`, `docs:`, `exp:`, `test:`, `chore:`, `wip:`).
 - Commit code, configs, docs, figures and metrics JSON. Never commit `data/`, `models/`, `logs/`, secrets, or files > 10 MB.
-- If a remote `origin` exists (private GitHub repo), `git push` after each task commit.
+- The remote `origin` is the GitHub repo `Yahiaelgayarrr/brain-tumor-mri`, **public since P8a** (A27). `main` is protected by a
+  ruleset (P8a V2): every change reaches `main` through a pull request whose CI is green, and **Yahia merges it**. Work on a task
+  branch, push the branch after each task commit, open the PR with `gh pr create`; never push to `main` directly (A28).
 - Phase tags (`p0` … `v1.0`, `v1.1.0`) and any "phase accepted" log entry only after the user pastes the **Director's written ACCEPT**
-  (a Sub-Director cannot accept a phase); quote the Director's acceptance time in the log; push tags with `git push --tags`.
+  (a Sub-Director cannot accept a phase); quote the Director's acceptance time in the log. A tag goes on the `main` commit that
+  contains the acceptance record (with PRs: the merge commit of the acceptance-record PR) and is pushed alone with
+  `git push origin <tag>`. A pushed tag is never moved or deleted; a defect after tagging is fixed in a new patch version (A28).
 - Never force-push, rebase shared history or amend pushed commits.
 - **CI/CD (A26):**
   - Every GitHub Action is pinned to a full commit SHA with a `# vX.Y.Z` comment.
@@ -170,7 +176,10 @@ Write plainly. Explain each concept in one intuitive sentence the first time it 
     secrets (only the built-in `GITHUB_TOKEN`).
   - Container images are pushed **only by CI**, never from the laptop.
   - Dependabot pull requests are merged by Yahia after CI is green; the Builder never merges them.
-  - Never weaken, skip or delete a test, policy check or golden file to get a green run → stop and ask.
+  - Never weaken, skip or delete a test, policy check or golden file to get a green run → stop and ask. This includes
+    renaming files, paths or globs, or moving code, so that a check no longer sees it (A28).
+  - Policy allowlists (L1 lint, hygiene, CVE ignores) change only with a written reason in the same commit; any **new** L1
+    allowlist entry needs the Director's approval first (A28).
 - `git status` must be clean at the end of each task (except git-ignored paths).
 
 ---------------------------------------------------------------------------------------------------
