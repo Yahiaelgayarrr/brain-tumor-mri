@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-REP-002",
+  "run_id": "P8a-REP-003",
   "phase": "8a",
   "task": "REP",
-  "timestamp": "2026-12-02T20:17:27+02:00",
-  "git_hash": "cc1dd68",
+  "timestamp": "2026-12-02T20:30:24+02:00",
+  "git_hash": "1064ce8",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -2348,11 +2348,473 @@
         "git_dirty": false,
         "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
       }
+    },
+    "p8a7_published_image": {
+      "image": "ghcr.io/yahiaelgayarrr/brain-tumor-mri",
+      "index_digest": "sha256:0a77134409816f224231f50f1a824a1b7729cdb0926644ac5fd110036f080e01",
+      "tags": [
+        "edge",
+        "sha-9af7212"
+      ],
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "digest": "sha256:d457f4937e04b7737660db8a574be2fe4725036f9ba17bf9511177891c7b8a11"
+        }
+      ],
+      "attestation_manifests": [
+        {
+          "digest": "sha256:e320e75012ae73690e0f24c03f33dd26e955347b1562adf9eb68cf77fe524735",
+          "describes": "sha256:d457f4937e04b7737660db8a574be2fe4725036f9ba17bf9511177891c7b8a11"
+        }
+      ],
+      "compressed_layer_bytes": 821138504,
+      "n_layers": 12,
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
+    },
+    "p8a7_attestation": {
+      "verified": true,
+      "n_attestations": 1,
+      "attestations": [
+        {
+          "predicate_type": "https://slsa.dev/provenance/v1",
+          "signer": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/.github/workflows/docker.yml@refs/heads/main",
+          "issuer": "https://token.actions.githubusercontent.com",
+          "source_ref": "refs/heads/main",
+          "source_commit": "9af7212e53d70028954d618e11372368482f6879",
+          "runner": "github-hosted",
+          "run": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741378/attempts/1",
+          "log_time": "2026-12-02T02:17:39+02:00"
+        }
+      ],
+      "gh_version": "2.106.0",
+      "command": "gh attestation verify oci://ghcr.io/yahiaelgayarrr/brain-tumor-mri@<digest> -R Yahiaelgayarrr/brain-tumor-mri",
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
+    },
+    "p8a7_sbom_provenance": {
+      "sbom_format": "SPDX-2.3",
+      "sbom_n_packages": 199,
+      "sbom_tools": [
+        "Tool: syft-v1.57.2",
+        "Tool: buildkit-v0.35.1"
+      ],
+      "provenance_build_type": "https://github.com/moby/buildkit/blob/master/docs/attestations/slsa-definitions.md",
+      "provenance_mode_max": true,
+      "build_args": {
+        "GIT_SHA": "9af7212e53d70028954d618e11372368482f6879",
+        "SOURCE_DATE_EPOCH": "1796169907"
+      },
+      "version_label": "0.1.0",
+      "builder": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741378/attempts/1",
+      "holds_github_event_payload": true,
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
+    },
+    "p8a7_main_runs": {
+      "ci": {
+        "run_id": 46775741216,
+        "workflow": "CI",
+        "event": "push",
+        "head_sha": "9af7212e53d70028954d618e11372368482f6879",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "workflow-security",
+            "conclusion": "success",
+            "seconds": 25.0
+          },
+          {
+            "name": "model-contract",
+            "conclusion": "success",
+            "seconds": 79.0
+          },
+          {
+            "name": "tests",
+            "conclusion": "success",
+            "seconds": 323.0
+          },
+          {
+            "name": "policy",
+            "conclusion": "success",
+            "seconds": 58.0
+          },
+          {
+            "name": "lint",
+            "conclusion": "success",
+            "seconds": 30.0
+          },
+          {
+            "name": "all-green",
+            "conclusion": "success",
+            "seconds": 3.0
+          }
+        ],
+        "runner_minutes_total": 8.6,
+        "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741216"
+      },
+      "docker": {
+        "run_id": 46775741378,
+        "workflow": "Docker",
+        "event": "push",
+        "head_sha": "9af7212e53d70028954d618e11372368482f6879",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "build, smoke, scan",
+            "conclusion": "success",
+            "seconds": 616.0
+          },
+          {
+            "name": "push to GHCR",
+            "conclusion": "success",
+            "seconds": 137.0
+          },
+          {
+            "name": "GitHub Release",
+            "conclusion": "skipped",
+            "seconds": null
+          }
+        ],
+        "runner_minutes_total": 12.6,
+        "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741378"
+      },
+      "public": {
+        "run_id": 46775741150,
+        "workflow": "Public repository checks",
+        "event": "push",
+        "head_sha": "9af7212e53d70028954d618e11372368482f6879",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "Scorecard",
+            "conclusion": "success",
+            "seconds": 45.0
+          },
+          {
+            "name": "CodeQL (actions)",
+            "conclusion": "success",
+            "seconds": 57.0
+          },
+          {
+            "name": "CodeQL (python)",
+            "conclusion": "success",
+            "seconds": 97.0
+          }
+        ],
+        "runner_minutes_total": 3.3,
+        "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741150"
+      },
+      "first_scorecard_run": {
+        "run_id": 46775741150,
+        "created_at": "2026-12-02T00:05:12Z",
+        "event": "push",
+        "url": "https://github.com/Yahiaelgayarrr/brain-tumor-mri/actions/runs/46775741150"
+      },
+      "release_workflow_runs": 0,
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
+    },
+    "p8a7_main_image": {
+      "git_sha": "9af7212e53d70028954d618e11372368482f6879",
+      "cold_start": {
+        "first_health_answer_s": 1.3,
+        "docker_healthy_s": 5.5
+      },
+      "latency_cpu": {
+        "case": "head_blob",
+        "runs": 7,
+        "first_call_wall_ms": 6172.0,
+        "first_call_pipeline_ms": 906.293596000296,
+        "wall_ms": {
+          "median": 6244.6,
+          "p95": 6408.0
+        },
+        "pipeline_ms": {
+          "median": 879.9,
+          "p95": 912.9
+        }
+      },
+      "golden": {
+        "n_cases": 9,
+        "all_ok": true,
+        "max_prob_dev": 5.958816810786027e-06,
+        "min_dice": 1.0,
+        "tolerances": {
+          "prob_atol": 0.001,
+          "min_dice": 0.99
+        }
+      },
+      "hardening": {
+        "uid": 1000,
+        "gid": 1000,
+        "cap_eff": "0000000000000000",
+        "no_new_privs": 1,
+        "app_read_only": true,
+        "tmp_writable": true,
+        "outbound_blocked": true
+      },
+      "contents": {
+        "clean": true,
+        "summary": "image contents: 47056 paths, clean"
+      },
+      "n_labels": 19,
+      "layer_sum_bytes": 2264084072,
+      "inspect_size_bytes": 2264084072,
+      "budget_bytes": 2500000000,
+      "within_budget": true,
+      "scan": {
+        "grype_version": "0.122.1",
+        "db_built": "2026-12-01T06:28:10Z",
+        "distro": "debian 13.8",
+        "n_findings": 403,
+        "n_unique_ids": 277,
+        "counts": {
+          "Critical": {
+            "found": 2,
+            "fix_available": 2,
+            "ignored": 2
+          },
+          "High": {
+            "found": 123,
+            "fix_available": 11,
+            "ignored": 0
+          },
+          "Medium": {
+            "found": 201,
+            "fix_available": 42,
+            "ignored": 0
+          },
+          "Low": {
+            "found": 19,
+            "fix_available": 5,
+            "ignored": 0
+          },
+          "Negligible": {
+            "found": 55,
+            "fix_available": 2,
+            "ignored": 0
+          },
+          "Unknown": {
+            "found": 3,
+            "fix_available": 2,
+            "ignored": 0
+          }
+        },
+        "gate_passed": true,
+        "gate_failing": [],
+        "high_with_fix_not_ignored": [
+          {
+            "package": "ffmpeg",
+            "version": "9.0.2",
+            "fixed_in": "9.1",
+            "count": 11
+          }
+        ],
+        "ignored_matched": {
+          "CVE-2026-135736": 1,
+          "CVE-2026-135743": 1
+        }
+      },
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
+    },
+    "p8a7_code_scanning": {
+      "alerts": [
+        {
+          "number": 1,
+          "tool": "Scorecard",
+          "check": "Branch-Protection",
+          "rule": "BranchProtectionID",
+          "score": 4,
+          "severity": "high",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "accept with reason",
+          "reason": "One-person project: nobody else can approve, so required approvals, code-owner review and last-push approval would block every merge. The ruleset already requires a pull request and the `all-green` check."
+        },
+        {
+          "number": 2,
+          "tool": "Scorecard",
+          "check": "Security-Policy",
+          "rule": "SecurityPolicyID",
+          "score": 4,
+          "severity": "medium",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "fix now (small)",
+          "reason": "SECURITY.md exists but Scorecard finds no linked content. Add the link to GitHub private vulnerability reporting to SECURITY.md."
+        },
+        {
+          "number": 3,
+          "tool": "Scorecard",
+          "check": "SAST",
+          "rule": "SASTID",
+          "score": 8,
+          "severity": "medium",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "accept, resolves with time",
+          "reason": "CodeQL started with P8a.6; older commits among the last 30 were never analysed."
+        },
+        {
+          "number": 4,
+          "tool": "Scorecard",
+          "check": "Fuzzing",
+          "rule": "FuzzingID",
+          "score": 0,
+          "severity": "medium",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "accept with reason",
+          "reason": "Research demo with a narrow image input; fuzzing is out of scope for P8a."
+        },
+        {
+          "number": 5,
+          "tool": "Scorecard",
+          "check": "Maintained",
+          "rule": "MaintainedID",
+          "score": 0,
+          "severity": "high",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "accept, resolves with time",
+          "reason": "The repository is younger than 90 days."
+        },
+        {
+          "number": 6,
+          "tool": "Scorecard",
+          "check": "Code-Review",
+          "rule": "CodeReviewID",
+          "score": 0,
+          "severity": "high",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "accept with reason",
+          "reason": "One-person project: there is no second reviewer to approve a change."
+        },
+        {
+          "number": 7,
+          "tool": "Scorecard",
+          "check": "CII-Best-Practices",
+          "rule": "CIIBestPracticesID",
+          "score": 0,
+          "severity": "low",
+          "state": "open",
+          "path": null,
+          "line": null,
+          "proposal": "later",
+          "reason": "The OpenSSF Best Practices badge needs a manual questionnaire."
+        },
+        {
+          "number": 8,
+          "tool": "CodeQL",
+          "check": "py/clear-text-storage-sensitive-data",
+          "rule": "py/clear-text-storage-sensitive-data",
+          "score": null,
+          "severity": "high",
+          "state": "open",
+          "path": "src/btmri/audit/probes_p2_docs.py",
+          "line": 396,
+          "proposal": "accept (false positive)",
+          "reason": "The 'private data' source is the variable `cvv` in src/btmri/audit/probes_p2_docs.py (cross-validation values), which the name heuristic reads as a card security code. The sink writes balanced-accuracy numbers to a Markdown audit document. Option: rename the variable in a later task, or dismiss as false positive."
+        }
+      ],
+      "n_open": 8,
+      "n_open_by_tool": {
+        "CodeQL": 1,
+        "Scorecard": 7
+      },
+      "n_dismissed": 0,
+      "latest_analyses": {
+        "/language:python": {
+          "results_count": 1,
+          "rules_count": 43,
+          "commit_sha": "9af7212e53d70028954d618e11372368482f6879",
+          "created_at": "2026-12-02T00:06:37Z",
+          "tool": "CodeQL",
+          "tool_version": "2.27.6"
+        },
+        "/language:actions": {
+          "results_count": 0,
+          "rules_count": 17,
+          "commit_sha": "9af7212e53d70028954d618e11372368482f6879",
+          "created_at": "2026-12-02T00:05:59Z",
+          "tool": "CodeQL",
+          "tool_version": "2.27.6"
+        },
+        "supply-chain/online-scm": {
+          "results_count": 3,
+          "rules_count": 6,
+          "commit_sha": "9af7212e53d70028954d618e11372368482f6879",
+          "created_at": "2026-12-02T00:05:53Z",
+          "tool": "Scorecard",
+          "tool_version": "v5.7.0"
+        },
+        "supply-chain/local": {
+          "results_count": 3,
+          "rules_count": 11,
+          "commit_sha": "9af7212e53d70028954d618e11372368482f6879",
+          "created_at": "2026-12-02T00:05:52Z",
+          "tool": "Scorecard",
+          "tool_version": "v5.7.0"
+        },
+        "supply-chain/branch-protection": {
+          "results_count": 1,
+          "rules_count": 1,
+          "commit_sha": "9af7212e53d70028954d618e11372368482f6879",
+          "created_at": "2026-12-02T00:05:52Z",
+          "tool": "Scorecard",
+          "tool_version": "v5.7.0"
+        }
+      },
+      "dependabot_open_alerts": 0,
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
+    },
+    "p8a7_collected": {
+      "at": "2026-12-02T20:30:23+02:00",
+      "provenance": {
+        "run_id": "P8a-REP-003",
+        "git_hash": "1064ce8",
+        "git_dirty": false,
+        "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+      }
     }
   },
   "artifacts": [
-    "reports/metrics/p8a_engineering.json",
-    "reports/metrics/p8a_k11_parity.json"
+    "reports/metrics/p8a_engineering.json"
   ],
   "env": {
     "python": "3.11.18",
