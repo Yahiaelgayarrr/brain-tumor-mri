@@ -63,7 +63,7 @@ Tiers say what a test needs: `unit` (nothing), `models` (released weights, CPU),
 | gpu | 7 |
 | all, each once | 1248 |
 
-Full local suite on the laptop (all tiers): 1219 passed,
+Full local suite on the laptop (all tiers): 1248 passed,
 0 failed,
 0 skipped. Line coverage of the `btmri` package by the unit
 tier: 38.7 percent. Coverage is reported, not gated; much of the

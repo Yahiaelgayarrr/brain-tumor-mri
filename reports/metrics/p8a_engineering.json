@@ -2,8 +2,8 @@
   "run_id": "P8a-REP-005",
   "phase": "8a",
   "task": "REP",
-  "timestamp": "2026-12-02T20:44:16+02:00",
-  "git_hash": "a82dd09",
+  "timestamp": "2026-12-02T20:53:34+02:00",
+  "git_hash": "eeff3fe",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -2832,15 +2832,15 @@
         }
       },
       "full_suite_local": {
-        "passed": 1219,
+        "passed": 1248,
         "failed": 0,
         "skipped": 0,
-        "duration_s": 305.745
+        "duration_s": 183.07
       },
       "coverage": {
         "scope": "btmri, unit tier (local, this task)",
-        "lines_covered": 7780,
-        "lines_valid": 20115,
+        "lines_covered": 7791,
+        "lines_valid": 20121,
         "line_percent": 38.7
       },
       "ci_job_seconds_main": {
@@ -2967,12 +2967,12 @@
         "contract_local, coverage": "reports/ci/ of this task (make ci)",
         "container_local, scan_local": "reports/ci/ as left by the P8a.6 docker run of btmri:local (container_local.git_sha); NOT rebuilt or re-measured on the laptop in P8a.7"
       },
-      "measured_at": "2026-12-02T20:44:16+02:00",
+      "measured_at": "2026-12-02T20:53:34+02:00",
       "provenance": {
         "run_id": "P8a-REP-005",
-        "git_hash": "a82dd09",
+        "git_hash": "eeff3fe",
         "git_dirty": false,
-        "code_hash": "854cb4ac72987f149f80f6a1b75178758cb6f22bfdfa9d8036e59fe4ca9aaf96"
+        "code_hash": "38ccb39ebf9dd5281f55e2f9a889fdc56967b381ba036d0775e4e93ba3bc24df"
       }
     }
   },
@@ -2985,5 +2985,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "854cb4ac72987f149f80f6a1b75178758cb6f22bfdfa9d8036e59fe4ca9aaf96"
+  "code_hash": "38ccb39ebf9dd5281f55e2f9a889fdc56967b381ba036d0775e4e93ba3bc24df"
 }
