@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-REP-003",
+  "run_id": "P8a-REP-005",
   "phase": "8a",
   "task": "REP",
-  "timestamp": "2026-12-02T20:30:24+02:00",
-  "git_hash": "1064ce8",
+  "timestamp": "2026-12-02T20:44:16+02:00",
+  "git_hash": "a82dd09",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -2811,6 +2811,169 @@
         "git_dirty": false,
         "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
       }
+    },
+    "p8a7_summary": {
+      "version": "1.1.0",
+      "test_tiers": {
+        "total": 1248,
+        "per_tier": {
+          "unit": 1087,
+          "models": 42,
+          "data": 132,
+          "gpu": 7
+        },
+        "by_combination": {
+          "data": 119,
+          "models": 28,
+          "models+data": 7,
+          "models+data+gpu": 6,
+          "models+gpu": 1,
+          "unit": 1087
+        }
+      },
+      "full_suite_local": {
+        "passed": 1219,
+        "failed": 0,
+        "skipped": 0,
+        "duration_s": 305.745
+      },
+      "coverage": {
+        "scope": "btmri, unit tier (local, this task)",
+        "lines_covered": 7780,
+        "lines_valid": 20115,
+        "line_percent": 38.7
+      },
+      "ci_job_seconds_main": {
+        "ci": {
+          "workflow-security": 25.0,
+          "model-contract": 79.0,
+          "tests": 323.0,
+          "policy": 58.0,
+          "lint": 30.0,
+          "all-green": 3.0
+        },
+        "docker": {
+          "build, smoke, scan": 616.0,
+          "push to GHCR": 137.0
+        },
+        "public": {
+          "Scorecard": 45.0,
+          "CodeQL (actions)": 57.0,
+          "CodeQL (python)": 97.0
+        }
+      },
+      "runner_minutes_pull_request": {
+        "ci": 7.8,
+        "docker": 9.5,
+        "public": 2.0,
+        "total": 19.3
+      },
+      "runner_minutes_main": {
+        "ci": 8.6,
+        "docker": 12.6,
+        "public": 3.3,
+        "total": 24.5
+      },
+      "image_budget_bytes": 2500000000,
+      "image_budget_gb": 2.5,
+      "container_local": {
+        "layer_sum_bytes": 2385731584,
+        "layer_sum_gb": 2.39,
+        "git_sha": "9b1dd941b0acc841e9971886fa1660c0845efbae",
+        "first_health_answer_s": 1.6,
+        "docker_healthy_s": 6.0,
+        "latency_wall_median_ms": 6028.9,
+        "latency_wall_p95_ms": 6215.9,
+        "latency_pipeline_median_ms": 2329.9,
+        "latency_runs": 7,
+        "golden_n_cases": 9,
+        "golden_all_ok": true,
+        "golden_max_prob_dev": 0.0,
+        "golden_min_dice": 1.0
+      },
+      "container_ci_main": {
+        "layer_sum_bytes": 2264084072,
+        "layer_sum_gb": 2.26,
+        "git_sha": "9af7212e53d70028954d618e11372368482f6879",
+        "first_health_answer_s": 1.3,
+        "docker_healthy_s": 5.5,
+        "latency_wall_median_ms": 6244.6,
+        "latency_wall_p95_ms": 6408.0,
+        "latency_pipeline_median_ms": 879.9,
+        "latency_runs": 7,
+        "golden_n_cases": 9,
+        "golden_all_ok": true,
+        "golden_max_prob_dev": 5.958816810786027e-06,
+        "golden_min_dice": 1.0
+      },
+      "contract_local": {
+        "n_cases": 9,
+        "max_prob_dev": 0.0,
+        "min_dice": 1.0
+      },
+      "contract_ci_pull_request": {
+        "n_cases": 9,
+        "max_prob_dev": 1.667526333792857e-06,
+        "min_dice": 1.0
+      },
+      "scan_local": {
+        "db_built": "2026-12-01T06:28:10Z",
+        "gate_passed": true,
+        "n_found": 403,
+        "n_fix_available": 64,
+        "n_ignored": 2,
+        "critical_found": 2,
+        "critical_ignored": 2,
+        "high_found": 123,
+        "high_with_fix": 11
+      },
+      "scan_ci_main": {
+        "db_built": "2026-12-01T06:28:10Z",
+        "gate_passed": true,
+        "n_found": 403,
+        "n_fix_available": 64,
+        "n_ignored": 2,
+        "critical_found": 2,
+        "critical_ignored": 2,
+        "high_found": 123,
+        "high_with_fix": 11
+      },
+      "k11": {
+        "n_comparisons": 5,
+        "n_exact": 5,
+        "n_differences": 0,
+        "max_abs_diff": 0.0,
+        "pass": true
+      },
+      "k12": {
+        "n": 784,
+        "n_decision_agree": 780,
+        "n_decision_differ": 4,
+        "n_argmax_agree": 781,
+        "n_tumor_vs_no_tumor_flips": 2,
+        "max_abs_dp": 0.3242364270475882,
+        "documented_n_decision_agree": 780,
+        "difference_in_max_abs_dp": 7.393758716389698e-08,
+        "counts_match_documented": true
+      },
+      "sources": {
+        "ci_job_seconds_main, runner_minutes_main": "p8a7_main_runs",
+        "runner_minutes_pull_request": "p8a6_runs",
+        "container_ci_main, scan_ci_main": "p8a7_main_image",
+        "contract_ci_pull_request": "p8a4_contract_ci",
+        "image_budget_bytes": "configs/docker_budget.yaml",
+        "k11": "reports/metrics/p8a_k11_parity.json",
+        "k12": "reports/metrics/p8a_k12_container_cpu.json",
+        "contract_local, coverage": "reports/ci/ of this task (make ci)",
+        "container_local, scan_local": "reports/ci/ as left by the P8a.6 docker run of btmri:local (container_local.git_sha); NOT rebuilt or re-measured on the laptop in P8a.7"
+      },
+      "measured_at": "2026-12-02T20:44:16+02:00",
+      "provenance": {
+        "run_id": "P8a-REP-005",
+        "git_hash": "a82dd09",
+        "git_dirty": false,
+        "code_hash": "854cb4ac72987f149f80f6a1b75178758cb6f22bfdfa9d8036e59fe4ca9aaf96"
+      }
     }
   },
   "artifacts": [
@@ -2822,5 +2985,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "249ccbe76e61fa4d48fa51321e4391589dd24fdbea59abe97357da5738077682"
+  "code_hash": "854cb4ac72987f149f80f6a1b75178758cb6f22bfdfa9d8036e59fe4ca9aaf96"
 }
