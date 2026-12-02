@@ -123,7 +123,7 @@ needs no network at run time. How it is built, what its checks prove and its kno
 ```bash
 docker pull ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge     # follows main; after the release: :{{version}}
 docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
-           -p 127.0.0.1:8501:8501 ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge
+           -p {{loopback}}:8501:8501 ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge
 ```
 
 Open http://localhost:8501. Add `--network none` (and drop `-p`) to run the command line with no network at all, for example

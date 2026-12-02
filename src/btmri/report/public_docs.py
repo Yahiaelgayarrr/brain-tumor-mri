@@ -10,6 +10,7 @@ Placeholders (``{{kind::arg::...}}``):
   ``table::name``                       headline | segmentation | checksums
   ``a20`` / ``disclaimer``              the approved D-015 A20 sentence, cue named / the app's disclaimer
   ``version``                           the ``version`` of pyproject.toml
+  ``loopback``                          the host address compose.yaml publishes the app on
   ``caveat``                            the class-mix caveat of the exploratory copy-location result
 """
 
@@ -134,6 +135,9 @@ def resolve(token: str, res: dict) -> str:
         return class_mix_caveat(metric("p3_eval_official.json", "leakage_by_partner_location/groups"))
     if kind == "version":
         return tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    if kind == "loopback":  # one source: the README's `docker run -p` must publish where compose.yaml does
+        compose = yaml.safe_load((REPO_ROOT / "compose.yaml").read_text(encoding="utf-8"))
+        return compose["services"]["app"]["ports"][0].split(":")[0]
     if kind == "disclaimer":
         from btmri.inference import DISCLAIMER
 
