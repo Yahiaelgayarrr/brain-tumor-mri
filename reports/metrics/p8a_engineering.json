@@ -1,9 +1,9 @@
 {
-  "run_id": "P8a-ENV-005",
+  "run_id": "P8a-ENV-006",
   "phase": "8a",
   "task": "ENV",
-  "timestamp": "2026-12-02T00:09:14+02:00",
-  "git_hash": "cad8fe1",
+  "timestamp": "2026-12-02T01:24:59+02:00",
+  "git_hash": "364ec8b",
   "git_dirty": false,
   "config": {
     "seed": 42,
@@ -1679,6 +1679,649 @@
         "git_dirty": false,
         "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
       }
+    },
+    "p8a6_actions": {
+      "pins": [
+        {
+          "action": "actions/attest",
+          "sha": "1e69f48acb82d1966a394da916b4c1698aa569d6",
+          "version": "v4.2.2",
+          "used_in": [
+            "docker.yml"
+          ],
+          "repo": "actions/attest",
+          "release_published": "2026-08-04T20:36:29Z",
+          "release_age_days_when_pinned": 119,
+          "commit_exists": true
+        },
+        {
+          "action": "actions/cache",
+          "sha": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+          "version": "v6.1.0",
+          "used_in": [
+            "ci.yml"
+          ],
+          "repo": "actions/cache",
+          "release_published": "2026-06-26T19:17:06Z",
+          "release_age_days_when_pinned": 158,
+          "commit_exists": true
+        },
+        {
+          "action": "actions/checkout",
+          "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "version": "v7.0.1",
+          "used_in": [
+            "ci.yml",
+            "docker.yml",
+            "public-only.yml",
+            "release.yml"
+          ],
+          "repo": "actions/checkout",
+          "release_published": "2026-07-20T15:10:05Z",
+          "release_age_days_when_pinned": 134,
+          "commit_exists": true
+        },
+        {
+          "action": "actions/download-artifact",
+          "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "version": "v8.0.2",
+          "used_in": [
+            "release.yml"
+          ],
+          "repo": "actions/download-artifact",
+          "release_published": "2026-10-07T10:09:51Z",
+          "release_age_days_when_pinned": 55,
+          "commit_exists": true
+        },
+        {
+          "action": "actions/upload-artifact",
+          "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "version": "v7.0.2",
+          "used_in": [
+            "ci.yml",
+            "docker.yml",
+            "public-only.yml",
+            "release.yml"
+          ],
+          "repo": "actions/upload-artifact",
+          "release_published": "2026-10-07T10:08:14Z",
+          "release_age_days_when_pinned": 55,
+          "commit_exists": true
+        },
+        {
+          "action": "astral-sh/setup-uv",
+          "sha": "1db35dd8eee11c5894872e0b383ae6c406cf738d",
+          "version": "v10.4.0",
+          "used_in": [
+            "ci.yml"
+          ],
+          "repo": "astral-sh/setup-uv",
+          "release_published": "2026-11-20T14:06:19Z",
+          "release_age_days_when_pinned": 11,
+          "commit_exists": true
+        },
+        {
+          "action": "docker/build-push-action",
+          "sha": "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+          "version": "v7.4.0",
+          "used_in": [
+            "docker.yml"
+          ],
+          "repo": "docker/build-push-action",
+          "release_published": "2026-09-15T08:22:01Z",
+          "release_age_days_when_pinned": 77,
+          "commit_exists": true
+        },
+        {
+          "action": "docker/login-action",
+          "sha": "8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "version": "v4.8.0",
+          "used_in": [
+            "docker.yml",
+            "release.yml"
+          ],
+          "repo": "docker/login-action",
+          "release_published": "2026-11-05T12:56:58Z",
+          "release_age_days_when_pinned": 26,
+          "commit_exists": true
+        },
+        {
+          "action": "docker/setup-buildx-action",
+          "sha": "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+          "version": "v4.4.1",
+          "used_in": [
+            "docker.yml"
+          ],
+          "repo": "docker/setup-buildx-action",
+          "release_published": "2026-09-16T07:50:21Z",
+          "release_age_days_when_pinned": 76,
+          "commit_exists": true
+        },
+        {
+          "action": "github/codeql-action/analyze",
+          "sha": "915412ff23e8b7659517e607487dbeae018f2934",
+          "version": "v4.39.5",
+          "used_in": [
+            "public-only.yml"
+          ],
+          "repo": "github/codeql-action",
+          "release_published": "2026-11-24T14:58:24Z",
+          "release_age_days_when_pinned": 7,
+          "commit_exists": true
+        },
+        {
+          "action": "github/codeql-action/init",
+          "sha": "915412ff23e8b7659517e607487dbeae018f2934",
+          "version": "v4.39.5",
+          "used_in": [
+            "public-only.yml"
+          ],
+          "repo": "github/codeql-action",
+          "release_published": "2026-11-24T14:58:24Z",
+          "release_age_days_when_pinned": 7,
+          "commit_exists": true
+        },
+        {
+          "action": "github/codeql-action/upload-sarif",
+          "sha": "915412ff23e8b7659517e607487dbeae018f2934",
+          "version": "v4.39.5",
+          "used_in": [
+            "public-only.yml"
+          ],
+          "repo": "github/codeql-action",
+          "release_published": "2026-11-24T14:58:24Z",
+          "release_age_days_when_pinned": 7,
+          "commit_exists": true
+        },
+        {
+          "action": "ossf/scorecard-action",
+          "sha": "23f22cd43608bae7a1f1fa2603d7314dee9538a5",
+          "version": "v2.6.0",
+          "used_in": [
+            "public-only.yml"
+          ],
+          "repo": "ossf/scorecard-action",
+          "release_published": "2026-11-19T05:31:48Z",
+          "release_age_days_when_pinned": 12,
+          "commit_exists": true
+        }
+      ],
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_grype": {
+      "version": "0.122.1",
+      "released": "2026-11-18",
+      "archive_sha256": "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538",
+      "checksums_file_sha256": "c471fd777270bf4b859bfe4c5b0eed55b07de137f10408a789432d6da706a551",
+      "url": "https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz",
+      "signature": "checksums file verified once at lock time with sigstore-python 4.6.0 (identity: anchore/grype release.yaml@refs/heads/main); grype.sh checks the archive sha256 on every run",
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_ignore_file": {
+      "count": 2,
+      "entries": [
+        {
+          "id": "CVE-2026-135736",
+          "package": "ffmpeg",
+          "version": "9.0.2",
+          "location": "/opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/*",
+          "expires": "2027-01-01",
+          "reason": "Not reachable in this image. The finding is a CPE match on the version string of the FFmpeg libraries inside the wheel opencv-python-headless 5.1.0.95; the flaw is in libavfilter/vf_deband.c (a filter command). The wheel's .libs folder holds libavcodec, libavformat, libavutil, libswresample, libswscale and the codec libraries libaom, libdav1d, libvpx and libavif, and NO libavfilter; cv2/*.so contains no reference to libavfilter (checked 2026-12-02). The app never decodes video (cv2.imread and PIL only; no VideoCapture or VideoWriter in src/ or app/). scripts/docker/check_image_contents.py fails the smoke test if any libavfilter*.so ever appears in the image. No fix can be applied yet: 5.1.0.95 (uploaded 2026-11-17) is the newest opencv-python-headless wheel on PyPI on 2026-12-02, and FFmpeg 9.1 (tag n9.1, 2026-11-20) is not bundled in any wheel. Evidence taken from the scan of 2026-12-02 with Grype 0.122.1 and the vulnerability database built 2026-12-01T06:28:10Z."
+        },
+        {
+          "id": "CVE-2026-135743",
+          "package": "ffmpeg",
+          "version": "9.0.2",
+          "location": "/opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/*",
+          "expires": "2027-01-01",
+          "reason": "Not reachable in this image. The finding is a CPE match on the version string of the FFmpeg libraries inside the wheel opencv-python-headless 5.1.0.95; the flaw is in the dynaudnorm audio filter of libavfilter (gausssize changed through asendcmd or azmq filter commands). The wheel's .libs folder holds libavcodec, libavformat, libavutil, libswresample, libswscale and the codec libraries libaom, libdav1d, libvpx and libavif, and NO libavfilter; cv2/*.so contains no reference to libavfilter (checked 2026-12-02). The app never decodes video (cv2.imread and PIL only; no VideoCapture or VideoWriter in src/ or app/). scripts/docker/check_image_contents.py fails the smoke test if any libavfilter*.so ever appears in the image. No fix can be applied yet: 5.1.0.95 (uploaded 2026-11-17) is the newest opencv-python-headless wheel on PyPI on 2026-12-02, and FFmpeg 9.1 (tag n9.1, 2026-11-20) is not bundled in any wheel. Evidence taken from the scan of 2026-12-02 with Grype 0.122.1 and the vulnerability database built 2026-12-01T06:28:10Z."
+        }
+      ],
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_scan_ci": {
+      "image": "btmri:ci",
+      "image_id": "sha256:f0277cc204213f44873f3c3589260ca29f32f4eafa4bd060a2b4bbb58ef240fd",
+      "grype_version": "0.122.1",
+      "db_built": "2026-12-01T06:28:10Z",
+      "distro": "debian 13.8",
+      "n_findings": 403,
+      "n_unique_ids": 277,
+      "counts": {
+        "Critical": {
+          "found": 2,
+          "fix_available": 2,
+          "ignored": 2
+        },
+        "High": {
+          "found": 123,
+          "fix_available": 11,
+          "ignored": 0
+        },
+        "Medium": {
+          "found": 201,
+          "fix_available": 42,
+          "ignored": 0
+        },
+        "Low": {
+          "found": 19,
+          "fix_available": 5,
+          "ignored": 0
+        },
+        "Negligible": {
+          "found": 55,
+          "fix_available": 2,
+          "ignored": 0
+        },
+        "Unknown": {
+          "found": 3,
+          "fix_available": 2,
+          "ignored": 0
+        }
+      },
+      "gate_passed": true,
+      "gate_failing": [],
+      "high_with_fix_not_ignored": [
+        {
+          "package": "ffmpeg",
+          "version": "9.0.2",
+          "fixed_in": "9.1",
+          "count": 11
+        }
+      ],
+      "ignored_matched": {
+        "CVE-2026-135736": 1,
+        "CVE-2026-135743": 1
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_scan_local": {
+      "image": "btmri:local",
+      "image_id": "sha256:dfdc0151957ff3b5d716ad032ac66f0b7a36c0cec380029e094f0c76de2d7c58",
+      "grype_version": "0.122.1",
+      "db_built": "2026-12-01T06:28:10Z",
+      "distro": "debian 13.8",
+      "n_findings": 403,
+      "n_unique_ids": 277,
+      "counts": {
+        "Critical": {
+          "found": 2,
+          "fix_available": 2,
+          "ignored": 2
+        },
+        "High": {
+          "found": 123,
+          "fix_available": 11,
+          "ignored": 0
+        },
+        "Medium": {
+          "found": 201,
+          "fix_available": 42,
+          "ignored": 0
+        },
+        "Low": {
+          "found": 19,
+          "fix_available": 5,
+          "ignored": 0
+        },
+        "Negligible": {
+          "found": 55,
+          "fix_available": 2,
+          "ignored": 0
+        },
+        "Unknown": {
+          "found": 3,
+          "fix_available": 2,
+          "ignored": 0
+        }
+      },
+      "gate_passed": true,
+      "gate_failing": [],
+      "high_with_fix_not_ignored": [
+        {
+          "package": "ffmpeg",
+          "version": "9.0.2",
+          "fixed_in": "9.1",
+          "count": 11
+        }
+      ],
+      "ignored_matched": {
+        "CVE-2026-135736": 1,
+        "CVE-2026-135743": 1
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_image_ci": {
+      "layer_sum_bytes": 2264084071,
+      "inspect_size_bytes": 2264084071,
+      "difference_bytes": 0,
+      "budget_bytes": 2650000000,
+      "within_budget": true,
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_image_local": {
+      "layer_sum_bytes": 2385731584,
+      "inspect_size_bytes": 3206893738,
+      "difference_bytes": 821162154,
+      "budget_bytes": 2650000000,
+      "within_budget": true,
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_smoke_ci": {
+      "git_sha": "d3dddb8d29549982f3ffa8ab28af456c17ca24b9",
+      "cold_start": {
+        "first_health_answer_s": 1.2,
+        "docker_healthy_s": 5.4
+      },
+      "latency_cpu": {
+        "case": "head_blob",
+        "runs": 7,
+        "first_call_wall_ms": 6380.4,
+        "first_call_pipeline_ms": 1282.038091999766,
+        "wall_ms": {
+          "median": 5356.6,
+          "p95": 5848.7
+        },
+        "pipeline_ms": {
+          "median": 778.1,
+          "p95": 855.8
+        }
+      },
+      "golden": {
+        "n_cases": 9,
+        "all_ok": true,
+        "max_prob_dev": 5.958816810786027e-06,
+        "min_dice": 1.0,
+        "tolerances": {
+          "prob_atol": 0.001,
+          "min_dice": 0.99
+        }
+      },
+      "hardening": {
+        "uid": 1000,
+        "gid": 1000,
+        "cap_eff": "0000000000000000",
+        "no_new_privs": 1,
+        "app_read_only": true,
+        "tmp_writable": true,
+        "outbound_blocked": true
+      },
+      "contents": {
+        "clean": true,
+        "summary": "image contents: 47056 paths, clean"
+      },
+      "n_labels": 19,
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_smoke_local": {
+      "git_sha": "9b1dd941b0acc841e9971886fa1660c0845efbae",
+      "cold_start": {
+        "first_health_answer_s": 1.6,
+        "docker_healthy_s": 6.0
+      },
+      "latency_cpu": {
+        "case": "head_blob",
+        "runs": 7,
+        "first_call_wall_ms": 5698.7,
+        "first_call_pipeline_ms": 1473.922279999897,
+        "wall_ms": {
+          "median": 6028.9,
+          "p95": 6215.9
+        },
+        "pipeline_ms": {
+          "median": 2329.9,
+          "p95": 2985.4
+        }
+      },
+      "golden": {
+        "n_cases": 9,
+        "all_ok": true,
+        "max_prob_dev": 0.0,
+        "min_dice": 1.0,
+        "tolerances": {
+          "prob_atol": 0.001,
+          "min_dice": 0.99
+        }
+      },
+      "hardening": {
+        "uid": 1000,
+        "gid": 1000,
+        "cap_eff": "0000000000000000",
+        "no_new_privs": 1,
+        "app_read_only": true,
+        "tmp_writable": true,
+        "outbound_blocked": true
+      },
+      "contents": {
+        "clean": true,
+        "summary": "image contents: 47056 paths, clean"
+      },
+      "n_labels": 19,
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_runs": {
+      "ci": {
+        "run_id": 46766521290,
+        "workflow": "CI",
+        "event": "pull_request",
+        "head_sha": "9b1dd941b0acc841e9971886fa1660c0845efbae",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "tests",
+            "conclusion": "success",
+            "seconds": 264.0,
+            "steps": []
+          },
+          {
+            "name": "policy",
+            "conclusion": "success",
+            "seconds": 56.0,
+            "steps": []
+          },
+          {
+            "name": "model-contract",
+            "conclusion": "success",
+            "seconds": 82.0,
+            "steps": []
+          },
+          {
+            "name": "lint",
+            "conclusion": "success",
+            "seconds": 36.0,
+            "steps": []
+          },
+          {
+            "name": "workflow-security",
+            "conclusion": "success",
+            "seconds": 25.0,
+            "steps": []
+          },
+          {
+            "name": "all-green",
+            "conclusion": "success",
+            "seconds": 5.0,
+            "steps": []
+          }
+        ],
+        "runner_minutes_total": 7.8
+      },
+      "docker": {
+        "run_id": 46766521591,
+        "workflow": "Docker",
+        "event": "pull_request",
+        "head_sha": "9b1dd941b0acc841e9971886fa1660c0845efbae",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "build, smoke, scan",
+            "conclusion": "success",
+            "seconds": 568.0,
+            "steps": []
+          },
+          {
+            "name": "push to GHCR",
+            "conclusion": "skipped",
+            "seconds": null,
+            "steps": []
+          },
+          {
+            "name": "GitHub Release",
+            "conclusion": "skipped",
+            "seconds": null,
+            "steps": []
+          }
+        ],
+        "runner_minutes_total": 9.5
+      },
+      "public": {
+        "run_id": 46766521359,
+        "workflow": "Public repository checks",
+        "event": "pull_request",
+        "head_sha": "9b1dd941b0acc841e9971886fa1660c0845efbae",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "name": "CodeQL (actions)",
+            "conclusion": "success",
+            "seconds": 51.0,
+            "steps": []
+          },
+          {
+            "name": "CodeQL (python)",
+            "conclusion": "success",
+            "seconds": 68.0,
+            "steps": []
+          },
+          {
+            "name": "Scorecard",
+            "conclusion": "skipped",
+            "seconds": null,
+            "steps": []
+          }
+        ],
+        "runner_minutes_total": 2.0
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_code_scanning": {
+      "pr": 7,
+      "open_alerts": 0,
+      "alerts": [],
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_not_collected_before_merge": {
+      "items": [
+        "digest and tags of the pushed image",
+        "attestation (gh attestation verify)",
+        "release.yml dry run",
+        "first OpenSSF Scorecard run (not run on pull requests)"
+      ],
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_test_tiers": {
+      "total": 1219,
+      "per_tier": {
+        "unit": 1058,
+        "models": 42,
+        "data": 132,
+        "gpu": 7
+      },
+      "by_combination": {
+        "data": 119,
+        "models": 28,
+        "models+data": 7,
+        "models+data+gpu": 6,
+        "models+gpu": 1,
+        "unit": 1058
+      },
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_local_full_suite": {
+      "passed": 1219,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 305.745,
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
+    },
+    "p8a6_measured": {
+      "at": "2026-12-02T01:24:59+02:00",
+      "provenance": {
+        "run_id": "P8a-ENV-006",
+        "git_hash": "364ec8b",
+        "git_dirty": false,
+        "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
+      }
     }
   },
   "artifacts": [
@@ -1690,5 +2333,5 @@
     "cuda": "13.2",
     "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU"
   },
-  "code_hash": "f2b48d9b60e7897deb4a90f21faed51fc1d142fa8a0027df5df8c07fd091148f"
+  "code_hash": "c1df1936bbba5e0d1cd4799b23fe6882d395b14afc358bfc0ca23f196b913704"
 }

@@ -135,10 +135,80 @@ digit of one sha256 in `configs/models.yaml` is changed; the build must fail wit
 `docker image inspect --format '{{.Size}}'`: with the containerd image store that number also counts the compressed blobs, with the
 classic overlay2 store it does not, so a budget on it would mean different things on a laptop and on a CI runner. Both numbers
 are recorded in `p8a5_image`. Nothing was stripped from the installed packages to make the image smaller. The CI job that
-enforces the budget is P8a.6.
+enforces the budget is `build, smoke, scan` in `docker.yml` (P8a.6).
+
+## CI, tags and how to verify an image
+
+Two workflows (`.github/workflows/`), both with a read-only default token, every action pinned to a full commit SHA, and no
+repository secret (only the built-in `GITHUB_TOKEN`). Images are pushed **by CI only**, never from a laptop. The numbers of a run
+(size, start time, latency, scan counts, minutes) are in `reports/metrics/p8a_engineering.json` under `p8a6_*`; nothing is typed here.
+
+| trigger | what runs | pushes? |
+|---|---|---|
+| pull request touching the container (Dockerfile, `requirements/**`, `src/**`, `app/**`, `configs/**`, `scripts/docker/**`, `reports/metrics/**`, `tests/golden/**`, the two workflow files, ...) | `docker.yml`: build on a clean runner, `scripts/docker/smoke.sh` (the same script as `make docker-smoke`: the K2 flags, `--network none`, golden file, labels, contents, size budget), pinned Grype scan, reports as an artifact | no |
+| push to `main` (same path filter) | the above, then **push** `:edge` and `:sha-<first 7 of the commit>` with an SBOM and `provenance: mode=max`, and a GitHub artifact attestation of the digest | yes |
+| tag `vX.Y.Z` | the tag guard (`scripts/ci/check_release_tag.py`: the tag must be `v` + the version in `pyproject.toml`, and `docs/release/RELEASE_NOTES_<tag>.md` must exist), the above, **push** `:X.Y.Z`, `:X.Y`, `:latest`, attest, then `release.yml` creates the GitHub Release | yes |
+| docs-only change | nothing (path filter) | no |
+
+Local parity: `make docker-ci` = build from `HEAD`, BuildKit checks, smoke test, scan (`make docker-scan`). `make ci` stays
+Docker-free apart from the secret scan. The host-side helper scripts need PyYAML only (`requirements/tools-docker.txt`, installed with
+`--require-hashes` into a small venv), not the torch environment.
+
+**Size.** The job records both measures and enforces the **layer sum** against `configs/docker_budget.yaml` (`p8a6_image_ci`; the
+`docker image inspect .Size` figure is shown beside it for information, see "Size budget").
+
+**Scan.** `scripts/docker/grype.sh` runs Grype as a binary whose version and sha256 are in `scripts/docker/grype.lock` (no scanner
+action). The vulnerability database is fetched fresh on every run (it changes daily and cannot be pinned), so a scan that was green
+yesterday can be red today; the database build time is in the report. The gate (`scripts/docker/grype_report.py`) fails on a
+**Critical** finding that has a fix and is not covered by an unexpired entry of `configs/docker/grype-ignore.yaml` (see "Known
+findings"). Report, severity table and the raw JSON are the artifact `container-reports` of the run (and the job summary).
+
+**Release assets.** `release.yml` (reusable; also runnable by hand as a dry run that creates no release) attaches the SBOM
+(`sbom.spdx.json`, taken from the pushed image), the scan report (`grype-report.json`, `grype-summary.md`) and `digest.txt`; the
+release body is the release notes plus the pull and run lines.
+
+### Verify an image you pulled
+
+Replace `DIGEST` with the digest the release or the run summary shows; always pull by digest when you need exactly that build.
+
+```bash
+IMAGE=ghcr.io/yahiaelgayarrr/brain-tumor-mri
+docker pull $IMAGE@DIGEST
+docker buildx imagetools inspect $IMAGE@DIGEST                    # the manifest list: the image, its SBOM and provenance
+docker buildx imagetools inspect $IMAGE@DIGEST --format '{{ json .SBOM }}'        # the SPDX SBOM
+docker buildx imagetools inspect $IMAGE@DIGEST --format '{{ json .Provenance }}'  # the BuildKit provenance (mode=max)
+gh attestation verify oci://$IMAGE@DIGEST -R Yahiaelgayarrr/brain-tumor-mri       # the GitHub attestation (public repository)
+docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges $IMAGE@DIGEST btmri about
+```
+
+`btmri about` prints the commit, model run ids and weight checksums that the labels also carry; they must equal
+`configs/models.yaml`. The scan report and the SBOM of a released version are assets of its GitHub Release; those of a branch build are
+in the `container-reports` artifact of the run (30 days).
+
+## Known findings
+
+The image scan (`make docker-scan`, the `docker.yml` build job; Grype, pinned in `scripts/docker/grype.lock`) fails on a
+**Critical** finding that has a fix. Two such findings are accepted for now, by two narrow entries in
+`configs/docker/grype-ignore.yaml`. The decision was taken in P8a.6 (Sub-Director, option A; the Director was informed).
+
+| | |
+|---|---|
+| ids | CVE-2026-135736 (FFmpeg `vf_deband`), CVE-2026-135743 (FFmpeg `dynaudnorm`); both "FFmpeg before 9.1" |
+| what Grype matched | package `ffmpeg` 9.0.2, a CPE match on the version string of the libraries inside the wheel `opencv-python-headless` 5.1.0.95 (`/opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/`) |
+| scope of an entry | one id, package `ffmpeg`, version `9.0.2`, and a location glob that must match **every** location Grype lists; nothing else is covered |
+| why it does not apply | both flaws are in **libavfilter** filters driven by filter commands. The wheel ships libavcodec, libavformat, libavutil, libswresample, libswscale and the codec libraries (libaom, libdav1d, libvpx, libavif) and **no libavfilter**; `cv2/*.so` has no reference to it. The app never decodes video: `cv2.imread` and PIL only, no `VideoCapture` or `VideoWriter` in `src/` or `app/` |
+| machine check of that premise | `scripts/docker/check_image_contents.py` fails if any `libavfilter*.so` exists anywhere in the image, so the smoke test (local and CI) fails the day a wheel brings it |
+| why no fix | 5.1.0.95 (uploaded 2026-11-17) is the newest opencv-python-headless wheel on PyPI (2026-12-02); FFmpeg 9.1 (tag `n9.1`, 2026-11-20) is bundled in no wheel yet. Changing a D-022 pin is not part of P8a |
+| expiry | **2027-01-01**, enforced by the scan gate: an expired entry is treated as not ignored and the build job goes red. The required `policy` job checks the format only (reason, narrow scope, expiry a valid date at most 90 days away) and never fails because a date has passed |
+| not ignored | the 11 **High** findings with a fix, all in the same `ffmpeg` 9.0.2 (fixed in 9.1), stay visible in the scan summary with a note and do not gate |
+
+**After the phase (not in P8a):** once an opencv-python-headless wheel that bundles FFmpeg 9.1 or later exists, bump it through
+`.venv`, then `make freeze`, regenerate the requirement files (`scripts/ci/gen_ci_requirements.py`), rebuild the image once, run the
+K11 parity check, and delete the two entries. If that has not happened by the expiry date, decide again and renew in steps of at
+most 90 days.
 
 ## Limits
 
 - linux/amd64 only; CPU fp32 only (D-021/A22: borderline images can get another answer than the bf16 GPU numbers).
-- Images are **not pushed from this machine**. CI pushes them (P8a.6); until then the image exists only locally.
+- Images are **not pushed from this machine**. CI pushes them (`docker.yml`, from `main` and from `v*` tags only); an image exists in GHCR only after the first such run. The package is private until its owner makes it public (GitHub: package settings, change visibility).
 - The sample picker of the app is hidden in the image (no dataset inside); upload still works.

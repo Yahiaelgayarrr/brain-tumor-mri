@@ -10,7 +10,10 @@ plus a few global bans:
 * data tables and scan files (csv, parquet, npz, npy, dcm, nii) outside third-party packages, and the Kaggle /
   Hugging Face / SSH credentials by name, anywhere;
 * pip, setuptools, wheel and ensurepip in the system python and in the venv;
-* compilers, ``make``, ``git`` and ``uv`` anywhere on the usual binary paths.
+* compilers, ``make``, ``git`` and ``uv`` anywhere on the usual binary paths;
+* any ``libavfilter*.so``: the two ffmpeg findings that ``configs/docker/grype-ignore.yaml`` accepts are in libavfilter
+  filters, and the written reason is that the opencv wheel does not ship that library. This rule turns that premise
+  into a check: if a later wheel brings libavfilter, the smoke test fails and the entries must be decided again.
 
 Run: ``python scripts/docker/check_image_contents.py --image IMAGE`` (uses ``docker create`` + ``docker
 export``, streamed, no temporary files; the container is removed) or ``--list FILE`` (one path per line, as
@@ -79,6 +82,10 @@ FORBIDDEN_PATHS = (
         "a compiler or build tool",
     ),
     (r"^opt/venv/lib/python3\.11/site-packages/(pytest|_pytest|ruff|coverage|pre_commit)(/|$)", "a test or lint tool"),
+    (
+        r"(^|/)libavfilter[^/]*\.so(\.[0-9]+)*$",
+        "libavfilter (the ffmpeg ignore entries in configs/docker/grype-ignore.yaml assume it is not in the image)",
+    ),
 )
 FORBIDDEN_RE = [(re.compile(p), why) for p, why in FORBIDDEN_PATHS]
 

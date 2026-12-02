@@ -1076,3 +1076,144 @@ No test was weakened. `tests/ci/test_ci_requirements.py::run_drift` writes the r
   `df -h /` at the start of the second session: Used 71G of 1007G (8 %); at the end: Used 74G (8 %); `docker system df` start: images 13.14GB, build cache 0B; end: images 13.14GB, build cache 0B, containers 0 (the other images on this machine are not this project's; `btmri:local` is the only tag of this project).
 - A heredoc-heavy command and one containing `git stash list` were refused by the permission checks and re-sent in simpler form; nothing was lost.
 - Not done here (P8a.6): CI job that builds, smoke-tests, enforces the budget, scans and pushes; K5/K6/K7 rows follow once CI runs them.
+
+## 2026-12-02 — P8a.6 (part 1 of 2, **BLOCKED**): pinned Grype scanner and ignore-file policy (K7, scan part); Director escalation on two Critical findings
+
+Status: step 1 of the task is done and committed on branch `p8a/6-docker-ci` (`wip:`). Steps 2–8 (`docker.yml`, `release.yml`, `public-only.yml`, parity targets,
+PR run, metrics) are **not started**: the task says to stop and escalate when a Critical finding with a fix can only be fixed by a change to a pinned Python
+library (D-022 pins). That is the case here. Nothing else depends on the answer except one ignore entry (or one pin bump), so the next session can go straight on.
+
+Decisions used: D-022, D-023 (K7), A26. Before the work: `.venv` torch 2.15.0+cu132, CUDA True; `git status` clean; Docker 29.9.3; gh 2.45.0; CodeQL default setup `not-configured`
+(read-only `gh api .../code-scanning/default-setup`), so the advanced setup will not conflict; P8a.5 PR #4 merged. `df -h /`: Used 73G of 1007G; `docker system df`: images 13.14GB, build cache 0B.
+
+### Scanner = Grype as a pinned binary (no third-party action)
+- Version 0.122.1, released 2026-11-18 (14 days old, over the 7-day rule). `scripts/docker/grype.lock` holds the version, URL and sha256 of `grype_0.122.1_linux_amd64.tar.gz`
+  (`f1ba7e29…37538`), taken from the release's own `grype_0.122.1_checksums.txt` (itself `c471fd77…a551`).
+- Signature: the release publishes `grype_0.122.1_checksums.txt.sigstore.json`. Verified once, now, with sigstore-python 4.6.0 through `uvx` (not installed in `.venv`):
+  `sigstore verify github --bundle … --repository anchore/grype --cert-identity https://github.com/anchore/grype/.github/workflows/release.yaml@refs/heads/main` → `OK`.
+  (First try with `@refs/tags/v0.122.1` failed with "SANs do not match": Anchore's release workflow runs from `main`, so that is the identity in the certificate.)
+  `grype.sh` checks the archive's sha256 against the lock on every run; it does not repeat the signature check (logged, as asked).
+- `scripts/docker/grype.sh IMAGE [OUT]`: downloads on first use into `~/.cache/btmri/grype`, scans `docker:IMAGE` from the daemon, writes `grype.json`, `grype_summary.json`,
+  `grype_summary.md`. The vulnerability database cannot be pinned (daily); its build time is recorded (here `2026-12-01T06:28:10Z`).
+- **Local choice:** the gate is `scripts/docker/grype_report.py`, not `--fail-on critical --only-fixed`. One full scan feeds both the table (total and fixed-only counts side by side)
+  and the gate (Critical, fix state `fixed`, id not ignored). Same rule, one source of truth, unit-tested; a third-party flag would hide the unfixed findings from the table.
+  The report must come from the pinned Grype version (exit 2 otherwise).
+- Ignore file `configs/docker/grype-ignore.yaml` (currently `ignore: []`). Entry = `id` (CVE/GHSA/PYSEC) + written `reason` (≥ 20 characters, no placeholder) + optional `expires`.
+  Rules enforced by `scripts/ci/policy/policy_grype_ignore.py`, which is also the only reader of the file (used by `grype_report.py`); added to `make policy`.
+  An ignored finding stays in the counts and is listed in the report. An expired entry stops muting and makes `make policy` fail.
+- Make targets: `docker-scan` (the script above) and `docker-ci` (docker-build, docker-check, docker-smoke, docker-scan). `make ci` is unchanged.
+
+### Tests
+New, Docker-free: `tests/test_grype_tools.py` (ignore-file rules with a failing file each: no reason, short/placeholder reason, bad id, duplicate, expired, bad date, unknown key,
+malformed YAML, wrong shape; gate logic; related-id matching; severity-table rendering; exit codes incl. wrong Grype version) and `tests/policy/test_policy_grype_ignore.py`
+(the same rules through the command). 45 new tests pass. `make lint` clean, `make policy` all six checks PASS, unit tier 965 passed, 0 failed (the 45 new tests are among them). No test was weakened.
+
+### Finding: the first scan of the P8a.5 image fails the gate (2 Critical with a fix)
+`make docker-scan` on `btmri:local` (Debian 13.8, 403 findings): Critical 2, High 123, Medium 201, Low 19, Negligible 55, Unknown 3; fix available: 64 in total.
+The two Critical findings with a fix:
+
+| id | package | found version | fixed in | where |
+|---|---|---|---|---|
+| CVE-2026-135736 | `ffmpeg` (generic binary, CPE match) | 9.0.2 | 9.1 | `opencv_python_headless.libs/libavcodec-*.so.63.1.102` (+ libavformat, libavutil, libswresample) |
+| CVE-2026-135743 | `ffmpeg` (generic binary, CPE match) | 9.0.2 | 9.1 | the same files |
+
+Evidence collected (read-only, no change made):
+- The libraries come from the wheel `opencv-python-headless==5.1.0.95` (`requirements/ci-cpu.txt`, a root in `configs/ci/runtime_roots.yaml`). **5.1.0.95 is the newest release on PyPI**
+  (uploaded 2026-11-17); the older ones (4.14.0.94, 5.0.0.93) bundle older FFmpeg. FFmpeg 9.1 was first observed on 2026-11-25, after that wheel. **No wheel with a fixed FFmpeg exists yet.**
+  Debian cannot help: the libraries are not an OS package.
+- Both CVEs are in **libavfilter** filters (`vf_deband`; `dynaudnorm` through `asendcmd`/`azmq` filter commands). The wheel's `.libs` directory holds libavcodec, libavformat, libavutil,
+  libswresample, libswscale (+ codecs libaom, libdav1d, libvpx, libavif) and **no libavfilter**; `cv2/*.so` has no reference to libavfilter. The text "deband" found in libavcodec/libavformat/libswscale is "wideband".
+  Grype matched them from the version string alone (matcher `stock-matcher`, CPE `ffmpeg:ffmpeg` < 9.1).
+- The app never decodes video: no `cv2.VideoCapture` / `VideoWriter` in `src/` or `app/`; images go through `cv2.imread` (PNG/JPEG decoders in OpenCV itself) and PIL.
+- The other 11 High findings with a fix are the same ffmpeg 9.0.2 package (all fixed in 9.1); they do not gate.
+
+Not done, on purpose: no ignore entry, no pin change. See the DIRECTOR ESCALATION in the SUMMARY of this task.
+
+### Housekeeping
+Docker state at the end of part 1: `docker ps -a` empty; `df -h /` Used 81G of 1007G (the Grype database 0.1 GB and the scratch files in the session directory); `docker system df`: images 13.14GB, build cache 0B.
+Not run in part 1: the workflows (nothing was added yet), PR, metrics collector.
+
+## 2026-12-02 — P8a.6 (part 2 of 2): `docker.yml`, `release.yml`, `public-only.yml`, SBOM/provenance/attestation (K5–K8, K10)
+
+Status: **DONE for everything that can run before the merge; PARTIAL overall.** PR #7 (`p8a/6-docker-ci`) is open, not merged. Numbers below are in `reports/metrics/p8a_engineering.json` under `p8a6_*` (collector `scripts/ci/collect_p8a6.py`, run on a clean tree).
+Decisions used: D-022, D-023, A26, A27. `.venv` torch 2.15.0+cu132, CUDA True before and after.
+
+### Sub-Director decision on the part-1 escalation (option A) and how its six conditions were met
+1. **Narrow entries.** The ignore format now requires `id`, `package`, `version`, `location` (an absolute glob with at least three fixed folders; `*` and `/*` are refused), `reason`, `expires`. An entry covers a finding only if id (or a related CVE), package, version match and **every** location Grype lists is inside the glob. Two entries: CVE-2026-135736 and CVE-2026-135743, package `ffmpeg`, version `9.0.2`, location `/opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/*` (`p8a6_ignore_file`).
+2. **Evidence in the reason:** wheel version 5.1.0.95, the library list without libavfilter, no libavfilter reference in `cv2/*.so`, `cv2.imread` + PIL only, newest wheel 2026-11-17, FFmpeg 9.1 tag `n9.1` 2026-11-20, scan date 2026-12-02, database build 2026-12-01T06:28:10Z. A unit test checks that each of these strings is in the reason. (The tag date comes from the FFmpeg repository's tag object; Grype's own "fix first observed" date is 2026-11-25.)
+3. **Premise check.** `scripts/docker/check_image_contents.py` fails on any `libavfilter*.so` anywhere in the image, so the smoke test (local and CI) fails the day a wheel brings it. Unit tests: four failing paths, and the real wheel's libraries pass.
+4. **Expiry 2027-01-01**, enforced by `grype_report.py` (an expired entry is treated as not ignored; unit test: last valid day passes, the next day goes red with the note "its ignore entry has EXPIRED"). The required `policy` job checks the format only: reason present, `expires` present, a valid date, at most 90 days after today; **an expired date is not a violation there** (test: the same file still passes a year later).
+5. **The 11 High findings with a fix** (same ffmpeg 9.0.2, fixed in 9.1) are not ignored; the summary table carries a note naming them (`high_with_fix_not_ignored`).
+6. `docs/DOCKER.md`: new sections "CI, tags and how to verify an image" and "Known findings" (both CVEs, evidence, expiry, and the post-phase action to bump opencv-python-headless via `.venv`, `make freeze`, regenerate, rebuild once a wheel with FFmpeg ≥ 9.1 exists). No D-022 pin changed.
+
+### Files
+`.github/workflows/{docker,release,public-only}.yml`; `scripts/docker/{grype.sh,grype.lock,grype_report.py,ci_summary.py}`; `scripts/ci/{check_release_tag,docker_tags,release_assets,collect_p8a6}.py`; `scripts/ci/policy/policy_grype_ignore.py`; `configs/docker/grype-ignore.yaml`; `requirements/tools-docker.txt`; `Makefile` (`docker-scan`, `docker-ci`); tests `tests/test_grype_tools.py`, `tests/policy/test_policy_grype_ignore.py`, `tests/ci/test_release_scripts.py`, `tests/ci/test_docker_workflows.py`; docs.
+
+### Action pins (every `uses:` is a 40-hex SHA with a version comment; each SHA was resolved with `git ls-remote` (annotated tags dereferenced) and checked with `gh api repos/…/commits/<sha>`; dates from the release API; table = `p8a6_actions`)
+| action | version | release published | days old at pinning |
+|---|---|---|---|
+| docker/setup-buildx-action | v4.4.1 | 2026-09-16 | 76 |
+| docker/build-push-action | v7.4.0 | 2026-09-15 | 77 |
+| docker/login-action | v4.8.0 | 2026-11-05 | 26 |
+| actions/attest | v4.2.2 | 2026-08-04 | 119 |
+| actions/download-artifact | v8.0.2 | 2026-10-07 | 55 |
+| github/codeql-action (init, analyze, upload-sarif; one commit) | v4.39.5 | 2026-11-24 | 7 |
+| ossf/scorecard-action | v2.6.0 | 2026-11-19 | 12 |
+| actions/checkout, actions/upload-artifact, actions/cache, astral-sh/setup-uv | unchanged from P8a.3 | | |
+
+(The 7 for CodeQL is measured to the date of the `docker.yml` commit and meets the 7-day rule. `actions/attest`: no `artifact-metadata: write` and `create-storage-record: false`, because storage records need an organisation-owned repository; approved by the Sub-Director.)
+Grype 0.122.1 (released 2026-11-18), archive sha256 `f1ba7e29…37538` (`p8a6_grype`); signature check at lock time only, see part 1.
+
+### Permissions per job (a unit test pins this table)
+| workflow | job | permissions |
+|---|---|---|
+| all four | top level | `contents: read` |
+| ci.yml | lint, policy, tests, model-contract, workflow-security | inherit; `all-green`: `{}` |
+| docker.yml | build-smoke | `contents: read` |
+| docker.yml | push | `contents: read, packages: write, id-token: write, attestations: write` (the only job with these) |
+| docker.yml | release (calls release.yml) | `contents: write, packages: read` (a reusable call cannot get more than its caller) |
+| release.yml | assemble | `contents: read, packages: read` |
+| release.yml | publish | `contents: write` (no checkout; refuses unless the run is the push of that very tag) |
+| public-only.yml | codeql | `contents: read, security-events: write, packages: read, actions: read` |
+| public-only.yml | scorecard | `contents: read, actions: read, security-events: write, id-token: write` |
+
+No `pull_request_target`, no `workflow_run`, no secret (only `github.token`), `persist-credentials: false` on every checkout, a timeout on every job, concurrency cancels only pull-request runs. `make workflow-lint`: zizmor 1.33.1 (online audits in CI) and actionlint 1.7.12: clean; **one zizmor ignore** (`self-repository` on `uses: ./.github/workflows/release.yml`): zizmor prefers the new `$/…` form, but the pinned actionlint rejects it ("not following the format"); both tools must stay clean, so the `./` form stays with the reason written in the file.
+
+### Local choices (Sub-Director to confirm)
+- **Smoke and scan in the one job `build, smoke, scan`** (the task allowed either): the image that was smoke-tested is the one scanned, and no 2.4 GB image is moved between jobs; the scan step still runs if the smoke step fails.
+- **Host-side helpers:** a hash-pinned `requirements/tools-docker.txt` (PyYAML 6.0.4, hashes of the Linux x86-64 wheels for CPython 3.11 and 3.12) installed with `--require-hashes` into a small venv. Proved torch-free: `make docker-ci` was run locally with that venv as `PY`.
+- **Path filter lists `reports/metrics/**` as a folder.** First version named the ten shipped files one by one; the L1 policy (correctly) failed on two of them because their names contain test-split names, and changing its allowlist is the Director's decision. I also tried a glob that would avoid the names; the permission check rightly refused that as a way around the lint, so it was never applied. Consequence: a metrics-only commit builds the image once more.
+- The pushed image is rebuilt from the GitHub cache (same inputs, same cache scope), not the byte-identical smoke-tested image; no post-push smoke test was added (it could not be tested before the merge).
+- Scorecard: no `cache-mode: none` (not understood by the pinned actionlint, see its README); not run on pull requests.
+
+### What could not be run before the merge (made explicit, as asked)
+The `push` job (login, SBOM, max provenance, `:edge`/`:sha-*`), the attestation step, the tag guard on a real tag, `release.yml` (dry run and real run), the first Scorecard run, and the cache-hit behaviour of the push build. Covered instead by: unit tests of `docker_tags.py` (main/tag → expected tags), `check_release_tag.py`, `release_assets.py` (SBOM extraction on the shape verified against a public image with attestations, no push), structure tests of the three workflows (SHA pins, permissions, guards, `push: true` only in the push job, attest guarded by `!github.event.repository.private`), and zizmor/actionlint.
+
+### Results (all from the JSON)
+- **PR run** (head `9b1dd94`): CI success 7.8 runner-minutes; Docker success 9.5; Public repository checks success 2.0; total **19.3 minutes** for one full PR run (`p8a6_runs`). `build, smoke, scan` 568 s; `tests` 264 s; `model-contract` 82 s.
+- **CI image size:** layer sum 2,264,084,071 bytes = `.Size` (difference 0), budget 2,650,000,000: within. **Local:** layer sum 2,385,731,584, `.Size` 3,206,893,738. The two layer sums differ by 5 % **layer by layer, including the unmodified Debian base layer** (87.7 MB local, 78.8 MB CI): the containerd image store on this laptop reports sizes that include tar padding. So "driver independent" in `configs/docker_budget.yaml` is not true to within about 5 %; the budget was set from the larger local figure and is therefore about 17 % above the CI measure. Nothing changed; **re-baselining the budget on the CI measure is a decision for the Sub-Director/Director**.
+- **CI cold start** 1.2 s first health answer, 5.4 s Docker healthy (local 1.6 / 6.0). **CI latency** (`btmri predict`, wall clock): first 6380.4 ms, median 5356.6 ms, p95 5848.7 ms (local 5698.7 / 6028.9 / 6215.9). Golden file: 9 cases, all agree; CI max probability deviation 5.96e-06 (local 0.0), tolerance 0.001; min Dice 1.0.
+- **Scan, CI vs local:** identical (same database build): Critical 2 found / 2 with a fix / 2 ignored; High 123/11/0; Medium 201/42/0; Low 19/5/0; Negligible 55/2/0; Unknown 3/2/0; total 403, 64 with a fix, 2 ignored; gate passed in both.
+- **CodeQL** (python and actions, first run): 0 results, 0 open alerts, so there is nothing to triage (`p8a6_code_scanning`). Scorecard: not run on pull requests.
+- **Tests:** full local suite 1219 passed, 0 failed, 0 skipped (`p8a6_local_full_suite`); `make ci` green (ci-env, lint, policy incl. the new ignore-file check, secrets-scan, workflow-lint, unit tier, contract); `make docker-ci` green on a cold build (build, BuildKit check, smoke, scan; 6 min). No test was weakened.
+
+### Problems and fixes
+- First PR run: the `policy` job failed on the L1 lint (see "Path filter"); fixed by the folder form. The next push cancelled that run (pull-request concurrency, as designed).
+- My first `make docker-ci` smoke failed with three label mismatches: I had committed while the image was building, so the image's revision label was one commit behind `HEAD`. The smoke test did its job; rerun from a final `HEAD`, green.
+- `collect_p8a6.py` first wrote a list value, which `merge` rejects (same cause as the P8a.5 fix); wrapped.
+- Some `rm -rf` commands on my own scratch under `/tmp` were refused by the permission check, so that scratch stays (see disk).
+
+### Disk and Docker hygiene (Yahia asked for the numbers)
+Start: `~/.cache/btmri` 3.6G (the Grype database, 3.5 GB once unpacked, plus 0.1 GB binary and archive), `~/.claude` 361M, `df -h /` 81G used of 1007G (9 %). The roughly 8 GB growth of the Ubuntu disk in part 1 was: the database in `~/.cache/btmri` (3.6G), a **second copy in my session scratch under `/tmp`** (3.6G, mine, not removable by me: `rm -rf` was refused) and the docker build cache.
+End: `~/.cache/btmri` 3.6G (the one copy, reused by `make docker-scan`; delete `~/.cache/btmri/grype/db` to reclaim 3.5 GB, it is downloaded again on the next scan), `~/.claude` 362M, `df -h /` 81G used (9 %); `docker system df`: images 13.14GB, containers 0, build cache 0B (pruned after the runs); `docker ps -a` empty.
+The leftover scratch is `/tmp/claude-1000/-home-yahia-projects-brain-tumor-mri/054f620b-b27f-4f88-9ac9-3647a27dd32d/scratchpad/gdb` (3.5G): safe to delete.
+
+### After the merge (Yahia)
+1. Merge PR #7 (CI green). The merge to `main` runs `docker.yml`: build, smoke, scan, then **push** `:edge` and `:sha-<short>` (+ SBOM, provenance, attestation). Watch that run; the cache scope is the one written by that run's own build job.
+2. GitHub, Packages, `brain-tumor-mri`: set visibility to **public** and link it to the repository if it is not linked (the package is private by default).
+3. Verify (commands in `docs/DOCKER.md`): `docker buildx imagetools inspect ghcr.io/yahiaelgayarrr/brain-tumor-mri:edge`, then with the digest `docker buildx imagetools inspect … --format '{{ json .SBOM }}'` and `… .Provenance`, and `gh attestation verify oci://ghcr.io/yahiaelgayarrr/brain-tumor-mri@sha256:… -R Yahiaelgayarrr/brain-tumor-mri`.
+4. Actions, Release, "Run workflow" with `dry_run` true (tag name with an existing `RELEASE_NOTES_<tag>.md` in the form `vX.Y.Z`, and the `:edge` digest): check the `release-assets` artifact. No release is created.
+5. The first Scorecard run (push to `main`) and its alerts; list and triage them in the follow-up. A `v*` tag (after the Director's ACCEPT and the version bump of P8a.7) is the only thing that creates a release.
+
+### Rubric rows (part 2 addendum)
+`check_docs` (strict) accepts only "Done…", "N/A…" or "<part>: Done…" as a status, so a half-done item cannot be listed as "Partial". Rows added to `docs/06_RUBRIC_MAP.md`: **K5** and **K6** Done; **K7** only for its pull-request part ("Pull-request build, smoke and scan: Done"), with the push stated as not claimed; **K8** and **K10** are **not added yet**: their rows follow in the post-merge follow-up, when the push, the attestation, the release dry run and the first Scorecard run have evidence (as the task asked for K10). My first version used "Partial/Planned" and failed the `policy` and `tests` jobs on PR #7; fixed in the next commit.

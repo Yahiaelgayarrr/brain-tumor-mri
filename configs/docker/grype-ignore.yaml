@@ -1,0 +1,47 @@
+# Vulnerabilities the image scan (scripts/docker/grype.sh) is told to accept (P8a.6, D-023, Brief K7).
+#
+# The scan fails the build on a CRITICAL finding that has a fix. An entry here removes ONE finding in ONE place from that
+# gate. Rules, enforced by scripts/ci/policy/policy_grype_ignore.py (make policy; a unit test shows each rule failing):
+#   id        CVE-YYYY-NNNN, GHSA-xxxx-xxxx-xxxx or PYSEC-YYYY-N (one id per entry)
+#   package   the package name Grype reports, no wildcard
+#   version   the version Grype reports, no wildcard
+#   location  absolute glob; every location Grype lists for the finding must match it; the fixed start must name 3+ folders
+#   reason    written, at least 20 characters, with the evidence that anybody can re-check
+#   expires   YYYY-MM-DD, at most 90 days from the day the file is checked. The date is ENFORCED by the scan gate
+#             (scripts/docker/grype_report.py: an expired entry is treated as not ignored and the scan goes red). The required
+#             `policy` job checks the format only and never fails because a date has passed.
+# Prefer fixing: a base-image digest bump or an OS package update. A pinned Python library (D-022) is not changed here: that is
+# a decision for the Director. The ignored findings are still counted and listed in the scan report; they are not hidden.
+#
+# Sub-Director decision (P8a.6, option A; the Director is informed): the two Critical ffmpeg findings below. docs/DOCKER.md,
+# section "Known findings", has the evidence and the follow-up (bump opencv-python-headless once a wheel bundles FFmpeg >= 9.1).
+ignore:
+  - id: CVE-2026-135736
+    package: ffmpeg
+    version: 9.0.2
+    location: /opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/*
+    expires: 2027-01-01
+    reason: >-
+      Not reachable in this image. The finding is a CPE match on the version string of the FFmpeg libraries inside the wheel
+      opencv-python-headless 5.1.0.95; the flaw is in libavfilter/vf_deband.c (a filter command). The wheel's .libs folder
+      holds libavcodec, libavformat, libavutil, libswresample, libswscale and the codec libraries libaom, libdav1d, libvpx and
+      libavif, and NO libavfilter; cv2/*.so contains no reference to libavfilter (checked 2026-12-02). The app never decodes video
+      (cv2.imread and PIL only; no VideoCapture or VideoWriter in src/ or app/). scripts/docker/check_image_contents.py fails the
+      smoke test if any libavfilter*.so ever appears in the image. No fix can be applied yet: 5.1.0.95 (uploaded 2026-11-17) is the
+      newest opencv-python-headless wheel on PyPI on 2026-12-02, and FFmpeg 9.1 (tag n9.1, 2026-11-20) is not bundled in any wheel.
+      Evidence taken from the scan of 2026-12-02 with Grype 0.122.1 and the vulnerability database built 2026-12-01T06:28:10Z.
+  - id: CVE-2026-135743
+    package: ffmpeg
+    version: 9.0.2
+    location: /opt/venv/lib/python3.11/site-packages/opencv_python_headless.libs/*
+    expires: 2027-01-01
+    reason: >-
+      Not reachable in this image. The finding is a CPE match on the version string of the FFmpeg libraries inside the wheel
+      opencv-python-headless 5.1.0.95; the flaw is in the dynaudnorm audio filter of libavfilter (gausssize changed through
+      asendcmd or azmq filter commands). The wheel's .libs folder holds libavcodec, libavformat, libavutil, libswresample,
+      libswscale and the codec libraries libaom, libdav1d, libvpx and libavif, and NO libavfilter; cv2/*.so contains no reference
+      to libavfilter (checked 2026-12-02). The app never decodes video (cv2.imread and PIL only; no VideoCapture or VideoWriter in
+      src/ or app/). scripts/docker/check_image_contents.py fails the smoke test if any libavfilter*.so ever appears in the image.
+      No fix can be applied yet: 5.1.0.95 (uploaded 2026-11-17) is the newest opencv-python-headless wheel on PyPI on 2026-12-02,
+      and FFmpeg 9.1 (tag n9.1, 2026-11-20) is not bundled in any wheel. Evidence taken from the scan of 2026-12-02 with Grype
+      0.122.1 and the vulnerability database built 2026-12-01T06:28:10Z.

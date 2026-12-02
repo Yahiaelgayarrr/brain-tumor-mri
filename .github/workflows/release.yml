@@ -1,0 +1,171 @@
+# GitHub Release of the container image (P8a.6; D-023, Brief K8). A reusable workflow, called by docker.yml after the image was
+# pushed for a v* tag (no workflow_run trigger), and runnable by hand as a DRY RUN.
+#
+#   assemble  (read-only)  the SBOM (SPDX JSON) taken from the pushed image, the scan report of the same run, the digest, and the
+#                          release body = docs/release/RELEASE_NOTES_<tag>.md + the pull/run/verify lines. Uploaded as the run
+#                          artifact `release-assets`.
+#   publish   (contents: write)  creates the release from those files. Skipped on a dry run, and refused unless the run is the
+#                          push of exactly that tag: a release exists only for a pushed v* tag.
+#
+# Manual dry run: Actions -> Release -> Run workflow, tag = a tag name whose RELEASE_NOTES file exists, digest = an image digest
+# that is already in GHCR, dry_run = true. It creates no release. The scan report of a manual run is a placeholder (the scan
+# belongs to the docker.yml run).
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The git tag, vX.Y.Z
+        required: true
+        type: string
+      digest:
+        description: Digest of the pushed image, sha256:...
+        required: true
+        type: string
+      dry_run:
+        description: Assemble everything, create no release
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag name whose docs/release/RELEASE_NOTES_<tag>.md is used, vX.Y.Z
+        required: true
+        type: string
+      digest:
+        description: Digest of an image that is already in GHCR, sha256:...
+        required: true
+        type: string
+      dry_run:
+        description: Assemble everything, create no release
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  assemble:
+    name: assemble release assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read # pull the manifests of the image if the package is still private
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the inputs
+        env:
+          TAG: ${{ inputs.tag }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "tag $TAG is not vX.Y.Z"; exit 1; }
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "digest $DIGEST is not sha256:<64 hex>"; exit 1; }
+          [ -f "docs/release/RELEASE_NOTES_${TAG}.md" ] || { echo "docs/release/RELEASE_NOTES_${TAG}.md does not exist"; exit 1; }
+
+      - name: Log in to ghcr.io (built-in token, read access)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Scan report of this run (docker.yml)
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-reports
+          path: scan
+
+      - name: Scan report placeholder (manual run, there is no scan in this run)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          mkdir -p scan
+          echo '{"note": "manual dry run: the scan report belongs to the docker.yml run of the tag"}' > scan/grype.json
+          echo "No scan in this manual run." > scan/grype_summary.md
+
+      - name: Assemble the assets (SBOM from the image, scan report, digest, release body)
+        env:
+          TAG: ${{ inputs.tag }}
+          DIGEST: ${{ inputs.digest }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          image="ghcr.io/${REPOSITORY,,}"
+          mkdir -p assets
+          docker buildx imagetools inspect "$image@$DIGEST" --format '{{ json .SBOM }}' | python3 scripts/ci/release_assets.py sbom > assets/sbom.spdx.json
+          cp scan/grype.json assets/grype-report.json
+          cp scan/grype_summary.md assets/grype-summary.md
+          printf '%s\n' "$DIGEST" > assets/digest.txt
+          mapfile -t tag_names < <(python3 scripts/ci/docker_tags.py --repository "$REPOSITORY" --ref-type tag --ref-name "$TAG" | sed 's|.*:||')
+          python3 scripts/ci/release_assets.py body --image "$image" --digest "$DIGEST" --repository "$REPOSITORY" --tag "$TAG" \
+            --tags "${tag_names[@]}" > assets/release-body.md
+          ls -l assets
+
+      - name: Release assets (run artifact)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          path: assets/
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Summary
+        env:
+          TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          {
+            echo "### Release assets for $TAG"
+            echo
+            echo "dry run: **$DRY_RUN** (a dry run creates no release)"
+            echo
+            echo '```'
+            ls -l assets
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: create the GitHub Release
+    needs: [assemble]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release; no checkout, no other write
+    steps:
+      # A release exists only for the pushed tag it is named after, never for a branch or a manual run.
+      - name: Only for the push of this tag
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          [ "$REF_TYPE" = tag ] && [ "$REF_NAME" = "$TAG" ] || { echo "refusing: not the push of tag $TAG ($REF_TYPE $REF_NAME)"; exit 1; }
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: assets
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" --repo "$REPOSITORY" --verify-tag --title "$TAG" --notes-file assets/release-body.md \
+            assets/sbom.spdx.json assets/grype-report.json assets/grype-summary.md assets/digest.txt

@@ -1,0 +1,16 @@
+# The vulnerability scanner of the image scan, pinned (P8a.6, D-023, Brief K7). Read by scripts/docker/grype.sh (parsed, never sourced).
+# Anchore Grype, linux/amd64 release binary. Nothing third-party runs in CI for this: no scanner action, only this binary.
+#
+# How the pin was made (2026-12-02): the release assets and its checksums file were downloaded from the GitHub release;
+# sha256 of the tarball == the line in grype_0.122.1_checksums.txt; the checksums file's Sigstore bundle
+# (grype_0.122.1_checksums.txt.sigstore.json) was verified with sigstore-python 4.6.0:
+#   sigstore verify github --bundle ... --cert-identity https://github.com/anchore/grype/.github/workflows/release.yaml@refs/heads/main \
+#                          --repository anchore/grype grype_0.122.1_checksums.txt   ->  OK
+# (Anchore's release workflow runs from refs/heads/main, not from the tag, so that is the identity in the certificate.)
+# grype.sh itself checks the tarball against the sha256 below on every run; it does not repeat the signature check.
+# To update: new version, new sha256 from the new checksums file (and the signature check above), release date; one commit.
+GRYPE_VERSION=0.122.1
+GRYPE_RELEASED=2026-11-18
+GRYPE_LINUX_AMD64_SHA256=f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
+GRYPE_CHECKSUMS_FILE_SHA256=c471fd777270bf4b859bfe4c5b0eed55b07de137f10408a789432d6da706a551
+GRYPE_URL=https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz
