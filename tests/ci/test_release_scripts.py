@@ -281,3 +281,10 @@ def test_the_tag_guard_accepts_v1_1_0_and_rejects_v1_0_1_for_this_repository():
     version = guard.package_version(REPO_ROOT)
     assert guard.problems("tag", "v1.1.0", version, notes_exist=True) == []
     assert guard.problems("tag", "v1.0.1", version, notes_exist=True)
+
+
+def test_the_real_release_notes_exist_and_the_guard_command_accepts_only_v1_1_0(capsys):
+    """``docker.yml`` runs this command on a tag; ``release.yml`` reads the same notes file."""
+    assert guard.main(["--ref-type", "tag", "--ref-name", "v1.1.0", "--root", str(REPO_ROOT)]) == 0
+    assert guard.main(["--ref-type", "tag", "--ref-name", "v1.0.1", "--root", str(REPO_ROOT)]) == 1
+    assert "does not equal" in capsys.readouterr().out
