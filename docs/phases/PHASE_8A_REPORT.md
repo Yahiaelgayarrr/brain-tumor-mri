@@ -1,7 +1,6 @@
 # Phase 8a report — engineering: CI, policy-as-code, container, release preparation
 
-Brief: `PHASE_8A_BRIEF.md`. Decisions: D-022, D-023, D-021, D-017; A26, A27. Log: `PHASE_8A_LOG.md`. State: **ready for the
-Director's review**; `v1.1.0` is not tagged and not released.
+Brief: `PHASE_8A_BRIEF.md`. Decisions: D-022, D-023, D-021, D-017; A26, A27. Log: `PHASE_8A_LOG.md`. Status: **Accepted by the Director 2026-12-03 ~02:00 (A28)**.
 
 ## 1. What the phase added
 The repository checks itself on every pull request (tests on a clean CPU machine, the project's rules as code, a model

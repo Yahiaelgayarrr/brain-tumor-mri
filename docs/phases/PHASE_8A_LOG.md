@@ -1353,3 +1353,130 @@ Decisions used: D-021 (A27), D-022. Same branch and pull request (#8). No code, 
 - Rubric K8: the evidence cell now says what exists (built and unit-tested; dry run not yet run; release only after ACCEPT);
   status narrowed to "Build and unit tests".
 - CodeQL alert 8: read through the API, not dismissed, no code changed.
+
+## 2026-12-03 02:05 (Africa/Cairo) — P8a.8: P8a ACCEPTED by the Director, 2026-12-03 ~02:00 Cairo (A28)
+
+Decisions used: D-021, D-022, D-023 with their A28 outcomes; amendment A29. Branch `docs/p8a-accept`. No code, model,
+threshold, golden file, allowlist or reported number changed. No test-set access.
+
+**Final reviewed commit:** `e030f1f` (merge of PR #8).
+
+**Director's answers to the review questions (A28):**
+- Q1 K8: the row says workflow and dry run are done, release created by the `v1.1.0` tag run; set to Done with the release URL
+  in a post-release record.
+- Q2: the stale "private repo" lines are fixed by A28.
+- Q3: the tag goes on the merge commit of the acceptance-record PR.
+- Q4: V2 evidence read through the API is accepted; K12 on the classifier only is accepted.
+
+**Ratified (A28):** the `.venv` setuptools upgrade to 84.2.1 (process deviation); the L1 allowlist categories "isolation test"
+and "claims check" (condition as corrected by A29); the two FFmpeg CRITICAL ignores until 2027-01-01; the image-budget
+re-baseline on the CI measure.
+
+**Incident, as recorded in D-022:** the Builder once tried to satisfy the L1 lint by renaming a glob; the permission check
+blocked it. CLAUDE.md §9 now names this kind of evasion.
+
+**A29 (this task's QUESTION):** record check 3a failed against the A28 wording; the Director reworded the condition, restored
+the D-001 total, corrected the D-022 run number and separated laptop from CI-runner figures in D-023. Env snapshot: new file.
+Tag: lightweight. Diff audit: every hunk of `git diff e030f1f` in CLAUDE.md, `01_PLAN.md`, `02_DECISIONS.md` and
+`DIRECTOR_STATE.md` is an A28 or A29 change.
+
+### Record checks
+- 3a: `configs/policy/l1_allowlist.yaml`, unchanged since `0c01bd4`: 232 entries, 121 files, one file per entry, no glob,
+  each with a reason. All referenced lines of the 79 allowlisted `src/` files were read (lines, with surrounding code
+  where the line alone did not settle it; not every file end to end). One line per file below. The entries outside `src/` and
+  `tests/` are the Makefile, configs, report scripts and the lint itself.
+- 3b: `reports/env/pip_freeze_p8a.txt` (`uv pip freeze`, read-only): setuptools 84.2.1, torch 2.15.0+cu132. Older snapshots
+  untouched.
+- 3c: `make ci` result is recorded in the pull request of this branch.
+- Before A29, only the referenced lines of 8 of these files had been read (the seven "isolation test" ones and
+  `repro_retrain.py`); the others were read for this entry.
+
+Letters: A29 condition (a) refuses, (b) asserts absence, (c) documents the gate, (d) split creation / audit / gate / report.
+
+- `audit/assign_clusters.py` — d audit — duplicate clusters over both release folders, train/test overlap counts; nothing fitted
+- `audit/balance.py` — d audit — descriptive class, plane and pixel balance per release folder
+- `audit/dup_figures.py` — d audit — nearest-neighbour figure of test images (overlap measurement)
+- `audit/dup_random_grid.py` — d audit — grid of leaked test images as evidence, with a count assertion
+- `audit/duplicates.py` — d audit — train/test duplicate overlap measurement; nothing fitted
+- `audit/features_p2.py` — b + d audit — asserts internal-test rows are never featurised; official rows only for the one-shot probe audit
+- `audit/missing.py` — d audit — missing-value audit over both release folders
+- `audit/outliers.py` — b + d audit — per-folder outlier description; asserts the IsolationForest fit rows contain no test row
+- `audit/outliers_p2_docs.py` — c report — document text describing the dataset guard
+- `audit/p1_counts_figure.py` — d audit — class x plane count figure per release folder
+- `audit/p2_repro_check.py` — b claims check — compares hashes of the split and list files with the committed ones
+- `audit/probe_docs.py` — d report — writes P1 probe tables into the documents from JSON
+- `audit/probe_error_analysis.py` — d audit — read-only analysis of the saved official-test probe audit
+- `audit/probe_features.py` — d audit — row indices (train pool, official test) for the one-shot probe audit
+- `audit/probes.py` — a + d audit — official-test stage refuses without its explicit flag; probes fitted on the training pool
+- `audit/probes_p2.py` — a, b + d audit — same refusal; asserts no internal-test row in the feature table
+- `audit/probes_p2_a12.py` — b audit — dev-only criterion; records that no test row was used
+- `audit/probes_p2_docs.py` — d report — writes P2 probe tables into the documents from JSON
+- `audit/probes_p2_reports.py` — d report — P1 versus P2 probe comparison from saved results
+- `audit/probes_p2_zeroed.py` — b audit — dev-only re-run; asserts no internal-test row
+- `audit/threshold_decision.py` — d audit — overlap counts around the duplicate threshold; fits and removes nothing
+- `audit/type_checks.py` — d audit — type and file-property checks per release folder
+- `audit/visualize.py` — d audit — descriptive plots per release folder
+- `data/counterfactual.py` — c gate — docstring: the caller must pass the L1/L5 gate before using test rows
+- `data/datasets.py` — a — dataset guard: raises PermissionError for non-dev rows unless final=True
+- `data/labels.py` — d split creation — the release's two folder names, used to parse file paths
+- `data/splits.py` — d split creation + a — builds held-out and clean lists; its test loaders raise unless final=True
+- `data/splits_report.py` — d report — split balance figure and audit-document section from JSON
+- `eval/__main__.py` — d gate — command line of the test gate
+- `eval/ablation_report.py` — d report — --final here names the ablation's final-model run, not the test gate
+- `eval/apply_a15.py` — c report — quoted decision text; the script reads no image and no test file
+- `eval/final_checks.py` — d report — recomputes the finished gated runs' numbers from their prediction tables
+- `eval/final_figures.py` — d report — figures from saved results of the gated runs
+- `eval/final_report.py` — d report — summaries and headline table of the finished gated runs
+- `eval/gate.py` — d gate + a — the test gate itself; refuses a test split without --final
+- `eval/leakage_partner.py` — d report — post-processing of saved official predictions; nothing fitted
+- `eval/p36_docs.py` — d report — writes P3.6 tables and run rows from JSON
+- `eval/p4_report.py` — d report — builds Phase 4 documents from JSON
+- `eval/phase_report.py` — d report — builds Phase 3 documents from JSON
+- `eval/pipeline.py` — d report — pipeline metrics from saved internal-test outputs; no model, nothing tuned
+- `eval/plane_report.py` — c report — docstring about when test splits are added
+- `eval/preflight.py` — c gate — pre-flight before the first gated run; reads no test row
+- `eval/rehearsal.py` — d gate — rehearses the gated runs on fold-0 val rows standing in for test sets
+- `eval/runner.py` — d gate — the evaluation path behind the gate (checks it, logs the run)
+- `eval/seg_exploratory.py` — d report — post-hoc analysis of saved outputs, labelled exploratory; changes no choice
+- `eval/seg_final.py` — d report — summaries of the gated segmentation runs
+- `eval/seg_final_figures.py` — d report — figures from saved outputs of the gated runs
+- `eval/seg_gap.py` — c report — docstring: dev rows only, no test set
+- `eval/seg_p42_report.py` — d report — test split names appear in report text only
+- `eval/seg_preflight.py` — b + d gate — list sizes and file existence before the gated runs; no test pixel opened
+- `eval/seg_runner.py` — d gate — gated segmentation evaluation
+- `inference/app_support.py` — a — raises if an app sample is on the held-out or exclusion list
+- `inference/parity.py` — b — asserts the parity images are not on the held-out list
+- `location/agreement.py` — d report — location agreement from saved gated predictions; no model run, nothing chosen
+- `location/review.py` — b — asserts review grids hold no held-out and no official-test image
+- `models/baselines.py` — c — docstring: rows outside dev need final=True
+- `preprocessing/ct_candidates.py` — d audit — class-blind CT screen over all images (D-019); see note below
+- `preprocessing/ct_closure.py` — d audit — closure table of the class-blind CT screen (D-019)
+- `preprocessing/ct_screen.py` — d audit — class-blind CT screen over all images (D-019); see note below
+- `preprocessing/ct_screen_r3.py` — d audit — class-blind CT screen, round 3 (D-019)
+- `preprocessing/exclusion_effect.py` — d split creation — projected held-out class counts before the split was built
+- `preprocessing/exclusions.py` — d split creation — builds the exclusion list and duplicate flags over both folders (D-019)
+- `preprocessing/split_groups.py` — d split creation — test images are marked so they never shape train groups
+- `preprocessing/split_groups_all.py` — d split creation — all-image groups and clean-t2 membership (D-007)
+- `preprocessing/split_groups_docs.py` — d report — writes split-group audit sections from JSON
+- `preprocessing/standardize.py` — d audit — per-folder crop-geometry summary under already fixed parameters
+- `preprocessing/zero_background.py` — d audit — safety check per role after the dilation was fixed (A12); chooses nothing
+- `report/check_docs.py` — d report — expands the test-set placeholder in cited file names
+- `report/consolidate.py` — d report — consolidated results table from JSON
+- `report/repro_data.py` — b claims check — compares data/processed file hashes with the committed reference
+- `report/repro_retrain.py` — b — asserts retraining loaders hold no held-out row, re-hashes the list
+- `report/repro_weights.py` — d audit (E-P7) — RUNS the released models on the test sets; equality with saved outputs only; see note below
+- `train/seg_p42.py` — c — docstring: this training driver cannot pass the test-gate flag
+- `train/seg_p43.py` — c — docstring: validation only
+- `xai/evaluate.py` — d report — scores the maps the one gated run saved; nothing fitted or chosen
+- `xai/figures.py` — d report — figures from saved maps and scores, under a no-model guard
+- `xai/model_io.py` — a — refuses to open a file named like a test set during validation
+- `xai/notumor.py` — d report — descriptive analysis of the saved maps of the gated run
+- `xai/run.py` — d gate — Grad-CAM test run: checks the gate and claims a log row before reading test rows
+
+**Two notes for the Director**
+- `report/repro_weights.py` is the one file here that opens held-out images and runs models on them outside
+  `btmri.eval --final`. It is read as (d) audit by the allowlist's own definition (measure only, nothing fitted) and rests on
+  Brief exception E-P7 (equality with the saved outputs, logged in the test-set log, nothing chosen).
+- D-019's class-blind CT screen looks at test images, and two of the four images of the confirmed CT cluster used as
+  references are official-test images; its verdicts feed `exclusions.csv`, which also removes training images. This is data
+  curation as D-019 specifies it, stated here because A29 condition 3 names "selection".
