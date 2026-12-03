@@ -1,6 +1,6 @@
 # Director State — snapshot for handover
 
-Last updated: 2026-12-03 ~02:15 (Cairo). Director session 2. P8a accepted (A28, corrected A29); P8 (report, slides, video, defense) starts Dec 4.
+Last updated: 2026-12-03 ~02:20 (Cairo). Director session 2. P8a accepted (A28, corrected A29–A30); P8 (report, slides, video, defense) starts Dec 4.
 
 ## 1. Where we are
 - Director setup: Step A ✅ (charter, plan), Step B ✅ (decisions D-001–D-017, rubric map), Step C ✅ (CLAUDE.md, skeletons, literature verification), Step D ✅ (P0 prompt, Phase 1 brief, Sub-Director prompt).
@@ -240,6 +240,13 @@ Last updated: 2026-12-03 ~02:15 (Cairo). Director session 2. P8a accepted (A28, 
   separated. Lesson: before ratifying with conditions, read the artefact; mirror docs can drift from the repo. Delivered as
   docs_A29.zip.
 
+- **A30** (2026-12-03 ~02:20, PR #9 review before merge): merge approved. (1) K8 status "…: Done (… release created by the
+  v1.1.0 tag run — recorded post-release)" accepted: the claim outside the brackets is true; it becomes plain Done + URL in the
+  release record. (2) `report/repro_weights.py` confirmed as E-P7 reproduction (A24), not a metric path. (3) CT screen reading
+  test images (seeds test_00261/test_00314 of c00260) confirmed as the D-019 design, under L1's audit clause, using modality
+  only; disclosed as a design choice in the report and DEFENSE. (4) D-022 text corrected: the Builder read 7 references before
+  A29 and all 79 allowlisted `src/` files after. Applied in the release-record PR (docs_A30.zip), after the tag.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -262,7 +269,7 @@ Last updated: 2026-12-03 ~02:15 (Cairo). Director session 2. P8a accepted (A28, 
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-0. Next amendment number = **A30**; next decision = **D-024**; last zip = docs_A29.zip.
+0. Next amendment number = **A31**; next decision = **D-024**; last zip = docs_A30.zip.
 1. Yahia: unzip docs_A29.zip; Claude Code continues P8a.8 from step 3 with the A29 answers (A29 commit on docs/p8a-accept, diff
    audit, record checks, acceptance record → PR → Yahia merges → lightweight tag v1.1.0 on the merge commit → tag run →
    post-release checklist → release-record PR).

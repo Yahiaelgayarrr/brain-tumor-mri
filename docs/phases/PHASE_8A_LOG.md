@@ -1480,3 +1480,72 @@ Letters: A29 condition (a) refuses, (b) asserts absence, (c) documents the gate,
 - D-019's class-blind CT screen looks at test images, and two of the four images of the confirmed CT cluster used as
   references are official-test images; its verdicts feed `exclusions.csv`, which also removes training images. This is data
   curation as D-019 specifies it, stated here because A29 condition 3 names "selection".
+
+## 2026-12-03 02:58 (Africa/Cairo) — P8a.8: release v1.1.0 recorded (after the tag; A30)
+
+Decisions used: D-021, D-022, D-023, D-019; A28, A29, A30. No code, model, threshold, golden file, allowlist or reported number
+changed. No test image, label or mask was opened (the exclusion list was read for counts by file name).
+
+### Merge and tag
+- PR #9 merged by Yahia 2026-12-03 02:18:55 with a merge commit: **M = `2ec0e086eb5862b5a757b51358733c0e4b742b22`** (parents
+  `e030f1f`, `6466ea0`; same tree as `6466ea0`). Version 1.1.0; CI on M green (run 47002247004).
+- `v1.1.0`: **lightweight** tag on M, pushed alone. Tag run 47003128840: build/smoke/scan, push, release assets, release: all
+  passed.
+- **Release:** https://github.com/Yahiaelgayarrr/brain-tumor-mri/releases/tag/v1.1.0 (published 2026-12-03 02:38, marked Latest).
+
+### Post-release checklist (all passed)
+- **Release page:** `digest.txt`, `sbom.spdx.json`, `grype-report.json`, `grype-summary.md`; body has the `docker pull` and
+  `docker run` lines by digest. `digest.txt` equals the image digest (compared through its sha256).
+- **Image:** `ghcr.io/yahiaelgayarrr/brain-tumor-mri`, tags `1.1.0`, `1.1`, `latest` = one index digest
+  `sha256:7f61bd54174701387647689f86b1af8d8a833603b374ea5974a7f1382a4bb9d8` (linux/amd64 manifest `sha256:4ae3a34b9bf8…`);
+  SLSA provenance mode=max; SPDX-2.3 SBOM, 199 packages.
+- **Attestation:** `gh attestation verify` **verified**; signer `docker.yml@refs/tags/v1.1.0`, source `2ec0e08`, GitHub-hosted
+  runner.
+- **Smoke on the pulled image** (laptop): passed under `--network none --read-only --cap-drop ALL --security-opt
+  no-new-privileges`; uid 1000, CapEff all zero; healthy after 5.9 s; 9 golden cases, max probability deviation 0.0, min Dice
+  1.0; CLI `predict` median 5.14 s wall, 1.14 s pipeline (laptop, 7 runs); 2,385,731,584 B (laptop measure) within the
+  2,500,000,000 B budget. Source: `reports/ci/docker_smoke_v1.1.0.json` (local, git-ignored).
+- **Labels:** version `1.1.0`, revision = M.
+
+### Scan of the tag run — the v1.1.0 figures
+Run 47003128840, image `sha256:7f61bd54…`: Grype 0.122.1, database built 2026-12-02T06:27:14Z. **407 findings: Critical 2
+(both ignored by the two FFmpeg entries), High 123 (11 with a fix), Medium 203, Low 20, Negligible 55, Unknown 4; gate
+passed.** The counts in the attached `grype-report.json` (sha256 `90894690…75c52`) were read and match the run summary.
+
+D-023 and `DIRECTOR_STATE.md` give Medium 201 and Low 19. The Director's note for this record said those are the `e030f1f` scan
+and differ because the tag run's database is newer. **The runs show otherwise:** the `e030f1f` scan (run 46989814732) used the
+same database and reported the same 407 findings (Medium 203, Low 20). 201 / 19 (with Unknown 3) are the earlier scans on the
+database of 2026-12-01 (P8a.6 and the 9af7212 `main` image; `reports/metrics/p8a_engineering.json` → p8a6_scan_ci,
+p8a7_main_image). Critical 2 and High 123 are the same in all of them.
+
+### Release digest against D-023
+D-023 gives `sha256:f90010ad…` (`:edge`, built from `e030f1f`). The release digest differs because the image was built from
+another commit (M). Compared with `:edge`: the revision and created labels and `BTMRI_GIT_SHA` differ, and 8 of the 12 layers
+differ (not only the revision label).
+
+### CT screen: more test-image anchors than recorded before (correction)
+The P8a.8 entry above, and D-022 (A30), name two official-test images (the two in cluster c00260). That is incomplete. The
+screen ranks candidates by a ring score and by cosine similarity (frozen ImageNet ResNet50) to **every image already confirmed
+as CT**:
+- round-2 gallery: 49 confirmed anchors, of which **5** are official-test;
+- round-3 gallery: 67 confirmed anchors, of which **8** are official-test (round 3 confirmed nothing new);
+- the 67 are also all the `non_mri_ct` exclusions: 59 official-train, 8 official-test (`configs/ct_review.yaml`,
+  `data/processed/exclusions.csv`).
+Verdicts were visual, per image. The ring score and the network features only chose what to look at; nomination used no
+class label, ground-truth mask, output of a model trained here or performance score. The review tiles do show class and plane
+in their titles. D-022's wording "never labels … model outputs or scores" is broader than that. The report disclosure should
+use the figures above.
+
+### Reproduction runs (A30 item 2), one precision
+`report/repro_weights.py` saves and reports equality only. Its docstring says the evaluation's counterfactual helpers also
+compute summaries internally, which are discarded; D-022 (A30) says no label metric is computed.
+
+### Other
+- Source archive (not committed): `make archive REF=v1.1.0` → `dist/brain-tumor-mri-v1.1.0.zip`, 120,715,995 bytes, 890 files
+  (= tracked files at the tag), sha256 `89247ecd27aa30065fdfc0addef55d259d9a285e1291395aae4f42ceec07b983`.
+- **Open: README archive line not changed.** Step 9 asks for `REF=v1.1.0` only, but `tests/test_engineering_docs.py` line 70
+  asserts `make archive REF=v1.0.1` is in the README. Changing the test needs approval (CLAUDE.md §9), so README and test are
+  as they were; the line still names v1.0.1 and says to use v1.1.0 after the release.
+- A30 applied as its own commit; every hunk of `git diff 2ec0e08` in `02_DECISIONS.md` (1) and `DIRECTOR_STATE.md` (3) is an
+  A30 change.
+- A first command for the release page (it also cleared a scratch folder and downloaded the assets) was denied (not re-run); the download was repeated for `grype-report.json` only, into a new folder, after Yahia's "download ok".
