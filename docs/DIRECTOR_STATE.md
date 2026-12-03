@@ -1,13 +1,13 @@
 # Director State — snapshot for handover
 
-Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover to Director session 2 (prompt: docs/DIRECTOR_PROMPT.md).
+Last updated: 2026-12-03 ~02:15 (Cairo). Director session 2. P8a accepted (A28, corrected A29); P8 (report, slides, video, defense) starts Dec 4.
 
 ## 1. Where we are
 - Director setup: Step A ✅ (charter, plan), Step B ✅ (decisions D-001–D-017, rubric map), Step C ✅ (CLAUDE.md, skeletons, literature verification), Step D ✅ (P0 prompt, Phase 1 brief, Sub-Director prompt).
 - All docs packaged by the Director with amendments A1–A6 already applied; P0 started 2026-11-24 afternoon.
-- Repo location: `~/projects/brain-tumor-mri` inside WSL (not the Windows folder `C:\Users\yahia\projects`). Private GitHub repo `brain-tumor-mri` created in P0 via `gh`.
+- Repo location: `~/projects/brain-tumor-mri` inside WSL (not the Windows folder `C:\Users\yahia\projects`). GitHub repo `brain-tumor-mri` created in P0 via `gh` (private until P8a; public since P8a, A27/A28).
 - Schedule re-based: P0 Nov 24 PM; P1 Nov 24 evening – Nov 25 midday. Main deadline Dec 1, final Dec 15 (unchanged).
-- P0 accepted 2026-11-24 (tag `p0`). Repo: https://github.com/Yahiaelgayarrr/brain-tumor-mri (private). Env: .venv Python 3.11.18, torch 2.15.0+cu132, bf16 OK, RAM 23.5 GiB, peak VRAM ≤ 2.1 GiB for B0/R50 at batch 32.
+- P0 accepted 2026-11-24 (tag `p0`). Repo: https://github.com/Yahiaelgayarrr/brain-tumor-mri (public since P8a; `main` protected by a ruleset, changes via PR). Env: .venv Python 3.11.18, torch 2.15.0+cu132, bf16 OK, RAM 23.5 GiB, peak VRAM ≤ 2.1 GiB for B0/R50 at batch 32.
 
 ## 2. Phase status
 | Phase | Dates | Status |
@@ -20,8 +20,8 @@ Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover 
 | P5 | Nov 30 00:07–02:26 | Accepted ✅ (5679ffe) |
 | P6 | Nov 30 – 20:45 | Accepted ✅ (de604f4; release models-v1) |
 | P7 | Nov 30 night – Dec 1 03:08 | Accepted ✅ → tag v1.0 (main deadline met) |
-| P8a | Dec 1 – 3 (accept by Dec 4 12:00) | Brief issued (A26, A27): CI + policy-as-code + container + public repo + v1.1.0 |
-| P8 | Dec 4 – 15 | Report/slides/video/defense on hold until P8a accepted |
+| P8a | Dec 1 – Dec 3 01:40 | Accepted ✅ 2026-12-03 ~02:00 (A28; e030f1f; tag v1.1.0 on the acceptance merge commit) |
+| P8 | Dec 4 – 15 | Next: report/slides/video/defense; brief after the five P8 inputs |
 
 ## 3. Key decisions (one line each; full records in 02_DECISIONS.md)
 - D-001 BRISC only for training; BDNeuro optional external; figshare only for optional patient-ID recovery.
@@ -40,11 +40,11 @@ Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover 
 - D-014 Plane classifier + user override in app.
 - D-015 Rule-based location; side only for axial/coronal; orientation verified on sample.
 - D-016 Grad-CAM vs masks: pointing game + energy, vs centre and uniform baselines.
-- D-017 Scripts + YAML + JSON + git (private GitHub repo); run IDs P<phase>-<TASK>-<NNN>.
+- D-017 Scripts + YAML + JSON + git (GitHub repo, public since P8a); run IDs P<phase>-<TASK>-<NNN>.
 - D-019 exclusions.csv = 6 label conflicts + 4 CT-like (excluded everywhere but official row); filename planes = truth, 43 plane_label_noisy excluded from plane classifier; exact within-dev duplicates dropped keep-first; suspected non-T1-CE = limitation.
-- D-020 App guards (rotation-consistency/missed-tumor warning t = 0.30, uncertainty < 0.6, input checks, disclaimer); D-021 weights = GitHub Release models-v1 + public HF mirror, repo private until grading.
-- D-022 Tiered CPU CI (unit + model contract), policy-as-code (L1 lint, hygiene, gitleaks, claims, decision refs), SHA-pinned actions, no secrets, Dependabot (torch ignored).
-- D-023 CPU-only hardened offline container (non-root, read-only, --network none, sha256-verified baked weights), GHCR + SBOM + max provenance + vuln scan; public-only jobs skipped while private; GPU image deferred.
+- D-020 App guards (rotation-consistency/missed-tumor warning t = 0.30, uncertainty < 0.6, input checks, disclaimer); D-021 weights = GitHub Release models-v1 + public HF mirror; repo public since P8a (A27, outcome A28; AMIT consent = Yahia's decision).
+- D-022 Tiered CPU CI (unit + model contract), policy-as-code (L1 lint, hygiene, gitleaks, claims, decision refs), SHA-pinned actions, no secrets, Dependabot (torch ignored). Outcome A28: CI green, 1,248 tests, 2 L1 allowlist categories ratified, setuptools deviation ratified.
+- D-023 CPU-only hardened offline container (non-root, read-only, --network none, sha256-verified baked weights), GHCR + SBOM + max provenance + vuln scan + attestation (active, repo public); GPU image deferred. Outcome A28: 2.26 GB, budget 2.5 GB, 2 FFmpeg CRITICALs ignored until 2027-01-01.
 - D-018 Headline test = internal grouped hold-out (≈1,000 from official train, split groups = tier-1 ∪ NCC≥0.95 [0.93–0.97] ∪ tier-2); dev ≈4,000 → 5 folds; official = paper-comparable (leakage-affected); clean-t1/t2 = sensitivity; 6 label-conflict images excluded.
 
 ## 4. Verified facts (do not re-research)
@@ -87,6 +87,16 @@ Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover 
   defaults to provenance mode=min on private repos (set mode=max; no secrets in build args); trivy-action tags were force-pushed to
   malware on 2026-03-19 (→ SHA pinning, zizmor); Dependabot supports uv (lower-bound rewrite caveat); Streamlit health = /_stcore/health;
   HF Docker Spaces expect port 7860, uid 1000.
+- **P8a results (accepted 2026-12-03, A28; `reports/metrics/p8a_engineering.json`, `p8a_k11_parity.json`, `p8a_k12_container_cpu.json`):**
+  tests 1,248/1,248, 0 skipped (unit 1,087 · models 42 · data 132 · gpu 7, overlapping markers); coverage 38.7%; CI ≈ 19.3 min
+  per PR run, 24.5 min on main (ci.yml 46989814679, docker.yml 46989814732); golden deviation CI 5.96e-6 (tol 1e-3), laptop
+  container 0.0; image (main e030f1f)
+  sha256:f90010ad…, 2,264,084,071 B vs budget 2,500,000,000 B, SBOM SPDX-2.3 199 pkgs, provenance mode=max, attestation verified;
+  laptop (p8a5_container): cold start 6.0 s, CLI predict median 6.45 s wall / 2.12 s pipeline; CI runner: pipeline 0.78–0.88 s
+  (always name machine + scope; not comparable to P6's 1.08 s otherwise); L1 allowlist 232 entries / 121 files, one file each;
+  Grype 0.122.1: Critical 2 (ignored, FFmpeg in opencv wheel, expiry 2027-01-01) · High 123 (11 fixable) · Medium 201 · Low 19;
+  K11 5/5 exact; K12 780/784 = P6; Scorecard 6.1 (2026-12-02); CodeQL 1 false positive (`cvv`). Release dry run 46996171598.
+  `.venv` setuptools 84.2.1 (was 78.1.0); torch 2.15.0+cu132 unchanged. Docker data on D: after a C: disk-full incident.
 - Unverified (⛔): Diagnostics 16(21):3485, Research Square rs-11078963, Zenodo 23988849, ardayunianta repo, plus claims listed in 05_LITERATURE §6.
 
 ## 5. Document amendments (all applied by the Director before P0, 2026-11-24; P0 only verifies them)
@@ -207,6 +217,29 @@ Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover 
   attestations verified with `gh attestation verify`, Scorecard) become active. D-021 amendment, D-023 wording, Brief V1/V2/K10,
   Sub-Director prompt step P8a.2b updated. Director session 1 ended (context length); handover prompt `docs/DIRECTOR_PROMPT.md`.
 
+- **A28** (2026-12-03 ~02:00, P8a review): **ACCEPT**. Q1 K8 row = "workflow + dry run done; release created by the v1.1.0 tag
+  run", set to Done with the release URL in a post-release record. Q2 stale "private repo" lines fixed (CLAUDE.md §9, this file).
+  Q3 tag v1.1.0 on the **merge commit of the acceptance-record PR** on `main` (ruleset: no direct pushes), pushed alone; tag run
+  publishes `:1.1.0 :1.1 :latest` + the release; post-release checklist; defects → v1.1.1, never move the tag. Q4 V2 evidence via
+  the API accepted; K12 classifier-only accepted. Ratified: setuptools 84.2.1 upgrade (process deviation), L1 allowlist
+  categories "isolation test"/"claims check" (named files only, never training/selection/calibration/inference code), FFmpeg
+  CRITICAL ignores (expiry 2027-01-01), budget re-baseline on the CI measure. Recorded: AMIT consent for publication = Yahia's
+  decision; Builder glob-rename attempt (blocked) → CLAUDE.md §9 anti-evasion + allowlist rule; CLAUDE.md §3 build tools are
+  packages; latency scope note for the report. Outcomes in D-021, D-022, D-023; plan v1.3. Acceptance task prompt
+  `docs/phases/PHASE_8A_8_ACCEPT_PROMPT.md`. Delivered as docs_A28.zip.
+
+- **A29** (2026-12-03 ~02:15, P8a.8 QUESTION): the Builder stopped correctly at record check 3a. Q1 the A28 allowlist condition
+  was written before reading `configs/policy/l1_allowlist.yaml` and was wrong → reworded in D-022 (one file per entry; outside
+  `tests/` only refusal / assertion / docstring references or the Brief's original categories; nothing may feed a held-out row
+  into training, selection, calibration, thresholding, post-processing or inference); Builder's line-by-line review of the 15
+  `src/` files recorded in the log; no code or allowlist change. Q2 new `reports/env/pip_freeze_p8a.txt` via `uv pip freeze`
+  (read-only); old snapshots untouched; `requirements/venv-freeze.txt` already shows setuptools 84.2.1. Q3 tag v1.1.0
+  **lightweight**, like every earlier tag; the ACCEPT note lives in the log and release notes. Q4 "(1,000)" in D-001 was lost
+  when the Director re-typed the file (the Project mirror lacked it) → restored; the Builder audits every A28/A29 hunk against
+  e030f1f. Corrections: D-022 CI run = ci.yml 46989814679 (46989814732 is docker.yml); D-023 laptop vs CI-runner figures
+  separated. Lesson: before ratifying with conditions, read the artefact; mirror docs can drift from the repo. Delivered as
+  docs_A29.zip.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -214,7 +247,11 @@ Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover 
 - 06_RUBRIC_MAP step-8 wording for D-018 test names — check done in P1.7, verify in P2 report.
 - Duplicate P3.5 launch origin unconfirmed (likely a second Claude Code session) → L9 rule.
 - Hosting candidates for the 94 MB checkpoint: GitHub Release asset or Hugging Face Hub model repo (user has an HF account) — P6.
-- Model hosting (Git LFS vs release) — decide P6. Repo visibility (private → public?) — decide P7.
+- Model hosting (Git LFS vs release) — decided P6 (D-021). Repo visibility — public since P8a (A27/A28).
+- **Post-P8a watch list (A28):** FFmpeg CRITICAL ignore expires 2027-01-01 (bump opencv when a wheel with FFmpeg ≥ 9.1 exists);
+  GitHub 2FA before 2027-01-15; 11 fixable HIGH CVEs (Dependabot, after the defense); live HF model card still says "private"
+  (Yahia edits the card text); first real Grype report attached only by the v1.1.0 tag run (check on the release page);
+  coverage 38.7% (do not oversell); report must state the scope of any latency figure.
 - Final model size vs GitHub's 100 MB limit.
 - Kaggle token format: if Kaggle issues a token string instead of `kaggle.json`, P1 task 1 handles it (user installs; Builder never reads it).
 
@@ -225,8 +262,12 @@ Last updated: 2026-12-01 ~05:45 (Cairo). End of Director session 1 → handover 
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-0. Director session 2 starts from `docs/DIRECTOR_PROMPT.md`; next amendment number = **A28**; next decision = **D-024**; last zip = docs_A27.zip.
-1. Yahia: open a new chat in the Project with `PHASE_8A_SUBDIRECTOR_PROMPT.md`; run P8a; paste the short report here for ACCEPT (by Dec 4 12:00).
-2. P8 (Dec 4–15): report, slides, demo video, defense rehearsal; extras by priority. Director needs from Yahia: AMIT report
-   template/length, slide count/time limit, defense date and format, submission channel.
-3. Director writes PHASE_8 plan + Sub-Director prompt once those answers arrive.
+0. Next amendment number = **A30**; next decision = **D-024**; last zip = docs_A29.zip.
+1. Yahia: unzip docs_A29.zip; Claude Code continues P8a.8 from step 3 with the A29 answers (A29 commit on docs/p8a-accept, diff
+   audit, record checks, acceptance record → PR → Yahia merges → lightweight tag v1.1.0 on the merge commit → tag run →
+   post-release checklist → release-record PR).
+2. Yahia: dismiss CodeQL alert (false positive, `cvv`); fix the live HF model card text ("repository is private" → public repo link).
+3. P8 (Dec 4–15): report, slides, demo video, defense rehearsal; extras by priority (HF Space P8b first). Director needs from
+   Yahia: AMIT report template/length, presentation length/slide limit, defense date and format, submission method/contents,
+   availability Dec 4–15 (GUC finals late Dec – mid Jan).
+4. Director writes PHASE_8 brief + Sub-Director prompt once those answers arrive (or on stated defaults if Yahia says so).
