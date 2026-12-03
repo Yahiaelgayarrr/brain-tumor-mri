@@ -1,6 +1,6 @@
 # Director State — snapshot for handover
 
-Last updated: 2026-12-03 ~02:00 (Cairo). Director session 2. P8a accepted (A28); P8 (report, slides, video, defense) starts Dec 4.
+Last updated: 2026-12-03 ~02:15 (Cairo). Director session 2. P8a accepted (A28, corrected A29); P8 (report, slides, video, defense) starts Dec 4.
 
 ## 1. Where we are
 - Director setup: Step A ✅ (charter, plan), Step B ✅ (decisions D-001–D-017, rubric map), Step C ✅ (CLAUDE.md, skeletons, literature verification), Step D ✅ (P0 prompt, Phase 1 brief, Sub-Director prompt).
@@ -89,9 +89,11 @@ Last updated: 2026-12-03 ~02:00 (Cairo). Director session 2. P8a accepted (A28);
   HF Docker Spaces expect port 7860, uid 1000.
 - **P8a results (accepted 2026-12-03, A28; `reports/metrics/p8a_engineering.json`, `p8a_k11_parity.json`, `p8a_k12_container_cpu.json`):**
   tests 1,248/1,248, 0 skipped (unit 1,087 · models 42 · data 132 · gpu 7, overlapping markers); coverage 38.7%; CI ≈ 19.3 min
-  per PR run, 24.5 min on main (main run 46989814732); golden deviation CI 5.96e-6 (tol 1e-3), container 0.0; image (main e030f1f)
+  per PR run, 24.5 min on main (ci.yml 46989814679, docker.yml 46989814732); golden deviation CI 5.96e-6 (tol 1e-3), laptop
+  container 0.0; image (main e030f1f)
   sha256:f90010ad…, 2,264,084,071 B vs budget 2,500,000,000 B, SBOM SPDX-2.3 199 pkgs, provenance mode=max, attestation verified;
-  cold start 6.0 s; CPU predict median 6.45 s wall / 2.12 s pipeline (not comparable to P6's 1.08 s without matching scope);
+  laptop (p8a5_container): cold start 6.0 s, CLI predict median 6.45 s wall / 2.12 s pipeline; CI runner: pipeline 0.78–0.88 s
+  (always name machine + scope; not comparable to P6's 1.08 s otherwise); L1 allowlist 232 entries / 121 files, one file each;
   Grype 0.122.1: Critical 2 (ignored, FFmpeg in opencv wheel, expiry 2027-01-01) · High 123 (11 fixable) · Medium 201 · Low 19;
   K11 5/5 exact; K12 780/784 = P6; Scorecard 6.1 (2026-12-02); CodeQL 1 false positive (`cvv`). Release dry run 46996171598.
   `.venv` setuptools 84.2.1 (was 78.1.0); torch 2.15.0+cu132 unchanged. Docker data on D: after a C: disk-full incident.
@@ -226,6 +228,18 @@ Last updated: 2026-12-03 ~02:00 (Cairo). Director session 2. P8a accepted (A28);
   packages; latency scope note for the report. Outcomes in D-021, D-022, D-023; plan v1.3. Acceptance task prompt
   `docs/phases/PHASE_8A_8_ACCEPT_PROMPT.md`. Delivered as docs_A28.zip.
 
+- **A29** (2026-12-03 ~02:15, P8a.8 QUESTION): the Builder stopped correctly at record check 3a. Q1 the A28 allowlist condition
+  was written before reading `configs/policy/l1_allowlist.yaml` and was wrong → reworded in D-022 (one file per entry; outside
+  `tests/` only refusal / assertion / docstring references or the Brief's original categories; nothing may feed a held-out row
+  into training, selection, calibration, thresholding, post-processing or inference); Builder's line-by-line review of the 15
+  `src/` files recorded in the log; no code or allowlist change. Q2 new `reports/env/pip_freeze_p8a.txt` via `uv pip freeze`
+  (read-only); old snapshots untouched; `requirements/venv-freeze.txt` already shows setuptools 84.2.1. Q3 tag v1.1.0
+  **lightweight**, like every earlier tag; the ACCEPT note lives in the log and release notes. Q4 "(1,000)" in D-001 was lost
+  when the Director re-typed the file (the Project mirror lacked it) → restored; the Builder audits every A28/A29 hunk against
+  e030f1f. Corrections: D-022 CI run = ci.yml 46989814679 (46989814732 is docker.yml); D-023 laptop vs CI-runner figures
+  separated. Lesson: before ratifying with conditions, read the artefact; mirror docs can drift from the repo. Delivered as
+  docs_A29.zip.
+
 ## 6. Open questions / watch list
 - BRISC image sizes and whether its "standardization" already equalized sizes (affects the shortcut probe) — P1 answers.
 - Size of the tier-2 clusters (chaining risk) — P2.
@@ -248,9 +262,10 @@ Last updated: 2026-12-03 ~02:00 (Cairo). Director session 2. P8a accepted (A28);
 - Prompts that drove each phase are stored in `docs/phases/` (PHASE_0_PROMPT.md, PHASE_1_SUBDIRECTOR_PROMPT.md, …).
 
 ## 8. Next actions
-0. Next amendment number = **A29**; next decision = **D-024**; last zip = docs_A28.zip.
-1. Yahia: unzip docs_A28.zip, then run `docs/phases/PHASE_8A_8_ACCEPT_PROMPT.md` in Claude Code (A28 commit + acceptance record →
-   PR → Yahia merges → tag v1.1.0 on the merge commit → tag run → post-release checklist → release-record PR).
+0. Next amendment number = **A30**; next decision = **D-024**; last zip = docs_A29.zip.
+1. Yahia: unzip docs_A29.zip; Claude Code continues P8a.8 from step 3 with the A29 answers (A29 commit on docs/p8a-accept, diff
+   audit, record checks, acceptance record → PR → Yahia merges → lightweight tag v1.1.0 on the merge commit → tag run →
+   post-release checklist → release-record PR).
 2. Yahia: dismiss CodeQL alert (false positive, `cvv`); fix the live HF model card text ("repository is private" → public repo link).
 3. P8 (Dec 4–15): report, slides, demo video, defense rehearsal; extras by priority (HF Space P8b first). Director needs from
    Yahia: AMIT report template/length, presentation length/slide limit, defense date and format, submission method/contents,

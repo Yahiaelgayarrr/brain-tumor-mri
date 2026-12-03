@@ -23,11 +23,14 @@ STEPS:
 2. `git switch -c docs/p8a-accept`. `git diff --stat` must list only the four existing A28 files (+ the new prompt file as
    untracked). Commit: "docs: apply Director amendment A28 (P8a ACCEPT; D-021/D-022/D-023 outcomes; CLAUDE.md §3/§9)".
 3. Record checks (print the evidence; if any check fails → QUESTION, no tag):
-   a. Print the full L1 allowlist with reasons. Every "isolation test" / "claims check" entry must name specific files (tests/…
-      or the claims-check script); no entry may cover src/btmri/{train,models,inference,xai,data} or any calibration,
-      threshold or selection code; no broad folder glob outside tests/. Do not edit the allowlist in this task.
-   b. Confirm a reports/env snapshot lists setuptools 84.2.1 and torch 2.15.0+cu132; if no snapshot reflects the upgrade,
-      write one with the existing env-snapshot script (no install) and include it in this commit.
+   a. Print the full L1 allowlist with reasons. (Condition corrected by A29 — see D-022 outcome.) Every entry names exactly one
+      file, no globs. Outside tests/, an entry is allowed only where the reference refuses a held-out row/file, asserts that
+      held-out names are absent, documents the gate (docstring/comment), or belongs to split creation, audit, the
+      `btmri.eval --final` gate or report generation. No reference may feed a held-out image/label/mask into training,
+      selection, calibration, thresholding, post-processing or inference. Read each src/ entry and log one line per file
+      (file — role — why it is safe). Do not edit the allowlist or code in this task.
+   b. (A29) Write `reports/env/pip_freeze_p8a.txt` with `uv pip freeze --python .venv/bin/python` (read-only, no install);
+      confirm it lists setuptools 84.2.1 and torch 2.15.0+cu132; leave the older snapshots untouched.
    c. `make ci` passes locally (lint + policy + unit + model contract).
 4. Acceptance record (Builder-owned docs only):
    - docs/phases/PHASE_8A_LOG.md: entry "P8a ACCEPTED by the Director, 2026-12-03 ~02:00 Cairo (A28)" with: final reviewed commit
@@ -44,8 +47,7 @@ STEPS:
 6. After Yahia confirms the merge: `git switch main && git pull --ff-only`. M = the merge commit of this PR (print `git log -1 M`
    showing both parents). Verify: pyproject version == 1.1.0; `gh run list --commit M` shows ci.yml green (docker.yml may be
    skipped by the docs path filter, which is fine).
-   Tag the same way v1.0 was tagged (`git cat-file -t v1.0` → annotated or lightweight):
-   annotated: `git tag -a v1.1.0 M -m "v1.1.0 — P8a engineering release (Director ACCEPT A28)"`; then `git push origin v1.1.0`.
+   Tag **lightweight**, like every earlier tag (A29): `git tag v1.1.0 M`; then `git push origin v1.1.0`.
 7. Watch the tag runs (`gh run list --event push --branch v1.1.0` / `gh run watch`): docker build + smoke + scan + push and the
    release job must all pass.
 8. Post-release checklist — print each output:
