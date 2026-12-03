@@ -823,10 +823,21 @@ checksummed weights — are checked by a robot on every change, so they can't be
      categories (split creation, audit, the `btmri.eval --final` gate, report generation);
   3. no allowlisted reference may let a held-out image, label or mask reach training, selection, early stopping, calibration,
      thresholding, post-processing or app inference.
-  In P8a.8 the Builder read the 15 allowlisted files under `src/btmri/{train,models,inference,xai,data}` line by line: the
-  seven "isolation test" references refuse, assert or document; the other eight are split creation, the eval gate, audit or
-  report code (list with one line per file in `PHASE_8A_LOG.md`). The L1 lint is a tripwire for new references; it does not
-  prove isolation by itself, which rests on the split files, the `--final` gate and the P7 reproduction.
+  *Correction A30:* when A29 was written, the Builder had read only the seven "isolation test" references (all refuse,
+  assert or document). Afterwards, in P8a.8, it read every referenced line in all 79 allowlisted `src/` files and logged one
+  review line per file in `PHASE_8A_LOG.md`; all fit the condition above. Two classes of references read test images
+  **by design** and are recorded as such (A30):
+  - **Reproduction (E-P7, A24):** `report/repro_weights.py` runs the released models on the test sets outside
+    `btmri.eval --final` and only compares the outputs with the saved predictions for exact equality; no label metric is
+    computed, nothing is chosen, and the rows are logged as `reproduction`.
+  - **Data-quality audit (D-019 A10/A11):** the class-blind CT screen reads all 6,000 images, and two official-test images
+    (test_00261, test_00314) are seeds of the reference cluster c00260; its exclusions also remove training images. Only
+    modality evidence is used — never labels, masks, model outputs or scores — and every exclusion is a per-image visual
+    confirmation. This is the "audits may read test images" clause of L1, applied to modality instead of overlap. Because a
+    test image helped decide which training images were removed, the report discloses it as a design choice; it cannot carry
+    label or performance information into training.
+  The L1 lint is a tripwire for new references; it does not prove isolation by itself, which rests on the split files, the
+  `--final` gate and the P7 reproduction.
   The Builder once tried to satisfy the L1 lint by renaming a glob; the permission check blocked it. This is recorded as a
   process incident, and CLAUDE.md §9 now names this kind of evasion explicitly.
 - **Deviation, ratified:** `.venv` setuptools 78.1.0 → 84.2.1 (closes Dependabot alerts 1–6) was made without a Director
